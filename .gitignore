@@ -12,3 +12,4 @@ tsconfig.tsbuildinfo
 
 # Research exports (never commit)
 study-export/
+.bear-lists-results/

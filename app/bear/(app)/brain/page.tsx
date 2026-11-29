@@ -25,7 +25,9 @@ export default function BearBrain(){
  const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const sb=useShareBear();
  const [searching,setSearching]=useState(false);const [q,setQ]=useState('');
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const load=useCallback(()=>Promise.all([apiGet<Brain>('/api/bear/rre/brain'),apiGet<{onboarding?:boolean;board?:BoardView}>('/api/bear/board')]).then(([b,bd])=>{if(bd.onboarding){router.replace('/bear/onboarding');return;}setBrain(b);setBoard(bd.board||null);setErr(null);})
+ const load=useCallback(()=>Promise.all([apiGet<Brain>('/api/bear/rre/brain'),apiGet<{onboarding?:boolean;board?:BoardView}>('/api/bear/board')]).then(([b,bd])=>{if(bd.onboarding){router.replace('/bear/onboarding');return;}setBrain(b);setBoard(bd.board||null);
+   // Opened from Drop Bear's "Created Groceries · 3 items": that list is open and in view.
+   const o=new URLSearchParams(window.location.search).get('open');if(o){setOpen(x=>({...x,[o]:true}));setTimeout(()=>document.querySelector(`[data-drop="${CSS.escape(o)}"]`)?.scrollIntoView({block:'start'}),60);}setErr(null);})
   .catch(e=>{const x=e as {status?:number;message:string};if(x.status===401)router.replace('/bear/signin');else setErr(x.message);}),[router]);
  useEffect(()=>{load();},[load]);
  // My Wins: just the count, as a small link at the bottom.

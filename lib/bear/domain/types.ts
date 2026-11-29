@@ -81,6 +81,8 @@ export interface Profile extends Owned{
  // (word -> list, with how many times). Only choices the person actually made are recorded here.
  lists?:{id:string;title:string;icon:string;order:number}[];
  listLearning?:{word:string;listId:string;n:number;at:ISODateTime}[];
+ // The list her last capture went to, so "oh, and bananas" finds it.
+ lastRoute?:{listId:string;at:ISODateTime}|null;
  // The people she shares with (Share Bear). Email and phone are optional and only used to open her own Mail or Messages
  // with the link filled in. joined: they have accepted a share, so they have Load Bear.
  household?:{id:string;name:string;email:string|null;phone:string|null;joined?:boolean;lastUsedAt?:string}[];
@@ -122,7 +124,9 @@ export const captureMethods=['text','manual','photo','screenshot','upload','voic
 export type CaptureMethod=typeof captureMethods[number];
 export const captureStatuses=['received','extracting','needs_verification','verified','rejected','failed'] as const;
 export type CaptureStatus=typeof captureStatuses[number];
-export interface Capture extends Owned{method:CaptureMethod;status:CaptureStatus;text:string|null;documentId:Id|null;extractionId:Id|null;error:string|null;isDemo:boolean}
+export interface Capture extends Owned{method:CaptureMethod;status:CaptureStatus;text:string|null;documentId:Id|null;extractionId:Id|null;error:string|null;isDemo:boolean;
+ // Where Drop Bear put it: lists it started, tasks it filed into lists, and things waiting for her to pick a list. Undo reads this.
+ routing?:{created:string[];taskIds:string[];pending:string[];undone?:boolean}|null}
 export interface SourceDocument extends Owned{captureId:Id;objectKey:string;mime:string;bytes:number;originalName:string;isDemo:boolean}
 
 // ---------- Extraction ----------
@@ -219,6 +223,8 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  // Brain Dump Board (interrupted-lives redesign). All optional, so older tasks read as "in the Brain Dump, unsorted".
  // listId: the person's own list (null = Brain Dump inbox). rank: their order within that list. suggestion: Bear's quiet idea of a list.
  listId?:string|null;rank?:number;suggestion?:{listId:string;by:'bear'|'learned';ignored?:boolean}|null;dumpId?:Id|null;
+ // alsoIn: other lists where the same task also shows (a call inside an event list also shows in Phone Calls). One task, one tick.
+ alsoIn?:string[]|null;
  // Readiness the person (or a share) set: waiting on someone, or needs something first. Everything else is worked out.
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
  // Work in progress, saved as it is typed so an interruption loses nothing.

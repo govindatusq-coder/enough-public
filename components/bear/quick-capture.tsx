@@ -7,6 +7,7 @@ import {buildTriageRequest} from '@/lib/bear/inputProcessor';
 import {looksLikeEmail,type FamilyMember} from '@/lib/bear/services/triage-core';
 import {TriageCards,TriageProgress,type TriageView} from './triage-cards';
 import {CalendarButton,CardEditor} from './card-controls';
+import {RoutedNote,type RoutedView} from './routed-note';
 import {areaKeys,type AreaKey} from '@/lib/bear/domain/types';
 import {formatAU} from '@/lib/bear/domain/dates';
 import {chatterReply,replyKind} from '@/lib/bear/services/sorter';
@@ -37,7 +38,7 @@ const openPicker=()=>{(document.getElementById('qc-file') as HTMLInputElement|nu
 const places=[{href:'/bear/home',label:'Home'},{href:'/bear/shared',label:'Shared'},{href:'/bear/helps',label:'Bear Helps'},{href:'/bear/me',label:'Settings'}];
 const MicIcon=()=><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>;
 
-type Turn={id:number;said:string;busy:boolean;batch?:string|null;reply?:string;done?:boolean;triage?:TriageView|null;triaging?:boolean;file?:boolean;page?:{events:number;undated:number}|null;items:Item[];found:Found[];other:Other|null;confirmed:boolean;note:string|null;ready?:string[]|null};
+type Turn={id:number;said:string;busy:boolean;batch?:string|null;reply?:string;done?:boolean;triage?:TriageView|null;triaging?:boolean;file?:boolean;page?:{events:number;undated:number}|null;items:Item[];found:Found[];other:Other|null;confirmed:boolean;note:string|null;ready?:string[]|null;routed?:RoutedView|null};
 let turnSeq=0;
 const blank=(said:string):Turn=>({id:++turnSeq,said,busy:true,items:[],found:[],other:null,confirmed:false,note:null});
 
@@ -111,9 +112,9 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
   // Mama Bear's chat: the AI decides whether this is a chat, a question, a link or things to do.
   if(aiChat!==false){
    try{const recent=turns.flatMap(t=>t.items.map(i=>i.taskId)).filter((x):x is string=>!!x).slice(-60);
-    const r=await apiSend<{reply?:string;sorted?:Item[];changed?:Item[];fallback?:boolean;reason?:string;code?:string}>('/api/bear/chat',{text:body,history:past,recent});
+    const r=await apiSend<{reply?:string;sorted?:Item[];changed?:Item[];fallback?:boolean;reason?:string;code?:string;routed?:RoutedView}>('/api/bear/chat',{text:body,history:past,recent});
     if(!r.fallback){for(const c of r.changed||[])setTurns(l=>l.map(x=>x.items.some(i=>i.taskId===c.taskId)?{...x,items:x.items.map(i=>i.taskId===c.taskId?{...c,already:i.already}:i)}:x));
-     patch(turn.id,t=>({...t,busy:false,reply:r.reply||'',items:r.sorted||[],confirmed:true}));if(r.changed?.length)onChanged();if(r.sorted?.length)onChanged();setAiChat(true);return;}
+     patch(turn.id,t=>({...t,busy:false,reply:r.reply||'',items:r.sorted||[],confirmed:true,routed:r.routed||null}));if(r.changed?.length)onChanged();if(r.sorted?.length)onChanged();setAiChat(true);return;}
     // Only a missing AI stops the app asking again; a one-off failure or the daily limit is tried afresh next message.
     if(r.reason==='off')setAiChat(false);
     aiTrouble.current=r.reason==='error'?`code ${r.code||'?'}`:null;
@@ -126,7 +127,7 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
   try{
    const r=await apiSend<Result>('/api/bear/captures',{method:viaVoice?'voice':'text',text:body});
    const other=otherFor(r);
-   patch(turn.id,t=>({...t,busy:false,items:r.sorted||[],found:r.found||[],other,page:r.page||null}));onChanged();
+   patch(turn.id,t=>({...t,busy:false,items:r.sorted||[],found:r.found||[],other,page:r.page||null,routed:(r as {routed?:RoutedView}).routed||null,confirmed:!!(r as {routed?:RoutedView}).routed||t.confirmed}));onChanged();
   }catch(e){setTurns(l=>l.filter(t=>t.id!==turn.id));setText(body);setError((e as ApiError).message||'Bear could not take that. Try again.');}
  }
  // Triage: photos, PDFs and pasted emails go to Claude's vision in one pass, anchored to today and the family.
@@ -215,6 +216,7 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
      {turn.triage&&<TriageCards key={turn.triage.cards.length} t={turn.triage} onApproved={()=>fold(turn.id)}/>}
      {turn.busy&&turn.triaging&&<>{turn.batch&&<p className="qc-next qc-batch" role="status">{turn.batch}</p>}<TriageProgress key={turn.batch||'one'}/></>}
      {turn.busy&&!turn.triaging&&<p className="qc-reply muted">{turn.file||/^https?:\/\//i.test(turn.said.trim())?'Bear’s reading the page…':/\b(search|look up|find out|google|research|when|what|how much)\b/i.test(turn.said)?'Bear’s looking into it…':'Bear’s sorting it…'}</p>}
+     {turn.routed&&<div className="qc-reply"><RoutedNote routed={turn.routed} onChanged={onChanged}/></div>}
      {turn.reply&&<p className="qc-reply qc-bear">{turn.reply}</p>}
      {turn.found.map((f,k)=><div key={k} className="qc-reply qc-found">
       <p className="qc-head">I looked it up.</p>

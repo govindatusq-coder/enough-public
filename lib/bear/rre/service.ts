@@ -226,9 +226,11 @@ export async function brainView(store:BearStore,now=new Date()){
   const reason=plan.kind==='aspiration'?null:left!==null&&left<=1?(left<0?'Past its date':left===0?'Needed today':'Needed tomorrow'):opp?'Opportunity closing':status==='awaiting_approval'?'Ready for you to check':dep&&dep.expectedBy&&dep.expectedBy<ctx.today?'No answer yet: check in':left!==null&&left<=3?'Coming up':null;
   return {id:task.id,title:task.title,category:cat.id,categoryBy:cat.by,domain:areaLabels[projects.get(task.projectId)||'']||'Me',when:d,dot:reason?(left!==null&&left<=1?'red':'amber'):status==='waiting'?'grey':'green',status,statusLabel:labelFor(status,plan),reason,minutes:nextForHer(plan)?.step.userMinutes??null,rank:task.listId?task.rank??0:Number.MAX_SAFE_INTEGER,createdAt:task.createdAt};
  });
+ // The same task can also show in another list (a call inside an event list shows in Phone Calls too): one task, one tick.
+ const also=new Map(r.map(({task})=>[task.id,task.alsoIn||[]]));
  const rank=(i:BrainItem)=>(i.dot==='red'?0:1)+(i.when?0:0.5);
  const priority=items.filter(i=>i.reason).sort((a,b)=>rank(a)-rank(b)||(a.when||'9999').localeCompare(b.when||'9999'));
- return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt)))})),lists:ctx.lists};
+ return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt)))})),lists:ctx.lists};
 }
 
 // ---------- What Bear has learned ----------

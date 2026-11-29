@@ -1306,3 +1306,9 @@
 .bear .mw-est{font-size:12.5px;color:var(--ink-2);text-align:center;margin:10px auto 0;padding:6px 12px;border-radius:12px;background:rgba(255,247,232,.92);max-width:420px;}
 .bear .mw-party .mw-more a{background:rgba(255,247,232,.92);padding:4px 10px;border-radius:10px;}
 .bear .mw-tile .mw-none{font-size:16px;color:var(--ink-2);font-weight:600;}
+/* Where a capture went: "Created Groceries · 3 items", the list a tap away, a choice when two lists fit, and Undo. */
+.bear .routed{display:grid;gap:6px;margin:4px 0 8px;}
+.bear .routed-line{margin:0;font-weight:600;color:var(--navy);}
+.bear .routed-line a{text-decoration:underline;}
+.bear .routed-chips{margin-top:6px;}
+.bear .routed-undo{justify-self:start;}

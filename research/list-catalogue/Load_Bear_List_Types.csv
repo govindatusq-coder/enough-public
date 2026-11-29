@@ -1,0 +1,1001 @@
+﻿Type ID,Context for retrieval,Candidate list title,Illustrative member 1,Illustrative member 2
+LB-0001,Groceries and shops,Weekly groceries,milk,bread
+LB-0002,Groceries and shops,Fruit and veg shop,bananas,spinach
+LB-0003,Groceries and shops,Butcher order,mince,lamb chops
+LB-0004,Groceries and shops,Fishmonger order,salmon,prawns
+LB-0005,Groceries and shops,Bakery order,rolls,sourdough
+LB-0006,Groceries and shops,Asian grocer run,miso,rice noodles
+LB-0007,Groceries and shops,Bulk food refill,oats,lentils
+LB-0008,Groceries and shops,Farmers market shopping,eggs,tomatoes
+LB-0009,Groceries and shops,Click and collect changes,swap the yoghurt,remove the juice
+LB-0010,Groceries and shops,Grocery substitutions,oat milk if soy is out,pears if there are no apples
+LB-0011,Groceries and shops,Supermarket specials to watch,coffee,olive oil
+LB-0012,Groceries and shops,Warehouse club buys,rice,toilet rolls
+LB-0013,Groceries and shops,Dinner ingredients,garlic,tinned tomatoes
+LB-0014,Groceries and shops,Forgotten groceries,butter,lemons
+LB-0015,Groceries and shops,Things to buy loose,mushrooms,potatoes
+LB-0016,Groceries and shops,Lunchbox groceries,wraps,cheese sticks
+LB-0017,Groceries and shops,Guest breakfast shopping,croissants,berries
+LB-0018,Groceries and shops,Freezer restock,peas,dumplings
+LB-0019,Groceries and shops,Treats for movie night,popcorn,chocolate
+LB-0020,Groceries and shops,Shared flat groceries,dish tablets,communal milk
+LB-0021,Meal planning,Weekly dinners,lentil curry,fish tacos
+LB-0022,Meal planning,Work lunches,leftover curry,hummus wrap
+LB-0023,Meal planning,Breakfast rotation,overnight oats,eggs on toast
+LB-0024,Meal planning,After-school snacks,pikelets,fruit cups
+LB-0025,Meal planning,Meals for late shifts,freezer lasagne,microwave rice bowl
+LB-0026,Meal planning,No-cook dinners,salad wraps,sushi bowls
+LB-0027,Meal planning,Batch cooking,soup,pasta sauce
+LB-0028,Meal planning,Meals to use leftovers,fried rice,bubble and squeak
+LB-0029,Meal planning,Meals everyone eats,tacos,baked potatoes
+LB-0030,Meal planning,Cheap meals till payday,beans on toast,lentil soup
+LB-0031,Meal planning,Portable meals,rice paper rolls,savoury muffins
+LB-0032,Meal planning,Meals for one,omelette,small stir-fry
+LB-0033,Meal planning,Bring-a-plate ideas,pasta salad,brownies
+LB-0034,Meal planning,School canteen orders,Monday sushi,Friday toastie
+LB-0035,Meal planning,Dinner roster,Sam cooks Monday,I cook Wednesday
+LB-0036,Meal planning,Recipe links to try,miso noodles recipe,lemon slice recipe
+LB-0037,Meal planning,Vegetarian dinner ideas,chickpea stew,tofu stir-fry
+LB-0038,Meal planning,Freezer meals for a friend,pumpkin soup,veggie pie
+LB-0039,Meal planning,BBQ menu,corn skewers,sausages
+LB-0040,Meal planning,Picnic menu,sandwiches,watermelon
+LB-0041,Kitchen and food storage,Pantry stocktake,two tins of beans,half a bag of flour
+LB-0042,Kitchen and food storage,Food to use first,open cream,soft pears
+LB-0043,Kitchen and food storage,Freezer contents,three tubs of soup,one loaf
+LB-0044,Kitchen and food storage,Fridge clean-out,old dressing,wilted herbs
+LB-0045,Kitchen and food storage,Food to defrost,chicken for Tuesday,bread for breakfast
+LB-0046,Kitchen and food storage,Containers to return,Mum’s casserole dish,Jo’s cake tin
+LB-0047,Kitchen and food storage,Kitchen equipment to replace,split spatula,blunt peeler
+LB-0048,Kitchen and food storage,Baking supplies,baking powder,cupcake cases
+LB-0049,Kitchen and food storage,Spice refills,cumin,paprika
+LB-0050,Kitchen and food storage,Condiments to replenish,mustard,soy sauce
+LB-0051,Kitchen and food storage,Meals already prepped,chilli in the fridge,curry in the freezer
+LB-0052,Kitchen and food storage,Food to portion,rice for lunches,soup for Dad
+LB-0053,Kitchen and food storage,Food to freeze before leaving,ripe bananas,open loaf
+LB-0054,Kitchen and food storage,Drinks cupboard restock,tea,decaf coffee
+LB-0055,Kitchen and food storage,Things to label in the freezer,stock cubes,pasta bake
+LB-0056,Kitchen and food storage,Kitchen measurements to keep,shelf depth,oven tray width
+LB-0057,Kitchen and food storage,Borrowed kitchen gear,Jo’s blender,Lee’s ice bucket
+LB-0058,Kitchen and food storage,Thermos lunch ideas,hot pasta,pumpkin soup
+LB-0059,Kitchen and food storage,School-safe snack options,school-approved crackers,permitted fruit cups
+LB-0060,Kitchen and food storage,Favourite takeaway orders,pad see ew from the Thai place,margherita from the corner shop
+LB-0061,Household supplies and shopping,Household consumables,bin liners,dish soap
+LB-0062,Household supplies and shopping,Bathroom restock,soap,toothpaste
+LB-0063,Household supplies and shopping,Laundry supplies,washing powder,stain remover
+LB-0064,Household supplies and shopping,Cleaning supplies,glass cleaner,scrub brush
+LB-0065,Household supplies and shopping,Hardware shop run,wall plugs,masking tape
+LB-0066,Household supplies and shopping,Chemist run,sunscreen,cotton pads
+LB-0067,Household supplies and shopping,Stationery shop run,pens,sticky notes
+LB-0068,Household supplies and shopping,Home office supplies,printer paper,ink
+LB-0069,Household supplies and shopping,Batteries to buy,AA for the clock,AAA for the remote
+LB-0070,Household supplies and shopping,Light bulbs to match,hall globe,rangehood bulb
+LB-0071,Household supplies and shopping,Spare parts to order,vacuum filter,fridge shelf clip
+LB-0072,Household supplies and shopping,Refill shop empties,shampoo bottle,detergent jug
+LB-0073,Household supplies and shopping,Items to buy second-hand,bookshelf,bike rack
+LB-0074,Household supplies and shopping,Things to borrow instead of buying,ladder,carpet cleaner
+LB-0075,Household supplies and shopping,Big purchases to save for,washing machine,laptop
+LB-0076,Household supplies and shopping,Price checks before buying,microwave at two shops,delivery charges
+LB-0077,Household supplies and shopping,Shopping centre errands,collect shoes,return shirt
+LB-0078,Household supplies and shopping,Online orders to place together,phone case,charging cable
+LB-0079,Household supplies and shopping,Gift cards to use,bookshop voucher,cinema card
+LB-0080,Household supplies and shopping,Things to buy on the next town trip,printer ink,work boots
+LB-0081,Cleaning and laundry,Weekly house clean,vacuum bedrooms,mop kitchen
+LB-0082,Cleaning and laundry,End-of-lease cleaning,oven tracks,skirting boards
+LB-0083,Cleaning and laundry,Guest room reset,change sheets,clear bedside table
+LB-0084,Cleaning and laundry,Before the cleaner comes,clear floors,strip beds
+LB-0085,Cleaning and laundry,Jobs for the cleaner,shower screen,kitchen splashback
+LB-0086,Cleaning and laundry,Spring cleaning,wash curtains,dust fan blades
+LB-0087,Cleaning and laundry,Laundry loads,dark clothes,towels
+LB-0088,Cleaning and laundry,Hand washing pile,wool jumper,silk blouse
+LB-0089,Cleaning and laundry,Stains to treat,coffee on shirt,grass on shorts
+LB-0090,Cleaning and laundry,Dry cleaning drop-off,suit jacket,winter coat
+LB-0091,Cleaning and laundry,Mending basket,loose hem,missing button
+LB-0092,Cleaning and laundry,Linen to change,guest towels,spare bed sheets
+LB-0093,Cleaning and laundry,Bathroom deep clean,scrub grout,wash bath mat
+LB-0094,Cleaning and laundry,Kitchen deep clean,degrease rangehood,clean oven racks
+LB-0095,Cleaning and laundry,Car interior clean,vacuum boot,wipe sticky seat
+LB-0096,Cleaning and laundry,Household cleaning roster,Rae bins,Kim floors
+LB-0097,Cleaning and laundry,Outdoor cleaning jobs,hose patio,wash windows
+LB-0098,Cleaning and laundry,Things to air out,sleeping bags,wool blankets
+LB-0099,Cleaning and laundry,Uniform wash before Monday,netball dress,school polo
+LB-0100,Cleaning and laundry,Cleaning products that worked,spray for shower glass,paste for the sink
+LB-0101,Home repairs and upkeep,House repairs,sticking gate,leaky tap
+LB-0102,Home repairs and upkeep,Rental repairs to report,cracked tile,broken latch
+LB-0103,Home repairs and upkeep,Questions for the plumber,where is the leak,when can you come
+LB-0104,Home repairs and upkeep,Electrician visit jobs,porch light,kitchen socket
+LB-0105,Home repairs and upkeep,Handyperson jobs,rehang door,fix drawer runner
+LB-0106,Home repairs and upkeep,Appliance faults to show technician,washer rattles,dryer stops early
+LB-0107,Home repairs and upkeep,Trade quotes outstanding,fence quote,roof quote
+LB-0108,Home repairs and upkeep,Repairs to recheck,tap still dripping,door still scraping
+LB-0109,Home repairs and upkeep,Seasonal home maintenance,clear gutters,service heater
+LB-0110,Home repairs and upkeep,Things to measure before buying,door width,fridge cavity
+LB-0111,Home repairs and upkeep,Paint colours shortlist,warm white,sage green
+LB-0112,Home repairs and upkeep,Renovation decisions,tile finish,tap colour
+LB-0113,Home repairs and upkeep,Renovation defects,uneven tile,chipped edge
+LB-0114,Home repairs and upkeep,Garden maintenance,prune hedge,weed beds
+LB-0115,Home repairs and upkeep,Plants to water while away,balcony herbs,indoor fern
+LB-0116,Home repairs and upkeep,Seeds to plant,beans,basil
+LB-0117,Home repairs and upkeep,Garden centre shopping,potting mix,mulch
+LB-0118,Home repairs and upkeep,Pool upkeep jobs,clear leaves,empty basket
+LB-0119,Home repairs and upkeep,Home service visits due,air-con clean,window wash
+LB-0120,Home repairs and upkeep,Warranty repairs to lodge,oven seal,fridge drawer
+LB-0121,Decluttering and belongings,Things to donate,old jumpers,unused toys
+LB-0122,Decluttering and belongings,Things to sell,pram,desk
+LB-0123,Decluttering and belongings,Marketplace listings to write,bike listing,bookshelf listing
+LB-0124,Decluttering and belongings,Marketplace pickups,desk buyer Saturday,lamp buyer Sunday
+LB-0125,Decluttering and belongings,Things to recycle separately,batteries,old cables
+LB-0126,Decluttering and belongings,Council collection pile,broken chair,old mattress
+LB-0127,Decluttering and belongings,Clothes to pass down,raincoat,school shorts
+LB-0128,Decluttering and belongings,Books to give away,cookbook,duplicate novel
+LB-0129,Decluttering and belongings,Sentimental things to keep,Nan’s brooch,first drawing
+LB-0130,Decluttering and belongings,Things in storage,winter quilts,camping stove
+LB-0131,Decluttering and belongings,Storage box labels,Christmas lights,old photos
+LB-0132,Decluttering and belongings,Things to take to storage,spare chairs,suitcases
+LB-0133,Decluttering and belongings,Things to retrieve from storage,fan,sports bag
+LB-0134,Decluttering and belongings,Lost items to look for,library bag,glasses case
+LB-0135,Decluttering and belongings,Lost property to collect,green jumper,lunchbox
+LB-0136,Decluttering and belongings,Borrowed things to give back,ladder,novel
+LB-0137,Decluttering and belongings,Things lent out,tent to Chris,suitcase to Jo
+LB-0138,Decluttering and belongings,Donations needing collection,couch,dining table
+LB-0139,Decluttering and belongings,Items to photograph before selling,desk scratches,bike frame
+LB-0140,Decluttering and belongings,Clutter hotspots to tackle,hall cupboard,kitchen bench
+LB-0141,Renting and moving,Rental inspection checklist,test taps,check noise
+LB-0142,Renting and moving,Rental shortlist,unit near station,townhouse near work
+LB-0143,Renting and moving,Questions for the property manager,pet permission,lease length
+LB-0144,Renting and moving,Rental application documents,references,payslips
+LB-0145,Renting and moving,Move-out jobs,return keys,photograph rooms
+LB-0146,Renting and moving,Moving day tasks,meet movers,read meter
+LB-0147,Renting and moving,First night box,kettle,sheets
+LB-0148,Renting and moving,Things to pack last,phone charger,kettle
+LB-0149,Renting and moving,Unpacking priorities,bed linen,kitchen basics
+LB-0150,Renting and moving,Address changes,bank,electoral roll
+LB-0151,Renting and moving,Utilities to transfer,electricity,internet
+LB-0152,Renting and moving,Removalist quotes,fixed price quote,hourly quote
+LB-0153,Renting and moving,Furniture placement plan,desk by window,sofa on long wall
+LB-0154,Renting and moving,New home essentials,shower curtain,bin
+LB-0155,Renting and moving,Entry condition photos,carpet mark,wall dent
+LB-0156,Renting and moving,Bond follow-ups,cleaning receipt,refund confirmation
+LB-0157,Renting and moving,Open homes to visit,Saturday unit,Sunday duplex
+LB-0158,Renting and moving,Roommate interview questions,cleaning expectations,bill split
+LB-0159,Renting and moving,Housemate move-in arrangements,spare key,fridge shelf
+LB-0160,Renting and moving,Keys to hand back,garage remote,mailbox key
+LB-0161,Transport and vehicles,Car service jobs,oil change,check wipers
+LB-0162,Transport and vehicles,Car noises to mention,squeal on start,rattle at speed
+LB-0163,Transport and vehicles,Car documents to renew,rego,insurance
+LB-0164,Transport and vehicles,Car boot essentials,umbrella,shopping bags
+LB-0165,Transport and vehicles,Car purchase shortlist,used wagon,hybrid hatch
+LB-0166,Transport and vehicles,Questions for the car seller,service history,spare key
+LB-0167,Transport and vehicles,Car comparison costs,fuel,insurance
+LB-0168,Transport and vehicles,Bike maintenance,pump tyres,adjust seat
+LB-0169,Transport and vehicles,Public transport alternatives,earlier train,bus via station
+LB-0170,Transport and vehicles,Carpool roster,Lee drives Tuesday,I drive Thursday
+LB-0171,Transport and vehicles,Places to stop on the drive home,chemist,post office
+LB-0172,Transport and vehicles,Parking options near work,station car park,side street
+LB-0173,Transport and vehicles,Fuel stops on the road trip,town servo,highway stop
+LB-0174,Transport and vehicles,Things to take out of the car,sports bag,library books
+LB-0175,Transport and vehicles,School run arrangements,morning with Alex,afternoon with Gran
+LB-0176,Transport and vehicles,Lift requests to confirm,ride to rehearsal,lift home from work
+LB-0177,Transport and vehicles,Toll trips to reconcile,airport run,bridge crossing
+LB-0178,Transport and vehicles,Driving practice goals,parallel parking,hill starts
+LB-0179,Transport and vehicles,Vehicle handover notes,fuel level,where keys are
+LB-0180,Transport and vehicles,Commuter bag essentials,travel card,earbuds
+LB-0181,Bills and cash flow,Bills due this fortnight,rent,electricity
+LB-0182,Bills and cash flow,Annual bills to budget for,rego,insurance
+LB-0183,Bills and cash flow,Direct debits to check,gym,phone plan
+LB-0184,Bills and cash flow,Subscriptions to cancel,unused streaming,old software
+LB-0185,Bills and cash flow,Free trials ending,music trial,fitness trial
+LB-0186,Bills and cash flow,Upcoming large expenses,school fees,tyres
+LB-0187,Bills and cash flow,Expenses to split,internet bill,shared groceries
+LB-0188,Bills and cash flow,Money owed to me,concert ticket,shared taxi
+LB-0189,Bills and cash flow,People to repay,Jo for lunch,Sam for tickets
+LB-0190,Bills and cash flow,Payday transfers,rent account,savings pot
+LB-0191,Bills and cash flow,Savings goals,emergency fund,holiday
+LB-0192,Bills and cash flow,Bills awaiting confirmation,water payment,phone payment
+LB-0193,Bills and cash flow,Unexpected charges to query,double debit,late fee
+LB-0194,Bills and cash flow,Accounts to close,old savings account,unused store account
+LB-0195,Bills and cash flow,Budget cuts to discuss,takeaway,second subscription
+LB-0196,Bills and cash flow,Payment plans to track,dental instalments,appliance instalments
+LB-0197,Bills and cash flow,Household spending to review,food delivery,rideshares
+LB-0198,Bills and cash flow,Cash needed this week,market stall,school fundraiser
+LB-0199,Bills and cash flow,Bills to renegotiate,internet,insurance premium
+LB-0200,Bills and cash flow,Refunds expected,returned shoes,cancelled ticket
+LB-0201,Paperwork and official business,Tax appointment documents,income statement,donation receipts
+LB-0202,Paperwork and official business,Questions for the accountant,record format,appointment length
+LB-0203,Paperwork and official business,Identity documents to renew,passport,licence
+LB-0204,Paperwork and official business,Forms waiting on someone else,landlord signature,employer letter
+LB-0205,Paperwork and official business,Documents to scan,lease,receipt
+LB-0206,Paperwork and official business,Certified copies to organise,certificate,photo ID
+LB-0207,Paperwork and official business,Documents to translate,school record,birth certificate
+LB-0208,Paperwork and official business,Applications in progress,parking permit,concession card
+LB-0209,Paperwork and official business,Evidence requested by an agency,dated letter,proof of address
+LB-0210,Paperwork and official business,Agencies to notify of a name change,bank,licensing office
+LB-0211,Paperwork and official business,Insurance policies to review,contents,car
+LB-0212,Paperwork and official business,Insurance claim evidence,damage photos,repair quote
+LB-0213,Paperwork and official business,Claims awaiting a decision,lost luggage claim,roof claim
+LB-0214,Paperwork and official business,Questions for the insurer,excess,repairer options
+LB-0215,Paperwork and official business,Receipts to keep for warranty,fridge,laptop
+LB-0216,Paperwork and official business,Important document locations,passport in drawer,lease in folder
+LB-0217,Paperwork and official business,Renewal dates to remember,parking pass,professional membership
+LB-0218,Paperwork and official business,Appointments for paperwork,ID photo,document witnessing
+LB-0219,Paperwork and official business,Official correspondence to answer,council letter,licensing query
+LB-0220,Paperwork and official business,Documents missing from an application,reference letter,recent statement
+LB-0221,Errands and orders,Post office errands,send parcel,collect mail
+LB-0222,Errands and orders,Parcels to collect,locker delivery,post office parcel
+LB-0223,Errands and orders,Deliveries to watch for,desk on Tuesday,groceries tonight
+LB-0224,Errands and orders,Online returns,wrong size shoes,damaged lamp
+LB-0225,Errands and orders,Exchanges to make,jeans for smaller size,blue shirt for black
+LB-0226,Errands and orders,Receipts needed for returns,boots receipt,lamp invoice
+LB-0227,Errands and orders,Click and collect pickups,grocery order,printer ink
+LB-0228,Errands and orders,Alterations to take in,trousers to shorten,jacket sleeve
+LB-0229,Errands and orders,Library returns,borrowed DVD,overdue novel
+LB-0230,Errands and orders,Errands near the school,drop parcel,pick up prescription
+LB-0231,Errands and orders,Errands during lunch,bank deposit,shoe repair
+LB-0232,Errands and orders,Things to drop at Mum’s,photo album,baking tray
+LB-0233,Errands and orders,Things to collect from a friend,cooler bag,spare keys
+LB-0234,Errands and orders,Orders with missing items,desk missing bolts,pantry order missing rice
+LB-0235,Errands and orders,Orders to intercept before dispatch,wrong address on shoes,duplicate book order
+LB-0236,Errands and orders,Repairs ready to collect,watch,boots
+LB-0237,Errands and orders,Borrowing library holds,new thriller,gardening book
+LB-0238,Errands and orders,Shops to visit in person,shoe fitter,fabric shop
+LB-0239,Errands and orders,Items on backorder,chair cover,spare wheel
+LB-0240,Errands and orders,Weekend market pickups,vegetable box,preordered bread
+LB-0241,School routines and resources,Back-to-school shopping,pencils,exercise books
+LB-0242,School routines and resources,School uniform order,two polos,one skort
+LB-0243,School routines and resources,Uniform sizes to check,sports shirt,formal shoes
+LB-0244,School routines and resources,School bag checklist,reader,drink bottle
+LB-0245,School routines and resources,Things due back at school,reader folder,permission slip
+LB-0246,School routines and resources,School items to label,hat,lunchbox
+LB-0247,School routines and resources,School term dates to remember,sports day,pupil-free day
+LB-0248,School routines and resources,School fees to pay,levy,excursion balance
+LB-0249,School routines and resources,School forms to complete,media permission,address update
+LB-0250,School routines and resources,School photos orders,sibling print,class photo
+LB-0251,School routines and resources,Homework due this week,spelling sheet,maths project
+LB-0252,School routines and resources,Study timetable,science on Tuesday,English on Thursday
+LB-0253,School routines and resources,Supplies for a school project,cardboard,glue
+LB-0254,School routines and resources,Teacher meeting questions,reading progress,playground friendships
+LB-0255,School routines and resources,School email replies owed,class teacher,office
+LB-0256,School routines and resources,School portal changes,update contacts,change pickup person
+LB-0257,School routines and resources,Lunchbox combinations,cheese wrap and pear,rice and mango
+LB-0258,School routines and resources,Items in the spare school kit,socks,spare shorts
+LB-0259,School routines and resources,Classroom donations,tissues,card offcuts
+LB-0260,School routines and resources,School library borrowing ideas,graphic novel,space book
+LB-0261,School events and transitions,School camp packing,torch,sleeping bag
+LB-0262,School events and transitions,Camp admin before departure,return consent,pay balance
+LB-0263,School events and transitions,Camp questions for the teacher,bag size,collection time
+LB-0264,School events and transitions,Excursion day bag,hat,packed lunch
+LB-0265,School events and transitions,Sports carnival kit,house shirt,sunscreen
+LB-0266,School events and transitions,Book Week costume pieces,cape,cardboard crown
+LB-0267,School events and transitions,School concert costume,black shoes,red scrunchie
+LB-0268,School events and transitions,Concert night arrangements,meet at gate,collect after finale
+LB-0269,School events and transitions,Swimming lesson bag,goggles,towel
+LB-0270,School events and transitions,School fete jobs,bake slice,cover raffle stall
+LB-0271,School events and transitions,Graduation preparations,book seats,steam shirt
+LB-0272,School events and transitions,First day of high school tasks,check bus route,find timetable
+LB-0273,School events and transitions,Schools to visit,local high school,college across town
+LB-0274,School events and transitions,School tour questions,transition support,bus access
+LB-0275,School events and transitions,Enrolment paperwork,school report,address evidence
+LB-0276,School events and transitions,Subject choices to discuss,music,design
+LB-0277,School events and transitions,Tuckshop volunteer shifts,Tuesday lunch,Friday morning
+LB-0278,School events and transitions,School holiday homework,read novel,finish poster
+LB-0279,School events and transitions,Pupil-free day cover,morning with Jo,afternoon with Dad
+LB-0280,School events and transitions,School transition worries to raise,finding rooms,knowing who to ask
+LB-0281,Childcare and babysitting,Childcare centres to compare,centre near work,family day care
+LB-0282,Childcare and babysitting,Childcare tour questions,closing time,settling routine
+LB-0283,Childcare and babysitting,Childcare waitlists to chase,centre by station,community centre
+LB-0284,Childcare and babysitting,Childcare enrolment pack,contact form,identity documents
+LB-0285,Childcare and babysitting,Daycare bag,spare outfit,comfort toy
+LB-0286,Childcare and babysitting,Daycare supplies to top up,nappies,wipes
+LB-0287,Childcare and babysitting,Daycare handover notes,short nap,spare clothes in pocket
+LB-0288,Childcare and babysitting,Things to ask the educator,how lunch went,where the hat is
+LB-0289,Childcare and babysitting,Babysitter instructions,bedtime story,where pyjamas are
+LB-0290,Childcare and babysitting,Babysitter contacts,Jess next door,regular sitter
+LB-0291,Childcare and babysitting,Backup pickup adults,Gran,Aunty Jo
+LB-0292,Childcare and babysitting,Care gaps this week,Tuesday after five,Friday morning
+LB-0293,Childcare and babysitting,Holiday care bookings,Monday sports day,Thursday craft day
+LB-0294,Childcare and babysitting,Holiday care options,vacation club,shared care day
+LB-0295,Childcare and babysitting,Care swaps to arrange,Wednesday pickup,Saturday morning
+LB-0296,Childcare and babysitting,Sitter interview questions,availability after six,transport home
+LB-0297,Childcare and babysitting,Settling-in visits,Tuesday short visit,Thursday lunch visit
+LB-0298,Childcare and babysitting,After-school care changes,cancel Thursday,add Monday
+LB-0299,Childcare and babysitting,Childcare invoice queries,extra session,missing credit
+LB-0300,Childcare and babysitting,Things to bring home from daycare,sleep sheet,wet clothes bag
+LB-0301,Parenting and children's routines,Morning routine,brush teeth,pack lunch
+LB-0302,Parenting and children's routines,Bedtime routine,choose book,fill bottle
+LB-0303,Parenting and children's routines,After-school routine,unpack lunchbox,hang up hat
+LB-0304,Parenting and children's routines,Nappy bag,nappies,change mat
+LB-0305,Parenting and children's routines,Outgrown baby gear,bassinet,baby bath
+LB-0306,Parenting and children's routines,Baby supplies running low,nappies,barrier cream
+LB-0307,Parenting and children's routines,Hospital bag for birth,gown,phone charger
+LB-0308,Parenting and children's routines,Baby arrival preparations,set up sleep space,wash clothes
+LB-0309,Parenting and children's routines,Things to ask at baby check,feeding question,sleep question
+LB-0310,Parenting and children's routines,Childproofing jobs,secure cabinet,move breakables
+LB-0311,Parenting and children's routines,Children’s clothing sizes,Mia size 8,Leo size 4
+LB-0312,Parenting and children's routines,Kids’ clothes to replace,raincoat,school socks
+LB-0313,Parenting and children's routines,Rainy day activities,baking,blanket fort
+LB-0314,Parenting and children's routines,Screen-free activities,card games,drawing
+LB-0315,Parenting and children's routines,Pocket money jobs,feed pet,sort recycling
+LB-0316,Parenting and children's routines,Kids’ wish lists,skates,art set
+LB-0317,Parenting and children's routines,Milestones to remember,first bike ride,first school assembly
+LB-0318,Parenting and children's routines,Things my child wants to talk about,friendship hiccup,joining choir
+LB-0319,Parenting and children's routines,Calming things my child likes,quiet corner,favourite song
+LB-0320,Parenting and children's routines,Things to practise before starting school,opening lunchbox,recognising bag
+LB-0321,Shared care and family logistics,Things to send to the other house,uniform,violin
+LB-0322,Shared care and family logistics,Things to come back from the other house,boots,library reader
+LB-0323,Shared care and family logistics,Shared care handover notes,new pickup point,reader due Monday
+LB-0324,Shared care and family logistics,Changeover arrangements,Friday at school,Sunday at the park
+LB-0325,Shared care and family logistics,School holidays to divide,first week,Christmas weekend
+LB-0326,Shared care and family logistics,Shared child expenses,music fee,new boots
+LB-0327,Shared care and family logistics,Two-household duplicates to buy,toothbrush,charger
+LB-0328,Shared care and family logistics,Dates to agree with co-parent,concert night,camp departure
+LB-0329,Shared care and family logistics,Permissions needed from both homes,travel consent,school form
+LB-0330,Shared care and family logistics,Documents held at the other house,passport,camp paperwork
+LB-0331,Shared care and family logistics,Family calendar clashes,dentist versus soccer,late shift versus pickup
+LB-0332,Shared care and family logistics,Family meeting topics,chores,weekend plans
+LB-0333,Shared care and family logistics,Weekly household jobs roster,Sam cooks,Rae washes up
+LB-0334,Shared care and family logistics,Tasks a partner agreed to own,organise plumber,manage camp forms
+LB-0335,Shared care and family logistics,Handoffs waiting for acceptance,Thursday pickup,vet appointment
+LB-0336,Shared care and family logistics,Family favours to ask,airport lift,plant watering
+LB-0337,Shared care and family logistics,Backup plans for late trains,neighbour pickup,after-care extension
+LB-0338,Shared care and family logistics,Family contact details to update,aunt’s number,emergency contact
+LB-0339,Shared care and family logistics,Belongings to take between homes for sport,mouthguard,team jersey
+LB-0340,Shared care and family logistics,Family decisions on hold,holiday dates,bedroom swap
+LB-0341,"Clubs, sport and lessons",Sport registrations,netball sign-on,swim club renewal
+LB-0342,"Clubs, sport and lessons",Sport season costs,club fee,uniform deposit
+LB-0343,"Clubs, sport and lessons",Training bag,water bottle,training bib
+LB-0344,"Clubs, sport and lessons",Match day kit,mouthguard,team socks
+LB-0345,"Clubs, sport and lessons",Tournament weekend logistics,early lift,overnight stay
+LB-0346,"Clubs, sport and lessons",Team snack roster,oranges this week,ice blocks next week
+LB-0347,"Clubs, sport and lessons",Team volunteer duties,scoring,canteen
+LB-0348,"Clubs, sport and lessons",Away game lifts,ride to oval,lift home
+LB-0349,"Clubs, sport and lessons",Equipment that needs fitting,boots,helmet
+LB-0350,"Clubs, sport and lessons",Dance rehearsal bag,shoes,hair ties
+LB-0351,"Clubs, sport and lessons",Dance recital preparations,collect costume,book seats
+LB-0352,"Clubs, sport and lessons",Music practice pieces,scales,concert piece
+LB-0353,"Clubs, sport and lessons",Instrument lesson bag,sheet music,reed
+LB-0354,"Clubs, sport and lessons",Clubs to try,chess,drama
+LB-0355,"Clubs, sport and lessons",Lesson times to compare,Tuesday piano,Saturday keyboard
+LB-0356,"Clubs, sport and lessons",Make-up lessons owed,missed swim,missed piano
+LB-0357,"Clubs, sport and lessons",Activity clashes to resolve,choir and swimming,match and rehearsal
+LB-0358,"Clubs, sport and lessons",Sports gear to buy used,cricket pads,tennis racquet
+LB-0359,"Clubs, sport and lessons",End-of-season jobs,return jersey,collect photos
+LB-0360,"Clubs, sport and lessons",Questions for the coach,game arrival time,training venue
+LB-0361,Health appointments and admin,Questions for my GP,recurring headache,sleep changes
+LB-0362,Health appointments and admin,Specialist visit questions,what to bring,what follow-up is planned
+LB-0363,Health appointments and admin,Appointments to book,dentist,optometrist
+LB-0364,Health appointments and admin,Appointments to reschedule,physio on Monday,eye test on Friday
+LB-0365,Health appointments and admin,Referrals to follow up,physio referral,specialist letter
+LB-0366,Health appointments and admin,Results still waiting for,blood test report,scan report
+LB-0367,Health appointments and admin,Documents for an appointment,referral letter,prior report
+LB-0368,Health appointments and admin,Symptoms I want to mention,morning stiffness,afternoon fatigue
+LB-0369,Health appointments and admin,Prescription repeats to request,usual inhaler,regular eye drops
+LB-0370,Health appointments and admin,Pharmacy pickups,repeat script,ordered supplies
+LB-0371,Health appointments and admin,Health receipts to claim,physio receipt,dental receipt
+LB-0372,Health appointments and admin,Providers to compare,clinic by work,weekend practice
+LB-0373,Health appointments and admin,Questions about appointment costs,gap fee,cancellation fee
+LB-0374,Health appointments and admin,Access needs for appointments,step-free entrance,quiet waiting area
+LB-0375,Health appointments and admin,Transport to appointments,lift there,taxi home
+LB-0376,Health appointments and admin,Appointments needing time off,Tuesday scan,Thursday review
+LB-0377,Health appointments and admin,Medical contact directory,usual GP,after-hours clinic
+LB-0378,Health appointments and admin,Post-visit instructions to remember,book review,bring previous report
+LB-0379,Health appointments and admin,Health records to request,old imaging,immunisation record
+LB-0380,Health appointments and admin,Reasons to call reception,check referral arrived,confirm clinic branch
+LB-0381,Adult care and accessibility,Things Dad needs from the shops,tea,large print diary
+LB-0382,Adult care and accessibility,Jobs on my next visit to Mum,change globe,collect mail
+LB-0383,Adult care and accessibility,Care visit rota,Jo on Monday,Lee on Friday
+LB-0384,Adult care and accessibility,Carer handover notes,keys with neighbour,meal in fridge
+LB-0385,Adult care and accessibility,Questions for the care coordinator,weekend cover,next review
+LB-0386,Adult care and accessibility,Home support providers to compare,local service,community agency
+LB-0387,Adult care and accessibility,Care invoices to query,extra transport,duplicate visit
+LB-0388,Adult care and accessibility,Respite options,day program,weekend stay
+LB-0389,Adult care and accessibility,Respite stay packing,slippers,favourite book
+LB-0390,Adult care and accessibility,Home access modifications to discuss,rail at steps,wider doorway
+LB-0391,Adult care and accessibility,Mobility equipment repairs,walker brake,wheelchair cushion
+LB-0392,Adult care and accessibility,Assistive equipment trial shortlist,lighter walker,folding ramp
+LB-0393,Adult care and accessibility,Accessibility checks for an outing,accessible toilet,step-free route
+LB-0394,Adult care and accessibility,Care plan review topics,meal delivery,evening visits
+LB-0395,Adult care and accessibility,Things my parent wants help with,photo sorting,calling old friend
+LB-0396,Adult care and accessibility,Hospital discharge arrangements,collect keys,organise lift
+LB-0397,Adult care and accessibility,Homecoming essentials,fresh groceries,clean bedding
+LB-0398,Adult care and accessibility,Carer emergency backup contacts,sibling,agreed neighbour
+LB-0399,Adult care and accessibility,Care commitments around my shifts,early Tuesday visit,Sunday groceries
+LB-0400,Adult care and accessibility,Support requests awaiting approval,transport funding,equipment replacement
+LB-0401,Everyday paid work,Today's work priorities,finish proposal,review figures
+LB-0402,Everyday paid work,Work inbox replies,reply to finance,answer venue query
+LB-0403,Everyday paid work,Work calls to return,supplier call,manager voicemail
+LB-0404,Everyday paid work,Desk tasks before leaving,file signed copy,log hours
+LB-0405,Everyday paid work,Deep work backlog,analyse survey,draft chapter
+LB-0406,Everyday paid work,Work for a quiet afternoon,edit report,build forecast
+LB-0407,Everyday paid work,Work tasks I can do offline,proofread draft,sketch agenda
+LB-0408,Everyday paid work,Office day errands,collect badge,print poster
+LB-0409,Everyday paid work,Work from home setup,monitor stand,headset
+LB-0410,Everyday paid work,Items to take to the office,laptop pass,presentation notes
+LB-0411,Everyday paid work,Weekly status update points,milestone reached,supplier delay
+LB-0412,Everyday paid work,Work blockers,missing sign-off,unavailable figures
+LB-0413,Everyday paid work,Approvals I owe,leave request,expense claim
+LB-0414,Everyday paid work,Work awaiting approval,budget draft,updated brief
+LB-0415,Everyday paid work,Issues to escalate,missed deadline,stock shortage
+LB-0416,Everyday paid work,Work deadlines coming up,Friday report,Monday tender
+LB-0417,Everyday paid work,Tasks to delegate at work,schedule interviews,collate feedback
+LB-0418,Everyday paid work,Things to ask my manager,handover expectations,flex time
+LB-0419,Everyday paid work,Work wins to remember,client praise,project delivered
+LB-0420,Everyday paid work,Loose ends before logging off,send minutes,save latest draft
+LB-0421,Meetings and teamwork,Team meeting agenda,roster changes,training dates
+LB-0422,Meetings and teamwork,One-to-one agenda,workload,development goals
+LB-0423,Meetings and teamwork,Decisions from the meeting,move launch,keep trial open
+LB-0424,Meetings and teamwork,Meeting action items,send slide deck,confirm numbers
+LB-0425,Meetings and teamwork,Meeting invitees,operations lead,team representative
+LB-0426,Meetings and teamwork,Pre-reads for workshop,briefing paper,case summary
+LB-0427,Meetings and teamwork,Questions for the presenter,timeline assumptions,cost estimates
+LB-0428,Meetings and teamwork,Workshop materials,sticky notes,markers
+LB-0429,Meetings and teamwork,Workshop activities,paired brainstorm,scenario exercise
+LB-0430,Meetings and teamwork,Items parked for next meeting,parking policy,website refresh
+LB-0431,Meetings and teamwork,Client meeting talking points,delivery timing,feedback process
+LB-0432,Meetings and teamwork,Follow-ups after a client call,email estimate,book demo
+LB-0433,Meetings and teamwork,Retrospective improvements,shorter check-ins,earlier review
+LB-0434,Meetings and teamwork,People to consult on a decision,service lead,front desk staff
+LB-0435,Meetings and teamwork,Team announcements,new starter,office closure
+LB-0436,Meetings and teamwork,Staff social ideas,coffee catch-up,picnic lunch
+LB-0437,Meetings and teamwork,Staff farewell contributions,card message,photo for slideshow
+LB-0438,Meetings and teamwork,Team cover while someone is away,Jo on phone,Sam on bookings
+LB-0439,Meetings and teamwork,Questions for a new teammate,preferred contact,usual hours
+LB-0440,Meetings and teamwork,Meeting dates to poll,Tuesday morning,Thursday lunch
+LB-0441,Projects and delivery,Project milestones,draft approval,pilot launch
+LB-0442,Projects and delivery,Project risks,supplier delay,key staff leave
+LB-0443,Projects and delivery,Project dependencies,design approval,customer data
+LB-0444,Projects and delivery,Project deliverables,pilot report,training guide
+LB-0445,Projects and delivery,Project scope requests,extra workshop,new dashboard
+LB-0446,Projects and delivery,Open project decisions,release date,report format
+LB-0447,Projects and delivery,Launch checklist,proofread page,confirm support cover
+LB-0448,Projects and delivery,Pilot feedback themes,confusing setup,helpful reminders
+LB-0449,Projects and delivery,User interview questions,how do you start,where do you get stuck
+LB-0450,Projects and delivery,User research participants to recruit,regular users,first-time users
+LB-0451,Projects and delivery,Product bugs to report,button freezes,wrong date shown
+LB-0452,Projects and delivery,Release notes to write,new filters,improved search
+LB-0453,Projects and delivery,Quality checks before handover,check totals,verify links
+LB-0454,Projects and delivery,Acceptance criteria,exports open,totals match
+LB-0455,Projects and delivery,Assets needed for launch,logo file,hero photo
+LB-0456,Projects and delivery,Stakeholder update recipients,sponsor,partner lead
+LB-0457,Projects and delivery,Vendor deliverables outstanding,revised design,final invoice
+LB-0458,Projects and delivery,Things to hand over at project close,source files,decision log
+LB-0459,Projects and delivery,Lessons for the next project,allow review time,book room earlier
+LB-0460,Projects and delivery,Project ideas for next quarter,orientation refresh,booking improvements
+LB-0461,Shift work and front-line jobs,Available shifts,Tuesday early,Saturday late
+LB-0462,Shift work and front-line jobs,Shifts I need covered,Friday close,Sunday open
+LB-0463,Shift work and front-line jobs,Shift swap requests pending,Mia for Friday,Lee for Sunday
+LB-0464,Shift work and front-line jobs,Roster discrepancies,missing Sunday,wrong start time
+LB-0465,Shift work and front-line jobs,Shift handover jobs,count stock,pass on key
+LB-0466,Shift work and front-line jobs,Opening shift checklist,check till,unlock front door
+LB-0467,Shift work and front-line jobs,Closing shift checklist,balance till,set alarm
+LB-0468,Shift work and front-line jobs,Night shift bag,dinner,spare layer
+LB-0469,Shift work and front-line jobs,Sleep windows between shifts,Tuesday morning,Thursday afternoon
+LB-0470,Shift work and front-line jobs,Break cover arrangements,Lee at ten,Sam at one
+LB-0471,Shift work and front-line jobs,Uniform kit for work,name badge,non-slip shoes
+LB-0472,Shift work and front-line jobs,Timesheet corrections,missed break,extra hour
+LB-0473,Shift work and front-line jobs,Allowance queries,weekend loading,travel time
+LB-0474,Shift work and front-line jobs,Days unavailable next roster,school concert,clinic visit
+LB-0475,Shift work and front-line jobs,Places open after shift,late chemist,all-night grocer
+LB-0476,Shift work and front-line jobs,Recovery-day essentials,earplugs,prepared lunch
+LB-0477,Shift work and front-line jobs,Tasks between split shifts,collect parcel,nap before return
+LB-0478,Shift work and front-line jobs,Work gear to replace,worn boots,broken lanyard
+LB-0479,Shift work and front-line jobs,Team floor supplies to replenish,labels,receipt rolls
+LB-0480,Shift work and front-line jobs,Notes for tomorrow’s opener,new stock by counter,keys in usual drawer
+LB-0481,Self-employment and clients,Client enquiries to answer,website enquiry,referral email
+LB-0482,Self-employment and clients,Consultations to schedule,intro call,scope review
+LB-0483,Self-employment and clients,Quotes to send,website refresh,half-day training
+LB-0484,Self-employment and clients,Invoices to issue,July workshop,design deposit
+LB-0485,Self-employment and clients,Overdue invoices to chase,March balance,second instalment
+LB-0486,Self-employment and clients,Client onboarding checklist,send agreement,confirm contact
+LB-0487,Self-employment and clients,Client offboarding jobs,send final files,close access
+LB-0488,Self-employment and clients,Business expenses to record,software fee,room hire
+LB-0489,Self-employment and clients,Business receipts to upload,printer ink,parking receipt
+LB-0490,Self-employment and clients,Service packages to develop,intro session,team workshop
+LB-0491,Self-employment and clients,Rates to review,weekend rate,travel fee
+LB-0492,Self-employment and clients,Business admin for Friday,reconcile bank,check bookings
+LB-0493,Self-employment and clients,Bookings needing deposits,Saturday event,group workshop
+LB-0494,Self-employment and clients,Waitlist clients to contact,next person for Tuesday,next person for Thursday
+LB-0495,Self-employment and clients,Cancellation slots to fill,Monday at ten,Friday afternoon
+LB-0496,Self-employment and clients,Prospective collaborators,local studio,community centre
+LB-0497,Self-employment and clients,Supplier contacts for the business,printer,bookkeeper
+LB-0498,Self-employment and clients,Stock to reorder for customers,mailers,labels
+LB-0499,Self-employment and clients,Client feedback to act on,clearer booking email,larger print
+LB-0500,Self-employment and clients,Business renewal dates,domain name,room agreement
+LB-0501,Careers and employment changes,Jobs to apply for,local coordinator role,remote analyst role
+LB-0502,Careers and employment changes,Employers to watch,council,community organisation
+LB-0503,Careers and employment changes,Job application documents,résumé,cover letter
+LB-0504,Careers and employment changes,Selection criteria examples,managed change,trained staff
+LB-0505,Careers and employment changes,Interview stories to practise,handled conflict,met tight deadline
+LB-0506,Careers and employment changes,Questions to ask at interview,team size,flex arrangements
+LB-0507,Careers and employment changes,Referees to approach,former manager,project lead
+LB-0508,Careers and employment changes,Applications awaiting response,council role,university role
+LB-0509,Careers and employment changes,Job offer comparison points,salary,commute
+LB-0510,Careers and employment changes,Salary negotiation points,expanded scope,market comparison
+LB-0511,Careers and employment changes,Achievements for performance review,trained starters,cut delays
+LB-0512,Careers and employment changes,Professional development goals,presentation skills,project budgeting
+LB-0513,Careers and employment changes,Networking contacts to follow up,conference speaker,former colleague
+LB-0514,Careers and employment changes,Portfolio pieces to update,case study,writing sample
+LB-0515,Careers and employment changes,New job onboarding,send payroll details,collect pass
+LB-0516,Careers and employment changes,First week questions,where to report,how leave works
+LB-0517,Careers and employment changes,Exit handover checklist,transfer files,introduce replacement
+LB-0518,Careers and employment changes,Things to return to employer,laptop,building pass
+LB-0519,Careers and employment changes,Flexible work requests to discuss,later start,remote Thursday
+LB-0520,Careers and employment changes,Return-to-work arrangements,phased hours,first-week cover
+LB-0521,Learning and professional development,Courses to consider,Excel course,leadership workshop
+LB-0522,Learning and professional development,Course application requirements,short statement,transcript
+LB-0523,Learning and professional development,Training modules due,induction,annual refresher
+LB-0524,Learning and professional development,Study readings,methods chapter,assigned article
+LB-0525,Learning and professional development,Assignment deadlines,essay Friday,quiz Monday
+LB-0526,Learning and professional development,Revision topics,sampling,confidence intervals
+LB-0527,Learning and professional development,Flashcards to make,new terms,key formulas
+LB-0528,Learning and professional development,Questions for my tutor,rubric wording,word limit
+LB-0529,Learning and professional development,Study group agenda,practice questions,essay plans
+LB-0530,Learning and professional development,Learning resources to save,lecture recording,worked example
+LB-0531,Learning and professional development,Books for professional development,coaching handbook,writing guide
+LB-0532,Learning and professional development,Conference sessions to attend,opening panel,lunch workshop
+LB-0533,Learning and professional development,Conference people to meet,project partner,poster author
+LB-0534,Learning and professional development,Conference packing,badge,poster tube
+LB-0535,Learning and professional development,Conference reimbursement items,registration,train fare
+LB-0536,Learning and professional development,Professional registration records,supervision log,training certificate
+LB-0537,Learning and professional development,Learning hours to log,seminar,peer workshop
+LB-0538,Learning and professional development,Supervision discussion points,workload balance,training goals
+LB-0539,Learning and professional development,Skills to practise on the job,chairing meetings,writing briefs
+LB-0540,Learning and professional development,Scholarships to investigate,travel bursary,course fee grant
+LB-0541,"Writing, presenting and communications",Presentation outline,opening story,results slide
+LB-0542,"Writing, presenting and communications",Slides to revise,budget slide,closing slide
+LB-0543,"Writing, presenting and communications",Talk rehearsal notes,slow opening,pause after graph
+LB-0544,"Writing, presenting and communications",Materials to send attendees,handout,slides
+LB-0545,"Writing, presenting and communications",Newsletter topics,upcoming event,member story
+LB-0546,"Writing, presenting and communications",Social posts to schedule,launch post,reminder post
+LB-0547,"Writing, presenting and communications",Content ideas to revisit,lesson learned,behind-the-scenes post
+LB-0548,"Writing, presenting and communications",People to interview for a story,organiser,participant
+LB-0549,"Writing, presenting and communications",Questions for a podcast guest,how it started,what changed
+LB-0550,"Writing, presenting and communications",Photos needed for a story,venue exterior,team portrait
+LB-0551,"Writing, presenting and communications",Editorial changes to make,shorten intro,clarify example
+LB-0552,"Writing, presenting and communications",Facts to verify before publishing,speaker title,event date
+LB-0553,"Writing, presenting and communications",References to add,original study,annual report
+LB-0554,"Writing, presenting and communications",Feedback on draft to resolve,unclear heading,missing chart
+LB-0555,"Writing, presenting and communications",Public speaking opportunities,local panel,industry breakfast
+LB-0556,"Writing, presenting and communications",Media enquiries to return,radio producer,local reporter
+LB-0557,"Writing, presenting and communications",Brand assets to update,email signature,slide template
+LB-0558,"Writing, presenting and communications",Website copy changes,new address,updated opening hours
+LB-0559,"Writing, presenting and communications",Email templates to draft,booking confirmation,follow-up note
+LB-0560,"Writing, presenting and communications",Permissions for publication,photo consent,quote approval
+LB-0561,Digital admin and technology,Devices to back up,laptop,old phone
+LB-0562,Digital admin and technology,Files to move to new laptop,tax folder,work templates
+LB-0563,Digital admin and technology,Accounts to update after changing phones,bank app,work login
+LB-0564,Digital admin and technology,Apps to remove,unused game,old delivery app
+LB-0565,Digital admin and technology,Email lists to unsubscribe from,retailer emails,old event alerts
+LB-0566,Digital admin and technology,Digital photos to organise,camp album,holiday album
+LB-0567,Digital admin and technology,Photos to print,family portrait,graduation shot
+LB-0568,Digital admin and technology,Documents to file digitally,lease PDF,insurance schedule
+LB-0569,Digital admin and technology,Folders to share for a project,approved artwork,public brief
+LB-0570,Digital admin and technology,Access to revoke after a handover,shared folder,booking calendar
+LB-0571,Digital admin and technology,Tech problems for support,printer offline,camera flickers
+LB-0572,Digital admin and technology,Device repairs to arrange,cracked screen,worn battery
+LB-0573,Digital admin and technology,Cables and adapters to buy,HDMI cable,USB adapter
+LB-0574,Digital admin and technology,Software licences to renew,design software,accounting app
+LB-0575,Digital admin and technology,Notification settings to change,mute group chat,keep calendar alerts
+LB-0576,Digital admin and technology,Calendar feeds to set up,school dates,team fixtures
+LB-0577,Digital admin and technology,Files to download before travel,offline map,boarding passes
+LB-0578,Digital admin and technology,Phone setup for travel,offline tickets,roaming settings
+LB-0579,Digital admin and technology,Digital keepsakes to archive,voice recording,scanned drawings
+LB-0580,Digital admin and technology,Shared household accounts to organise,streaming membership,family calendar
+LB-0581,"Leave, work travel and absence",Before annual leave,set out-of-office,transfer approvals
+LB-0582,"Leave, work travel and absence",Work handover while on leave,weekly report,incoming bookings
+LB-0583,"Leave, work travel and absence",People to notify about leave,team lead,regular client
+LB-0584,"Leave, work travel and absence",Leave dates to request,winter break,long weekend
+LB-0585,"Leave, work travel and absence",Leave balances to reconcile,annual leave,rostered day off
+LB-0586,"Leave, work travel and absence",Leave cover contacts,finance backup,booking backup
+LB-0587,"Leave, work travel and absence",Work trip itinerary,client visit,return flight
+LB-0588,"Leave, work travel and absence",Work trip packing,laptop,work shirt
+LB-0589,"Leave, work travel and absence",Work travel approvals,flight approval,hotel approval
+LB-0590,"Leave, work travel and absence",Work travel expenses,hotel bill,airport transfer
+LB-0591,"Leave, work travel and absence",Client visits to combine on one trip,north office,regional client
+LB-0592,"Leave, work travel and absence",Work trip meeting prep,client brief,sample deck
+LB-0593,"Leave, work travel and absence",Family arrangements during work travel,school pickup,cat feeding
+LB-0594,"Leave, work travel and absence",Things to catch up after leave,team decisions,new deadlines
+LB-0595,"Leave, work travel and absence",Messages for my out-of-office reply,return date,urgent contact
+LB-0596,"Leave, work travel and absence",Parental leave handover,regular reports,active projects
+LB-0597,"Leave, work travel and absence",Parental leave paperwork,employer form,payroll confirmation
+LB-0598,"Leave, work travel and absence",Keeping-in-touch topics during leave,team changes,return date
+LB-0599,"Leave, work travel and absence",Sick day cancellations,morning meeting,client lunch
+LB-0600,"Leave, work travel and absence",Coverage for an unplanned absence,first appointment,closing shift
+LB-0601,Travel planning,Holiday destinations shortlist,Hobart,Adelaide
+LB-0602,Travel planning,Flight options,early direct flight,evening connection
+LB-0603,Travel planning,Accommodation shortlist,apartment by station,cabin near beach
+LB-0604,Travel planning,Hotel questions before booking,late check-in,luggage storage
+LB-0605,Travel planning,Holiday booking confirmations,flight reference,hotel reference
+LB-0606,Travel planning,Travel documents,passport,entry paperwork
+LB-0607,Travel planning,Travel costs to allow for,airport parking,bag fee
+LB-0608,Travel planning,Holiday itinerary,museum on Friday,beach on Saturday
+LB-0609,Travel planning,Places to eat on holiday,harbour cafe,night market
+LB-0610,Travel planning,Tickets to reserve ahead,gallery tour,ferry pass
+LB-0611,Travel planning,Airport departure checklist,check terminal,download pass
+LB-0612,Travel planning,Airport transfer options,shuttle,train
+LB-0613,Travel planning,Travel insurance questions,rental car cover,excess
+LB-0614,Travel planning,Holiday cancellation deadlines,hotel cutoff,tour cutoff
+LB-0615,Travel planning,Travel companions’ preferences,quiet room,late start
+LB-0616,Travel planning,Border crossing paperwork for the car,rental permission,insurance letter
+LB-0617,Travel planning,Rental car collection checks,photograph scratches,check fuel
+LB-0618,Travel planning,Transit stopover plans,bag storage,meal stop
+LB-0619,Travel planning,Holiday spending to reconcile,shared hotel,tour tickets
+LB-0620,Travel planning,Places to revisit next trip,coastal walk,small bookshop
+LB-0621,Packing and being away,Holiday packing,swimmers,walking shoes
+LB-0622,Packing and being away,Carry-on bag,headphones,spare top
+LB-0623,Packing and being away,Toiletry bag,toothbrush,deodorant
+LB-0624,Packing and being away,Things to pack on departure morning,phone charger,glasses
+LB-0625,Packing and being away,Beach bag,towel,sun hat
+LB-0626,Packing and being away,Overnight bag,pyjamas,change of clothes
+LB-0627,Packing and being away,Cold weather layers,thermals,beanie
+LB-0628,Packing and being away,Travel entertainment for kids,stickers,audio stories
+LB-0629,Packing and being away,Baby travel gear,travel cot,carrier
+LB-0630,Packing and being away,Road trip snacks,crackers,apples
+LB-0631,Packing and being away,Road trip car kit,phone mount,picnic blanket
+LB-0632,Packing and being away,Laundry kit for travel,wash bag,travel line
+LB-0633,Packing and being away,Travel adapters and chargers,watch charger,power adapter
+LB-0634,Packing and being away,Packing for a formal event away,dress,garment bag
+LB-0635,Packing and being away,Things to leave with the house sitter,spare key,wifi instructions
+LB-0636,Packing and being away,House sitter jobs,bring mail in,water herbs
+LB-0637,Packing and being away,Before locking up for holiday,empty fridge,close windows
+LB-0638,Packing and being away,Things to bring back from holiday,borrowed scarf,local tea
+LB-0639,Packing and being away,Post-holiday reset,wash towels,restock fridge
+LB-0640,Packing and being away,Things forgotten on past trips,earplugs,spare tote
+LB-0641,Birthdays and parties,Birthday guest list,Jess,Amir
+LB-0642,Birthdays and parties,Party invitations to send,school friends,cousins
+LB-0643,Birthdays and parties,Party RSVPs outstanding,Jo’s family,Lee’s family
+LB-0644,Birthdays and parties,Birthday party shopping,candles,serviettes
+LB-0645,Birthdays and parties,Party food menu,mini pizzas,fruit platter
+LB-0646,Birthdays and parties,Birthday cake ideas,train cake,lemon cake
+LB-0647,Birthdays and parties,Cake decorating supplies,icing tips,sprinkles
+LB-0648,Birthdays and parties,Party games,treasure hunt,musical statues
+LB-0649,Birthdays and parties,Party bag fillers,stickers,bubbles
+LB-0650,Birthdays and parties,Party venue shortlist,park shelter,community hall
+LB-0651,Birthdays and parties,Party setup jobs,hang bunting,lay tables
+LB-0652,Birthdays and parties,Party day run sheet,cake at three,pickup at four
+LB-0653,Birthdays and parties,Party jobs friends offered,Sam on photos,Lee brings ice
+LB-0654,Birthdays and parties,Children’s party allergy notes,one dairy-free guest,one nut-free request
+LB-0655,Birthdays and parties,Party equipment to hire,folding chairs,drink dispenser
+LB-0656,Birthdays and parties,Party playlist,birthday song,dance track
+LB-0657,Birthdays and parties,Party cleanup jobs,return tables,collect decorations
+LB-0658,Birthdays and parties,Birthday thank-you messages,thank Gran for book,thank Lee for hosting
+LB-0659,Birthdays and parties,Birthday surprises to organise,video message,breakfast delivery
+LB-0660,Birthdays and parties,Party wet-weather alternatives,book hall,move games inside
+LB-0661,Holidays and traditions,Christmas gifts to buy,book for Mum,puzzle for Lee
+LB-0662,Holidays and traditions,Christmas lunch menu,roast vegetables,pavlova
+LB-0663,Holidays and traditions,Christmas grocery order,cherries,cream
+LB-0664,Holidays and traditions,Christmas card recipients,neighbours,old family friends
+LB-0665,Holidays and traditions,Decorations to put up,tree lights,door wreath
+LB-0666,Holidays and traditions,Holiday hosting roster,Jo brings dessert,Sam brings salad
+LB-0667,Holidays and traditions,Advent activities,make ornaments,look at lights
+LB-0668,Holidays and traditions,Stocking fillers,hair clips,mini puzzle
+LB-0669,Holidays and traditions,Things to take to family Christmas,serving dish,wrapped gifts
+LB-0670,Holidays and traditions,Holiday visits to coordinate,Mum on Saturday,Gran on Sunday
+LB-0671,Holidays and traditions,End-of-year teacher gifts,thank-you card,book voucher
+LB-0672,Holidays and traditions,Easter basket fillers,small eggs,stickers
+LB-0673,Holidays and traditions,Easter lunch jobs,set table,bring rolls
+LB-0674,Holidays and traditions,Diwali preparations,buy diyas,make sweets
+LB-0675,Holidays and traditions,Eid gathering preparations,confirm guests,plan meal
+LB-0676,Holidays and traditions,Lunar New Year preparations,organise dinner,prepare envelopes
+LB-0677,Holidays and traditions,Passover meal planning,confirm dishes,check guest numbers
+LB-0678,Holidays and traditions,Family traditions to keep,yearly photo,shared baking day
+LB-0679,Holidays and traditions,New Year gathering supplies,ice,sparkling water
+LB-0680,Holidays and traditions,Holiday decorations to repair,tree lights,broken bauble
+LB-0681,Gifts and thoughtful gestures,Gift ideas,ceramics class,gardening book
+LB-0682,Gifts and thoughtful gestures,Birthday gifts still to buy,Mum’s plant,Jo’s scarf
+LB-0683,Gifts and thoughtful gestures,Gifts already bought,board game for Lee,earrings for Jo
+LB-0684,Gifts and thoughtful gestures,Gifts to wrap,picture frame,book
+LB-0685,Gifts and thoughtful gestures,Gifts to post,parcel to Perth,card to Nan
+LB-0686,Gifts and thoughtful gestures,Gift sizes and preferences,Dad likes dark roast,Jo wears medium
+LB-0687,Gifts and thoughtful gestures,Experiences to give,theatre tickets,cooking class
+LB-0688,Gifts and thoughtful gestures,Group gift contributions,Sam pledged ten,Lee pledged fifteen
+LB-0689,Gifts and thoughtful gestures,Group gift ideas,restaurant voucher,concert tickets
+LB-0690,Gifts and thoughtful gestures,Wedding gift ideas,ceramic platter,registry towels
+LB-0691,Gifts and thoughtful gestures,New baby gifts,board book,meal voucher
+LB-0692,Gifts and thoughtful gestures,Housewarming gifts,herb pot,tea towels
+LB-0693,Gifts and thoughtful gestures,Care package contents,tea,handwritten note
+LB-0694,Gifts and thoughtful gestures,Thank-you gifts,flowers for host,chocolates for helper
+LB-0695,Gifts and thoughtful gestures,Cards to write,condolence card,birthday card
+LB-0696,Gifts and thoughtful gestures,Important birthdays,Gran in March,Jo in August
+LB-0697,Gifts and thoughtful gestures,Anniversary dates to remember,wedding date,parents’ anniversary
+LB-0698,Gifts and thoughtful gestures,Gift hiding places,toy in wardrobe,scarf at Mum’s
+LB-0699,Gifts and thoughtful gestures,Handmade gifts in progress,knitted beanie,photo book
+LB-0700,Gifts and thoughtful gestures,Gifts to exchange after the holidays,duplicate game,wrong size shirt
+LB-0701,Friends and relationships,Friends to catch up with,Jo from uni,former neighbour
+LB-0702,Friends and relationships,People I owe a reply,Alex’s voice note,Lee’s invitation
+LB-0703,Friends and relationships,People to check in on,friend after moving,colleague on leave
+LB-0704,Friends and relationships,Coffee catch-up options,station cafe,library courtyard
+LB-0705,Friends and relationships,Dates for dinner with friends,Friday night,Sunday lunch
+LB-0706,Friends and relationships,Things to tell my partner,change to Friday pickup,good news from work
+LB-0707,Friends and relationships,Date night ideas,night market,film at home
+LB-0708,Friends and relationships,Visitors coming this month,cousin next weekend,friend on Friday
+LB-0709,Friends and relationships,Things to do with visiting family,river walk,local market
+LB-0710,Friends and relationships,House guest preferences,extra pillow,tea at breakfast
+LB-0711,Friends and relationships,People to update after a family change,aunt,close friend
+LB-0712,Friends and relationships,Old friends to reconnect with,former flatmate,school friend
+LB-0713,Friends and relationships,Topics for our next call,new job,holiday dates
+LB-0714,Friends and relationships,Things friends offered to help with,drop off dinner,collect parcel
+LB-0715,Friends and relationships,Meals promised to friends,lasagne for Jo,soup for Lee
+LB-0716,Friends and relationships,Playdate invitations,Mia after school,Leila on Sunday
+LB-0717,Friends and relationships,Playdate arrangements,pickup time,which park
+LB-0718,Friends and relationships,Friendship dates to celebrate,graduation day,new job start
+LB-0719,Friends and relationships,Double-date ideas,trivia night,bowling
+LB-0720,Friends and relationships,Things to ask before hosting overnight,arrival time,bedding needs
+LB-0721,"Outings, entertainment and weekends",Weekend plans,morning market,Sunday walk
+LB-0722,"Outings, entertainment and weekends",Free local outings,library event,botanic gardens
+LB-0723,"Outings, entertainment and weekends",Child-friendly cafes to try,cafe with playground,cafe near park
+LB-0724,"Outings, entertainment and weekends",Restaurants to try,new noodle shop,corner bistro
+LB-0725,"Outings, entertainment and weekends",Shows to book,comedy night,matinee
+LB-0726,"Outings, entertainment and weekends",Concerts to watch for,local jazz night,summer festival
+LB-0727,"Outings, entertainment and weekends",Things to do on a rainy weekend,museum,board games
+LB-0728,"Outings, entertainment and weekends",Accessible venues shortlist,step-free theatre,park with paved loop
+LB-0729,"Outings, entertainment and weekends",Day trip stops,lookout,picnic ground
+LB-0730,"Outings, entertainment and weekends",Day trip bag,water bottle,light jacket
+LB-0731,"Outings, entertainment and weekends",Festival timetable,afternoon set,evening performance
+LB-0732,"Outings, entertainment and weekends",Tickets held for friends,two for Jo,one for Sam
+LB-0733,"Outings, entertainment and weekends",Places to take the dog on weekends,off-lead park,beach path
+LB-0734,"Outings, entertainment and weekends",School holiday outings,science centre,skate rink
+LB-0735,"Outings, entertainment and weekends",Library events to attend,author talk,craft morning
+LB-0736,"Outings, entertainment and weekends",Cheap date ideas,sunset walk,free gallery
+LB-0737,"Outings, entertainment and weekends",Museums and galleries to visit,rail museum,art gallery
+LB-0738,"Outings, entertainment and weekends",Things to do while waiting nearby,browse bookshop,walk by river
+LB-0739,"Outings, entertainment and weekends",Weekend options if plans fall through,local pool,home movie
+LB-0740,"Outings, entertainment and weekends",Bookings to cancel if it rains,court hire,outdoor tour
+LB-0741,Personal interests and creative projects,Craft projects to try,crochet scarf,clay bowl
+LB-0742,Personal interests and creative projects,Craft supplies to buy,yarn,embroidery thread
+LB-0743,Personal interests and creative projects,Sewing projects,alter skirt,make cushion
+LB-0744,Personal interests and creative projects,Fabric shop list,linen,matching zip
+LB-0745,Personal interests and creative projects,Knitting projects in progress,baby blanket,beanie
+LB-0746,Personal interests and creative projects,Art materials to restock,watercolour paper,brushes
+LB-0747,Personal interests and creative projects,Drawing prompts to try,street corner,gum leaves
+LB-0748,Personal interests and creative projects,Photography shot list,river at dusk,market stall
+LB-0749,Personal interests and creative projects,Photos for a family album,beach portrait,first day picture
+LB-0750,Personal interests and creative projects,Photo book edits,swap cover,fix caption
+LB-0751,Personal interests and creative projects,Songs to learn on piano,opening theme,jazz standard
+LB-0752,Personal interests and creative projects,Music to practise this week,left-hand rhythm,chorus timing
+LB-0753,Personal interests and creative projects,Classes to do for fun,pottery,dance
+LB-0754,Personal interests and creative projects,DIY projects for a free weekend,frame print,paint stool
+LB-0755,Personal interests and creative projects,Scrapbook keepsakes,ticket stub,postcard
+LB-0756,Personal interests and creative projects,Plants I want to grow,rosemary,cherry tomatoes
+LB-0757,Personal interests and creative projects,Recipes for a baking weekend,lemon slice,banana bread
+LB-0758,Personal interests and creative projects,Journalling prompts to revisit,what surprised me,what I need
+LB-0759,Personal interests and creative projects,Ideas for a personal writing project,family story,travel essay
+LB-0760,Personal interests and creative projects,Creative projects to finish before starting more,half-sewn tote,unfinished sketch
+LB-0761,"Reading, listening and watching",Books to read,new mystery,friend’s memoir pick
+LB-0762,"Reading, listening and watching",Audiobooks for the commute,short memoir,detective story
+LB-0763,"Reading, listening and watching",Podcasts to try,history series,film podcast
+LB-0764,"Reading, listening and watching",Podcast episodes to revisit,interview on sleep,episode about boundaries
+LB-0765,"Reading, listening and watching",Films to watch,new comedy,classic thriller
+LB-0766,"Reading, listening and watching",TV series to start,workplace comedy,crime drama
+LB-0767,"Reading, listening and watching",Family movie shortlist,animated adventure,space comedy
+LB-0768,"Reading, listening and watching",Watch together with my partner,new series finale,travel documentary
+LB-0769,"Reading, listening and watching",Books for book club,local novel,short memoir
+LB-0770,"Reading, listening and watching",Book club discussion questions,why the ending changed,whose story was missing
+LB-0771,"Reading, listening and watching",Articles to read later,feature on cities,interview with author
+LB-0772,"Reading, listening and watching",Quotes to keep,line about courage,passage about rest
+LB-0773,"Reading, listening and watching",Book recommendations from friends,Jo’s thriller,Sam’s poetry pick
+LB-0774,"Reading, listening and watching",Library books to reserve,new cookbook,travel guide
+LB-0775,"Reading, listening and watching",Books I own but haven’t read,birthday novel,second-hand biography
+LB-0776,"Reading, listening and watching",Music albums to listen to,piano trio album,new funk record
+LB-0777,"Reading, listening and watching",Songs for the road trip,singalong opener,quiet last track
+LB-0778,"Reading, listening and watching",Bedtime stories to borrow,animal tale,short adventure
+LB-0779,"Reading, listening and watching",Documentaries to watch,ocean series,design documentary
+LB-0780,"Reading, listening and watching",Ideas saved that I want to try,walk after lunch,weekly photo walk
+LB-0781,"Movement, rest and personal time",Walks to try,river loop,shaded park route
+LB-0782,"Movement, rest and personal time",Gym bag,towel,locker key
+LB-0783,"Movement, rest and personal time",Exercise classes to compare,lunchtime Pilates,weekend yoga
+LB-0784,"Movement, rest and personal time",Movement breaks at work,stair lap,short walk
+LB-0785,"Movement, rest and personal time",Low-energy ways to move,gentle stretch,walk round block
+LB-0786,"Movement, rest and personal time",Things that help me unwind,quiet bath,piano playlist
+LB-0787,"Movement, rest and personal time",Five-minute breaks I like,tea outside,one song
+LB-0788,"Movement, rest and personal time",Solo time ideas,bookshop browse,sketch in park
+LB-0789,"Movement, rest and personal time",Exercise sessions to fit this week,Tuesday swim,Sunday walk
+LB-0790,"Movement, rest and personal time",Running routes,flat park loop,hill circuit
+LB-0791,"Movement, rest and personal time",Race day packing,bib,spare socks
+LB-0792,"Movement, rest and personal time",Walking group dates,Saturday morning,Wednesday evening
+LB-0793,"Movement, rest and personal time",Swimming pool options,heated indoor pool,local outdoor pool
+LB-0794,"Movement, rest and personal time",Things to make mornings easier,lay out clothes,fill water bottle
+LB-0795,"Movement, rest and personal time",Wind-down routine,dim lights,put phone away
+LB-0796,"Movement, rest and personal time",Rest plans after a big week,sleep in,quiet lunch
+LB-0797,"Movement, rest and personal time",Things I want more time for,reading,seeing friends
+LB-0798,"Movement, rest and personal time",Activities that restore energy,gardening,quiet music
+LB-0799,"Movement, rest and personal time",Habits I want to try,stretch after lunch,earlier bedtime
+LB-0800,"Movement, rest and personal time",Personal commitments to protect,Wednesday class,Sunday alone time
+LB-0801,Pet care,Pet food order,cat biscuits,dog tins
+LB-0802,Pet care,Pet supplies running low,litter,poo bags
+LB-0803,Pet care,Vet appointment questions,change in appetite,limp after walk
+LB-0804,Pet care,Pet appointments due,vet review,grooming visit
+LB-0805,Pet care,Pet sitter instructions,feeding times,lead by door
+LB-0806,Pet care,Pet boarding shortlist,kennel near airport,local sitter
+LB-0807,Pet care,Pet boarding bag,usual food,favourite blanket
+LB-0808,Pet care,Dog walking roster,Sam mornings,Jo evenings
+LB-0809,Pet care,Dog-friendly accommodation,cabin by lake,pet-friendly motel
+LB-0810,Pet care,Pet registration paperwork,microchip record,council form
+LB-0811,Pet care,Pet insurance claims to track,consult receipt,claim acknowledgement
+LB-0812,Pet care,Pet grooming jobs,brush coat,book groomer
+LB-0813,Pet care,New pet setup,bedding,food bowl
+LB-0814,Pet care,Pet adoption questions,temperament,care routine
+LB-0815,Pet care,Pet training cues to practise,wait at gate,settle on mat
+LB-0816,Pet care,Pet care backup contacts,usual sitter,neighbour
+LB-0817,Pet care,Pet behaviours the sitter should know,hides in storms,avoids stairs
+LB-0818,Pet care,Pet travel paperwork,vaccination record,boarding confirmation
+LB-0819,Pet care,Places the dog can stay during repairs,sister’s house,daycare
+LB-0820,Pet care,Pet gear to replace,fraying lead,cracked carrier
+LB-0821,Clothing and personal care,Work wardrobe gaps,plain trousers,comfortable flats
+LB-0822,Clothing and personal care,Outfits for the work week,Monday navy suit,Friday linen shirt
+LB-0823,Clothing and personal care,Clothes to try on before an event,black dress,green jumpsuit
+LB-0824,Clothing and personal care,Wedding guest outfit pieces,wrap,shoes
+LB-0825,Clothing and personal care,Interview outfit checklist,ironed shirt,polished shoes
+LB-0826,Clothing and personal care,Shoes to take to the cobbler,work boots,black heels
+LB-0827,Clothing and personal care,Winter wardrobe needs,warm socks,raincoat
+LB-0828,Clothing and personal care,Summer wardrobe needs,sun hat,light shirt
+LB-0829,Clothing and personal care,Capsule wardrobe for travel,neutral trousers,two tops
+LB-0830,Clothing and personal care,Personal care refills,shampoo,moisturiser
+LB-0831,Clothing and personal care,Skincare products that suit me,fragrance-free cleanser,usual moisturiser
+LB-0832,Clothing and personal care,Hair appointment requests,trim ends,keep fringe long
+LB-0833,Clothing and personal care,Personal appointments to book,haircut,brow appointment
+LB-0834,Clothing and personal care,Salon options to compare,late-opening salon,nearby stylist
+LB-0835,Clothing and personal care,Makeup bag essentials,lip balm,mascara
+LB-0836,Clothing and personal care,Occasion accessories to borrow,clutch,wrap
+LB-0837,Clothing and personal care,Clothes I want to swap,striped shirt,denim skirt
+LB-0838,Clothing and personal care,Wardrobe measurements to keep,inseam,waist
+LB-0839,Clothing and personal care,Brands and sizes that fit,size ten in work trousers,wide fit in trainers
+LB-0840,Clothing and personal care,Outfits to photograph for later,conference outfit,summer work outfit
+LB-0841,Community and volunteering,Volunteer shifts I signed up for,Saturday gate,Sunday stall
+LB-0842,Community and volunteering,Volunteer roles to fill,treasurer,stall helper
+LB-0843,Community and volunteering,Fundraising ideas,raffle,bake sale
+LB-0844,Community and volunteering,Raffle prizes to source,book voucher,local hamper
+LB-0845,Community and volunteering,Local businesses to approach for donations,bakery,bookshop
+LB-0846,Community and volunteering,Community stall supplies,float,tablecloth
+LB-0847,Community and volunteering,Baking for the fundraiser,brownies,banana loaves
+LB-0848,Community and volunteering,Donations pledged to collect,books from Lee,plants from Jo
+LB-0849,Community and volunteering,Committee agenda,membership fees,venue hire
+LB-0850,Community and volunteering,Committee actions I own,request quotes,send minutes
+LB-0851,Community and volunteering,Community event permits to check,venue booking,food stall paperwork
+LB-0852,Community and volunteering,New volunteers to induct,weekend helper,new treasurer
+LB-0853,Community and volunteering,Volunteer training dates,induction night,refresher session
+LB-0854,Community and volunteering,Community groups to join,walking group,choir
+LB-0855,Community and volunteering,Neighbourhood issues to report,broken streetlight,blocked drain
+LB-0856,Community and volunteering,Local service contacts,community centre,tool library
+LB-0857,Community and volunteering,Community resources to share,food pantry hours,free transport details
+LB-0858,Community and volunteering,Charities to support,local shelter,school fund
+LB-0859,Community and volunteering,Mutual aid offers,lift on Tuesday,spare blankets
+LB-0860,Community and volunteering,Grant application checklist,project budget,support letters
+LB-0861,Emergencies and disruptions,Storm preparations,bring chairs inside,charge phone
+LB-0862,Emergencies and disruptions,Emergency bag,torch,water
+LB-0863,Emergencies and disruptions,Supplies to replace in the emergency kit,batteries,water bottles
+LB-0864,Emergencies and disruptions,Power outage essentials,power bank,battery lamp
+LB-0865,Emergencies and disruptions,Fridge food to use after disruption,thawed peas,soft berries
+LB-0866,Emergencies and disruptions,Evacuation destinations,friend inland,designated centre
+LB-0867,Emergencies and disruptions,People to check on after a storm,neighbour upstairs,Gran
+LB-0868,Emergencies and disruptions,Household emergency contacts,building manager,agreed neighbour
+LB-0869,Emergencies and disruptions,Documents to take if leaving quickly,ID folder,insurance schedule
+LB-0870,Emergencies and disruptions,Backup transport during a rail closure,replacement bus,lift with Jo
+LB-0871,Emergencies and disruptions,Backup care if school closes,approved neighbour,partner’s flex hours
+LB-0872,Emergencies and disruptions,Cancelled bookings after disruption,pool class,weekend cabin
+LB-0873,Emergencies and disruptions,Storm damage to document,fence panel,wet ceiling
+LB-0874,Emergencies and disruptions,Trades to contact after damage,roofer,fencer
+LB-0875,Emergencies and disruptions,Supplies for an unexpected overnight stay,spare clothes,charger
+LB-0876,Emergencies and disruptions,Appointments affected by illness,dentist,client check-in
+LB-0877,Emergencies and disruptions,Errands friends can cover while I’m sick,buy bread,collect parcel
+LB-0878,Emergencies and disruptions,Meals available if I can’t cook,soup in freezer,pantry pasta
+LB-0879,Emergencies and disruptions,Essentials if hours are cut,rent,transport to work
+LB-0880,Emergencies and disruptions,Replacement items after a lost bag,travel card,house keys
+LB-0881,Outdoors and camping,Camping gear to pack,tent,sleeping mats
+LB-0882,Outdoors and camping,Camping groceries,oats,tinned beans
+LB-0883,Outdoors and camping,Camp kitchen box,pot,can opener
+LB-0884,Outdoors and camping,Campsites to compare,riverside site,powered site
+LB-0885,Outdoors and camping,Camping bookings and permits,site reservation,park pass
+LB-0886,Outdoors and camping,Camping gear to borrow,camp chairs,esky
+LB-0887,Outdoors and camping,Camping gear to dry after return,tent fly,groundsheet
+LB-0888,Outdoors and camping,Hike daypack,water,trail map
+LB-0889,Outdoors and camping,Walking trail shortlist,creek track,ridge loop
+LB-0890,Outdoors and camping,Hike route checks,track closure,return transport
+LB-0891,Outdoors and camping,Beach holiday gear,shade tent,bodyboards
+LB-0892,Outdoors and camping,Fishing trip supplies,bait,tackle box
+LB-0893,Outdoors and camping,Picnic gear,rug,reusable cups
+LB-0894,Outdoors and camping,Outdoor gear to repair,tent zip,pack buckle
+LB-0895,Outdoors and camping,Weather-dependent outing alternatives,shorter trail,covered picnic area
+LB-0896,Outdoors and camping,Shared camp gear allocation,Jo brings stove,Sam brings esky
+LB-0897,Outdoors and camping,Campsite setup jobs,pitch tent,unpack bedding
+LB-0898,Outdoors and camping,Gear to return after camping,borrowed lantern,friend’s chairs
+LB-0899,Outdoors and camping,National parks to visit,coastal reserve,rainforest park
+LB-0900,Outdoors and camping,Outdoor activities the group agreed on,sunrise walk,afternoon paddle
+LB-0901,Weddings and major gatherings,Wedding venue shortlist,garden venue,town hall
+LB-0902,Weddings and major gatherings,Wedding guest addresses to get,cousin’s address,old friend’s address
+LB-0903,Weddings and major gatherings,Wedding guest list,aunts,uni friends
+LB-0904,Weddings and major gatherings,Wedding seating plan,Gran by window,friends at table three
+LB-0905,Weddings and major gatherings,Wedding suppliers to book,florist,photographer
+LB-0906,Weddings and major gatherings,Wedding supplier balances,florist balance,venue deposit
+LB-0907,Weddings and major gatherings,Wedding ceremony readings,poem from sister,short passage
+LB-0908,Weddings and major gatherings,Wedding music choices,entrance song,first dance
+LB-0909,Weddings and major gatherings,Wedding day timeline,hair at nine,photos at noon
+LB-0910,Weddings and major gatherings,Wedding photos we want,both families together,grandparents
+LB-0911,Weddings and major gatherings,Wedding day emergency kit,safety pins,spare tights
+LB-0912,Weddings and major gatherings,Bridal party tasks,collect flowers,hold rings
+LB-0913,Weddings and major gatherings,Hen’s weekend ideas,dinner and games,day spa
+LB-0914,Weddings and major gatherings,Hen’s weekend shared costs,venue deposit,group meal
+LB-0915,Weddings and major gatherings,Wedding dietary requests,vegan main,gluten-free dessert
+LB-0916,Weddings and major gatherings,Wedding RSVPs to chase,cousin overseas,work friends
+LB-0917,Weddings and major gatherings,Wedding hire items to return,vases,linen
+LB-0918,Weddings and major gatherings,Wedding thank-you notes,thank aunt for reading,thank friend for photos
+LB-0919,Weddings and major gatherings,Family reunion invitations,interstate cousins,old neighbours
+LB-0920,Weddings and major gatherings,Family reunion activities,group photo,shared picnic
+LB-0921,Life transitions and bereavement,People to inform after a death,close friend,former colleague
+LB-0922,Life transitions and bereavement,Funeral arrangements,book venue,confirm celebrant
+LB-0923,Life transitions and bereavement,Questions for the funeral director,service timing,printed programs
+LB-0924,Life transitions and bereavement,Funeral readings and music,favourite poem,closing song
+LB-0925,Life transitions and bereavement,Photos for a memorial,childhood portrait,family holiday
+LB-0926,Life transitions and bereavement,People offering bereavement support,Jo offers meals,Sam offers lifts
+LB-0927,Life transitions and bereavement,Bereavement admin to follow up,request certificates,confirm appointment
+LB-0928,Life transitions and bereavement,Belongings family want to keep,recipe book,photo album
+LB-0929,Life transitions and bereavement,Memorial gathering food,sandwich trays,tea and biscuits
+LB-0930,Life transitions and bereavement,Stories to share at a memorial,camping anecdote,first job story
+LB-0931,Life transitions and bereavement,Retirement celebration plans,book lunch,collect messages
+LB-0932,Life transitions and bereavement,Retirement handover contacts,team coordinator,successor
+LB-0933,Life transitions and bereavement,Downsizing decisions,keep dining table,offer spare bed
+LB-0934,Life transitions and bereavement,Small jobs after separation,redirect personal mail,collect belongings
+LB-0935,Life transitions and bereavement,Independent household setup,own linen,spare keys
+LB-0936,Life transitions and bereavement,Questions for a mediation appointment,what to bring,how scheduling works
+LB-0937,Life transitions and bereavement,Things to organise before relocating interstate,moving quote,school visit
+LB-0938,Life transitions and bereavement,Settling into a new town,find library,learn bus route
+LB-0939,Life transitions and bereavement,Local services to find after moving,dentist,veterinary clinic
+LB-0940,Life transitions and bereavement,Ways friends can help during a transition,unpack kitchen,bring a meal
+LB-0941,Housing decisions and bigger purchases,Home buying shortlist,unit near work,house near family
+LB-0942,Housing decisions and bigger purchases,House inspection questions,drainage history,roof age
+LB-0943,Housing decisions and bigger purchases,Property viewing notes,busy road at first house,good light at second
+LB-0944,Housing decisions and bigger purchases,Home purchase documents to gather,deposit record,identity documents
+LB-0945,Housing decisions and bigger purchases,Questions for a mortgage appointment,repayment options,ongoing fees
+LB-0946,Housing decisions and bigger purchases,Settlement day arrangements,key pickup,final inspection
+LB-0947,Housing decisions and bigger purchases,Jobs before listing the house,touch up paint,clear entry
+LB-0948,Housing decisions and bigger purchases,Real estate agents to compare,local independent,suburb specialist
+LB-0949,Housing decisions and bigger purchases,Open house preparation,clear benches,store personal photos
+LB-0950,Housing decisions and bigger purchases,House sale costs to allow for,photography,moving costs
+LB-0951,Housing decisions and bigger purchases,Appliances to compare,front loader,top loader
+LB-0952,Housing decisions and bigger purchases,Appliance buying criteria,fits alcove,quiet cycle
+LB-0953,Housing decisions and bigger purchases,Furniture shortlist,second-hand sofa,modular couch
+LB-0954,Housing decisions and bigger purchases,Delivery access measurements,lift width,stairwell turn
+LB-0955,Housing decisions and bigger purchases,Furniture delivery arrangements,reserve lift,clear hall
+LB-0956,Housing decisions and bigger purchases,Used item inspection checklist,check hinges,test switch
+LB-0957,Housing decisions and bigger purchases,Items to inspect before paying balance,table finish,chair legs
+LB-0958,Housing decisions and bigger purchases,Kitchen renovation quotes,cabinet quote,bench quote
+LB-0959,Housing decisions and bigger purchases,Solar installer questions,roof access,warranty details
+LB-0960,Housing decisions and bigger purchases,Things to ask before signing a service contract,exit fee,start date
+LB-0961,Planning a visit or getting support,Questions to ask before accepting an invitation,finish time,kids welcome
+LB-0962,Planning a visit or getting support,What I need to attend the workshop,shift cover,accessible transport
+LB-0963,Planning a visit or getting support,Options if the delivery misses its window,collect locally,borrow from Jo
+LB-0964,Planning a visit or getting support,Things to confirm before committing to camp,total cost,accessible sleeping area
+LB-0965,Planning a visit or getting support,Appointment booking constraints,after shift,near station
+LB-0966,Planning a visit or getting support,Service providers with evening hours,late-opening clinic,weeknight counsellor
+LB-0967,Planning a visit or getting support,People who can interpret at an appointment,preferred interpreter,agency contact
+LB-0968,Planning a visit or getting support,Questions to send ahead in writing,entry route,waiting room setup
+LB-0969,Planning a visit or getting support,Information the support worker asked for,preferred time,contact method
+LB-0970,Planning a visit or getting support,Support worker visit priorities,groceries first,post office second
+LB-0971,Planning a visit or getting support,Approved contacts for a specific visit,care coordinator,chosen family member
+LB-0972,Planning a visit or getting support,Ways a service can contact me,email during work,text after five
+LB-0973,Planning a visit or getting support,Questions for an advocate,who attends,what documents help
+LB-0974,Planning a visit or getting support,Venues with a quiet space,library meeting room,community hall
+LB-0975,Planning a visit or getting support,Equipment to take for a long appointment,charging lead,seat cushion
+LB-0976,Planning a visit or getting support,Documents a service has already received,dated receipt,uploaded statement
+LB-0977,Planning a visit or getting support,Missing confirmations before we leave,driver acceptance,venue opening
+LB-0978,Planning a visit or getting support,Concerns to raise at a service review,late arrivals,unclear fees
+LB-0979,Planning a visit or getting support,Backup places to print a form,library,office print desk
+LB-0980,Planning a visit or getting support,Accessibility problems to report to a venue,blocked ramp,heavy entrance door
+LB-0981,Personal planning and open loops,Things to do before payday,use pantry food,check bus balance
+LB-0982,Personal planning and open loops,What can wait until next month,buy rug,replace lamp
+LB-0983,Personal planning and open loops,Decisions to make this weekend,holiday dates,which desk to keep
+LB-0984,Personal planning and open loops,Questions for Sunday planning,who is on pickup,which night is free
+LB-0985,Personal planning and open loops,Things to do when I have the house to myself,record audio,sort gifts
+LB-0986,Personal planning and open loops,Things to do near a printer,print return label,copy form
+LB-0987,Personal planning and open loops,Tasks I can do on the train,read draft,reply to invitation
+LB-0988,Personal planning and open loops,Quick jobs while the kettle boils,refill jar,water basil
+LB-0989,Personal planning and open loops,Things to discuss when we’re both free,shared costs,holiday cover
+LB-0990,Personal planning and open loops,People I’m waiting to hear back from,roofer about visit,Jo about dates
+LB-0991,Personal planning and open loops,Promises I made this week,send recipe,bring spare bag
+LB-0992,Personal planning and open loops,Things I said no to this term,extra committee,second sport
+LB-0993,Personal planning and open loops,Things to stop doing,organising every lunch,checking email late
+LB-0994,Personal planning and open loops,Boundaries to discuss at home,quiet hour,shared weekend cover
+LB-0995,Personal planning and open loops,Household decisions that need a price first,new blinds,holiday cabin
+LB-0996,Personal planning and open loops,Recurring hassles worth fixing,missing keys,forgotten lunches
+LB-0997,Personal planning and open loops,Routines that already work for me,pack bag at night,buy groceries after pickup
+LB-0998,Personal planning and open loops,What I want to remember next term,book care early,keep spare hat at school
+LB-0999,Personal planning and open loops,Items to revisit when my roster arrives,dinner date,service booking
+LB-1000,Personal planning and open loops,Small wins I want to remember,finished application,asked for help

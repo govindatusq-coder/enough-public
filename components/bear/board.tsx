@@ -1,4 +1,5 @@
 'use client';
+import type {RoutedView} from './routed-note';
 // The Brain Dump Board: unload, see, sort, share, do. Any step can be the last; nothing is lost between them.
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
@@ -15,7 +16,7 @@ export type Say=(text:string,undo?:()=>void)=>void;
 // ---------- Unload: one box for typing and talking ----------
 type Rec={start():void;stop():void;abort():void;onresult:((e:{resultIndex:number;results:ArrayLike<{isFinal:boolean;0:{transcript:string}}>})=>void)|null;onend:(()=>void)|null;onerror:((e:{error:string})=>void)|null;continuous:boolean;interimResults:boolean;lang:string};
 const DRAFT_KEY='bear-dump-draft';
-export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy}:{onBusy?:(busy:boolean)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
+export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy}:{onBusy?:(busy:boolean)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
  const fileRef=useRef<HTMLInputElement>(null);
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [failed,setFailed]=useState<string|null>(null);
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);const rec=useRef<Rec|null>(null);const via=useRef<'text'|'voice'>('text');
@@ -53,7 +54,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  async function unload(){
   const t=text.trim();if(!t||busy)return;if(listening)rec.current?.stop();
   setBusy(true);setFailed(null);
-  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null}>('/api/bear/board/dump',{text:t,via:via.current});setText('');via.current='text';onUnloaded(r);}
+  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null}>('/api/bear/board/dump',{text:t,via:via.current});setText('');via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldn’t take that just now.');}
   finally{setBusy(false);}
  }

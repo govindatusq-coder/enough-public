@@ -9,6 +9,7 @@ import {keepOnPage,readPageEvents} from '@/lib/bear/services/page-events';
 import {updateTask} from '@/lib/bear/services/task-edit';
 import {pageReaderFromEnv,researcherFromEnv} from '@/lib/bear/ai/web-lookup';
 import {isBrainDump,setupBrainDump} from '@/lib/bear/services/dump';
+import {routeCaptureText} from '@/lib/bear/lists/capture';
 import type {BearStore} from '@/lib/bear/store/store';
 import type {StructuredModelProvider} from '@/lib/bear/ai/provider';
 import type {ExtractedEntity} from '@/lib/bear/domain/types';
@@ -102,6 +103,8 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
   // Something said back to Bear ("no", "that's all", "thanks", "yes") is conversation, never a to-do. Nothing is saved.
   const chat=replyKind(body.text);if(chat)return json({chat,unclear:true});
   const talk=chatterReply(body.text);if(talk&&!asksToFindOut(body.text)&&!linkIn(body.text))return json({say:talk});
+  // A collection or a list instruction goes to her list (started if need be); anything else carries on below.
+  if(body.method==='text'||body.method==='voice'){const r=await routeCaptureText(store,body.text,body.method,provider);if(r)return json({sorted:r.sorted,found:[],routed:r.routed},201);}
   const {today,children}=await todayFor(store);const parts=await sortParts(body.text,provider,today,children);
   // "Search for…", "find out when…": Bear looks it up and answers. Nothing is filed for the person unless the lookup comes
   // back empty, in which case the to-do is kept and Bear says why.

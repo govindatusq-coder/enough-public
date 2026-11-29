@@ -10,6 +10,8 @@ import {caps} from '../services/load.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {sortParts,ensureReminder} from '../services/sort-service.ts';
 import {sortOne,type Sorted} from '../services/sorter.ts';
+import {planCapture} from '../lists/router.ts';
+import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
 import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
 export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string}
@@ -70,7 +72,7 @@ export function chunksOf(text:string):string[]{
  for(const l of lines){if(cur&&(cur+'\n'+l).length>900){out.push(cur);cur=l;}else cur=cur?cur+'\n'+l:l;}
  if(cur)out.push(cur);return out;
 }
-async function createOne(store:BearStore,s:Sorted,dumpId:string|null,today:string,rank:number,listId:string|null,now:Date):Promise<Task>{
+export async function createOne(store:BearStore,s:Sorted,dumpId:string|null,today:string,rank:number,listId:string|null,now:Date):Promise<Task>{
  const profile=await ensureProfile(store);
  await ensureArea(store,s.domain);
  const project=await store.insert('projects',stamp<Project>(store.userId,{areaKey:s.domain,title:s.title,status:'active',dueAt:null,resourceDocumentIds:[],billId:null,captureId:null,priority:null,order:rank}));
@@ -83,15 +85,29 @@ async function createOne(store:BearStore,s:Sorted,dumpId:string|null,today:strin
  return task;
 }
 export const dumpSchema=z.object({text:z.string().trim().min(1).max(12000),via:z.enum(['text','voice']).default('text')}).strict();
-export interface DumpResult{dumpId:string;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean}
+export interface DumpResult{dumpId:string;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;routed?:Routed|null}
 // The original words are kept first (as a capture), so even if reading them fails nothing is lost and it can be tried again.
 export async function unload(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,now=new Date()):Promise<DumpResult>{
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
  const capture=await store.insert('captures',stamp<Capture>(store.userId,{method:input.via,status:'extracting',text:input.text,documentId:null,extractionId:null,error:null,isDemo:false}));
  try{
+  // Lists first: a collection ("milk, eggs, bread", "for Friday's concert…") goes to the list it belongs in, started if
+  // need be; what she named goes where she said. Whatever is left is read exactly as before.
+  const rc=await routingContext(store);const decision=planCapture(input.text,rc.lists,rc.recent,today,now);
+  let routed:Routed|null=null;let rest=input.text;const pre:DumpResult['added']=[],preAlready:DumpResult['already']=[];
+  if(decision.kind==='route'){
+   routed=await applyRoute(store,decision,{captureId:capture.id,today,now,create:(s,listId,rank)=>createOne(store,s,capture.id,today,rank,listId,now)});
+   const openNow=await openTasks(store);
+   for(const l of decision.loose.filter(x=>x.whole||x.listId)){
+    const s=sortOne(l.text,today);const same=openNow.find(t=>norm(t.title)===norm(s.title));
+    if(same){if(l.listId&&same.listId!==l.listId)await store.update('tasks',same.id,{listId:l.listId});preAlready.push({id:same.id,title:same.title});continue;}
+    const t=await createOne(store,s,capture.id,today,0,l.listId,now);pre.push({id:t.id,title:t.title});
+   }
+   rest=decision.loose.filter(x=>!x.whole&&!x.listId).map(x=>x.text).join('\n');
+  }
   let usedAI=false;const parts:Sorted[]=[];
-  for(const chunk of chunksOf(input.text)){
+  for(const chunk of rest.trim()?chunksOf(rest):[]){
    // Bear's own reading goes line by line (one thought per line is how most dumps arrive). The AI reads the whole piece and
    // is used only when it found at least as many things as there were lines, so it can split a line but never swallow one.
    const lines=chunk.split('\n').filter(l=>l.trim());
@@ -101,7 +117,7 @@ export async function unload(store:BearStore,provider:StructuredModelProvider|nu
    parts.push(...got);if(parts.length>=MAX_ITEMS)break;
   }
   const open=await openTasks(store);const minRank=Math.min(0,...open.filter(t=>!t.listId).map(t=>t.rank??0));
-  const added:DumpResult['added']=[],already:DumpResult['already']=[];const seen=new Set<string>();
+  const added:DumpResult['added']=[...pre],already:DumpResult['already']=[...preAlready];const seen=new Set<string>();
   for(const [i,s] of parts.slice(0,MAX_ITEMS).entries()){
    const key=norm(s.title);if(!key)continue;
    // Told twice: said once more in the same dump, or already on her list. Shown as "already here", never merged silently.
@@ -110,8 +126,9 @@ export async function unload(store:BearStore,provider:StructuredModelProvider|nu
    const t=await createOne(store,s,capture.id,today,minRank-parts.length+i,null,now);added.push({id:t.id,title:t.title});
   }
   await store.update('captures',capture.id,{status:'verified'});
-  if(added.length){const {recordRelief}=await import('../adaptive/relief.ts');await recordRelief(store,{event:'responsibility_captured',taskId:null,source:input.via,verified:'system_record',visible:false,count:added.length},now);}
-  return {dumpId:capture.id,added,already,usedAI};
+  const filed=added.length+(routed?.groups.reduce((n,g)=>n+g.added.length,0)||0);
+  if(filed){const {recordRelief}=await import('../adaptive/relief.ts');await recordRelief(store,{event:'responsibility_captured',taskId:null,source:input.via,verified:'system_record',visible:false,count:filed},now);}
+  return {dumpId:capture.id,added,already,usedAI,routed};
  }catch(e){await store.update('captures',capture.id,{status:'failed',error:e instanceof Error?e.message.slice(0,300):'failed'}).catch(()=>null);throw e;}
 }
 // One thing typed straight into a list (or the Brain Dump). Works with no AI at all.
@@ -178,7 +195,7 @@ export async function ignoreSuggestion(store:BearStore,taskId:string){
 
 // ---------- Lists ----------
 const listSchema=z.object({id:z.string().trim().min(1).max(60),title:z.string().trim().min(1).max(40),icon:z.string().trim().min(1).max(8)}).strict();
-export const listsSchema=z.object({lists:z.array(listSchema).min(0).max(20)}).strict();
+export const listsSchema=z.object({lists:z.array(listSchema).min(0).max(40)}).strict();
 // Save the person's lists (rename, add, reorder, change icon). A list that disappears never takes its tasks with it:
 // they go back to the Brain Dump.
 export async function saveLists(store:BearStore,input:z.infer<typeof listsSchema>){

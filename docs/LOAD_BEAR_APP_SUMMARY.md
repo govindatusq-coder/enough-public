@@ -108,6 +108,7 @@ Navigation has three tabs. Settings is the gear in each screen's header.
   skip). It ends on Drop Bear with a short spotlight tour of the three places in the navigation bar (Drop Bear, Got a
   Moment?, Bear Brain), shown once. Her name comes from sign-up and isn't asked again. The same questions are in Settings ›
   How your days work; the older ones (what she carries, household) are in My Load Map.
+- **Lists from what she says.** "Milk, eggs, bread" goes on her grocery list. Bear starts one called Groceries if she has none, and uses hers (e.g. Woolies) if she does. An occasion ("For Friday's concert, …") becomes its own list. "Put X in Nighttime" goes where she said. "Oh, and bananas" joins the list she just used. When two lists fit, she picks. Drop Bear says where it went ("Created Groceries · 3 items") with Undo. See `docs/load-bear/20-list-routing.md`.
 - **After a brain dump** with several things, Bear says how many it found and how many it can get ready ("Show me").
 - **Settings.**
   - Her household and contacts, categories, and quiet hours.
