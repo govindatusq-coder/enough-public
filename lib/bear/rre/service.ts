@@ -41,7 +41,7 @@ export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Pro
  const cur=task.rre;
  if(cur&&cur.rules===RULES_VERSION&&cur.basis===basisOf(task))return cur;
  const pref=purchasePreference(ctx.profile.preferences);
- let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,minutesGuess:minutesFor(task),prefer:{method:pref.method},chosen:task.rreChoice??cur?.selected??null},now);
+ let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,minutesGuess:minutesFor(task),prefer:{method:IN_PERSON.test(task.title)?'in_person':pref.method},chosen:task.rreChoice??cur?.selected??null},now);
  if(cur&&cur.kind===plan.kind&&(cur.stepIndex>0||cur.execution.prepared||cur.dismissed.length)&&plan.pathways.some(p=>p.id===cur.selected)){
   plan={...plan,selected:cur.selected,chosenBy:cur.chosenBy,stepIndex:cur.stepIndex,execution:cur.execution,dependencies:cur.dependencies,dismissed:cur.dismissed,deadlines:{...plan.deadlines,followUp:cur.deadlines.followUp}};
  }
@@ -51,6 +51,8 @@ export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Pro
 }
 // Where it shows in Bear Brain: her own choice always; otherwise Bear's best guess. Bear's guess is never written over hers.
 const byKind:Record<Kind,string>={acquire:'night',gifts:'week',appointment:'calls',call:'calls',form:'night',bill:'night',followup:'followup',chore:'spare',aspiration:'aspire',general:'spare'};
+// Her own words saying it's done in person ("pick up the prescription", "on the way home") beat Bear's default of ordering online.
+const IN_PERSON=/\b(pick(?:ing)? up|collect|drop(?:ping)? off|on the way(?: home)?|at the shops?|in person|in store|from the (?:chemist|pharmacy|shop|bakery|butcher|post office))\b/i;
 export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<typeof suggestList>[2],adaptive?:{profile:Profile;status:RStatus}):{id:string;by:'you'|'bear'}{
  const ids=new Set(lists.map(l=>l.id));
  if(t.listId&&ids.has(t.listId))return {id:t.listId,by:'you'};
@@ -61,8 +63,13 @@ export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<ty
  const s=suggestList(t.title,lists,learning)?.listId;
  if(s&&ids.has(s))return {id:s,by:'bear'};
  // Lists from one of the suggested sets: place by what the responsibility is (its attributes), not its wording.
- if(attrs&&lists.some(l=>isKnownList(l.id)&&!byKindIds.has(l.id))){const r=ruleSuggestion(attrs,lists,adaptive!.profile.temporal?.dims.delegationAccess??.5);if(r)return {id:r,by:'bear'};}
- const k=byKind[p.kind];return {id:ids.has(k)?k:(lists[0]?.id||'spare'),by:'bear'};
+ if(attrs&&lists.some(l=>isKnownList(l.id)&&!byKindIds.has(l.id))){const r=ruleSuggestion(attrs,lists,adaptive!.profile.temporal?.dims.delegationAccess??.5,adaptive!.profile.listStyle??null);if(r)return {id:r,by:'bear'};}
+ // Buying something goes to Night Time only when it's actually being ordered online; a shop in person never does.
+ const k=p.kind==='acquire'&&selectedPath(p).method!=='online'?'spare':byKind[p.kind];
+ if(ids.has(k))return {id:k,by:'bear'};
+ // Nothing fits: a general "whenever" list of hers, never simply whichever list happens to be first (that was Night Time).
+ const general=lists.find(l=>/\b(time[- ]?permitting|when i have (?:time|capacity)|whenever|any ?time|later|someday|to ?do|other|general|everything else|misc)/i.test(l.title));
+ return {id:general?.id||lists.find(l=>!['night','calls','aspire','waiting','followup'].includes(l.id))?.id||lists[0]?.id||'spare',by:'bear'};
 }
 const byKindIds=new Set(Object.values(byKind));
 async function rows(store:BearStore,now:Date){

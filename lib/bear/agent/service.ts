@@ -23,6 +23,7 @@ import type {Researcher} from '../services/lookup.ts';
 import {applyRoute,type Routed} from '../lists/service.ts';
 import {listsOf} from '../board/logic.ts';
 import {listOp} from './listOps.ts';
+import {isListName} from '../lists/router.ts';
 
 export interface AgentDeps{mailer?:Mailer|null;meetings?:MeetingLookup|null;researcher?:Researcher|null}
 export interface Intake{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;created:boolean;routed?:Routed|null}
@@ -108,6 +109,9 @@ export async function agentIntake(store:BearStore,text:string,opts:{via:'text'|'
  const open=(await openTasks(store)).filter(t=>t.agent);
  // An answer to the question Bear asked: kept, and the work resumes by itself. Never "shall I go ahead?" afterwards.
  const waiting=open.flatMap(t=>pendingQuestions(t.agent!).map(q=>({t,q}))).filter(x=>Date.parse(x.q.askedAt)>now.getTime()-3*864e5).sort((a,b)=>b.q.askedAt.localeCompare(a.q.askedAt))[0];
+ // A list said by name ("Appointments to reschedule", "Launch checklist: …") is a list: the list router has it, not the agent.
+ const head=/^([^:\n]{2,80}):/.exec(text.trim())?.[1]||text.trim().replace(/[.!]+$/,'');
+ if(isListName(head))return null;
  const reading=interpret(text,today,{openReschedules:open.filter(t=>t.agent!.workflow==='reschedule'&&!['recorded','verified'].includes(t.agent!.milestone)).map(t=>({id:t.id,who:t.agent!.facts.who?.value||''}))});
  if(waiting&&text.split(/\s+/).length<=14&&(!reading||reading.kind==='facts'))return answerQuestion(store,waiting.t.id,waiting.q.id,text,deps,now);
  if(!reading){

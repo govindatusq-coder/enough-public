@@ -60,6 +60,25 @@ A type is nominated only when two or more members point at it. The catalogue is 
    - A pasted school notice keeps its ordinary reading.
    - A retry adds nothing it already added: each list and item is deduplicated while the item is still open.
 
+## Lists said other ways
+
+All 1,060 list types in the architecture workbook are checked by `npm run test:workbook-lists`, which runs in CI and fails below 100%. Each list type is tried three ways:
+- **Its items:** "phone case, charging cable"
+- **Its name and items:** "Launch checklist: proofread page, confirm support cover"
+- **Its name alone:** "Things to donate"
+
+Every one must end up in a list. Never as loose things filed by guesswork into Night Time or another how/when list.
+
+The rules behind that:
+- **The grocery shop itself** ("groceries", "the weekly shop", "pick up groceries on the way home") goes in her grocery list, started if need be.
+- **Grocery items without commas** ("milk eggs bread") are still a grocery list. Two-word items stay whole ("cat food").
+- **A list named before a colon** makes or uses that list. Generic labels ("To do:", "Reminder:", a day or time, a person's name) are not list names.
+- **A list's name on its own** starts that list, or is her list if she has one.
+- **Two or more things that are word-for-word examples of the same list type** are that list, even when they're jobs on a checklist. Loose jobs that aren't ("call school, pay rent") stay separate tasks.
+- **Nothing lands in a list just because it's left over.** A list set's "anything else" list applies only to that set. When nothing fits, Bear uses her general list (When I Have Time), never simply her first list.
+- **Night Time's wording rule** counts its verbs only as the thing to do ("book seats", not "gardening book").
+- **Her words win for errands:** "pick up", "collect" and "on the way home" mean in person, never online.
+
 ## Feedback and Undo
 
 - **What Bear shows:** where the capture went, using the existing confirmation card. For example: "Created Groceries · 3 items", "Added 3 items to Woolies", or "Milk, Bread: which list?" with chips. Each list opens straight to it in Bear Brain (`/bear/brain?open=<list>`).

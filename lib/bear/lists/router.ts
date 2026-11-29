@@ -7,6 +7,7 @@
 // fitting list or create one, and when two lists fit equally, ask rather than guess; (4) loose tasks keep the normal path;
 // (5) a call inside an event list can also show in Phone Calls; (6) follow-ups and corrections use the recent capture.
 import catalogue from './catalogue.json' with {type:'json'};
+import extraTitles from './extra-titles.json' with {type:'json'};
 import {saidDate} from '../services/sorter.ts';
 
 export interface RouteList{id:string;title:string;members:string[];preference:boolean}
@@ -48,6 +49,17 @@ function index(){
  return INDEX;
 }
 // The catalogue type that two or more of these members point at, if any. Similarity nominates a type; it never adds members.
+// Exact examples: when two or more things she said are word-for-word examples of the same list type, that is clear evidence
+// they belong together, whether they're things ("phone case, charging cable") or jobs on a checklist.
+let EXAMPLES:Map<string,Set<number>>|null=null;
+const exNorm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function examples(){if(EXAMPLES)return EXAMPLES;EXAMPLES=new Map();TYPES.forEach((t,i)=>{for(const m of t.m){const k=exNorm(m);if(!EXAMPLES!.has(k))EXAMPLES!.set(k,new Set());EXAMPLES!.get(k)!.add(i);}});return EXAMPLES;}
+export const isExample=(m:string)=>examples().has(exNorm(m));
+export function exactType(members:string[]):CatType|null{
+ if(members.length<2)return null;const score=new Map<number,number>();
+ for(const m of members)for(const i of examples().get(exNorm(m))||[])score.set(i,(score.get(i)||0)+1);
+ const best=[...score].sort((a,b)=>b[1]-a[1])[0];return best&&best[1]>=2&&best[1]>=Math.ceil(members.length*0.6)?TYPES[best[0]]:null;
+}
 export function catalogueType(members:string[]):CatType|null{
  const idx=index();const score=new Map<number,number>();
  for(const m of members){const hit=new Set<number>();for(const w of tokens(m))for(const i of idx.get(w)||[])hit.add(i);for(const i of hit)score.set(i,(score.get(i)||0)+1);}
@@ -72,11 +84,44 @@ const CALL=/^(ring|call|phone)\b/i;
 const LEAD=/^(?:(?:i|we)\s+(?:also\s+)?(?:need|want)(?:\s+to\s+(?:get|buy|grab|pick up))?|(?:need|got)\s+to\s+(?:get|buy|grab|pick up)|need|get|buy|grab|pick up|we(?:’|')?re out of|out of|running low on|low on|shopping list|shopping|groceries)\s*[:\-–]?\s+/i;
 const EVENT=/\b(camp|camping|concert|party|picnic|trip|holiday|holidays|visit|wedding|excursion|performance|recital|sleepover|birthday|costume|book week|carnival|fete|bbq|barbecue|christening|funeral|move|moving|weekend away|footy|game|match|show|festival|play ?date|playdate|reunion|retreat|launch|presentation|interview|exam|school play|swimming|sports day|formal|graduation|baby shower|hens|bucks|dinner|lunch|brunch|morning tea)\b/i;
 const POSSESSIVE=/\b[A-Z][a-z]+[’']s\b/;
+// The names of the list types Bear knows (the catalogue, plus the workbook's extensions), so a list said by name is a list.
+const LIST_NAMES=new Set([...(catalogue as {types:{title:string}[]}).types.map(x=>squash(x.title)),...(extraTitles as string[]).map(squash)]);
+export const isListName=(s:string)=>s.split(/\s+/).length<=14&&LIST_NAMES.has(squash(s));
+// A head before a colon that names a list, not a label: "To do:", "Reminder:", "Note:", a day or time, or a person's name.
+function namedListHead(h:string){const x=h.trim();
+ if(/^(?:to ?do|todo|tasks?|reminders?|notes?|fyi|ps|p\.s|update|urgent|important|re|subject|from|to|date|time|when|where|why|how|what|who|note to self|today|tonight|tomorrow|this week|next week|this weekend|weekend|morning|afternoon|evening|asap)$/i.test(x))return false;
+ if(/^(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(x)||/^\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?$/i.test(x)||/^\d/.test(x))return false;
+ if(/^[A-Z][a-z]+$/.test(x)&&!isListName(x)&&!GROCERIES.listRe.test(x))return false;   // "Jo: tofu laksa" is an order, not a list called Jo
+ return x.split(/\s+/).length<=12;}
+// "Groceries", "do the grocery shop", "weekly shop", "pick up groceries on the way home", "order groceries for Thursday".
+// Only when that is the whole capture (plus when or how): anything more is read the usual way.
+const SHOP_NOUN='(?:the\\s+)?(?:(?:weekly|big|online|grocery|food|supermarket)\\s+)?(?:groceries|grocery\\s+shop(?:ping)?|food\\s+shop(?:ping)?|weekly\\s+shop|supermarket\\s+(?:run|shop)|grocery\\s+(?:run|order|delivery)|shop)';
+const SHOP_RE=new RegExp(`^(?:(?:i|we)\\s+)?(?:(?:need|have|got)\\s+to\\s+|must\\s+|gotta\\s+|should\\s+)?(?:(do|get|buy|grab|pick\\s+up|collect|order|book|sort(?:\\s+out)?|go\\s+to)\\s+)?(?:some\\s+)?(${SHOP_NOUN})(\\s+(?:on\\s+the\\s+way\\s+home|after\\s+work|after\\s+school\\s+pick-?up|online|in\\s+person|at\\s+(?:the\\s+)?[a-z]+|for\\s+[a-z]+(?:\\s+night)?|(?:on\\s+|by\\s+|this\\s+|next\\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow|this\\s+(?:week|weekend|afternoon|evening|morning)|before\\s+[a-z0-9: ]+))*\\s*[.!]?$`,'i');
+export function groceryShop(t:string):string|null{
+ const s=t.trim();const m=SHOP_RE.exec(s);if(!m)return null;
+ // "Shop" alone is too vague (a shop for what?): it must say groceries/food/supermarket, or be "the weekly shop".
+ if(/^(?:the\s+)?shop$/i.test(m[2].trim())&&!/weekly|grocer|food|supermarket/i.test(s))return null;
+ const noun=m[2].trim().replace(/^the\s+/i,'').toLowerCase();
+ return m[1]?cap(s.replace(/[.!]+$/,'')):`Do the ${noun==='groceries'?'grocery shop':noun}`+(m[3]?m[3].replace(/[.!]+$/,''):'');
+}
+// Grocery words strung together without commas: every word an everyday grocery, at least two of them.
+const COMPOUND=new Set(['cat food','dog food','peanut butter','toilet paper','paper towels','bin bags','ice cream','baby formula','baby wipes','soy sauce','tomato sauce','olive oil','coconut milk','almond milk','oat milk','sour cream','cream cheese','ice cream','frozen peas','frozen veg','chicken stock','beef stock','orange juice','apple juice','dishwashing liquid','bread rolls','lunchbox snacks','dog biscuits','cat biscuits','garlic bread','fish fingers','spring onions','sweet potato','sweet potatoes','green beans','baked beans','tinned tomatoes','corn chips','potato chips','rice crackers']);
+export function groceryRun(t:string):string[]|null{
+ if(/[,;\n]/.test(t))return null;
+ const body=t.trim().replace(/[.!?]+$/,'').replace(/^(?:(?:i|we)\s+)?(?:(?:need|have|got)\s+to\s+(?:get|buy|grab|pick\s+up)|need|get|buy|grab|pick\s+up|we(?:’|')?re\s+out\s+of|out\s+of|running\s+low\s+on|low\s+on)\s+/i,'');
+ const raw=body.split(/\s+/).filter(w=>!/^(?:and|&|plus|some|more)$/i.test(w)).map(w=>w.toLowerCase());
+ if(raw.length<2||raw.length>12)return null;
+ if(!raw.every(w=>GROCERY.has(w)||GROCERY.has(w.replace(/s$/,''))))return null;
+ // Two-word things stay one thing: "cat food" is not cat and food.
+ const items:string[]=[];for(let i=0;i<raw.length;i++){const two=raw[i]+' '+(raw[i+1]||'');if(COMPOUND.has(two)){items.push(two);i++;}else items.push(raw[i]);}
+ return items.length>=2?items.map(w=>cap(w)):null;
+}
 export function splitMembers(s:string):string[]{
  return s.replace(/[.!?]+$/,'').split(/\s*(?:,|;|\s&\s|\band\b|\bplus\b|\balso\b)\s*/i).map(x=>x.trim().replace(/^(?:and|also|then)\s+/i,'').replace(/^(?:some|a|an)\s+(?=\w)/i,'')).filter(Boolean);
 }
-const nounLike=(m:string)=>!ACTION.test(m)&&m.split(/\s+/).length<=5&&!/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
-const negated=(s:string)=>/\b(don[’']?t|do not|never|no more|not any|stop|no need)\b/i.test(s);
+const nounLike=(m:string)=>isExample(m)||!ACTION.test(m)&&m.split(/\s+/).length<=5&&!/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
+// "Stop" is a negation only as the instruction ("stop buying juice"), not a noun ("highway stop", "meal stop").
+const negated=(s:string)=>/\b(don[’']?t|do not|never|no more|not any|no need)\b/i.test(s)||/(?:^|[,;]\s*)stop\s+(?!\s*$)\w+ing\b/i.test(s);
 const conditional=(s:string)=>/^\s*(if|unless|when|once|in case|whenever)\b/i.test(s);
 function occasionTitle(p:string){return cap(p.trim().replace(/[.!?,;:]+$/,'').replace(/^(?:the|my|our|this|next|a)\s+/i,''));}
 const isOccasion=(p:string)=>p.split(/\s+/).length<=6&&(EVENT.test(p)||POSSESSIVE.test(p));
@@ -178,6 +223,26 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
   }
  }
 
+ // A list's name on its own ("Things to donate", "Butcher order", her own "Woolies") starts that list, or is that list.
+ const bareName=t.replace(/[.!]+$/,'').trim();
+ const own=lists.find(l=>squash(l.title)===squash(bareName));
+ if(own&&!own.preference)return {kind:'route',groups:[{action:'append',listId:own.id,title:own.title,icon:iconFor(own.title),members:[],explicit:true,why:'that’s your list'}],loose:[]};
+ if(!own&&isListName(bareName)&&!groceryShop(bareName))return {kind:'route',groups:[{action:'create',listId:null,title:cap(bareName).slice(0,40),icon:iconFor(bareName),members:[],explicit:true,why:'a list name'}],loose:[]};
+ // "Weekly groceries: milk, bread" / "Click and collect changes: swap the yoghurt, remove the juice": she named the list.
+ const named=/^([^:\n]{2,60}):\s*(.+)$/.exec(t);
+ if(named&&namedListHead(named[1])){const ms=splitMembers(named[2]);const head=named[1].trim();
+  const mine=listNamed(head,lists);const known=isListName(head)||/\blist\b/i.test(head);
+  if(ms.length>=2||(ms.length===1&&(known||mine))){const due=saidDate(head.replace(/(\w)[’']s\b/g,'$1'),today).date;const members=ms.map(m=>member(m,today,due));
+   if(mine&&!mine.preference)return {kind:'route',groups:[{action:'append',listId:mine.id,title:mine.title,icon:iconFor(mine.title),members,explicit:true,why:'you named the list'}],loose:[]};
+   if(!mine&&GROCERIES.listRe.test(head)&&ms.filter(groceryHits).length>=Math.ceil(ms.length/2))return {kind:'route',groups:[forFamily(GROCERIES,members,ctx,recent,'groceries')],loose:[]};
+   if(!mine)return {kind:'route',groups:[{action:'create',listId:null,title:cap(head.replace(/\s+list$/i,'')).slice(0,40),icon:iconFor(head),members,explicit:true,why:'you named the list'}],loose:[]};}}
+ // The grocery shop itself ("groceries", "do the weekly shop", "pick up groceries on the way home") belongs in her grocery
+ // list, started if she has none: never filed by guesswork somewhere else. Her own words stay as the task.
+ const shopTask=groceryShop(t);
+ if(shopTask)return {kind:'route',groups:[forFamily(GROCERIES,[member(shopTask,today)],ctx,recent,'the grocery shop')],loose:[]};
+ // Grocery things said without commas ("milk eggs bread", "need milk eggs and bread") are still a grocery list.
+ const bare=groceryRun(t);
+ if(bare)return {kind:'route',groups:[forFamily(GROCERIES,bare.map(m=>member(m,today)),ctx,recent,'groceries')],loose:[]};
  // 2–3. Split by shared purpose: each sentence is a collection, part of an occasion, or a loose thing.
  const sentences=t.split(/(?<=[.!?;])\s+/).map(s=>s.trim().replace(/^(?:also|and|plus|oh and)[,\s]+/i,'')).filter(Boolean);
  const groups:Group[]=[];const loose:Loose[]=[];
@@ -211,6 +276,12 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
   }
   // A plain collection: "Milk, eggs, bread." Two or more things, no action of their own, one kind of list.
   const ms=splitMembers(body.replace(LEAD,''));
+  const exact=exactType(ms);
+  // Groceries are her grocery list (Groceries, Woolies…), whatever catalogue type they also happen to be examples of.
+  const groc=ms.filter(groceryHits).length;
+  if(exact&&(GROCERIES.listRe.test(exact.title)||groc>=2&&groc>=Math.ceil(ms.length*0.6))&&!scopedList(body,lists,recent)){groups.push(forFamily(GROCERIES,ms.map(m=>member(m,today)),ctx,recent,'groceries'));continue;}
+  if(exact&&!scopedList(body,lists,recent)){const fam:Family={key:exact.id,title:exact.title,icon:iconFor(exact.title),listRe:new RegExp(`^${exact.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`,'i'),isMember:m=>isExample(m)};
+   groups.push(forFamily(fam,ms.map(m=>member(m,today)),ctx,recent,exact.title.toLowerCase()));continue;}
   if(ms.length>=2&&ms.every(nounLike)){
    const members=ms.map(m=>member(m,today));
    // What it's for decides first: milk and batteries for the cake stay with the cake.

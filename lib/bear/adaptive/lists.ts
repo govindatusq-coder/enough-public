@@ -62,11 +62,14 @@ export function recommendStyle(p:TemporalProfile|null|undefined):Exclude<ListSty
 }
 // Bear's suggestion of a list for a responsibility, from its attributes, among the lists she actually has (any mix).
 // Her own lists with names Bear doesn't know get no rule-based suggestion; her corrections (learning) cover those.
-export function ruleSuggestion(a:Attributes,lists:BearList[],delegationAccess=.5):string|null{
+export function ruleSuggestion(a:Attributes,lists:BearList[],delegationAccess=.5,style:string|null=null):string|null{
  const ids=new Set(lists.map(l=>l.id));
  // Walk sets in a stable order; within each, rules are in priority order. The first rule that matches a list she has wins.
  for(const set of LIST_SETS)for(const t of set.lists){if(!ids.has(t.id))continue;if(t.rule===any)continue;if(t.rule(a,{delegationAccess}))return t.id;}
- for(const set of LIST_SETS)for(const t of set.lists)if(ids.has(t.id)&&t.rule===any)return t.id;
+ // A set's catch-all ("anything else") belongs to that set only: never to someone using a different set with a same-named list.
+ // Matched by the set she chose, or (no style recorded) by the list's exact title in that set: her "Night Time" is not the
+ // routine set's "Nighttime", so its "anything else" never catches her things.
+ for(const set of LIST_SETS)for(const t of set.lists)if(t.rule===any&&ids.has(t.id)&&(style?set.style===style:lists.find(l=>l.id===t.id)?.title===t.title))return t.id;
  return null;
 }
 export const isKnownList=(id:string)=>templateById.has(id);

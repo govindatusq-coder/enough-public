@@ -25,7 +25,9 @@ const RULES:{id:string;re:RegExp}[]=[
  {id:'calls',re:/\b(call|ring|phone|rang)\b|\b(?:book|make|change)\b.*\b(?:appointment|podiatrist|physio\w*|dentist|doctor|gp|vet|optometrist|hairdresser|chiro\w*)\b/i},
  {id:'aspire',re:/\b(build|eventually|one day|someday|some day|renovat\w*|landscap\w*|extension|dream|learn to|new (?:deck|pen|kitchen|bathroom|garden|shed)|long[- ]term)\b/i},
  {id:'week',re:/\b(christmas|xmas|holiday|weekend|this week|birthday|gifts?|presents?|party|saturday|sunday)\b/i},
- {id:'night',re:/\b(pay|bill|invoice|permission|form|email|e-mail|reply|respond|rsvp|sms|text|message|order|online|renew|lunch(?:es)?|booking|book|register|enrol|sign|fill in|transfer)\b/i},
+ // Night Time: online admin once the kids are in bed. The verbs count only as the thing to do ("book seats", "order the
+ // uniform"), never as a noun ("gardening book", "Jo for lunch"); errands in person ("pick up…") never go here.
+ {id:'night',re:/^(?!.*\b(?:pick(?:ing)? up|drop(?:ping)? off|collect|on the way|at the shops?|in person)\b)(?:(?:pay|email|e-mail|reply|respond|rsvp|sms|text|message|order|renew|book|register|enrol|sign|fill in|transfer|submit|update)\b.*|.*\b(?:bills?|invoices?|permission (?:slip|form|note)s?|forms?|online|(?:make|pack|prep|do)\s+(?:the\s+)?lunch(?:es|boxes)?|lunch ?box(?:es)?|school lunches)\b.*)$/i},
  {id:'spare',re:/\b(organi[sz]e|tidy|declutter|sort out|clean out|clear out|fix|mould|mold|garage|wardrobe|cupboard|paint)\b/i},
 ];
 const STOP=new Set('a an the to for of and or on in at by with my our your his her their it this that need needs get got do some new up out about from into me i we be is are was'.split(' '));

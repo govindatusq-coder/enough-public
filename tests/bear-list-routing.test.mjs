@@ -172,3 +172,33 @@ test('one responsibility with a shared verb stays one task, even with an occasio
  assert.equal(plan('Can you handle buying gifts and cards for classmates birthday parties before Friday 09:00?').kind,'none');
  assert.equal(plan("Hat and torch for Leo's camp").kind,'route','separate things still make a list');
 });
+
+// Everyday grocery captures make or use the grocery list: the shop itself, and items without commas. Never Night Time.
+test('the grocery shop and comma-less grocery items go to her grocery list (started if need be), never Night Time',async()=>{
+ const {MemoryBackend}=await import('../lib/bear/store/memory.ts');const {ensureProfile,saveProfile}=await import('../lib/bear/services/profile.ts');
+ const {unload,saveLists}=await import('../lib/bear/board/service.ts');const {brainView}=await import('../lib/bear/rre/service.ts');
+ const NOW=new Date('2026-11-30T09:00:00+11:00');
+ const cases={'groceries':'Do the grocery shop','Weekly shop':'Do the weekly shop','Grocery shopping':'Do the grocery shopping','Pick up groceries on the way home':'Pick up groceries on the way home',
+  'Order groceries for Thursday':'Order groceries for Thursday','milk eggs bread':'Milk','need milk eggs and bread':'Eggs'};
+ for(const [text,title] of Object.entries(cases)){
+  const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sarah',onboardingComplete:true});
+  await saveLists(s,{lists:[{id:'night',title:'Night Time',icon:'🌙'},{id:'calls',title:'Phone Calls',icon:'📞'},{id:'time',title:'When I Have Time',icon:'✨'}]});
+  const r=await unload(s,null,{text,via:'text'},NOW);assert.ok(r.routed?.groups[0]?.created,`${text}: Groceries started`);
+  const b=await brainView(s,NOW);const g=b.categories.find(c=>c.title==='Groceries');assert.ok(g?.items.some(i=>i.title===title),`${text} → Groceries`);
+  assert.equal(b.categories.find(c=>c.id==='night').items.length,0,`${text}: nothing in Night Time`);
+ }
+});
+test('"shop" alone, or the shop plus something else, is read the usual way; a single item is not a list',async()=>{
+ const {groceryShop,groceryRun}=await import('../lib/bear/lists/router.ts');
+ assert.equal(groceryShop('Shop'),null);assert.equal(groceryShop('Go to the shop'),null);assert.equal(groceryShop('Groceries and call mum'),null);
+ assert.equal(groceryRun('buy milk'),null);assert.equal(groceryRun('Call Mum'),null);assert.equal(groceryRun('milk, eggs'),null,'commas use the ordinary list reading');
+});
+test('a list set’s catch-all never leaks: unplaceable things go to her general list, not whichever list is first',async()=>{
+ const {MemoryBackend}=await import('../lib/bear/store/memory.ts');const {ensureProfile,saveProfile}=await import('../lib/bear/services/profile.ts');
+ const {unload,saveLists}=await import('../lib/bear/board/service.ts');const {brainView}=await import('../lib/bear/rre/service.ts');const NOW=new Date('2026-11-30T09:00:00+11:00');
+ const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sarah',onboardingComplete:true});
+ await saveLists(s,{lists:[{id:'night',title:'Night Time',icon:'🌙'},{id:'calls',title:'Phone Calls',icon:'📞'},{id:'time',title:'When I Have Time',icon:'✨'}]});
+ await unload(s,null,{text:'Fix the fence\nMow the lawn',via:'text'},NOW);const b=await brainView(s,NOW);
+ assert.deepEqual(b.categories.find(c=>c.id==='time').items.map(i=>i.title).sort(),['Fix the fence','Mow the lawn']);
+ assert.equal(b.categories.find(c=>c.id==='night').items.length,0);
+});

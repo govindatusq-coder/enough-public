@@ -42,6 +42,11 @@ try{
   const t=await drop("For Friday's concert, borrow black shoes, buy ribbon and ring Mum.");assert.match(t,/Created Friday's concert · 3 items/);
   await p.reload();assert.deepEqual(await brainList("Friday's concert"),['Borrow black shoes','Buy ribbon','Ring Mum']);assert.ok((await brainList('Phone Calls')).includes('Ring Mum'));
  });
+ await step('“Groceries” on its own starts Groceries with the shop in it; “milk eggs bread” without commas joins it; nothing in Night Time',async()=>{
+  await reset(onboard);const t=await drop('Groceries');assert.match(t,/Created Groceries · 1 item/);
+  const u=await drop('milk eggs bread');assert.match(u,/Added 3 items to Groceries/);await p.screenshot({path:`${out}/6-groceries.png`});
+  assert.deepEqual(await brainList('Groceries'),['Bread','Do the grocery shop','Eggs','Milk']);assert.deepEqual(await brainList('Night Time'),[]);
+ });
  await step('the chat screen routes the same way',async()=>{
   await reset(onboard);await p.goto(base+'/bear/capture');await p.waitForSelector('#qc-text');await p.fill('#qc-text','Milk, eggs, bread.');await p.press('#qc-text','Enter');
   await p.waitForSelector('.routed-line:has-text("Created Groceries")',{timeout:20000});await p.screenshot({path:`${out}/5-chat.png`});assert.deepEqual(await brainList('Groceries'),['Bread','Eggs','Milk']);

@@ -11,9 +11,10 @@
     "start": "next start",
     "test": "node --test tests/*.test.mjs",
     "test:replays": "node scripts/test-replays.mjs",
+    "test:workbook-lists": "node scripts/sweep-workbook-lists.mjs --fail-under 100",
     "lint": "eslint lib/bear app/bear app/api/bear components/bear tests/bear-*.test.mjs",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run test:replays && node scripts/priority-stress.mjs && node scripts/load-stress.mjs",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run test:replays && npm run test:workbook-lists && node scripts/priority-stress.mjs && node scripts/load-stress.mjs",
     "verify:browser": "BEAR_TEST_MODE=start node scripts/test-bear-browser.mjs"
   },
   "dependencies": {
