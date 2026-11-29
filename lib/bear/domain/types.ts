@@ -83,6 +83,10 @@ export interface Profile extends Owned{
  listLearning?:{word:string;listId:string;n:number;at:ISODateTime}[];
  // The list her last capture went to, so "oh, and bananas" finds it.
  lastRoute?:{listId:string;at:ISODateTime}|null;
+ // People and facts she told Bear ("Gavin is my discipline lead", "I go on leave on 21 Dec"), kept privately with where each came
+ // from, so a later capture can use them without asking again. Never guessed: an address is only stored when she gave it.
+ knownPeople?:{name:string;role:string;email:string|null;source:'said'|'answer'|'calendar';at:ISODateTime}[];
+ leaveFrom?:{date:ISODate;at:ISODateTime}|null;
  // The people she shares with (Share Bear). Email and phone are optional and only used to open her own Mail or Messages
  // with the link filled in. joined: they have accepted a share, so they have Load Bear.
  household?:{id:string;name:string;email:string|null;phone:string|null;joined?:boolean;lastUsedAt?:string}[];
@@ -225,6 +229,9 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  listId?:string|null;rank?:number;suggestion?:{listId:string;by:'bear'|'learned';ignored?:boolean}|null;dumpId?:Id|null;
  // alsoIn: other lists where the same task also shows (a call inside an event list also shows in Phone Calls). One task, one tick.
  alsoIn?:string[]|null;
+ // The agent's durable state for this responsibility: facts it relied on, questions asked (at most three), the prepared draft,
+ // handoffs to other apps and the evidence each produced. Absent on older tasks, which behave exactly as before.
+ agent?:import('../agent/state.ts').AgentState|null;
  // Readiness the person (or a share) set: waiting on someone, or needs something first. Everything else is worked out.
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
  // Work in progress, saved as it is typed so an interruption loses nothing.
