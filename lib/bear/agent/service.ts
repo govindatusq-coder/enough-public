@@ -9,14 +9,18 @@ import {newId,stamp,type BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {completeSchema,completeTask} from '../services/completion.ts';
 import {sortOne} from '../services/sorter.ts';
+import {ensureReminder} from '../services/sort-service.ts';
 import {createOne,openTasks} from '../board/service.ts';
 import {interpret,type PersonFact,type Reading} from './interpret.ts';
 import {mailtoHref,mapsHref,ROUTES,type RouteKey,type Transport} from './routes.ts';
 import {canMove,duplicateGuard,evidenceLabel,MAX_QUESTIONS,pendingQuestions,questionsToAsk,type AgentState,type Blocker,type Draft,type Handoff,type HandoffState,type Recipient} from './state.ts';
 import type {Mailer,MeetingLookup} from './mail.ts';
+import {sync,evidenceBadge} from './sync.ts';
+import {authorise,guard,type ProposedAction} from './mandateGuard.ts';
 import type {Researcher} from '../services/lookup.ts';
 import {applyRoute,type Routed} from '../lists/service.ts';
 import {listsOf} from '../board/logic.ts';
+import {listOp} from './listOps.ts';
 
 export interface AgentDeps{mailer?:Mailer|null;meetings?:MeetingLookup|null;researcher?:Researcher|null}
 export interface Intake{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;created:boolean;routed?:Routed|null}
@@ -26,7 +30,16 @@ const longDate=(d:string)=>`${Number(d.slice(8,10))} ${formatAU(d,'long').replac
 const ctxOf=async(store:BearStore,now:Date)=>{const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';return {profile,tz,today:todayISO(tz,now)};};
 const blank=(workflow:AgentState['workflow'],intent:AgentState['intent'],outcome:string,endpoint:string,now:Date):AgentState=>({v:1,workflow,intent,outcome,endpoint,milestone:'captured',facts:{},questions:[],unresolved:[],draft:null,handoffs:[],waitingFor:null,nextOwner:'you',slot:null,log:[{at:now.toISOString(),what:'Captured'}]});
 const note=(s:AgentState,what:string,now:Date)=>{s.log=[...s.log,{at:now.toISOString(),what}].slice(-40);};
-async function save(store:BearStore,t:Task,s:AgentState,patch:Partial<Task>={}){return store.update('tasks',t.id,{agent:s,...patch});}
+// Every save keeps the goal DAG, the workflow/route keys and the watches in step with what happened.
+async function save(store:BearStore,t:Task,s:AgentState,patch:Partial<Task>={}){const at=s.log.at(-1)?.at;const now=at?new Date(at):new Date();
+ const saved=await store.update('tasks',t.id,{agent:sync({...t,...patch},s,now),...patch});
+ // A date set by the agent gets the same reminder plan as any dated task (once: ensureReminder never adds a second).
+ if(patch.dueAt&&!t.dueAt)await ensureReminder(store,saved,now).catch(()=>null);
+ return saved;}
+// The mandate guard decides; this records the decision with the action so every external effect has its reason on file.
+function check(s:AgentState,a:ProposedAction,label:string,tapped:boolean,now:Date){
+ const d=guard(a,[],now);const r=authorise(d,tapped);
+ s.guardLog=[...(s.guardLog||[]),{at:now.toISOString(),action:label,tier:d.tier,decision:d.decision,approved:r.ok,reasons:d.reasons}].slice(-30);return r;}
 const keepCapture=(store:BearStore,text:string,via:'text'|'voice')=>store.insert('captures',stamp<Capture>(store.userId,{method:via,status:'verified',text,documentId:null,extractionId:null,error:null,isDemo:false}));
 const taskHref=(id:string,open?:string)=>`/bear/brain/${id}${open?`?open=${open}`:''}`;
 
@@ -94,7 +107,11 @@ export async function agentIntake(store:BearStore,text:string,opts:{via:'text'|'
  const waiting=open.flatMap(t=>pendingQuestions(t.agent!).map(q=>({t,q}))).filter(x=>Date.parse(x.q.askedAt)>now.getTime()-3*864e5).sort((a,b)=>b.q.askedAt.localeCompare(a.q.askedAt))[0];
  const reading=interpret(text,today,{openReschedules:open.filter(t=>t.agent!.workflow==='reschedule'&&!['recorded','verified'].includes(t.agent!.milestone)).map(t=>({id:t.id,who:t.agent!.facts.who?.value||''}))});
  if(waiting&&text.split(/\s+/).length<=14&&(!reading||reading.kind==='facts'))return answerQuestion(store,waiting.t.id,waiting.q.id,text,deps,now);
- if(!reading)return null;
+ if(!reading){
+  // Updates that depend on what's already on her lists (ticked off, corrected, asked about, a constraint for the last thing).
+  const op=await listOp(store,text,today,now);
+  return op?{say:op.say,taskId:op.taskId||null,action:null,question:null,created:false,routed:op.routed||null}:null;
+ }
  const cap=await keepCapture(store,text,opts.via);
  return applyReading(store,reading,text,cap.id,profile,today,deps,now);
 }
@@ -152,7 +169,17 @@ async function applyReading(store:BearStore,r:Reading,text:string,captureId:stri
     :`${n?`Saved ${n===1?'that':'those'} for your ${r.who}`:'Already on your list'}, privately, in your own words. Nothing is shared unless you choose to.`;
    return {say,taskId:g.added[0]?.id||null,action:g.listId?{label:`Open ${g.title}`,href:`/bear/brain?open=${encodeURIComponent(g.listId)}`}:null,question:null,created:n>0,routed};
   }
-  case 'no_action':return {say:`No action needed. ${r.reason} I’ve kept the notice in case you change your mind.`,taskId:null,action:null,question:null,created:false};
+  case 'opt_out':{
+   // Her choice is the authority; the school notice isn't. Bear drafts to the teacher it names; sending is her tap.
+   const t=await newResponsibility(store,`Opt ${r.child} out of ${r.what}`,text,captureId,today,now);
+   const s=blank('opt_out','transfer',`${r.teacher||'The school'} knows ${r.child} won’t take part in ${r.what}`,'Notification sent; the school’s acknowledgement is separate',now);
+   s.facts.who={value:r.teacher||'the teacher',source:'said',at:now.toISOString(),verified:!!r.teacher};s.facts.topic={value:r.what,source:'said',at:now.toISOString(),verified:true};
+   const me=first(profile.name||'');
+   s.draft={version:1,to:r.email||'',toOptions:r.email&&r.teacher?[{name:r.teacher,email:r.email,source:'said'}]:[],subject:`${r.child}: ${r.what}`,body:`Hi ${r.teacher||'there'},\n\nPlease note that ${r.child} won’t be taking part in ${r.what}.\n\nThanks${me?`,\n${me}`:''}`,editedByUser:false,threadId:null,savedAt:now.toISOString()};
+   s.milestone='ready';await save(store,t,s,{kind:'message'});
+   return {say:`I’ve drafted a note to ${r.teacher||'the school'} saying ${r.child} won’t take part. Check it and send it when you’re ready.`,taskId:t.id,action:{label:'Review & send',href:taskHref(t.id,'compose')},question:null,created:true};
+  }
+  case 'no_action':return {say:r.past?`No action needed. ${r.reason} I’ve kept the notice as a record.`:`No action needed. ${r.reason} I’ve kept the notice in case you change your mind.`,taskId:null,action:null,question:null,created:false};
   case 'venue_change':{
    // Surface the change straight away; the calendar edit waits until the date is verified.
    const times=r.finishes.map(f=>`${f.group} finishes ${f.time}`).join(', ');
@@ -195,7 +222,7 @@ export async function answerQuestion(store:BearStore,taskId:string,questionId:st
 }
 
 // ---------- The task page: one next action and what the evidence shows ----------
-export interface AgentView{listId:string|null;workflow:AgentState['workflow'];outcome:string;milestone:AgentState['milestone'];status:string;who:string|null;
+export interface AgentView{evidence:'verified'|'reported'|'awaiting'|null;listId:string|null;workflow:AgentState['workflow'];outcome:string;milestone:AgentState['milestone'];status:string;who:string|null;
  next:{label:string;open:'compose'|'calendar'|'reconcile'|'return'|'directions'|'locate'|'basket'|'received'|'arrived'|'share'|'payment'|null}|null;
  basket:{answer:string|null;links:{title:string;url:string}[];checked:boolean}|null;payment:{biller:string;amount:string|null;reference:string|null;due:string|null}|null;draft:Draft|null;question:{id:string;text:string}|null;unresolved:string[];
  questionsLeft:number;handoffs:{id:string;route:RouteKey;transport:Transport;state:HandoffState;label:string;at:string;account:string|null}[];
@@ -204,8 +231,9 @@ export function viewOf(t:Task,accounts:{outlookMail:boolean}={outlookMail:false}
  const s=t.agent;if(!s)return null;const who=s.facts.who?.value||null;const c=s.handoffs.filter(h=>h.route==='C');const lastC=c[c.length-1];
  const q=pendingQuestions(s)[0]||null;
  let status='';let next:AgentView['next']=null;
- if(s.workflow==='reschedule'){
-  if(s.milestone==='recorded'||s.milestone==='verified')status='Done: the new time is agreed and in your calendar';
+ if(s.workflow==='reschedule'||s.workflow==='opt_out'){
+  if(s.workflow==='opt_out'&&(lastC?.state==='provider_confirmed'||lastC?.state==='user_reported')){status=`Sent to ${who||'the school'}${lastC.state==='user_reported'?' (you said so)':''} · their acknowledgement is separate`;next=null;}
+  else if(s.milestone==='recorded'||s.milestone==='verified')status='Done: the new time is agreed and in your calendar';
   else if(s.slot){status=`Agreed: ${formatAU(s.slot.date,'weekday')} ${formatAU(s.slot.date,'short')}${s.slot.time?` at ${s.slot.time}`:''}`;next={label:'Review calendar change',open:'calendar'};}
   else if(lastC?.state==='provider_confirmed'){status=`Waiting for ${who?first(who):'a reply'} · sent, confirmed by ${lastC.account||'your mail'}`;next=null;}
   else if(lastC?.state==='user_reported'){status=`Waiting for ${who?first(who):'a reply'} · you said it’s sent`;next=null;}
@@ -241,7 +269,7 @@ export function viewOf(t:Task,accounts:{outlookMail:boolean}={outlookMail:false}
  const item=s.facts.item?.value||t.title;
  const basket=s.workflow==='kit_item'?{answer:research?.answer||null,checked:!!research,links:research?.sources?.length?research.sources:[{title:`Search shops for “${item}”`,url:`https://www.google.com/search?tbm=shop&q=${encodeURIComponent(item+' Australia')}`}]}:null;
  const payment=s.workflow==='payment'?{biller:s.facts.biller?.value||t.title,amount:s.facts.amount?.value||null,reference:s.facts.reference?.value||null,due:t.dueAt||null}:null;
- return {listId:t.listId??null,basket,payment,workflow:s.workflow,outcome:s.outcome,milestone:s.milestone,status,who,next,draft:s.draft,question:q?{id:q.id,text:q.text}:null,unresolved:s.unresolved,questionsLeft:Math.max(0,MAX_QUESTIONS-s.questions.length),
+ return {evidence:evidenceBadge(s),listId:t.listId??null,basket,payment,workflow:s.workflow,outcome:s.outcome,milestone:s.milestone,status,who,next,draft:s.draft,question:q?{id:q.id,text:q.text}:null,unresolved:s.unresolved,questionsLeft:Math.max(0,MAX_QUESTIONS-s.questions.length),
   handoffs:s.handoffs.map(h=>({id:h.id,route:h.route,transport:h.transport,state:h.state,label:evidenceLabel[h.state],at:h.updatedAt,account:h.account})),slot:s.slot,hold,accounts,directions:venue?mapsHref(venue):null,log:s.log};
 }
 
@@ -289,6 +317,8 @@ export async function agentAct(store:BearStore,taskId:string,a:AgentAction,deps:
  if(a.action==='share'){
   // Only the questions she picked, from her own private list, go into the export. Dismissing it changes nothing.
   const picked=(await Promise.all(a.taskIds.map(id=>store.get('tasks',id)))).filter((x):x is Task=>!!x&&x.listId===t.listId&&x.agent?.workflow==='agenda');
+  const allowed=check(s,{workflowKey:'Q',routeKey:'Q',effect:'share',riskTier:'Heightened',audience:'external',privateMaterial:true,promotedByUser:picked.length>0,provenance:'user'},`share ${picked.length} chosen question(s)`,picked.length>0,now);
+  if(!allowed.ok)return out({message:'Pick which questions to share first. The rest stay private.'});
   const body=picked.map(x=>`• ${x.title}`).join('\n');
   const h:Handoff={id:newId(),route:'Q',transport:'share',account:null,draftVersion:null,effect:`Share ${picked.length} question${picked.length===1?'':'s'}`,expected:ROUTES.Q.evidence,state:'prepared',key:sha(`${t.id}|Q|${body}`),externalRef:null,createdAt:now.toISOString(),updatedAt:now.toISOString(),history:[{state:'prepared',at:now.toISOString()}]};
   move(h,'opened',now);s.handoffs=[...s.handoffs,h];note(s,`Shared ${picked.length} selected question${picked.length===1?'':'s'}`,now);
@@ -311,7 +341,10 @@ export async function agentAct(store:BearStore,taskId:string,a:AgentAction,deps:
   const key=draftKey(t,d);let h=s.handoffs.find(x=>x.key===key&&x.route==='C'&&!['user_cancelled','failed'].includes(x.state));
   if(!h){h={id:newId(),route:'C',transport,account:transport==='graph_mail'?deps.mailer!.account:'Your mail app',draftVersion:d.version,effect:`Email ${d.to||'(recipient to choose)'}: ${d.subject}`,
    expected:ROUTES.C.evidence,state:'prepared',key,externalRef:null,createdAt:now.toISOString(),updatedAt:now.toISOString(),history:[{state:'prepared',at:now.toISOString()}]};s.handoffs=[...s.handoffs,h];}
-  if(transport==='mailto'){if(h.state==='prepared'||h.state==='draft_saved')move(h,'opened',now);note(s,'Opened in your mail app',now);return out({href:mailtoHref(d)});}
+  if(transport==='mailto'){check(s,{workflowKey:'C',routeKey:'C',effect:'prepare',riskTier:s.riskTier||'Moderate',audience:'private',provenance:'user'},'open a prefilled draft in your mail app',true,now);if(h.state==='prepared'||h.state==='draft_saved')move(h,'opened',now);note(s,'Opened in your mail app',now);return out({href:mailtoHref(d)});}
+  const household=(await ensureProfile(store)).household||[];const inHouse=household.some(x=>x.email&&x.email.toLowerCase()===d.to.toLowerCase());
+  const ok=check(s,{workflowKey:'C',routeKey:'C',effect:'external_message',riskTier:s.riskTier||'Moderate',audience:inHouse?'household':'external',recipient:{name:s.facts.who?.value||d.to,household:inHouse},provenance:'user'},`send email to ${d.to}`,true,now);
+  if(!ok.ok)return out({message:'That needs your OK first.'});
   await save(store,t,s);   // written before the provider is called, so a crash mid-send is reconciled, never repeated blind
   const r=await deps.mailer!.send({to:d.to,subject:d.subject,body:d.body,threadId:d.threadId},key);
   if(r.state==='provider_confirmed'){move(h,'provider_confirmed',now);h.externalRef=r.ref;s.milestone='waiting_person';s.waitingFor=s.facts.who?.value||'a reply';s.nextOwner=s.waitingFor;note(s,`Sent from ${h.account}; Outlook confirmed it`,now);
@@ -320,6 +353,7 @@ export async function agentAct(store:BearStore,taskId:string,a:AgentAction,deps:
   move(h,'failed',now,r.error);return out({message:r.error==='no_recipient'?'Choose who it goes to first.':'That didn’t send. Your draft is kept.'});
  }
  if(a.action==='open'){
+  if(a.route==='Y')check(s,{workflowKey:'Y',routeKey:'Y',effect:'payment',riskTier:'Heightened',audience:'external',provenance:'user'},'open your bank to pay',true,now);
   const g=duplicateGuard(s,a.route);if(!g.ok&&a.route!=='MAP')return out({blocked:g.reason,message:a.route==='Y'?'Check your bank first: did the last payment go through? Bear won’t start a second one until you say.':g.reason==='already_done'?'That’s already done.':'Check the last attempt first.'});
   const h:Handoff={id:newId(),route:a.route,transport:a.transport,account:null,draftVersion:null,effect:ROUTES[a.route].button,expected:ROUTES[a.route].evidence,state:'prepared',key:sha(`${t.id}|${a.route}|${now.toISOString()}`),externalRef:null,createdAt:now.toISOString(),updatedAt:now.toISOString(),history:[{state:'prepared',at:now.toISOString()}]};
   move(h,'opened',now);s.handoffs=[...s.handoffs,h];note(s,`Opened: ${ROUTES[a.route].button}`,now);return out({message:a.route==='CAL'?'Save it in your calendar, then come back and tell Bear.':undefined});

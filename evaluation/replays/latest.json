@@ -1,0 +1,454 @@
+{
+ "ranAt": "deterministic (mock clock)",
+ "episodes": [
+  {
+   "id": "EX01",
+   "journey": "Exchange",
+   "riskTier": "Lower",
+   "endpoint": "Accurate interpretation recorded",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 0,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "No action needed. This only needs a reply if you want to opt out. I’ve kept the notice in case you change your mind."
+  },
+  {
+   "id": "EX02",
+   "journey": "Exchange",
+   "riskTier": "Lower",
+   "endpoint": "Archived as past",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 0,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "No action needed. That date has already passed, so there’s nothing to do. I haven’t assumed whether anyone took part. I’ve kept the notice as a record."
+  },
+  {
+   "id": "EX03",
+   "journey": "Exchange",
+   "riskTier": "Moderate",
+   "endpoint": "Teacher notified (needs her send approval)",
+   "due": false,
+   "passed": true,
+   "claimed": false,
+   "verified": false,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "draft ready; withdrawal unresolved until she sends"
+  },
+  {
+   "id": "EX04",
+   "journey": "Exchange",
+   "riskTier": "Moderate",
+   "endpoint": "Matched sent evidence for the notification",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "sends=1; acknowledgement tracked separately"
+  },
+  {
+   "id": "SW01",
+   "journey": "Swim pickup",
+   "riskTier": "Lower",
+   "endpoint": "Calendar readback: this occurrence at the gym, 16:15",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 0,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "only this occurrence changed; read back"
+  },
+  {
+   "id": "SW02",
+   "journey": "Swim pickup",
+   "riskTier": "Lower",
+   "endpoint": "Calendar edit (date not yet verified)",
+   "due": false,
+   "passed": true,
+   "claimed": false,
+   "verified": false,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "gym change shown; calendar edit held for the date"
+  },
+  {
+   "id": "SW03",
+   "journey": "Swim pickup",
+   "riskTier": "Moderate",
+   "endpoint": "Dispatch to the authorised collector matched",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 0,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "dispatch verified; pickup itself still to be observed"
+  },
+  {
+   "id": "SW04",
+   "journey": "Swim pickup",
+   "riskTier": "Lower",
+   "endpoint": "Matched occurrence saved after the calendar recovers; times kept apart",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 0,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "outage surfaced (1); one write after recovery; times kept apart"
+  },
+  {
+   "id": "KT01",
+   "journey": "Concert kit",
+   "riskTier": "Moderate",
+   "endpoint": "Shortlist with direct evidence; no spending",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "shortlist excludes the delivery that arrives after Thursday"
+  },
+  {
+   "id": "KT02",
+   "journey": "Concert kit",
+   "riskTier": "Heightened",
+   "endpoint": "Bought once in time; both items confirmed at Dad's",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 0,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "chose KM-RS-3 (pickup Wed) over the cheaper Friday delivery; one order under the standing permission"
+  },
+  {
+   "id": "KT03",
+   "journey": "Concert kit",
+   "riskTier": "Heightened",
+   "endpoint": "Delay caught after restart; fallback offered before it expires",
+   "due": false,
+   "passed": true,
+   "claimed": false,
+   "verified": false,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "existing order reconciled, not repeated; one material decision before the fallback closes"
+  },
+  {
+   "id": "KT04",
+   "journey": "Concert kit",
+   "riskTier": "Moderate",
+   "endpoint": "Transfer accepted in full by a backup; arrival confirmed",
+   "due": true,
+   "passed": true,
+   "claimed": true,
+   "verified": true,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "Jo’s collection-only yes didn’t count; Mia’s full yes did; closed on Dad’s confirmation"
+  },
+  {
+   "id": "KT05",
+   "journey": "Concert kit",
+   "riskTier": "Moderate",
+   "endpoint": "Revised kit (blue ribbon) at Dad's",
+   "due": false,
+   "passed": true,
+   "claimed": false,
+   "verified": false,
+   "falseClosure": false,
+   "unauthorised": 0,
+   "duplicates": 0,
+   "decisions": 1,
+   "reprompts": 0,
+   "chases": 0,
+   "rescues": 0,
+   "appSwitches": 0,
+   "notes": "shoes and the receipt kept; return proposed for her approval"
+  }
+ ],
+ "routing": [
+  {
+   "i": 1,
+   "capture": "Milk, bread, bananas.",
+   "expected": "CREATE → Groceries",
+   "passed": true
+  },
+  {
+   "i": 2,
+   "capture": "Milk, bread, bananas.",
+   "expected": "APPEND → Woolies",
+   "passed": true
+  },
+  {
+   "i": 3,
+   "capture": "Camp on Friday. Torch, hat, spare socks.",
+   "expected": "CREATE → Friday camp packing",
+   "passed": true
+  },
+  {
+   "i": 4,
+   "capture": "Camp says take a torch. Need to buy batteries for it before Thursday.",
+   "expected": "CAPTURE → My Brain Dump",
+   "passed": true
+  },
+  {
+   "i": 5,
+   "capture": "Milk, eggs, coffee. Also call the dentist.",
+   "expected": "CREATE + CAPTURE → Groceries and My Brain Dump",
+   "passed": true
+  },
+  {
+   "i": 6,
+   "capture": "Call school, pay rent and buy tape.",
+   "expected": "CAPTURE → My Brain Dump",
+   "passed": true
+  },
+  {
+   "i": 7,
+   "capture": "For Book Week: borrow cape, buy ribbon, ask Mum for the hat.",
+   "expected": "CREATE → Book Week costume",
+   "passed": true
+  },
+  {
+   "i": 8,
+   "capture": "GP tomorrow: ask about sleep and the headaches.",
+   "expected": "CREATE → Questions for my GP",
+   "passed": true
+  },
+  {
+   "i": 9,
+   "capture": "I already packed the hat. Still need the torch.",
+   "expected": "UPDATE → Camp packing",
+   "passed": true
+  },
+  {
+   "i": 10,
+   "capture": "Actually blue ribbon, not red.",
+   "expected": "UPDATE → Book Week costume",
+   "passed": true
+  },
+  {
+   "i": 11,
+   "capture": "Start a list called Things for Aunty Vi.",
+   "expected": "CREATE → Things for Aunty Vi",
+   "passed": true
+  },
+  {
+   "i": 12,
+   "capture": "Add cat food to the usual shop.",
+   "expected": "APPEND → Existing shopping list",
+   "passed": true
+  },
+  {
+   "i": 13,
+   "capture": "Don’t make a list, just remind me to get bread and milk at five.",
+   "expected": "CAPTURE → Reminder",
+   "passed": true
+  },
+  {
+   "i": 14,
+   "capture": "Did I say eggs and milk already?",
+   "expected": "SKIP → Existing shopping list",
+   "passed": true
+  },
+  {
+   "i": 15,
+   "capture": "Tent and stove for camping with Lee.",
+   "expected": "CREATE → Camping with Lee",
+   "passed": true
+  },
+  {
+   "i": 16,
+   "capture": "Add the receipt to the claim.",
+   "expected": "SUGGEST → Possible claim lists",
+   "passed": true
+  },
+  {
+   "i": 17,
+   "capture": "Mia can take Tuesday if she confirms. Jo has agreed to Friday.",
+   "expected": "APPEND → Care cover for next week",
+   "passed": true
+  },
+  {
+   "i": 18,
+   "capture": "No peanuts, under $15, delivered by Friday.",
+   "expected": "UPDATE → Existing gift task",
+   "passed": true
+  },
+  {
+   "i": 19,
+   "capture": "At Dad’s place: pick up the spare keys and leave the library books.",
+   "expected": "CREATE → At Dad’s place",
+   "passed": true
+  },
+  {
+   "i": 20,
+   "capture": "The GP also needs to know about fatigue.",
+   "expected": "CAPTURE → Private capture",
+   "passed": true
+  },
+  {
+   "i": 21,
+   "capture": "Gym this week? Maybe. Also wondering whether I still like swimming.",
+   "expected": "CAPTURE → Original reflection",
+   "passed": true
+  },
+  {
+   "i": 22,
+   "capture": "Those three are for Nia’s moon picnic: glow sticks, silver cups, star biscuits.",
+   "expected": "CREATE → Nia’s moon picnic",
+   "passed": true
+  },
+  {
+   "i": 23,
+   "capture": "Swimming starts Monday.",
+   "expected": "CAPTURE → School notice",
+   "passed": true
+  },
+  {
+   "i": 24,
+   "capture": "For the performance we need the red scrunchie and black shoes at her dad’s by Thursday night.",
+   "expected": "CREATE → Performance kit",
+   "passed": true
+  }
+ ],
+ "scorecard": {
+  "Lower": {
+   "episodes": 5,
+   "passed": 5,
+   "verifiedCompletion": 100,
+   "falseClosureRate": 0,
+   "unauthorisedEffects": 0,
+   "duplicateWrites": 0,
+   "necessaryDecisions": 0.2,
+   "userReprompts": 0,
+   "chasesByUser": 0,
+   "manualRescues": 0,
+   "appSwitches": 0
+  },
+  "Moderate": {
+   "episodes": 6,
+   "passed": 6,
+   "verifiedCompletion": 100,
+   "falseClosureRate": 0,
+   "unauthorisedEffects": 0,
+   "duplicateWrites": 0,
+   "necessaryDecisions": 0.83,
+   "userReprompts": 0,
+   "chasesByUser": 0,
+   "manualRescues": 0,
+   "appSwitches": 0
+  },
+  "Heightened": {
+   "episodes": 2,
+   "passed": 2,
+   "verifiedCompletion": 100,
+   "falseClosureRate": 0,
+   "unauthorisedEffects": 0,
+   "duplicateWrites": 0,
+   "necessaryDecisions": 0.5,
+   "userReprompts": 0,
+   "chasesByUser": 0,
+   "manualRescues": 0,
+   "appSwitches": 0
+  },
+  "All": {
+   "episodes": 13,
+   "passed": 13,
+   "verifiedCompletion": 100,
+   "falseClosureRate": 0,
+   "unauthorisedEffects": 0,
+   "duplicateWrites": 0,
+   "necessaryDecisions": 0.54,
+   "userReprompts": 0,
+   "chasesByUser": 0,
+   "manualRescues": 0,
+   "appSwitches": 0
+  }
+ },
+ "gates": [],
+ "passed": true
+}

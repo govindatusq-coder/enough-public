@@ -39,7 +39,7 @@ export function AgentPanel({taskId,onChanged,onPresent}:{taskId:string;onChanged
   {v.unresolved.length>0&&!v.question&&<p className="tiny muted">Still to fill in when you act: {v.unresolved.join(', ')}.</p>}
 
   {n?.open==='compose'&&<button type="button" className="btn coral wide" onClick={()=>setComposing(true)}>Review &amp; send</button>}
-  {(n?.open==='return'||n?.open==='reconcile')&&v.workflow==='reschedule'&&lastC&&<div><p className="small">{n.open==='reconcile'?'Check your Sent folder first. Did it go?':'Did it send?'}</p>
+  {(n?.open==='return'||n?.open==='reconcile')&&(v.workflow==='reschedule'||v.workflow==='opt_out')&&lastC&&<div><p className="small">{n.open==='reconcile'?'Check your Sent folder first. Did it go?':'Did it send?'}</p>
    <div className="btn-row"><button type="button" className="btn coral sm" disabled={busy} onClick={()=>act({action:'return',handoffId:lastC.id,outcome:'sent'})}>Yes, it’s sent</button>
     <button type="button" className="btn ghost sm" disabled={busy} onClick={()=>act({action:'return',handoffId:lastC.id,outcome:'not_sent'})}>Not yet</button>
     {n.open==='return'&&<button type="button" className="btn quiet sm" disabled={busy} onClick={()=>act({action:'return',handoffId:lastC.id,outcome:'unsure'})}>Not sure</button>}</div></div>}
@@ -82,7 +82,7 @@ export function AgentPanel({taskId,onChanged,onPresent}:{taskId:string;onChanged
 // Every change is kept as she types, so closing loses nothing.
 function Composer({taskId,view,onClose,act}:{taskId:string;view:View;onClose:()=>void;act:(b:Record<string,unknown>)=>Promise<Res|null>}){
  const d=view.draft!;const [to,setTo]=useState(d.to);const [subject,setSubject]=useState(d.subject);const [body,setBody]=useState(d.body);const [sending,setSending]=useState(false);const [note,setNote]=useState<string|null>(null);
- const dirty=useRef(false);const latest=useRef({to,subject,body});latest.current={to,subject,body};
+ const dirty=useRef(false);const latest=useRef({to,subject,body});useEffect(()=>{latest.current={to,subject,body};},[to,subject,body]);
  const persist=useCallback(async()=>{if(!dirty.current)return;dirty.current=false;await apiSend(`/api/bear/agent/${taskId}`,{action:'save_draft',...latest.current}).catch(()=>{dirty.current=true;});},[taskId]);
  useEffect(()=>{const t=setInterval(persist,1500);return()=>{clearInterval(t);persist();};},[persist]);
  const edit=(f:(x:string)=>void)=>(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement>)=>{dirty.current=true;f(e.target.value);};

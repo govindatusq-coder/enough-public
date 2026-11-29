@@ -2,9 +2,13 @@
 // canonical item across chat, lists, the task page and every handoff: no second record to drift. Everything here is
 // optional to older tasks; a task without it behaves exactly as before.
 import type {Evidence,RouteKey,Transport} from './routes.ts';
+import type {RiskTier,WorkflowKey} from './workflowRegistry.ts';
+import type {Goal} from './goals.ts';
+import type {Watch} from './backgroundWatcher.ts';
+import type {Decision} from './mandateGuard.ts';
 
 export type Intent='remember'|'interpret'|'research'|'prepare'|'arrange'|'obtain'|'transfer'|'verify';
-export type Workflow='reschedule'|'notice_change'|'no_action'|'kit_item'|'agenda'|'payment';
+export type Workflow='opt_out'|'reschedule'|'notice_change'|'no_action'|'kit_item'|'agenda'|'payment';
 // What she can stop thinking about, step by step. A verified intermediate step is never the verified goal.
 export type Milestone='captured'|'prepared'|'ready'|'awaiting_evidence'|'waiting_person'|'agreed'|'recorded'|'verified'|'no_action'|'blocked'|'ordered'|'received'|'at_destination';
 export type FactSource='said'|'answer'|'profile'|'contacts'|'calendar'|'notice'|'research';
@@ -18,7 +22,10 @@ export interface Handoff{id:string;route:RouteKey;transport:Transport;account:st
 export interface Slot{date:string;time:string|null;text:string;source:FactSource}
 export interface AgentState{v:1;workflow:Workflow;intent:Intent;outcome:string;endpoint:string;milestone:Milestone;
  facts:Record<string,Fact>;questions:Question[];unresolved:string[];draft:Draft|null;handoffs:Handoff[];
- waitingFor:string|null;nextOwner:string;slot:Slot|null;log:{at:string;what:string}[]}
+ waitingFor:string|null;nextOwner:string;slot:Slot|null;log:{at:string;what:string}[];
+ // Instance overrides only; the shared contract is hydrated from the registry by key. Absent on records from before this.
+ workflowKey?:WorkflowKey;routeKey?:RouteKey;riskTier?:RiskTier;confidence?:number|null;sourceQuote?:string|null;
+ goal?:Goal|null;watches?:Watch[];guardLog?:{at:string;action:string;tier:Decision['tier'];decision:Decision['decision'];approved:boolean;reasons:string[]}[]}
 
 // ---------- Clarification: at most THREE facts asked per responsibility, ever ----------
 export const MAX_QUESTIONS=3;
@@ -37,7 +44,7 @@ export const questionsLeft=(s:Pick<AgentState,'questions'>)=>Math.max(0,MAX_QUES
 // ---------- Handoff transitions ----------
 // Opening a composer, coming back to Bear or dismissing a share sheet proves nothing: those are 'opened' or 'unknown'.
 const NEXT:Record<HandoffState,HandoffState[]>={
- prepared:['opened','user_cancelled','failed','provider_confirmed'],
+ prepared:['opened','user_cancelled','failed','provider_confirmed','unknown'],   // a send attempted straight from Bear can come back unconfirmed
  opened:['draft_saved','user_cancelled','provider_confirmed','user_reported','unknown','failed'],
  draft_saved:['opened','user_cancelled','provider_confirmed','user_reported','unknown'],
  unknown:['provider_confirmed','user_reported','user_cancelled','failed'],

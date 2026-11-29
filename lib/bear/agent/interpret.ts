@@ -24,7 +24,9 @@ export type Reading=
  |{kind:'facts';people:PersonFact[];leaveFrom:string|null}
  |{kind:'reschedule';topic:string;who:string;whoIsRole:boolean;people:PersonFact[];leaveFrom:string|null}
  |{kind:'slot';date:string;time:string|null;text:string;weekdayClash:string|null}
- |{kind:'no_action';reason:string}
+ |{kind:'no_action';reason:string;past:boolean}
+ // She chose to opt out: a note to the stated teacher, drafted; sending it is her tap.
+ |{kind:'opt_out';child:string;what:string;teacher:string|null;email:string|null}
  |{kind:'venue_change';activity:string;venue:string;finishes:{group:string;time:string}[];dateStated:string|null;relative:boolean}
  // Things that must be together somewhere by a time: "at her dad's by Thursday night". Buying is only part of it.
  |{kind:'kit';event:string;items:string[];destination:string;by:string|null;byText:string}
@@ -52,7 +54,12 @@ export function interpret(text:string,today:string,ctx:{openReschedules:{id:stri
  const people=peopleIn(t);const leaveFrom=leaveIn(t,today);
  // An opt-out-only notice: the default happens unless she objects. Interpreting it is the whole job.
  if(/\bopt(?:ing)?[- ]?out\b/i.test(t)&&/\b(automatic(?:ally)?|by default|unless|only (?:if|need to)|no (?:action|need)|don[’']t need to do anything|nothing (?:you need )?to do|will (?:take part|participate|be included))\b/i.test(t)&&!/\bi (?:want|need|would like) to opt/i.test(t))
-  return {kind:'no_action',reason:'This only needs a reply if you want to opt out.'};
+  {// A date that has gone: archived as past, with no claim about whether anyone took part.
+   const passed=(()=>{const m=/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+(\d{4})\b/i.exec(t);if(!m)return false;const d=parseAUDate(`${m[1]} ${m[2]} ${m[3]}`);return !!d&&d<today;})();
+   return passed?{kind:'no_action',reason:'That date has already passed, so there’s nothing to do. I haven’t assumed whether anyone took part.',past:true}:{kind:'no_action',reason:'This only needs a reply if you want to opt out.',past:false};}
+ const opt=/\b(?:i|we)(?:'d|’d| would)?\s+(?:want|like|need|have decided|'ve decided|’ve decided)\s+to\s+opt\s+([A-Z][a-z]+|him|her|them|my \w+)\s+out\s+of\s+(?:the\s+)?([^.,;!?\n]+)/i.exec(t);
+ if(opt){const teach=/\b(Ms|Mr|Mrs|Miss|Dr)\.?\s+([A-Z][a-z]+)/.exec(t);const email=/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(t)?.[0]||null;
+  return {kind:'opt_out',child:opt[1],what:opt[2].trim().replace(/\s+(?:and|but)\s.*$/,''),teacher:teach?`${teach[1]} ${teach[2]}`:null,email};}
  // Rescheduling a meeting she (or they) cancelled.
  const meet=new RegExp(`\\b(?:the |our |my |a )?((?:[a-z]+\\s){0,3}?${MEETING})(?:\\s+with\\s+((?:my |the |our )?(?:${ROLE_WORDS}|${CAP})))?`,'i').exec(t);
  if(meet&&(RESCHEDULE.test(t)||/\bcancel+ed\b/i.test(t)&&/\b(need|have) to\b/i.test(t))&&!/^\s*(?:did|have|has|is|was)\b/i.test(t)){
