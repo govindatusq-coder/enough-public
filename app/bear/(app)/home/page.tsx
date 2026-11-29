@@ -15,7 +15,7 @@ import {AppHeader,MamaBear,greetingV2} from '@/components/bear/v2';
 const WORDS=['','that','those two things','those three things','those four things','those five things','those six things','those seven things','those eight things','those nine things','those ten things'];
 type Due={reminderId:string;taskId:string;billId:string|null;message:string};
 interface Got{title:string;note:string|null}
-interface Ack{text:string;tip:{taskId:string;text:string}|null;items?:Got[];routed?:RoutedView|null}
+interface Ack{text:string;tip:{taskId:string;text:string}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null}
 type TriageCard={card_headline:string;already:boolean;linkedFrom?:string|null;execution_payload?:{shopping_list?:string[]|null}};
 type TriageReply={cards:TriageCard[];items?:{unclear:number};unplaced?:string[]};
 const SHOW=8;
@@ -32,6 +32,14 @@ function Working({kind,count}:{kind:'photo'|'text';count:number}){
   <ol className="v2-steps">{steps.map(([label],i)=><li key={label} className={i<at?'done':i===at?'now':''}><span className="v2-step-mark" aria-hidden="true">{i<at?'✓':''}</span>{label}{i===at?'…':''}</li>)}</ol>
   <p className="v2-working-note">{kind==='photo'?`${secs}s · a long list can take a minute or two. Keep the app open until Bear’s done.`:`${secs}s`}</p>
  </section>;
+}
+// Bear asked one question: she answers right here, and the work resumes by itself.
+function AnswerBox({onAnswered}:{onAnswered:(r:import('@/components/bear/board').DumpAgent)=>void}){
+ const [v,setV]=useState('');const [busy,setBusy]=useState(false);
+ return <form className="agent-q" onSubmit={async e=>{e.preventDefault();if(!v.trim())return;setBusy(true);
+  try{const r=await apiSend<{agent?:import('@/components/bear/board').DumpAgent}>('/api/bear/board/dump',{text:v.trim(),via:'text'});if(r.agent)onAnswered(r.agent);setV('');}catch{/* kept in the box */}finally{setBusy(false);}}}>
+  <label className="sr-only" htmlFor="agent-answer">Your answer</label><input id="agent-answer" className="qc-select" value={v} onChange={e=>setV(e.target.value)} autoComplete="off" placeholder="Your answer"/>
+  <button type="submit" className="btn coral sm" disabled={busy||!v.trim()}>Tell Bear</button></form>;
 }
 export default function DropBear(){
  const router=useRouter();const online=useOnline();
@@ -89,12 +97,14 @@ export default function DropBear(){
   {working&&<Working kind={working} count={count}/>}
   <div className="v2-drop-wrap" hidden={!!working||!!ack}>
   <BrainDumpInput card say={say} onBusy={setTyping} placeholder="Drop it here. I’ll sort it, plan it and get it moving." onFiles={files} filesBusy={filesBusy}
-   onUnloaded={r=>{const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',tip:r.tip||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
+   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',tip:r.tip||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
   </div>
   {ack&&<section className="v2-ack v2-result" role="status" aria-live="polite">
    <h2 className="v2-result-title">Done</h2>
    {ack.routed&&<RoutedNote routed={ack.routed}/>}
    {ack.text&&<p>{ack.text}</p>}
+   {ack.agent?.action&&<Link className="btn coral wide" href={ack.agent.action.href} style={{marginTop:8}}>{ack.agent.action.label}</Link>}
+   {ack.agent?.question&&<AnswerBox onAnswered={r=>setAck(a=>a&&({...a,text:r.say,agent:r}))}/>}
    {!!ack.items?.length&&<ul className="v2-ack-list">{(allShown?ack.items:ack.items.slice(0,SHOW)).map((g,i)=><li key={i}>{g.title}{g.note&&<span className="faint"> · {g.note}</span>}</li>)}</ul>}
    {(ack.items?.length||0)>SHOW&&!allShown&&<button type="button" className="link-btn small" onClick={()=>setAllShown(true)}>Show all {ack.items!.length}</button>}
    {ack.tip&&<><p className="v2-tip">{ack.tip.text}</p><button type="button" className="btn coral sm" disabled={giving} onClick={()=>give(ack.tip!.taskId)}>{giving?'One moment…':'Give it to Bear'}</button></>}

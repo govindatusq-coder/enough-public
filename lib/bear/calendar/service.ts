@@ -1,7 +1,7 @@
 import type {BearStore} from '../store/store.ts';
 import {executeAction,requestApproval,decideApproval,type ActionRequest,type ExecAdapter} from '../engine/execution.ts';
 import {eventForTask} from '../engine/calendar-event.ts';
-import {isConnected,loadTokens,saveTokens} from './accounts.ts';
+import {isConnected,loadTokens,saveTokens,scopesOf} from './accounts.ts';
 import {SCOPES,type CalendarConfig} from './config.ts';
 import {exchangeCode,GraphCalendarAdapter,refreshTokens,type Fetch} from './graph.ts';
 
@@ -12,12 +12,13 @@ export function tokenGetter(store:BearStore,d:Deps){
   const now=d.now||new Date();const t=await loadTokens(store,d.cfg.tokenKey!);if(!t)throw new Error('not_connected');
   if(!force&&new Date(t.expiresAt).getTime()-now.getTime()>120000)return t.accessToken;
   if(!t.refreshToken)throw new Error('reconnect_needed');
-  const next=await refreshTokens(d.cfg,t.refreshToken,d.f,now).catch(()=>{throw new Error('reconnect_needed');});
-  await saveTokens(store,{...next,refreshToken:next.refreshToken||t.refreshToken},d.cfg.tokenKey!,[...SCOPES],now);return next.accessToken;
+  const scopes=(await scopesOf(store))||[...SCOPES];
+  const next=await refreshTokens(d.cfg,t.refreshToken,d.f,now,scopes).catch(()=>{throw new Error('reconnect_needed');});
+  await saveTokens(store,{...next,refreshToken:next.refreshToken||t.refreshToken},d.cfg.tokenKey!,scopes,now);return next.accessToken;
  };
 }
-export async function completeConnection(store:BearStore,d:Deps,o:{code:string;redirectUri:string;verifier:string}){
- const t=await exchangeCode(d.cfg,o,d.f,d.now);await saveTokens(store,t,d.cfg.tokenKey!,[...SCOPES],d.now);
+export async function completeConnection(store:BearStore,d:Deps,o:{code:string;redirectUri:string;verifier:string;scopes?:string[]}){
+ const t=await exchangeCode(d.cfg,o,d.f,d.now);await saveTokens(store,t,d.cfg.tokenKey!,o.scopes?.length?o.scopes:[...SCOPES],d.now);
 }
 
 // What Bear would add. Derived from the saved task EVERY time, never from anything the browser sends.

@@ -11,9 +11,9 @@ const b64u=(b:Buffer)=>b.toString('base64url');
 export function pkce(){const verifier=b64u(randomBytes(48));return {verifier,challenge:b64u(createHash('sha256').update(verifier).digest())};}
 export const newState=()=>b64u(randomBytes(24));
 
-export function authorizeUrl(c:CalendarConfig,o:{redirectUri:string;state:string;challenge:string}){
+export function authorizeUrl(c:CalendarConfig,o:{redirectUri:string;state:string;challenge:string;scopes?:readonly string[]}){
  const u=new URL(`${c.authority}/${c.tenant}/oauth2/v2.0/authorize`);
- for(const [k,v] of Object.entries({client_id:c.clientId!,response_type:'code',redirect_uri:o.redirectUri,response_mode:'query',scope:SCOPES.join(' '),state:o.state,code_challenge:o.challenge,code_challenge_method:'S256',prompt:'select_account'}))u.searchParams.set(k,v);
+ for(const [k,v] of Object.entries({client_id:c.clientId!,response_type:'code',redirect_uri:o.redirectUri,response_mode:'query',scope:(o.scopes||SCOPES).join(' '),state:o.state,code_challenge:o.challenge,code_challenge_method:'S256',prompt:'select_account'}))u.searchParams.set(k,v);
  return u.toString();
 }
 async function tokenRequest(c:CalendarConfig,body:Record<string,string>,f:Fetch,now:Date):Promise<Tokens>{
@@ -23,7 +23,7 @@ async function tokenRequest(c:CalendarConfig,body:Record<string,string>,f:Fetch,
  return {accessToken:j.access_token,refreshToken:j.refresh_token||null,expiresAt:new Date(now.getTime()+(j.expires_in||3600)*1000).toISOString()};
 }
 export const exchangeCode=(c:CalendarConfig,o:{code:string;redirectUri:string;verifier:string},f:Fetch,now=new Date())=>tokenRequest(c,{grant_type:'authorization_code',code:o.code,redirect_uri:o.redirectUri,code_verifier:o.verifier,scope:SCOPES.join(' ')},f,now);
-export const refreshTokens=(c:CalendarConfig,refreshToken:string,f:Fetch,now=new Date())=>tokenRequest(c,{grant_type:'refresh_token',refresh_token:refreshToken,scope:SCOPES.join(' ')},f,now);
+export const refreshTokens=(c:CalendarConfig,refreshToken:string,f:Fetch,now=new Date(),scopes:readonly string[]=SCOPES)=>tokenRequest(c,{grant_type:'refresh_token',refresh_token:refreshToken,scope:scopes.join(' ')},f,now);
 
 export interface EventDetails{title:string;date:string;endDate?:string|null;location?:string|null;description?:string|null}
 const nextDay=(d:string)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10);};

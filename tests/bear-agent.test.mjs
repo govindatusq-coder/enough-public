@@ -129,13 +129,20 @@ test('cancelling in the mail app keeps the draft and Review & send stays availab
 test('an agreed slot updates the same responsibility, offers a prefilled calendar change, and closes only once it’s recorded',async()=>{
  const s=await user();await agentIntake(s,FACTS,{via:'text'},NOW);const {taskId}=await agentIntake(s,GAVIN,{via:'text'},later(1));
  const o=await agentAct(s,taskId,{action:'open',route:'C',transport:'mailto'},{},later(2));await agentAct(s,taskId,{action:'return',handoffId:o.view.handoffs[0].id,outcome:'sent'},{},later(3));
- const slot=await agentIntake(s,'Gavin says Tuesday 16 Dec at 2pm works',{via:'text'},later(60));
+ const slot=await agentIntake(s,'Gavin says Wednesday 16 Dec at 2pm works',{via:'text'},later(60));
  assert.equal(slot.taskId,taskId);assert.equal(slot.action.label,'Review calendar change');
  let t=await task(s,taskId);assert.equal(t.status,'open','agreed is not yet recorded');
  const v=viewOf(t);assert.deepEqual(v.hold,{title:'Workload conversation with Gavin',start:'2026-12-16T14:00',end:null,all_day:false,location:null});
  const cal=await agentAct(s,taskId,{action:'open',route:'CAL',transport:'ics'},{},later(61));
  const done=await agentAct(s,taskId,{action:'return',handoffId:cal.view.handoffs.find(h=>h.route==='CAL').id,outcome:'saved'},{},later(62));
  assert.match(done.message,/Done/);t=await task(s,taskId);assert.equal(t.status,'done');assert.equal(t.agent.milestone,'recorded');
+});
+
+test('a weekday that doesn’t match the date is one question, never a silent guess',async()=>{
+ const s=await user();await agentIntake(s,FACTS,{via:'text'},NOW);const {taskId}=await agentIntake(s,GAVIN,{via:'text'},later(1));
+ const r=await agentIntake(s,'Gavin says Tuesday 16 Dec at 2pm works',{via:'text'},later(60));
+ assert.match(r.question.text,/^16 Dec is a Wednesday\./);assert.equal((await task(s,taskId)).agent.slot,null);
+ const a=await agentIntake(s,'yes',{via:'text'},later(61));assert.equal(a.action.label,'Review calendar change');assert.equal((await task(s,taskId)).agent.slot.date,'2026-12-16');
 });
 
 test('Outlook send that times out is reconciled against Sent Items before any retry (GraphMailer with a local stand-in)',async()=>{

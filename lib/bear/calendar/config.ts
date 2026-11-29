@@ -11,3 +11,5 @@ export function calendarConfig(env:Record<string,string|undefined>=process.env):
 }
 const keyOk=(k:string|null)=>!!k&&Buffer.from(k,'base64').length===32;
 export const SCOPES=['offline_access','Calendars.ReadWrite'] as const;
+// Asked for only when she chooses to send email from Load Bear: read/write her drafts and send them, nothing else.
+export const MAIL_SCOPES=['Mail.ReadWrite','Mail.Send'] as const;

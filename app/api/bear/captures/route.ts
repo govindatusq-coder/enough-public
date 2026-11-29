@@ -10,6 +10,8 @@ import {updateTask} from '@/lib/bear/services/task-edit';
 import {pageReaderFromEnv,researcherFromEnv} from '@/lib/bear/ai/web-lookup';
 import {isBrainDump,setupBrainDump} from '@/lib/bear/services/dump';
 import {routeCaptureText} from '@/lib/bear/lists/capture';
+import {agentIntake} from '@/lib/bear/agent/service';
+import {agentDeps} from '@/lib/bear/server/agent';
 import type {BearStore} from '@/lib/bear/store/store';
 import type {StructuredModelProvider} from '@/lib/bear/ai/provider';
 import type {ExtractedEntity} from '@/lib/bear/domain/types';
@@ -97,6 +99,9 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
   }
   return json({say:linkNote(read.why)||'I couldn’t read that page.'});
  }
+ // The agent first (before small talk, so "yes" can answer Bear's question): see /api/bear/chat.
+ if((body.method==='text'||body.method==='voice')&&!body.isDemo){const ag=await agentIntake(store,body.text,{via:body.method,deps:await agentDeps(store)});
+  if(ag)return json({say:ag.say,agent:{taskId:ag.taskId,action:ag.action,question:ag.question},...(ag.routed?{routed:ag.routed,sorted:[]}:{})},201);}
  // Typed or spoken: Bear sorts it. One message can hold several responsibilities; each gets a clear title, one of the six
  // areas, a traffic light and a timeframe. Pasted documents (emails, notices) keep to the ordinary reading below.
  if((body.method==='text'||body.method==='voice')&&!body.isDemo&&!looksLikeDocument(body.text)){

@@ -14,5 +14,6 @@ export async function loadTokens(store:BearStore,keyB64:string):Promise<Tokens|n
  const row=(await store.list('connected_accounts',{where:[{column:'provider',value:'microsoft'}],limit:1}))[0];if(!row)return null;
  try{const j=JSON.parse(decrypt(row.encrypted,keyB64,store.userId)) as {a:string;r:string|null};return {accessToken:j.a,refreshToken:j.r,expiresAt:row.expiresAt};}catch{return null;}
 }
+export async function scopesOf(store:BearStore):Promise<string[]|null>{const row=(await store.list('connected_accounts',{where:[{column:'provider',value:'microsoft'}],limit:1}))[0];return row?.scopes?.length?row.scopes:null;}
 export async function isConnected(store:BearStore):Promise<boolean>{return (await store.list('connected_accounts',{where:[{column:'provider',value:'microsoft'}],limit:1})).length>0;}
 export async function disconnect(store:BearStore):Promise<void>{for(const r of await store.list('connected_accounts',{where:[{column:'provider',value:'microsoft'}]}))await store.remove('connected_accounts',r.id);}

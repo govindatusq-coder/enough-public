@@ -6,6 +6,8 @@ import {addTasksTool,changeTaskTool,runAddTasks,runChangeTask} from '@/lib/bear/
 import {todayFor,type SortedItem} from '@/lib/bear/services/sort-service';
 import {ensureProfile} from '@/lib/bear/services/profile';
 import {routeCaptureText} from '@/lib/bear/lists/capture';
+import {agentIntake} from '@/lib/bear/agent/service';
+import {agentDeps} from '@/lib/bear/server/agent';
 import {stamp} from '@/lib/bear/store/store';
 import type {AIInference} from '@/lib/bear/domain/types';
 export const dynamic='force-dynamic';
@@ -17,6 +19,10 @@ const DAILY_CHAT=150;
 const schema=z.object({text:z.string().trim().min(1).max(8000),history:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(4000)}).strict()).max(24).default([]),recent:z.array(z.string().uuid()).max(60).default([])}).strict();
 export const POST=(req:Request)=>withBear(req,async({store})=>{
  const {text,history,recent}=schema.parse(await readJson(req,96*1024));
+ // The agent first: an answer to Bear's question, a fact she's telling Bear, or a responsibility Bear can carry end to end
+ // (reschedule a meeting, a changed pickup, a kit, questions for an appointment). Anything else carries on as before.
+ const ag=await agentIntake(store,text,{via:'text',deps:await agentDeps(store)});
+ if(ag)return json({reply:ag.say,sorted:[],changed:[],agent:{taskId:ag.taskId,action:ag.action,question:ag.question},routed:ag.routed||undefined});
  // Lists are routed by Bear's own rules before the AI sees anything, so groceries land in her grocery list either way.
  const routed=await routeCaptureText(store,text,'text',null);if(routed)return json({reply:'',sorted:routed.sorted,changed:[],routed:routed.routed});
  const chat=chatFromEnv([addTasksTool,changeTaskTool] as unknown as Anthropic.Beta.BetaToolUnion[]);

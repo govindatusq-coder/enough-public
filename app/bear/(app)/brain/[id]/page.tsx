@@ -9,6 +9,7 @@ import type {BearList} from '@/lib/bear/board/logic';
 import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
 import {DelegationPanel,ShareBearSheet,useShareBear} from '@/components/bear/share-bear';
 import {confetti} from '@/components/bear/celebrate';
+import {AgentPanel} from '@/components/bear/agent-panel';
 
 type Detail=Awaited<ReturnType<typeof import('@/lib/bear/rre/service').detailView>>;
 // What her button says for each kind of step.
@@ -19,6 +20,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  const [d,setD]=useState<Detail|null>(null);const [lists,setLists]=useState<BearList[]>([]);const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [saved,setSaved]=useState<string|null>(null);
  const load=useCallback(()=>Promise.all([apiGet<Detail>(`/api/bear/rre/${id}`),apiGet<{lists:BearList[]}>('/api/bear/board/lists')]).then(([x,l])=>{setD(x);setLists(l.lists);setErr(null);}).catch(e=>setErr((e as Error).message)),[id]);
  useEffect(()=>{load();},[load]);
+ const [agentOn,setAgentOn]=useState(false);
  const sb=useShareBear();const [asking,setAsking]=useState<{preset:{name:string;phone:string}|null}|null>(null);
  // When Share Bear news has just updated this task (an answer, a "done"), show the task as it is now.
  const sbStatus=sb.state?.requests.find(r=>r.taskId===id)?.status;useEffect(()=>{if(sbStatus&&d?.delegation&&d.delegation.status!==sbStatus)load();},[sbStatus]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -47,9 +49,11 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
 
   <section className="v2-card v2-sec"><h2 className="v2-h3">What needs to happen</h2><p>{d.outcome}</p>{d.original&&d.original!==d.title&&<p className="tiny muted" style={{marginTop:4}}>You said: “{d.original}”</p>}</section>
 
+  {/* The agent's card: one next action and what the evidence shows. When it's there, it replaces the plan's own Next. */}
+  {!done&&<AgentPanel taskId={id} onPresent={setAgentOn} onChanged={load}/>}
   {/* Someone has said yes: she isn't asked to do the next step; Bear watches and tells her if anything changes. */}
   {!done&&req?.status==='ACCEPTED'&&<p className="note" style={{marginTop:14}}>{req.to} is handling this. Bear will remind them on the day and tell you if anything changes.</p>}
-  {!done&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>
+  {!done&&!agentOn&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>
    {cur?.who==='bear'&&<><p>{d.next?`${d.next.text} (about ${d.next.minutes} min of your time)`:cur.text}</p><p className="tiny muted">Bear does its part first: {cur.text.toLowerCase()}.</p>
     <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('give',`/api/bear/rre/${id}/give`,{},'Bear has prepared this for you to check.')}>{busy==='give'?'One moment…':'Give it to Bear'}</button></>}
    {cur&&cur.who==='you'&&cur.kind!=='wait'&&<><p><strong>{cur.text}</strong>{cur.userMinutes>1?` · about ${cur.userMinutes} min`:''}</p>
@@ -59,7 +63,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
      :<button type="button" className="btn coral sm" disabled={!!busy} onClick={()=>act('rep',`/api/bear/rre/${id}/step`,{action:'replied'})}>They’ve replied</button>}</div></>}
   </section>}
   {done&&<p className="note teal" style={{marginTop:14}}>Done. {d.outcome}.</p>}
-  {!done&&d.carrying&&<section className="v2-card v2-sec carrying" aria-labelledby="carry-h"><h2 id="carry-h" className="v2-h3">Who’s carrying what</h2>
+  {!done&&!agentOn&&d.carrying&&<section className="v2-card v2-sec carrying" aria-labelledby="carry-h"><h2 id="carry-h" className="v2-h3">Who’s carrying what</h2>
    {d.carrying.latestUsefulActionAt&&d.dueAt&&d.carrying.latestUsefulActionAt<d.dueAt&&<p className="tiny" style={{marginBottom:6}}>Best started by {fmt(d.carrying.latestUsefulActionAt)}, to allow time before {fmt(d.dueAt)}.</p>}
    <ul className="carry-list">{([['anticipation','Noticing it'],['identification','Working out the options'],['decision','Deciding'],['execution','Doing it'],['monitoring','Keeping track']] as const).map(([k,l])=>{const w=d.carrying.labour[k];
     return <li key={k}><span>{l}</span><b className={`cw-${w}`}>{w==='bear'?'Bear':w==='you'?'You':w==='someone_else'?'Someone else':w==='done'?'Done':'Not needed'}</b></li>;})}</ul></section>}
@@ -71,11 +75,11 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
   </section>}
 
-  <section className="v2-card v2-sec"><h2 className="v2-h3">The plan: {d.pathway.label.toLowerCase()}</h2><p className="small muted">{d.pathway.description} About {d.pathway.minutes[0]===d.pathway.minutes[1]?d.pathway.minutes[0]:`${d.pathway.minutes[0]}–${d.pathway.minutes[1]}`} min of your time.{d.pathway.chosenBy==='you'?' You chose this.':''}</p>
+  {!agentOn&&<section className="v2-card v2-sec"><h2 className="v2-h3">The plan: {d.pathway.label.toLowerCase()}</h2><p className="small muted">{d.pathway.description} About {d.pathway.minutes[0]===d.pathway.minutes[1]?d.pathway.minutes[0]:`${d.pathway.minutes[0]}–${d.pathway.minutes[1]}`} min of your time.{d.pathway.chosenBy==='you'?' You chose this.':''}</p>
    {d.pathway.why&&<p className="small" style={{color:'var(--coral)',marginTop:6}}>{d.pathway.why}</p>}
    <ol className="v2-steps">{d.steps.map(s=><li key={s.id} className={`st-${s.state}`}><span>{s.who==='bear'?'Bear: ':''}{s.text}</span></li>)}</ol>
    <p className="tiny muted">{d.pathway.evidence.map(e=>e.note).join(' ')}</p>
-  </section>
+  </section>}
 
   {(d.deadlines.outcome||d.deadlines.opportunity||d.deadlines.followUp)&&<section className="v2-card v2-sec"><h2 className="v2-h3">Dates</h2><ul className="v2-lines">
    {d.deadlines.outcome&&<li>Needed by {fmt(d.deadlines.outcome)}{d.deadlineSource==='known_date'?' (Christmas; change it if you celebrate earlier)':''}</li>}
@@ -86,7 +90,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
 
   {d.dependencies.length>0&&<section className="v2-card v2-sec"><h2 className="v2-h3">Waiting on</h2><ul className="v2-lines">{d.dependencies.map(x=><li key={x.id}>{x.what}{x.expectedBy?` · expected ${fmt(x.expectedBy)}`:''} · {x.status==='met'?'done':'open'}</li>)}</ul></section>}
 
-  {!done&&d.alternatives.length>0&&<section className="v2-card v2-sec"><h2 className="v2-h3">Other ways</h2><ul className="v2-alts">{d.alternatives.map(a=><li key={a.id}>
+  {!done&&!agentOn&&d.alternatives.length>0&&<section className="v2-card v2-sec"><h2 className="v2-h3">Other ways</h2><ul className="v2-alts">{d.alternatives.map(a=><li key={a.id}>
    <div><strong>{a.label}</strong><span className="small muted"> · about {a.minutes[0]}–{a.minutes[1]} min</span><p className="small muted">{a.feasibility==='infeasible'?a.why:a.description}</p></div>
    {a.feasibility!=='infeasible'&&<button type="button" className="btn ghost sm" disabled={!!busy} onClick={()=>act('sw'+a.id,`/api/bear/rre/${id}/step`,{action:'switch',pathway:a.id,explicit:true},`Done: Bear will ${a.label.toLowerCase()} instead${['online','shop'].includes(a.id)?', and remember you prefer this':''}.`)}>{a.id==='shop'?'I’d rather buy it in person':a.id==='online'?'I’d rather order it online':'Do it this way'}</button>}
   </li>)}</ul></section>}

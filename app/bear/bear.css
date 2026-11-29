@@ -1312,3 +1312,14 @@
 .bear .routed-line a{text-decoration:underline;}
 .bear .routed-chips{margin-top:6px;}
 .bear .routed-undo{justify-self:start;}
+
+/* Agent card and composer: one next action, a question when one is genuinely needed, and the evidence behind it. */
+.bear .agent-card{display:grid;gap:10px;}
+.bear .agent-status{margin:0;font-weight:700;color:var(--navy,#102a43);}
+.bear .agent-q{display:grid;gap:8px;margin-top:8px;}
+.bear .agent-q input{width:100%;}
+.bear .agent-basket,.bear .agent-cal,.bear .agent-pay,.bear .agent-share{display:grid;gap:8px;}
+.bear .agent-evidence summary{cursor:pointer;color:var(--muted,#5b6b7c);}
+.bear .composer{display:grid;gap:12px;}
+.bear .composer textarea{width:100%;font:inherit;line-height:1.45;}
+.bear .composer .chip.on{background:var(--coral);color:#fff;}

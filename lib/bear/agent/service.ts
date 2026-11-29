@@ -122,7 +122,12 @@ async function applyReading(store:BearStore,r:Reading,text:string,captureId:stri
   case 'slot':{
    const cand=open.filter(t=>t.agent!.workflow==='reschedule'&&!['recorded','verified'].includes(t.agent!.milestone));
    const t=cand.find(x=>x.agent!.facts.who&&new RegExp(`\\b${first(x.agent!.facts.who.value)}\\b`,'i').test(text))||cand[0];
-   const s=t.agent!;s.slot={date:r.date,time:r.time,text:r.text,source:'said'};s.milestone='agreed';s.waitingFor=null;s.nextOwner='you';
+   const s=t.agent!;
+   if(r.weekdayClash){const {ask}=questionsToAsk(s,[{field:'slot_date',text:`${formatAU(r.date,'short')} is a ${formatAU(r.date,'weekday')}. Is it ${formatAU(r.date,'weekday')} ${formatAU(r.date,'short')}, or a different day?`,decisive:true}]);
+    if(ask[0]){const q={id:newId(),field:'slot_date',text:ask[0].text,askedAt:now.toISOString(),answer:null,answeredAt:null};s.questions=[...s.questions,q];s.facts.slot_pending={value:JSON.stringify({date:r.date,time:r.time,text:r.text}),source:'said',at:now.toISOString(),verified:false};await save(store,t,s);
+     return {say:q.text,taskId:t.id,action:null,question:{taskId:t.id,id:q.id,text:q.text},created:false};}
+    s.unresolved=[...new Set([...s.unresolved,'which day'])];}
+   s.slot={date:r.date,time:r.time,text:r.text,source:'said'};s.milestone='agreed';s.waitingFor=null;s.nextOwner='you';
    note(s,`Agreed: ${formatAU(r.date,'weekday')} ${formatAU(r.date,'short')}${r.time?` at ${r.time}`:''}`,now);await save(store,t,s,{dueAt:r.date,dueTime:r.time});
    return {say:`${formatAU(r.date,'weekday')} ${formatAU(r.date,'short')}${r.time?` at ${r.time}`:''} it is. Add it to your calendar and this one’s done.`,taskId:t.id,action:{label:'Review calendar change',href:taskHref(t.id,'calendar')},question:null,created:false};
   }
@@ -181,12 +186,16 @@ export async function answerQuestion(store:BearStore,taskId:string,questionId:st
   s.unresolved=[...new Set([...s.unresolved,'date'])];await save(store,t,s);
   return {say:'No problem. I’ve kept the gym change, and I won’t touch your calendar until the date is clear.',taskId:t.id,action:null,question:null,created:false};
  }
+ if(q.field==='slot_date'&&s.facts.slot_pending){const pend=JSON.parse(s.facts.slot_pending.value) as {date:string;time:string|null;text:string};
+  const yes=/^(y|yes|yep|yeah|correct|that'?s right|the \d+)/i.test(a);const d=yes?pend.date:(sortOne(a,today).deadline);
+  if(d){s.slot={date:d,time:pend.time,text:pend.text,source:'answer'};s.milestone='agreed';s.waitingFor=null;s.nextOwner='you';delete s.facts.slot_pending;note(s,`Agreed: ${d}${pend.time?` at ${pend.time}`:''}`,now);await save(store,t,s,{dueAt:d,dueTime:pend.time});
+   return {say:`${formatAU(d,'weekday')} ${formatAU(d,'short')}${pend.time?` at ${pend.time}`:''} it is. Add it to your calendar and this one’s done.`,taskId:t.id,action:{label:'Review calendar change',href:taskHref(t.id,'calendar')},question:null,created:false};}}
  s.facts[q.field]={value:a,source:'answer',at:now.toISOString(),verified:true};await save(store,t,s);
  return {say:'Thanks, got it.',taskId:t.id,action:null,question:null,created:false};
 }
 
 // ---------- The task page: one next action and what the evidence shows ----------
-export interface AgentView{workflow:AgentState['workflow'];outcome:string;milestone:AgentState['milestone'];status:string;who:string|null;
+export interface AgentView{listId:string|null;workflow:AgentState['workflow'];outcome:string;milestone:AgentState['milestone'];status:string;who:string|null;
  next:{label:string;open:'compose'|'calendar'|'reconcile'|'return'|'directions'|'locate'|'basket'|'received'|'arrived'|'share'|'payment'|null}|null;
  basket:{answer:string|null;links:{title:string;url:string}[];checked:boolean}|null;payment:{biller:string;amount:string|null;reference:string|null;due:string|null}|null;draft:Draft|null;question:{id:string;text:string}|null;unresolved:string[];
  questionsLeft:number;handoffs:{id:string;route:RouteKey;transport:Transport;state:HandoffState;label:string;at:string;account:string|null}[];
@@ -232,7 +241,7 @@ export function viewOf(t:Task,accounts:{outlookMail:boolean}={outlookMail:false}
  const item=s.facts.item?.value||t.title;
  const basket=s.workflow==='kit_item'?{answer:research?.answer||null,checked:!!research,links:research?.sources?.length?research.sources:[{title:`Search shops for “${item}”`,url:`https://www.google.com/search?tbm=shop&q=${encodeURIComponent(item+' Australia')}`}]}:null;
  const payment=s.workflow==='payment'?{biller:s.facts.biller?.value||t.title,amount:s.facts.amount?.value||null,reference:s.facts.reference?.value||null,due:t.dueAt||null}:null;
- return {basket,payment,workflow:s.workflow,outcome:s.outcome,milestone:s.milestone,status,who,next,draft:s.draft,question:q?{id:q.id,text:q.text}:null,unresolved:s.unresolved,questionsLeft:Math.max(0,MAX_QUESTIONS-s.questions.length),
+ return {listId:t.listId??null,basket,payment,workflow:s.workflow,outcome:s.outcome,milestone:s.milestone,status,who,next,draft:s.draft,question:q?{id:q.id,text:q.text}:null,unresolved:s.unresolved,questionsLeft:Math.max(0,MAX_QUESTIONS-s.questions.length),
   handoffs:s.handoffs.map(h=>({id:h.id,route:h.route,transport:h.transport,state:h.state,label:evidenceLabel[h.state],at:h.updatedAt,account:h.account})),slot:s.slot,hold,accounts,directions:venue?mapsHref(venue):null,log:s.log};
 }
 

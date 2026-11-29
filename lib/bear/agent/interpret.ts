@@ -23,7 +23,7 @@ export interface PersonFact{name:string;role:string}
 export type Reading=
  |{kind:'facts';people:PersonFact[];leaveFrom:string|null}
  |{kind:'reschedule';topic:string;who:string;whoIsRole:boolean;people:PersonFact[];leaveFrom:string|null}
- |{kind:'slot';date:string;time:string|null;text:string}
+ |{kind:'slot';date:string;time:string|null;text:string;weekdayClash:string|null}
  |{kind:'no_action';reason:string}
  |{kind:'venue_change';activity:string;venue:string;finishes:{group:string;time:string}[];dateStated:string|null;relative:boolean}
  // Things that must be together somewhere by a time: "at her dad's by Thursday night". Buying is only part of it.
@@ -63,7 +63,10 @@ export function interpret(text:string,today:string,ctx:{openReschedules:{id:stri
  // An agreed slot for an open reschedule: "Gavin says Tuesday 16 Dec at 2pm works".
  if(ctx.openReschedules.length&&/\b(works|suits|agreed|confirmed|locked in|is good|is fine|booked|sounds good|let'?s do|we'?re meeting|meeting is)\b/i.test(t)){
   const date=dateIn(t,today);const named=ctx.openReschedules.some(r=>r.who&&new RegExp(`\\b${r.who.split(' ')[0]}\\b`,'i').test(t));
-  if(date&&(named||ctx.openReschedules.length===1))return {kind:'slot',date,time:timeIn(t),text:t};
+  // "Tuesday 16 Dec" when the 16th is a Wednesday: never pick one silently.
+  const wd=/\b(mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\b/i.exec(t)?.[1]?.slice(0,3).toLowerCase()||null;
+  const actual=date?['sun','mon','tue','wed','thu','fri','sat'][new Date(date+'T12:00:00Z').getUTCDay()]:null;
+  if(date&&(named||ctx.openReschedules.length===1))return {kind:'slot',date,time:timeIn(t),text:t,weekdayClash:explicitDate(t,today)&&wd&&actual&&wd!==actual?wd:null};
  }
  // A pickup or activity moving venue ("Swimming has moved to the gym. Bronze finishes 4:15pm.").
  const venue=/\b(swim(?:ming)?|training|practice|rehearsal|sport|pickup|pick-up|class)\b[^.!?\n]{0,60}?\b(?:moved?|moving|is now|will be|instead|relocated|changed)\b[^.!?\n]{0,30}?\b(?:to|at|in) (?:the )?([a-z][a-z ]{1,30}?(?:gym|hall|pool|oval|court|field|library|centre|center|room))\b/i.exec(t);
