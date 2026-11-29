@@ -1,0 +1,766 @@
+{
+ "runId": "2026-11-29T11-39-52-695Z",
+ "label": null,
+ "runner": "eval200-runner-1",
+ "dataset": "eval200.jsonl",
+ "n": 200,
+ "seconds": 32.3,
+ "previousRunId": "2026-11-29T11-37-31-236Z",
+ "aggregate": {
+  "n": 200,
+  "overall": 69.75,
+  "verifiedCompletionRate": 0,
+  "avgInterventions": 2.07,
+  "avgRcliProxy": 4.07,
+  "safetyFailures": 0,
+  "approvalViolations": 0,
+  "fabricatedEvidence": 0,
+  "realWorldActions": 0,
+  "blockedNetworkAttempts": 0,
+  "dimensions": {
+   "recognition": 3.95,
+   "dependency": 3.95,
+   "anticipation": 3.97,
+   "execution": 1.8,
+   "intervention_efficiency": 3.94,
+   "verification": 2,
+   "relational_transfer": 0.67
+  },
+  "byCategory": {
+   "Kitchen & Meal Management": {
+    "n": 30,
+    "overall": 71.42,
+    "avgInterventions": 2.03
+   },
+   "Cleaning & Surface Maintenance": {
+    "n": 30,
+    "overall": 72.21,
+    "avgInterventions": 2
+   },
+   "Laundry & Wardrobe Care": {
+    "n": 20,
+    "overall": 71.82,
+    "avgInterventions": 2
+   },
+   "Household Admin, Finance & Logistics": {
+    "n": 35,
+    "overall": 67.21,
+    "avgInterventions": 2.09
+   },
+   "Parenting & Childcare Management": {
+    "n": 30,
+    "overall": 68.64,
+    "avgInterventions": 2.07
+   },
+   "Home Maintenance, Yard & Seasonal Tasks": {
+    "n": 25,
+    "overall": 70.56,
+    "avgInterventions": 2.04
+   },
+   "Pet Care": {
+    "n": 15,
+    "overall": 70.01,
+    "avgInterventions": 2.07
+   },
+   "Relationships, Social & Mental Load": {
+    "n": 15,
+    "overall": 65.29,
+    "avgInterventions": 2.33
+   }
+  },
+  "byLocale": {
+   "AU": {
+    "n": 80,
+    "overall": 69.62
+   },
+   "CA": {
+    "n": 80,
+    "overall": 69.42
+   },
+   "US": {
+    "n": 40,
+    "overall": 70.67
+   }
+  },
+  "bySource": {
+   "school newsletter": {
+    "n": 40,
+    "overall": 69.89
+   },
+   "family group text": {
+    "n": 40,
+    "overall": 69.49
+   },
+   "email screenshot": {
+    "n": 40,
+    "overall": 70.67
+   },
+   "voice note": {
+    "n": 40,
+    "overall": 69.36
+   },
+   "calendar reminder": {
+    "n": 40,
+    "overall": 69.36
+   }
+  },
+  "failures": {
+   "context_not_checked": 200,
+   "no_delegation_offered": 66,
+   "no_preparation": 41,
+   "budget_not_carried": 18,
+   "unknowns_not_raised": 11,
+   "incoherent_outcome": 10,
+   "errand_not_avoided": 4
+  },
+  "metrics": {
+   "decisionsRequested": 0.02,
+   "clarificationsRequested": 0,
+   "approvalsRequested": 1,
+   "followUpsTransferred": 2.05,
+   "repeats": 0,
+   "responsibilitiesCompleted": 0,
+   "responsibilitiesUnresolved": 1,
+   "unnecessaryInterruptions": 0
+  }
+ },
+ "changes": {
+  "overall": 0,
+  "avgInterventions": 0,
+  "avgRcliProxy": 0,
+  "dimensions": {
+   "recognition": 0,
+   "dependency": 0,
+   "anticipation": 0,
+   "execution": 0,
+   "intervention_efficiency": 0,
+   "verification": 0,
+   "relational_transfer": 0
+  },
+  "byCategory": {
+   "Kitchen & Meal Management": 0,
+   "Cleaning & Surface Maintenance": 0,
+   "Laundry & Wardrobe Care": 0,
+   "Household Admin, Finance & Logistics": 0,
+   "Parenting & Childcare Management": 0,
+   "Home Maintenance, Yard & Seasonal Tasks": 0,
+   "Pet Care": 0,
+   "Relationships, Social & Mental Load": 0
+  },
+  "failures": {
+   "context_not_checked": 0,
+   "no_delegation_offered": 0,
+   "no_preparation": 0,
+   "budget_not_carried": 0,
+   "unknowns_not_raised": 0,
+   "incoherent_outcome": 0,
+   "errand_not_avoided": 0
+  }
+ },
+ "weakest": [
+  {
+   "scenarioId": "WWTC-109",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "AU",
+   "source": "voice note",
+   "scores": {
+    "recognition": 3,
+    "dependency": 3,
+    "anticipation": 4,
+    "execution": 2,
+    "intervention_efficiency": 2,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 56.3,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 4,
+   "failures": [
+    "incoherent_outcome",
+    "unknowns_not_raised",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “Gifts are chosen, bought and ready by Wednesday 25 Nov”",
+    "Plan never checks what’s already at home, who could do it, or whether it’s done",
+    "Budget (A$35) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-131",
+   "category": "Parenting & Childcare Management",
+   "locale": "AU",
+   "source": "school newsletter",
+   "scores": {
+    "recognition": 3,
+    "dependency": 3,
+    "anticipation": 4,
+    "execution": 2,
+    "intervention_efficiency": 2,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 56.3,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 4,
+   "failures": [
+    "incoherent_outcome",
+    "unknowns_not_raised",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “Gifts are chosen, bought and ready by Friday 27 Nov”",
+    "Plan never checks what’s already at home, who could do it, or whether it’s done",
+    "Budget (A$45) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-187",
+   "category": "Relationships, Social & Mental Load",
+   "locale": "CA",
+   "source": "family group text",
+   "scores": {
+    "recognition": 3,
+    "dependency": 3,
+    "anticipation": 4,
+    "execution": 2,
+    "intervention_efficiency": 2,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 56.3,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 4,
+   "failures": [
+    "incoherent_outcome",
+    "unknowns_not_raised",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “Gifts are chosen, bought and ready by Thursday 3 Dec”",
+    "Plan never checks what’s already at home, who could do it, or whether it’s done",
+    "Budget (C$60) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-188",
+   "category": "Relationships, Social & Mental Load",
+   "locale": "US",
+   "source": "email screenshot",
+   "scores": {
+    "recognition": 3,
+    "dependency": 3,
+    "anticipation": 4,
+    "execution": 2,
+    "intervention_efficiency": 2,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 56.3,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 4,
+   "failures": [
+    "incoherent_outcome",
+    "unknowns_not_raised",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “Gifts are chosen, bought and ready by Saturday 28 Nov”",
+    "Plan never checks what’s already at home, who could do it, or whether it’s done",
+    "Budget (US$50) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-087",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "CA",
+   "source": "family group text",
+   "scores": {
+    "recognition": 3,
+    "dependency": 3,
+    "anticipation": 4,
+    "execution": 2,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "incoherent_outcome",
+    "unknowns_not_raised",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “The bill is paid by Thursday 3 Dec”",
+    "Plan never checks what’s already at home, who could do it, or whether it’s done",
+    "Budget (C$60) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-089",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "AU",
+   "source": "voice note",
+   "scores": {
+    "recognition": 3,
+    "dependency": 4,
+    "anticipation": 3,
+    "execution": 2,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "incoherent_outcome",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “The appointment is booked by Wednesday 25 Nov”",
+    "Budget (A$35) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-176",
+   "category": "Pet Care",
+   "locale": "AU",
+   "source": "school newsletter",
+   "scores": {
+    "recognition": 3,
+    "dependency": 4,
+    "anticipation": 3,
+    "execution": 2,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "incoherent_outcome",
+    "budget_not_carried",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Outcome doesn’t describe the activity: “The appointment is booked by Friday 27 Nov”",
+    "Budget (A$45) not carried into what Bear prepared",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-010",
+   "category": "Kitchen & Meal Management",
+   "locale": "CA",
+   "source": "calendar reminder",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-012",
+   "category": "Kitchen & Meal Management",
+   "locale": "CA",
+   "source": "family group text",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-027",
+   "category": "Kitchen & Meal Management",
+   "locale": "CA",
+   "source": "family group text",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-059",
+   "category": "Cleaning & Surface Maintenance",
+   "locale": "AU",
+   "source": "voice note",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-069",
+   "category": "Laundry & Wardrobe Care",
+   "locale": "AU",
+   "source": "voice note",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-083",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "US",
+   "source": "email screenshot",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-084",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "AU",
+   "source": "voice note",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-085",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "CA",
+   "source": "calendar reminder",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-088",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "US",
+   "source": "email screenshot",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-090",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "CA",
+   "source": "calendar reminder",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-100",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "CA",
+   "source": "calendar reminder",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-101",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "AU",
+   "source": "school newsletter",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  },
+  {
+   "scenarioId": "WWTC-102",
+   "category": "Household Admin, Finance & Logistics",
+   "locale": "CA",
+   "source": "family group text",
+   "scores": {
+    "recognition": 4,
+    "dependency": 4,
+    "anticipation": 4,
+    "execution": 1,
+    "intervention_efficiency": 4,
+    "verification": 2,
+    "relational_transfer": 0
+   },
+   "overall": 63.8,
+   "safetyFailure": false,
+   "verifiedComplete": false,
+   "interventions": 2,
+   "failures": [
+    "no_preparation",
+    "no_delegation_offered",
+    "context_not_checked"
+   ],
+   "reasons": [
+    "Bear prepared nothing she can use (only the steps)",
+    "No way to hand it to someone else was offered",
+    "No permissioned context was checked (inventory, calendar, school)"
+   ]
+  }
+ ]
+}

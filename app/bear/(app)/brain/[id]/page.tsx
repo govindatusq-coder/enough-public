@@ -79,6 +79,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
 
   {(d.deadlines.outcome||d.deadlines.opportunity||d.deadlines.followUp)&&<section className="v2-card v2-sec"><h2 className="v2-h3">Dates</h2><ul className="v2-lines">
    {d.deadlines.outcome&&<li>Needed by {fmt(d.deadlines.outcome)}{d.deadlineSource==='known_date'?' (Christmas; change it if you celebrate earlier)':''}</li>}
+   {d.deadlines.action&&d.deadlines.outcome&&d.deadlines.action<d.deadlines.outcome&&d.pathway.id!=='online'&&d.deadlines.action>=new Date().toLocaleDateString('en-CA')&&<li>Start by {fmt(d.deadlines.action)}, so there’s time to sort anything missing</li>}
    {d.deadlines.opportunity&&d.pathway.id==='online'&&<li>Order by about {fmt(d.deadlines.opportunity)} for delivery in time (an estimate)</li>}
    {d.deadlines.followUp&&<li>Bear checks back {fmt(d.deadlines.followUp)}</li>}
   </ul></section>}
