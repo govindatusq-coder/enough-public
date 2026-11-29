@@ -79,6 +79,22 @@ const rule=(note:string):Evidence=>({kind:'rule',note});
 // Typical online delivery in Australia is a few business days. This is an estimate, never a promise.
 export const ONLINE_LEAD_DAYS=4;
 function weekdayName(iso:string){return formatAU(iso,'weekday');}
+// A generic task worth Bear's preparation: something to plan, organise, buy or clean, a real deadline, or a bigger job.
+// Small one-offs ("return the library books") stay a plain "Do it".
+const PREP_WORTHY=/\b(plan\w*|organi[sz]\w*|sort(?:ing)? out|prepar\w*|arrang\w*|research\w*|clean\w*|declutter\w*|meals?|menu|schedul\w*|coordinat\w*|buy\w*|gifts?|cards?|party|parties|pack\w*|laundry|wash\w*|repair\w*|fix\w*|garden\w*|replac\w*|restock\w*|stock up|deep clean|maintain\w*|service|uniforms?|lunch(?:es|box\w*)?)\b/i;
+// Things someone else in a household could reasonably take on. Her own health, money, work and inner life are hers.
+const HANDABLE=/\b(grocer\w*|supermarket|dishwasher|kettle|coffee machine|toilets?|toilet paper|sinks?|showers?|drains?|soap|tissues|surfaces|sweep\w*|porch|patio|balcony|polish\w*|appliances|pest\w*|ant baits|donat\w*|stains?|clothes(?:line)?|shirts|sheets|bedsheets|pillowcases|wardrobes?|buttons|mend\w*|shoes|socks|first-aid|lightbulbs?|filters?|smoke alarms?|decorations|bushes|hedges|leaves|yard|taps|hoses|backpacks|outfits|costumes|house sitter|babysitters?|water bottles|spice jars|refill\w*|restock\w*|scrub\w*|wipe\w*|hang\w*|strip\w*|rotate\w*|sew\w*|rake\w*|prun\w*|clean\w*|wash\w*|laundry|iron\w*|fold\w*|tidy\w*|vacuum\w*|mop\w*|dust\w*|garden\w*|mow\w*|lawn|weed\w*|rubbish|bins?|dishes|cook\w*|meals?|menu|breakfasts?|lunch\w*|dinners?|groceries|shop\w*|buy\w*|pets?|dogs?|cats?|feed\w*|walk\w*|pick(?:ing)? up|drop(?:ping)? off|errands?|car|repair\w*|fix\w*|paint\w*|declutter\w*|sort\w*|organi[sz]\w*|pack\w*|gifts?|cards?|party|parties|uniforms?|school|toys?|beds?|linen|towels?|gutters?|pool|fridge|pantry|freezer|bathroom|kitchen|windows?|floors?|plants?)\b/i;
+const PERSONAL=/\b(my (?:doctor|gp|dentist|psych\w*|therap\w*|counsell\w*|physio)|tax|bank|invoice|bills?|pay(?:ment)?|work|boss|clients?|report|journal\w*|meditat\w*|exercise|gym|medication|prescription)\b/i;
+export const worthPreparing=(title:string,deadline:string|null,minutesGuess:number)=>PREP_WORTHY.test(title)||!!deadline||minutesGuess>=20;
+export const handable=(title:string)=>HANDABLE.test(title)&&!PERSONAL.test(title);
+// Bear's starter plan comes first: what to check before doing anything (what's already at home, whether it's already done,
+// who could take it), what's needed, and her budget.
+const STARTER_TEXT='Draft a starter plan: what to check first, what’s needed and the budget';
+// Ask someone to do it: Bear drafts the message, she sends it. Offered as another way, never chosen for her.
+function askPathway(P:(p:Omit<Pathway,'feasibility'|'why'|'confidence'>&{feasibility?:Feasibility;why?:string|null;confidence?:number})=>Pathway):Pathway{
+ return P({id:'ask',method:'delegate',label:'Ask someone to do it',description:'Hand it to someone who could. Bear drafts the message; you send it.',userMinutes:[2,4],elapsedDays:[0,2],cost:null,reliability:'medium',disruption:'low',needs:['Someone who could do it'],leadDays:1,bearLevel:1,feasibility:'uncertain',confidence:0.4,
+  evidence:[rule('Depends on someone being free. If there’s no answer, it comes back to you unchanged.')],steps:[step('ask-draft','Draft the message asking someone','bear','prepare',1),step('ask-send','Send it to someone who could do it','you','act',2,{context:'any'}),step('ask-wait','Wait for their answer','you','wait',0,{waitDays:1}),step('ask-done','They’ve done it','you','confirm',1)]});
+}
 export function pathwaysFor(u:Understood,ctx:{title:string;today:string;minutesGuess:number}):Pathway[]{
  const {today}=ctx;const left=u.deadline?daysBetween(today,u.deadline):null;
  const P=(p:Omit<Pathway,'feasibility'|'why'|'confidence'>&{feasibility?:Feasibility;why?:string|null;confidence?:number}):Pathway=>({feasibility:'uncertain',why:null,confidence:0.5,...p});
@@ -130,10 +146,12 @@ export function pathwaysFor(u:Understood,ctx:{title:string;today:string;minutesG
     evidence:[rule('Faster than email, but needs them to be open.')],steps:[step('notes','Prepare call notes','bear','prepare',1),step('call','Ring them','you','act',8,{context:'phone'}),step('done','Sorted','you','confirm',1)]})];
   case 'aspiration':return [P({id:'small',method:'other',label:'One small step',description:'No deadline. Bear helps you find one small step whenever you feel like it.',userMinutes:[10,30],elapsedDays:null,cost:null,reliability:'medium',disruption:'low',needs:[],leadDays:0,bearLevel:1,feasibility:'feasible',confidence:0.5,
     evidence:[rule('Aspirations never become urgent on their own.')],steps:[step('ideas','Break it into small steps','bear','prepare',1),step('first','Take the first small step','you','act',15,{context:'any'}),step('done','Done for now','you','confirm',1)]})];
-  case 'chore':return [P({id:'home',method:'in_person',label:'Do it at home',description:'When there’s a gap in the day.',userMinutes:[Math.max(5,ctx.minutesGuess),Math.max(10,ctx.minutesGuess*2)],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['A bit of time'],leadDays:0,bearLevel:1,feasibility:'feasible',confidence:0.5,
-    evidence:[rule('Flexible: fits around everything else.')],steps:[step('steps','Break it into small steps','bear','prepare',1),step('do',cap(clean(ctx.title)),'you','act',Math.max(5,ctx.minutesGuess),{context:'home'}),step('done','Done','you','confirm',1)]})];
-  default:return [P({id:'do',method:'other',label:'Do it',description:'A straightforward one.',userMinutes:[Math.max(2,ctx.minutesGuess),Math.max(5,ctx.minutesGuess)],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:[],leadDays:0,bearLevel:0,feasibility:'feasible',confidence:0.5,
-    evidence:[rule('No special preparation needed.')],steps:[step('do',cap(clean(ctx.title)),'you','act',Math.max(2,ctx.minutesGuess),{context:'any'}),step('done','Done','you','confirm',1)]})];
+  case 'chore':{const prep=worthPreparing(ctx.title,u.deadline,ctx.minutesGuess);return [P({id:'home',method:'in_person',label:'Do it at home',description:'When there’s a gap in the day.',userMinutes:[Math.max(5,ctx.minutesGuess),Math.max(10,ctx.minutesGuess*2)],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['A bit of time'],leadDays:0,bearLevel:1,feasibility:'feasible',confidence:0.5,
+    evidence:[rule('Flexible: fits around everything else.')],steps:[step(prep?'starter':'steps',prep?STARTER_TEXT:'Break it into small steps','bear','prepare',1),step('do',cap(clean(ctx.title)),'you','act',Math.max(5,ctx.minutesGuess),{context:'home'}),step('done','Done','you','confirm',1)]}),
+   ...(handable(ctx.title)?[askPathway(P)]:[])];}
+  default:{const prep=worthPreparing(ctx.title,u.deadline,ctx.minutesGuess);return [P({id:'do',method:'other',label:'Do it',description:prep?'Bear sets out a starter plan first; then it’s yours to do.':'A straightforward one.',userMinutes:[Math.max(2,ctx.minutesGuess),Math.max(5,ctx.minutesGuess)],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:[],leadDays:0,bearLevel:prep?1:0,feasibility:'feasible',confidence:0.5,
+    evidence:[rule(prep?'Worth a short plan before starting.':'No special preparation needed.')],steps:[...(prep?[step('starter',STARTER_TEXT,'bear','prepare',1)]:[]),step('do',cap(clean(ctx.title)),'you','act',Math.max(2,ctx.minutesGuess),{context:'any'}),step('done','Done','you','confirm',1)]}),
+   ...(handable(ctx.title)?[askPathway(P)]:[])];}
  }
 }
 

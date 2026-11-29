@@ -148,7 +148,10 @@ export async function giveToBear(store:BearStore,provider:StructuredModelProvide
   if(!plan.execution.prepared){
    const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
    const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
-   const prepared=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas},now);
+   // Her whole message, when it became just this one thing: the budget or "no extra trips" she said beside it belongs to it.
+   const cap=t.dumpId?await store.get('captures',t.dumpId):null;
+   const said=cap?.text&&(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
+   const prepared=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said},now);
    plan={...plan,execution:{...plan.execution,state:'preparing',prepared,key:`${t.id}:${plan.selected}:${plan.stepIndex}`,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${prepared.title}`}]}};
    if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
   }
