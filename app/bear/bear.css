@@ -1323,3 +1323,11 @@
 .bear .composer{display:grid;gap:12px;}
 .bear .composer textarea{width:100%;font:inherit;line-height:1.45;}
 .bear .composer .chip.on{background:var(--coral);color:#fff;}
+
+/* The critic's conflict flags on a triage card: duplicates, clashes, tight transit. */
+.bear .tc-pill{display:inline-block;margin:4px 6px 2px 0;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;}
+.bear .tc-pill.amber{background:#fff1d6;color:#8a5300;border:1px solid #f3c77a;}
+.bear .agent-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:middle;}
+.bear .agent-badge.verified{background:#dff5ea;color:#11643d;}
+.bear .agent-badge.reported{background:#eef2f7;color:#334e68;}
+.bear .agent-badge.awaiting{background:#fff1d6;color:#8a5300;}

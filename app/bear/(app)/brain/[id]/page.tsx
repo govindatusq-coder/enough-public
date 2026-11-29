@@ -20,7 +20,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  const [d,setD]=useState<Detail|null>(null);const [lists,setLists]=useState<BearList[]>([]);const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [saved,setSaved]=useState<string|null>(null);
  const load=useCallback(()=>Promise.all([apiGet<Detail>(`/api/bear/rre/${id}`),apiGet<{lists:BearList[]}>('/api/bear/board/lists')]).then(([x,l])=>{setD(x);setLists(l.lists);setErr(null);}).catch(e=>setErr((e as Error).message)),[id]);
  useEffect(()=>{load();},[load]);
- const [agentOn,setAgentOn]=useState(false);
+ const [agentOn,setAgentOn]=useState(false);const [pkg,setPkg]=useState<string|null>(null);
  const sb=useShareBear();const [asking,setAsking]=useState<{preset:{name:string;phone:string}|null}|null>(null);
  // When Share Bear news has just updated this task (an answer, a "done"), show the task as it is now.
  const sbStatus=sb.state?.requests.find(r=>r.taskId===id)?.status;useEffect(()=>{if(sbStatus&&d?.delegation&&d.delegation.status!==sbStatus)load();},[sbStatus]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -44,13 +44,13 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   {!done&&!helping&&<p className="sb-entry-row"><button type="button" className="sb-entry" onClick={()=>setAsking({preset:null})}><span aria-hidden="true">🐻</span> Share Bear</button></p>}
   {saved&&<p className="note teal" role="status" style={{marginTop:10}}>{saved}</p>}
   {req&&<DelegationPanel r={req} onChanged={refresh} askAgain={preset=>setAsking({preset})}/>}
-  {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} onClose={()=>setAsking(null)} onDone={refresh}/>}
+  {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}
   {err&&<p className="note coral" role="alert" style={{marginTop:10}}>{err}</p>}
 
   <section className="v2-card v2-sec"><h2 className="v2-h3">What needs to happen</h2><p>{d.outcome}</p>{d.original&&d.original!==d.title&&<p className="tiny muted" style={{marginTop:4}}>You said: “{d.original}”</p>}</section>
 
   {/* The agent's card: one next action and what the evidence shows. When it's there, it replaces the plan's own Next. */}
-  {!done&&<AgentPanel taskId={id} onPresent={setAgentOn} onChanged={load}/>}
+  <AgentPanel taskId={id} onPresent={setAgentOn} onPackage={setPkg} onChanged={load}/>
   {/* Someone has said yes: she isn't asked to do the next step; Bear watches and tells her if anything changes. */}
   {!done&&req?.status==='ACCEPTED'&&<p className="note" style={{marginTop:14}}>{req.to} is handling this. Bear will remind them on the day and tell you if anything changes.</p>}
   {!done&&!agentOn&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>

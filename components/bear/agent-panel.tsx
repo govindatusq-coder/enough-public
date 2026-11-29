@@ -13,11 +13,11 @@ type View=AgentView&{accounts:{outlookMail:boolean;canConnectMail?:boolean}};
 type Res={agent:View|null;href?:string;message?:string;blocked?:string};
 const when=(d:string,t:string|null)=>`${formatAU(d,'weekday')} ${formatAU(d,'short')}${t?` at ${t}`:''}`;
 
-export function AgentPanel({taskId,onChanged,onPresent}:{taskId:string;onChanged?:()=>void;onPresent?:(on:boolean)=>void}){
+export function AgentPanel({taskId,onChanged,onPresent,onPackage}:{taskId:string;onChanged?:()=>void;onPresent?:(on:boolean)=>void;onPackage?:(text:string|null)=>void}){
  const [v,setV]=useState<View|null|undefined>(undefined);const [msg,setMsg]=useState<string|null>(null);const [busy,setBusy]=useState(false);
  const [composing,setComposing]=useState(false);const [siblings,setSiblings]=useState<{id:string;title:string}[]>([]);const [answer,setAnswer]=useState('');const [ref,setRef]=useState('');
  const [picked,setPicked]=useState<Set<string>>(new Set([taskId]));const [shareText,setShareText]=useState<string|null>(null);
- const load=useCallback(()=>apiGet<{agent:View|null}>(`/api/bear/agent/${taskId}`).then(r=>{setV(r.agent);onPresent?.(!!r.agent);return r.agent;}).catch(()=>{setV(null);onPresent?.(false);return null;}),[taskId]);// eslint-disable-line react-hooks/exhaustive-deps
+ const load=useCallback(()=>apiGet<{agent:View|null}>(`/api/bear/agent/${taskId}`).then(r=>{setV(r.agent);onPresent?.(!!r.agent);const d=r.agent?.delegation;onPackage?.(d?[`${d.scope}.`,...d.checklist,d.fallbackDeadline?`Latest: ${new Date(d.fallbackDeadline).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:'',d.portalUrl||'',d.acceptanceMeans].filter(Boolean).join('\n'):null);return r.agent;}).catch(()=>{setV(null);onPresent?.(false);return null;}),[taskId]);// eslint-disable-line react-hooks/exhaustive-deps
  // "Review & send" from the chat lands here with ?open=compose: the composer opens straight away.
  useEffect(()=>{load().then(a=>{const o=new URLSearchParams(window.location.search).get('open');if(a?.draft&&o==='compose'&&a.next?.open==='compose')setComposing(true);
   // Sharing an agenda offers the other questions on the same private list, each one ticked only by her.
@@ -32,7 +32,7 @@ export function AgentPanel({taskId,onChanged,onPresent}:{taskId:string;onChanged
  const n=v.next;const lastC=last('C');
  return <section className="v2-card v2-sec v2-next agent-card" aria-labelledby="agent-h">
   <h2 id="agent-h" className="v2-h3">Next</h2>
-  <p className="agent-status" role="status">{v.status}</p>
+  <p className="agent-status" role="status">{v.status}{v.evidence==='verified'?<span className="agent-badge verified">Verified</span>:v.evidence==='reported'?<span className="agent-badge reported">You confirmed</span>:v.evidence==='awaiting'?<span className="agent-badge awaiting">Awaiting evidence</span>:null}</p>
   {v.question&&<form className="agent-q" onSubmit={e=>{e.preventDefault();if(answer.trim())act({action:'answer',questionId:v.question!.id,answer:answer.trim()}).then(()=>setAnswer(''));}}>
    <label className="ce-field">{v.question.text}<input value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>
    <button type="submit" className="btn coral sm" disabled={busy||!answer.trim()}>Tell Bear</button></form>}

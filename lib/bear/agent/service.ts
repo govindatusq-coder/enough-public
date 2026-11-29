@@ -13,9 +13,11 @@ import {ensureReminder} from '../services/sort-service.ts';
 import {createOne,openTasks} from '../board/service.ts';
 import {interpret,type PersonFact,type Reading} from './interpret.ts';
 import {mailtoHref,mapsHref,ROUTES,type RouteKey,type Transport} from './routes.ts';
+import {prepareRoute,type DelegationPackage} from './routeAdapters.ts';
 import {canMove,duplicateGuard,evidenceLabel,MAX_QUESTIONS,pendingQuestions,questionsToAsk,type AgentState,type Blocker,type Draft,type Handoff,type HandoffState,type Recipient} from './state.ts';
 import type {Mailer,MeetingLookup} from './mail.ts';
 import {sync,evidenceBadge} from './sync.ts';
+import {mirrorAgent} from './mirror.ts';
 import {authorise,guard,type ProposedAction} from './mandateGuard.ts';
 import type {Researcher} from '../services/lookup.ts';
 import {applyRoute,type Routed} from '../lists/service.ts';
@@ -35,6 +37,7 @@ async function save(store:BearStore,t:Task,s:AgentState,patch:Partial<Task>={}){
  const saved=await store.update('tasks',t.id,{agent:sync({...t,...patch},s,now),...patch});
  // A date set by the agent gets the same reminder plan as any dated task (once: ensureReminder never adds a second).
  if(patch.dueAt&&!t.dueAt)await ensureReminder(store,saved,now).catch(()=>null);
+ await mirrorAgent(store,saved).catch(()=>null);   // indexed copy for watchers and the evidence audit; never blocks her
  return saved;}
 // The mandate guard decides; this records the decision with the action so every external effect has its reason on file.
 function check(s:AgentState,a:ProposedAction,label:string,tapped:boolean,now:Date){
@@ -113,7 +116,9 @@ export async function agentIntake(store:BearStore,text:string,opts:{via:'text'|'
   return op?{say:op.say,taskId:op.taskId||null,action:null,question:null,created:false,routed:op.routed||null}:null;
  }
  const cap=await keepCapture(store,text,opts.via);
- return applyReading(store,reading,text,cap.id,profile,today,deps,now);
+ const out=await applyReading(store,reading,text,cap.id,profile,today,deps,now);
+ try{const {runWatchers}=await import('./backgroundWatcher.ts');await runWatchers(store,now,{mailer:deps.mailer});}catch{/* the next open runs them */}
+ return out;
 }
 async function applyReading(store:BearStore,r:Reading,text:string,captureId:string,profile:Profile,today:string,deps:AgentDeps,now:Date):Promise<Intake>{
  const open=(await openTasks(store)).filter(t=>t.agent);
@@ -222,7 +227,7 @@ export async function answerQuestion(store:BearStore,taskId:string,questionId:st
 }
 
 // ---------- The task page: one next action and what the evidence shows ----------
-export interface AgentView{evidence:'verified'|'reported'|'awaiting'|null;listId:string|null;workflow:AgentState['workflow'];outcome:string;milestone:AgentState['milestone'];status:string;who:string|null;
+export interface AgentView{delegation:DelegationPackage|null;evidence:'verified'|'reported'|'awaiting'|null;listId:string|null;workflow:AgentState['workflow'];outcome:string;milestone:AgentState['milestone'];status:string;who:string|null;
  next:{label:string;open:'compose'|'calendar'|'reconcile'|'return'|'directions'|'locate'|'basket'|'received'|'arrived'|'share'|'payment'|null}|null;
  basket:{answer:string|null;links:{title:string;url:string}[];checked:boolean}|null;payment:{biller:string;amount:string|null;reference:string|null;due:string|null}|null;draft:Draft|null;question:{id:string;text:string}|null;unresolved:string[];
  questionsLeft:number;handoffs:{id:string;route:RouteKey;transport:Transport;state:HandoffState;label:string;at:string;account:string|null}[];
@@ -269,7 +274,11 @@ export function viewOf(t:Task,accounts:{outlookMail:boolean}={outlookMail:false}
  const item=s.facts.item?.value||t.title;
  const basket=s.workflow==='kit_item'?{answer:research?.answer||null,checked:!!research,links:research?.sources?.length?research.sources:[{title:`Search shops for “${item}”`,url:`https://www.google.com/search?tbm=shop&q=${encodeURIComponent(item+' Australia')}`}]}:null;
  const payment=s.workflow==='payment'?{biller:s.facts.biller?.value||t.title,amount:s.facts.amount?.value||null,reference:s.facts.reference?.value||null,due:t.dueAt||null}:null;
- return {evidence:evidenceBadge(s),listId:t.listId??null,basket,payment,workflow:s.workflow,outcome:s.outcome,milestone:s.milestone,status,who,next,draft:s.draft,question:q?{id:q.id,text:q.text}:null,unresolved:s.unresolved,questionsLeft:Math.max(0,MAX_QUESTIONS-s.questions.length),
+ const there=s.goal?.nodes.find(n=>n.id.endsWith('-there'));
+ const delegation=s.workflow==='kit_item'&&s.milestone!=='at_destination'?prepareRoute('D',{taskId:t.id,recipient:null,scope:`Take the ${item.toLowerCase()} to ${s.facts.destination?.value} by ${s.facts.by?.value||'the day it’s needed'}`,
+  checklist:[research?.answer?`Where to get it: ${research.answer}`:s.milestone==='received'||s.milestone==='ordered'?'It’s with me: collect it from home':'Check with me where it is first'],portalUrl:research?.sources?.[0]?.url||null,
+  fallbackDeadline:there?.latestSafeEscalation||null,acceptanceMeans:`Saying yes means taking it all the way to ${s.facts.destination?.value}, not just collecting it.`}).delegationPackage||null:null;
+ return {delegation,evidence:evidenceBadge(s),listId:t.listId??null,basket,payment,workflow:s.workflow,outcome:s.outcome,milestone:s.milestone,status,who,next,draft:s.draft,question:q?{id:q.id,text:q.text}:null,unresolved:s.unresolved,questionsLeft:Math.max(0,MAX_QUESTIONS-s.questions.length),
   handoffs:s.handoffs.map(h=>({id:h.id,route:h.route,transport:h.transport,state:h.state,label:evidenceLabel[h.state],at:h.updatedAt,account:h.account})),slot:s.slot,hold,accounts,directions:venue?mapsHref(venue):null,log:s.log};
 }
 
@@ -367,7 +376,7 @@ export async function agentAct(store:BearStore,taskId:string,a:AgentAction,deps:
  }
  if(h.route==='CAL'){
   if(a.outcome==='saved'){move(h,'user_reported',now);note(s,'You said it’s in your calendar',now);
-   if(s.workflow==='reschedule'&&s.slot){s.milestone='recorded';s.nextOwner='nobody';await save(store,t,s,{readiness:null});await completeTask(store,completeSchema.parse({taskId:t.id,method:null}),now);const fresh=await store.get('tasks',t.id);return {view:viewOf(fresh!,accounts),message:'Done. The new time is agreed and in your calendar.'};}
+   if(s.workflow==='reschedule'&&s.slot){s.milestone='recorded';s.nextOwner='nobody';await save(store,t,s,{readiness:null});await completeTask(store,completeSchema.parse({taskId:t.id,method:null}),now);const fresh=await store.get('tasks',t.id);await mirrorAgent(store,fresh!).catch(()=>null);return {view:viewOf(fresh!,accounts),message:'Done. The new time is agreed and in your calendar.'};}
    s.milestone='recorded';return out({message:'Thanks. Bear has the change.'});}
   move(h,'user_cancelled',now);return out({message:'Nothing changed in your calendar.'});
  }

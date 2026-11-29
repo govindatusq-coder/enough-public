@@ -19,10 +19,11 @@ export function webAnswerable(q:string,names:string[]=[]):boolean{
 import {anchorsFor,checkTriage,cleanEmailInput,triageJsonSchema,triageSystemPrompt,type CheckedCard,type FamilyMember} from './triage-core.ts';
 
 export interface TriageInput{images:{mime:string;bytes:Uint8Array}[];documents:{mime:string;bytes:Uint8Array}[];text:string|null}
-export interface TriageCardView{lookedUp?:{question:string;answer:string;source:{title:string;url:string}}|null;linkedFrom?:string|null;card_id:string;family_member:string|null;action_type:string;urgency:Light;hard_deadline:string|null;card_headline:string;ai_work_completed:string;execution_payload:CheckedCard['execution_payload'];confidence_score:number;missing_blocker:string|null;taskId:string|null;area:AreaKey;when:string;already:boolean}
+// conflict_flags: the deterministic critic's duplicates, clashes and tight transit for this card (amber pills).
+export interface TriageCardView{conflict_flags?:{kind:string;text:string}[];lookedUp?:{question:string;answer:string;source:{title:string;url:string}}|null;linkedFrom?:string|null;card_id:string;family_member:string|null;action_type:string;urgency:Light;hard_deadline:string|null;card_headline:string;ai_work_completed:string;execution_payload:CheckedCard['execution_payload'];confidence_score:number;missing_blocker:string|null;taskId:string|null;area:AreaKey;when:string;already:boolean}
 // items: what Bear wrote down from the source (so the person can see nothing was missed). unplaced: lines read but not yet filed
 // because the reading ran out of time; the app files them through the ordinary typed route straight away.
-export interface TriageResult{reasoning:string;summary:string;cards:TriageCardView[];items:{seen:number;todo:number;done:number;unclear:number};unplaced:string[];timing:{readMs:number;totalMs:number}}
+export interface TriageResult{batchId?:string|null;reasoning:string;summary:string;cards:TriageCardView[];items:{seen:number;todo:number;done:number;unclear:number};unplaced:string[];timing:{readMs:number;totalMs:number}}
 // The route may run for 300 s. Filing stops in time to answer; web lookups are skipped once the reading has taken a while.
 const FILE_BY_MS=230_000,LOOKUP_UNTIL_MS=140_000;
 export class TriageError extends Error{readonly code:string;readonly status:number;constructor(message:string,code:string,status=502){super(message);this.code=code;this.status=status;}}
@@ -72,8 +73,15 @@ export async function triage(store:BearStore,provider:StructuredModelProvider|nu
    c.lookedUp={question:c.missing_blocker,answer:r.found.answer,source:src};c.missing_blocker=null;
    if(useDate){c.hard_deadline=r.found.date;c.when=`${formatAU(r.found.date!,'short')} · found online`;}
   }
+  // Before she sees them: the deterministic critic checks every card against everything already open, and the batch is
+  // staged for one Approve.
+  let batchId:string|null=null;
+  try{const {stageBatch}=await import('../agent/staged.ts');
+   const st=await stageBatch(store,cards.map(c=>{const h=c.execution_payload.calendar_hold;return {ref:c.card_id,taskId:c.taskId,title:c.card_headline,dueAt:c.hard_deadline,dueTime:h&&/T(\d{2}:\d{2})/.exec(h.start)?.[1]||null,location:h?.location||null,already:!!c.already};}),now);
+   batchId=st.stored?st.batchId:null;for(const c of cards){const f=st.flags[c.card_id];if(f?.length)c.conflict_flags=f.map(x=>({kind:x.kind,text:x.text}));}}
+  catch{/* the cards are saved either way; the checks are extra */}
   const seen=checked.output.items_seen,count=(st:string)=>seen.filter(i=>i.status===st).length;
-  return {reasoning:r.thinking||'',summary:checked.output.source_summary,cards,items:{seen:seen.length,todo:count('todo'),done:count('done'),unclear:count('unclear')},unplaced,timing:{readMs,totalMs:Date.now()-started}};
+  return {batchId,reasoning:r.thinking||'',summary:checked.output.source_summary,cards,items:{seen:seen.length,todo:count('todo'),done:count('done'),unclear:count('unclear')},unplaced,timing:{readMs,totalMs:Date.now()-started}};
  }catch(e){
   if(e instanceof TriageError)throw e;
   const message=e instanceof Error?e.message:'The reading service had a problem.';

@@ -35,6 +35,10 @@ export function saidDate(text:string,today:string):SaidDate{
  if((h=hit(/\b(?:the )?day after tomorrow\b/i)))return {date:addDays(today,2),window:null,windowBy:null,span:h.span};
  if((h=hit(/\bin (\d{1,2}|a|an|one|two|three|four|five|six) (day|week)s?\b/i))){const w:Record<string,number>={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6};const n=w[h.m[1].toLowerCase()]??Number(h.m[1]);return {date:addDays(today,n*(/week/i.test(h.m[2])?7:1)),window:null,windowBy:null,span:h.span};}
  if((h=hit(new RegExp(`\\b${lead}(next\\s+|this\\s+(?:coming\\s+)?)?${DAY_RE}\\b(?!\\s*(?:s\\b|'s))`,'i')))){
+  // "Tuesday 24 Nov": a day and month she gave beats the weekday (otherwise this Tuesday would become next week's).
+  const ex=/^[\s,]*(\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}(?:\s+\d{4})?)\b/.exec(text.slice(h.span[1]));
+  if(ex){const year=parseISODate(today)!.getFullYear();let d=parseAUDate(ex[1],year);if(d&&!/\d{4}/.test(ex[1])&&(daysBetween(today,d)??0)<-30)d=parseAUDate(ex[1],year+1);
+   if(d)return {date:d,window:null,windowBy:null,span:[h.span[0],h.span[1]+ex.index+ex[0].length]};}
   const target=DAYS.findIndex(d=>d.startsWith(h!.m[2].toLowerCase().slice(0,3)));let add=(target-dow(today)+7)%7;if(add===0)add=7;
   return {date:addDays(today,add),window:null,windowBy:null,span:h.span};
  }

@@ -60,7 +60,9 @@ try{
   assert.match(await p.textContent('.agent-cal'),/Workload conversation with Gavin/);assert.match(await p.textContent('.agent-cal'),/Wednesday 16 Dec at 14:00/);
   const dl=p.waitForEvent('download',{timeout:5000}).catch(()=>null);await p.click('.agent-cal a:has-text("Review calendar change")');const file=await dl;if(file)assert.match(await file.suggestedFilename(),/\.ics$/);
   await p.waitForSelector('.agent-cal button:has-text("Yes, it’s saved")');await p.click('.agent-cal button:has-text("Yes, it’s saved")');await delay(800);
-  const task=(await api(`/api/bear/rre/${taskId}`,null,'GET'));assert.equal(task.taskStatus,'done');await p.screenshot({path:`${out}/6-done.png`});
+  const task=(await api(`/api/bear/rre/${taskId}`,null,'GET'));assert.equal(task.taskStatus,'done');
+  await p.goto(base+`/bear/brain/${taskId}`);await p.waitForSelector('.agent-status');assert.match(await p.textContent('.agent-status'),/Done: the new time is agreed and in your calendar/);
+  assert.match(await p.textContent('.agent-status'),/You confirmed/,'her word, not “Verified”: Bear never read her calendar');await p.screenshot({path:`${out}/6-done.png`});
  });
  await step('Without the facts first: one question, answered on Home, then it carries on',async()=>{
   await reset();const t=await drop('I cancelled the workload conversation with my discipline lead and need to reschedule this.');

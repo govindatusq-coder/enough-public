@@ -8,7 +8,8 @@ const tableName=(t:TableName)=>'bear_'+t;
 // row-level security enforces owner isolation server-side; user_id is also set
 // explicitly on every write so a policy mismatch fails closed rather than open.
 // Same order as supabase/migrations/20261112120000_bear_delete_my_data.sql (children before parents).
-export const ERASE_ORDER=['responsibility_events','connected_accounts','study_responses','push_subscriptions','reminder_interactions','reminders','wins','completions','value_ledger',
+export const AGENT_TABLES=['evidence_records','staged_actions','watches','goals','mandates','intake_items'];
+export const ERASE_ORDER=['evidence_records','staged_actions','watches','goals','mandates','intake_items','responsibility_events','connected_accounts','study_responses','push_subscriptions','reminder_interactions','reminders','wins','completions','value_ledger',
  'behaviour_events','suggestions','recurring_expectations','bills','task_dependencies','tasks','projects','user_corrections','ai_inferences','extractions','source_documents','captures','people','areas',
  'inbound_messages','inbound_routes','profiles'];
 const NO_FUNCTION=new Set(['PGRST202','42883']),NO_TABLE=new Set(['42P01','PGRST205']);
@@ -50,6 +51,7 @@ export class SupabaseStore implements BearStore{
   const next={...current,...patch,id,userId:this.userId,updatedAt:new Date().toISOString()} as Tables[K];
   const {error}=await this.db.from(tableName(table)).update(this.toRow(table,next)).eq('id',id).eq('user_id',this.userId);this.wrap(error);return next;
  }
+ async rpc(name:string,args:Record<string,unknown>){const {data,error}=await this.db.rpc(name,args);this.wrap(error);return data;}
  async remove<K extends TableName>(table:K,id:string){const {error}=await this.db.from(tableName(table)).delete().eq('id',id).eq('user_id',this.userId);this.wrap(error);}
  // Everything this person has: stored files first (so a failure leaves the records and can be retried), then every record in one call.
  private async removeTree(prefix:string,depth=0):Promise<void>{
@@ -65,7 +67,12 @@ export class SupabaseStore implements BearStore{
  async eraseAll(){
   await this.removeTree(this.userId);
   const {error}=await this.db.rpc('bear_delete_my_data');
-  if(!error)return {leftover:[] as string[]};
+  if(!error){
+   // The helper predates the agent tables: they are cleared here too (a table that isn't there yet is simply skipped).
+   const leftover:string[]=[];
+   for(const t of AGENT_TABLES){const r=await this.db.from('bear_'+t).delete().eq('user_id',this.userId);if(r.error&&!NO_TABLE.has(r.error.code||''))leftover.push(t);}
+   return {leftover};
+  }
   // The database helper isn't installed (its migration hasn't been applied): remove the rows directly, as this person, table by table.
   if(!NO_FUNCTION.has(error.code||''))this.wrap(error);
   const leftover:string[]=[];

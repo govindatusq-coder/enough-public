@@ -16,13 +16,14 @@ export const NEVER_VERIFIES:EvidenceKind[]=['link_opened','message_sent','checko
 export const INDEPENDENT:EvidenceKind[]=['internal_record','receipt','calendar_readback','recipient_acceptance','observer_confirmation','provider_confirmation'];
 
 const T:Record<NodeState,NodeState[]>={
- captured:['prepared','ready','blocked','waiting_approval','cancelled','skipped','failed'],
- prepared:['ready','blocked','waiting_approval','cancelled','skipped','failed'],
+ // Evidence can arrive from outside at any point (she did it herself, elsewhere): that moves a step to awaiting evidence.
+ captured:['prepared','ready','blocked','waiting_approval','cancelled','skipped','failed','awaiting_evidence'],
+ prepared:['ready','blocked','waiting_approval','cancelled','skipped','failed','awaiting_evidence'],
  ready:['running','waiting_approval','blocked','cancelled','skipped','awaiting_evidence','failed'],
  running:['awaiting_evidence','waiting_person','failed','cancelled'],
  awaiting_evidence:['waiting_person','failed','cancelled'],
  waiting_person:['awaiting_evidence','failed','ready','cancelled'],
- blocked:['captured','prepared','ready','cancelled','skipped'],
+ blocked:['captured','prepared','ready','cancelled','skipped','awaiting_evidence'],
  waiting_approval:['ready','running','cancelled','blocked','awaiting_evidence'],
  failed:['captured','prepared','ready','cancelled'],
  verified:['cancelled'],   // only a superseded requirement retires a verified step; it is never "un-done"

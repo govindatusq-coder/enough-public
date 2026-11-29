@@ -114,7 +114,7 @@ export default function DropBear(){
    </div>
   </section>}
   {due.map(d=><Link key={d.reminderId} href={d.billId?`/bear/bills/${d.billId}?reminder=${d.reminderId}`:`/bear/brain/${d.taskId}`} className="note teal" role="status" style={{display:'block',marginTop:12}}>🔔 {d.message}</Link>)}
-  {notices.map(n=><p key={n.id} className="note teal" role="status" style={{marginTop:12}}>{n.text} {n.delegationId?<Link href={`/bear/brain/${n.taskId}`} className="link-btn" onClick={()=>apiSend(`/api/bear/share-bear/${n.delegationId}`,{action:'seen'}).catch(()=>{})}>See</Link>:<Link href="/bear/shared" className="link-btn" onClick={()=>apiSend('/api/bear/shares/seen',{}).catch(()=>{})}>See</Link>}</p>)}
+  {notices.map(n=><p key={n.id} className="note teal" role="status" style={{marginTop:12}}>{n.text} {n.delegationId||n.taskId?<Link href={`/bear/brain/${n.taskId}`} className="link-btn" onClick={()=>apiSend(`/api/bear/share-bear/${n.delegationId}`,{action:'seen'}).catch(()=>{})}>See</Link>:<Link href="/bear/shared" className="link-btn" onClick={()=>apiSend('/api/bear/shares/seen',{}).catch(()=>{})}>See</Link>}</p>)}
   {toast&&<div className="undo-toast glass-strong" role="status"><span>{toast}</span></div>}
  </main>;
 }

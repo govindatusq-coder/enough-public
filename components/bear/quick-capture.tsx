@@ -161,7 +161,7 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
     leftovers.push(...((r as {unplaced?:string[]}).unplaced||[]));
     if(r.code==='missing_key'){if(i===0){patch(turnId,t=>({...t,triaging:false,batch:null}));return false;}break;}
     const prev=acc.view;const seen=new Set<string>((prev?.cards||[]).map(c=>c.taskId).filter((x):x is string=>!!x));
-    acc.view=prev?{reasoning:[prev.reasoning,r.reasoning].filter(Boolean).join(`\n\n— pictures ${from}–${to} —\n`),summary:prev.summary||r.summary,cards:[...prev.cards,...r.cards.filter(c=>!c.taskId||!seen.has(c.taskId))]}:{reasoning:r.reasoning,summary:r.summary,cards:r.cards};
+    const bid=(r as {batchId?:string|null}).batchId;acc.view=prev?{reasoning:[prev.reasoning,r.reasoning].filter(Boolean).join(`\n\n— pictures ${from}–${to} —\n`),summary:prev.summary||r.summary,cards:[...prev.cards,...r.cards.filter(c=>!c.taskId||!seen.has(c.taskId))],batchIds:[...(prev.batchIds||[]),...(bid?[bid]:[])]}:{reasoning:r.reasoning,summary:r.summary,cards:r.cards,batchIds:bid?[bid]:[]};
     const view=acc.view;patch(turnId,t=>({...t,triage:view,busy:i<batches.length-1}));if(r.cards.length)onChanged();
    }catch(e){
     const err=e as ApiError;if(i===0&&err.body?.code==='missing_key'){patch(turnId,t=>({...t,triaging:false,batch:null}));return false;}

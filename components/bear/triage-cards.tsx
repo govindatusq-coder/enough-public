@@ -8,8 +8,8 @@ import {formatAU} from '@/lib/bear/domain/dates';
 // The action cards from triage: what Bear found, what it already prepared, and one tap to use each draft. Bear never sends:
 // every button opens the person's own email, messages or calendar with the draft filled in.
 export interface Payload{email:{to:string|null;subject:string;body:string}|null;sms:{to:string|null;body:string}|null;calendar_hold:{title:string;start:string;end:string|null;all_day:boolean;location:string|null}|null;shopping_list:string[]|null;steps:string[]|null}
-export interface TriageCardView{lookedUp?:{question:string;answer:string;source:{title:string;url:string}}|null;linkedFrom?:string|null;card_id:string;family_member:string|null;action_type:string;urgency:'red'|'amber'|'green';hard_deadline:string|null;card_headline:string;ai_work_completed:string;execution_payload:Payload;confidence_score:number;missing_blocker:string|null;taskId:string|null;area:string;when:string;already:boolean}
-export interface TriageView{reasoning:string;summary:string;cards:TriageCardView[]}
+export interface TriageCardView{conflict_flags?:{kind:string;text:string}[];lookedUp?:{question:string;answer:string;source:{title:string;url:string}}|null;linkedFrom?:string|null;card_id:string;family_member:string|null;action_type:string;urgency:'red'|'amber'|'green';hard_deadline:string|null;card_headline:string;ai_work_completed:string;execution_payload:Payload;confidence_score:number;missing_blocker:string|null;taskId:string|null;area:string;when:string;already:boolean}
+export interface TriageView{reasoning:string;summary:string;cards:TriageCardView[];batchIds?:string[]}
 const areaLabel:Record<string,string>={work:'Work',family:'Family',home:'Home',money:'Money',health:'Health',me:'Me'};
 const groups=[{light:'red',dot:'🔴',label:'Urgent'},{light:'amber',dot:'🟠',label:'Coming up'},{light:'green',dot:'🟢',label:'Can wait'}] as const;
 
@@ -44,6 +44,7 @@ function Card({c,reasoning,debug,editing,onChange}:{c:TriageCardView&{removed?:b
  const chips=[p.email&&{k:'email' as const,label:'Email draft'},p.sms&&{k:'sms' as const,label:'Text draft'},p.shopping_list?.length&&{k:'list' as const,label:`List (${p.shopping_list.length})`},p.steps?.length&&{k:'steps' as const,label:'Steps'}].filter(Boolean) as {k:NonNullable<typeof open>;label:string}[];
  return <li className="qc-card tc-card">
   {c.taskId?<Link className="qc-title" href={`/bear/tasks/${c.taskId}`}>{c.card_headline}</Link>:<span className="qc-title">{c.card_headline}</span>}
+  {c.conflict_flags?.map((f,i)=><span key={i} className="tc-pill amber" role="note">{f.kind==='duplicate'?'⚠︎ ':'⏱ '}{f.text}</span>)}
   <span className="qc-meta"><span className="qc-area">{areaLabel[c.area]||c.area}</span>{c.family_member?` · ${c.family_member}`:''} · {c.when}{c.linkedFrom?` · Added “${c.linkedFrom}” to this`:c.already?' · Already on my list':''}</span>
   {c.lookedUp&&<span className="tc-looked">I looked it up: {c.lookedUp.answer} <a href={c.lookedUp.source.url} target="_blank" rel="noopener noreferrer">{(()=>{try{return new URL(c.lookedUp.source.url).hostname.replace(/^www\./,'');}catch{return 'source';}})()}</a></span>}
   {(chips.length>0||p.calendar_hold||c.hard_deadline||c.taskId)&&<span className="tc-actions">
@@ -101,7 +102,9 @@ export function TriageCards({t,onApproved}:{t:TriageView;onApproved?:()=>void}){
   {next&&!editing&&<Question key={next.card_id} card={next} onDone={x=>{if(x)change(next.card_id,x);const k=qKey(next.missing_blocker||'');askedBefore.add(k);setCards(l=>l.map(c=>c.card_id===next.card_id||qKey(c.missing_blocker||'')===k?{...c,asked:true}:c));}}/>}
   {drafted&&<p className="qc-next">Drafts are ready. Nothing’s been sent.</p>}
   {placed.length>0&&!confirmed&&!next&&<div className="btn-row tc-confirm">
-   <button type="button" className="btn coral sm" onClick={()=>{setConfirmed(true);setEditing(false);onApproved?.();}}>{editing?'Done':'Looks good'}</button>
+   <button type="button" className="btn coral sm" onClick={()=>{setConfirmed(true);setEditing(false);onApproved?.();
+    // One Approve commits the staged batch atomically; anything she removed is dropped with it.
+    if(!editing&&t.batchIds?.length)apiSend('/api/bear/staged/commit',{batchIds:t.batchIds,drop:cards.filter(c=>c.removed&&c.taskId).map(c=>c.taskId!)}).catch(()=>{});}}>{editing?'Done':'Looks good'}</button>
    {!editing&&<button type="button" className="btn quiet sm" onClick={()=>setEditing(true)}>Change something</button>}
   </div>}
   {confirmed&&<p className="qc-note" role="status">On it. I’ll remind you when each one needs you.</p>}

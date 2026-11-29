@@ -1,6 +1,7 @@
 import type {ResponsibilityEvent} from '../engine/types.ts';
 import type {StudyResponse} from '../study/service.ts';
 import type {ConnectedAccount} from '../calendar/accounts.ts';
+import type {EvidenceRow,GoalRow,IntakeRow,MandateRow,StagedRow,WatchRow} from '../agent/rows.ts';
 import type {AIInference,Area,BehaviourEvent,Bill,Capture,Completion,ExtractedEntity,Owned,Person,Profile,Project,PushSubscriptionRow,RecurringExpectation,Reminder,ReminderInteraction,SourceDocument,Suggestion,Task,TaskDependency,UserCorrection,ValueLedgerEntry,Win} from '../domain/types.ts';
 
 // Table names map 1:1 to public.bear_* tables. Each table stores the full entity
@@ -16,6 +17,8 @@ export interface Tables{
  study_responses:StudyResponse;
  // Connected accounts (tokens stored encrypted; see migration 20261111120000).
  connected_accounts:ConnectedAccount;
+ // Agent runtime (see migration 20261129120000). Optional: the agent keeps its state on the task when these aren't there.
+ goals:GoalRow;staged_actions:StagedRow;evidence_records:EvidenceRow;watches:WatchRow;mandates:MandateRow;intake_items:IntakeRow;
 }
 export type TableName=keyof Tables;
 
@@ -46,6 +49,12 @@ export const indexes:{[K in TableName]:{[column:string]:(row:Tables[K])=>unknown
  responsibility_events:{responsibility_id:r=>r.responsibilityId,event_type:r=>r.eventType,at:r=>r.at},
  study_responses:{phase:r=>r.phase,instrument:r=>r.instrument,week:r=>r.week},
  connected_accounts:{provider:r=>r.provider},
+ goals:{task_id:r=>r.taskId,workflow_key:r=>r.workflowKey,route_key:r=>r.routeKey,status:r=>r.status,risk_tier:r=>r.riskTier,audience:r=>r.audience,next_escalation:r=>r.nextEscalation},
+ staged_actions:{batch_id:r=>r.batchId,task_id:r=>r.taskId,status:r=>r.status,idempotency_key:r=>r.idempotencyKey},
+ evidence_records:{goal_id:r=>r.goalId,node_id:r=>r.nodeId,kind:r=>r.kind,subject:r=>r.subject,simulated:r=>r.simulated,at:r=>r.at},
+ watches:{task_id:r=>r.taskId,kind:r=>r.kind,status:r=>r.status,next_check_at:r=>r.nextCheckAt,latest_safe_escalation:r=>r.latestSafeEscalation},
+ mandates:{workflow_key:r=>r.workflowKey,source:r=>r.source,expires_at:r=>r.expiresAt,revoked_at:r=>r.revokedAt},
+ intake_items:{source:r=>r.source,status:r=>r.status,capture_id:r=>r.captureId},
 };
 
 export type Where={column:string;op?:'eq'|'neq'|'lte'|'gte'|'lt'|'gt'|'in';value:unknown};
@@ -66,6 +75,8 @@ export interface BearStore{
  eraseAll():Promise<{leftover:string[]}>;
  getFile(objectKey:string):Promise<{bytes:Uint8Array;mime:string}|null>;
  fileUrl(objectKey:string,expiresSeconds?:number):Promise<string|null>;
+ // A database function, where the backend has them (Supabase). Absent in memory: callers fall back to app-level steps.
+ rpc?(name:string,args:Record<string,unknown>):Promise<unknown>;
 }
 
 export type StoreErrorCode='not_found'|'conflict'|'unavailable'|'invalid';

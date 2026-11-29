@@ -18,3 +18,9 @@ jobs:
         run: |
           curl --fail --silent --show-error --max-time 90 \
             "https://enough-public-zuue.vercel.app/api/bear/cron/share-bear"
+      - name: Bear's watchers (reconcile uncertain sends, replies, escalations); needs BEAR_CRON_SECRET, otherwise skips
+        run: |
+          curl --silent --show-error --max-time 130 ${BEAR_CRON_SECRET:+-H "Authorization: Bearer $BEAR_CRON_SECRET"} \
+            "https://enough-public-zuue.vercel.app/api/bear/cron/watchers" || true
+        env:
+          BEAR_CRON_SECRET: ${{ secrets.BEAR_CRON_SECRET }}

@@ -23,12 +23,12 @@ export function useShareBear(){
  return {state,reload:load};
 }
 
-export function ShareBearSheet({task,state,onClose,onDone,preset}:{task:{id:string;title:string;due:string|null;dueTime:string|null};state:ShareBearState|null;onClose:()=>void;onDone:()=>void;preset?:{name:string;phone:string}|null}){
+export function ShareBearSheet({task,state,onClose,onDone,preset,packageText}:{task:{id:string;title:string;due:string|null;dueTime:string|null};state:ShareBearState|null;onClose:()=>void;onDone:()=>void;preset?:{name:string;phone:string}|null;packageText?:string|null}){
  // Asking the same person again: their saved number if Bear has it, otherwise their name is filled in for her to add it.
  const known=preset&&!preset.phone?state?.contacts.find(c=>c.name.toLowerCase()===preset.name.toLowerCase())||null:null;
  const startPhone=preset?.phone||known?.phone||'';
  const [step,setStep]=useState<'who'|'enter'|'preview'|'result'>(preset?(startPhone?'preview':'enter'):'who');
- const [name,setName]=useState(preset?.name||'');const [phone,setPhone]=useState(startPhone);const [message,setMessage]=useState(DEFAULT);
+ const [name,setName]=useState(preset?.name||'');const [phone,setPhone]=useState(startPhone);const [message,setMessage]=useState(packageText||DEFAULT);
  const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [key]=useState(newKey);
  const [res,setRes]=useState<{result:'sent'|'mock'|'failed'|'own_phone';delegation:OwnerRequest;smsHref?:string;testLink?:string;error?:string}|null>(null);
  const picker=typeof navigator!=='undefined'&&'contacts' in navigator&&typeof window!=='undefined'&&'ContactsManager' in window;
