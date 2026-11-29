@@ -141,6 +141,9 @@ function summarise(rows){
  void flat;return out;
 }
 
+// --trace TA-356: print one task's scenarios (the text sent and the tasks that came back) and stop. For debugging a metric.
+if(arg('--trace')){const task=TASKS.find(t=>t.id===arg('--trace'));for(const pk of Object.keys(PROFILES))for(const c of Object.keys(COUNTRIES)){const sc=await scenario(task,pk,c);const st=await setup(sc,'classic',new MemoryBackend());
+ console.log(`${pk}/${c} ${sc.adverse||'-'} captured=${st.capturedOk}\n  sent: ${JSON.stringify(sc.text)}\n  got:  ${(await openTasks(st.s)).map(t=>t.title).join(' | ')}`);}process.exit(0);}
 const started=Date.now();const rows=[];let i=0;const total=TASKS.length*4*3;
 for(const task of TASKS)for(const pk of Object.keys(PROFILES))for(const c of Object.keys(COUNTRIES)){
  const sc=await scenario(task,pk,c);rows.push(...await evaluate(sc));i++;

@@ -64,8 +64,9 @@ export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<ty
  if(s&&ids.has(s))return {id:s,by:'bear'};
  // Lists from one of the suggested sets: place by what the responsibility is (its attributes), not its wording.
  if(attrs&&lists.some(l=>isKnownList(l.id)&&!byKindIds.has(l.id))){const r=ruleSuggestion(attrs,lists,adaptive!.profile.temporal?.dims.delegationAccess??.5,adaptive!.profile.listStyle??null);if(r)return {id:r,by:'bear'};}
- // Buying something goes to Night Time only when it's actually being ordered online; a shop in person never does.
- const k=p.kind==='acquire'&&selectedPath(p).method!=='online'?'spare':byKind[p.kind];
+ // Buying something is Night Time in Bear's originals (ordering online once the kids are in bed), unless her own words say
+ // it's done in person ("pick up the prescription", "on the way home"): then it's an errand, never Night Time.
+ const k=p.kind==='acquire'&&IN_PERSON.test(t.title)?'spare':byKind[p.kind];
  if(ids.has(k))return {id:k,by:'bear'};
  // Nothing fits: a general "whenever" list of hers, never simply whichever list happens to be first (that was Night Time).
  const general=lists.find(l=>/\b(time[- ]?permitting|when i have (?:time|capacity)|whenever|any ?time|later|someday|to ?do|other|general|everything else|misc)/i.test(l.title));

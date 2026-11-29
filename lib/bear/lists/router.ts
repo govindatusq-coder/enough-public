@@ -89,6 +89,7 @@ const LIST_NAMES=new Set([...(catalogue as {types:{title:string}[]}).types.map(x
 export const isListName=(s:string)=>s.split(/\s+/).length<=14&&LIST_NAMES.has(squash(s));
 // A head before a colon that names a list, not a label: "To do:", "Reminder:", "Note:", a day or time, or a person's name.
 function namedListHead(h:string){const x=h.trim();
+ if(/^(?:can|could|would|will|please|need|i|we|have|remind|don[’']?t|do|make sure|just)\b/i.test(x)||/[?!]/.test(x))return false;
  if(/^(?:to ?do|todo|tasks?|reminders?|notes?|fyi|ps|p\.s|update|urgent|important|re|subject|from|to|date|time|when|where|why|how|what|who|note to self|today|tonight|tomorrow|this week|next week|this weekend|weekend|morning|afternoon|evening|asap)$/i.test(x))return false;
  if(/^(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(x)||/^\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?$/i.test(x)||/^\d/.test(x))return false;
  if(/^[A-Z][a-z]+$/.test(x)&&!isListName(x)&&!GROCERIES.listRe.test(x))return false;   // "Jo: tofu laksa" is an order, not a list called Jo
@@ -229,7 +230,8 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  if(own&&!own.preference)return {kind:'route',groups:[{action:'append',listId:own.id,title:own.title,icon:iconFor(own.title),members:[],explicit:true,why:'that’s your list'}],loose:[]};
  if(!own&&isListName(bareName)&&!groceryShop(bareName))return {kind:'route',groups:[{action:'create',listId:null,title:cap(bareName).slice(0,40),icon:iconFor(bareName),members:[],explicit:true,why:'a list name'}],loose:[]};
  // "Weekly groceries: milk, bread" / "Click and collect changes: swap the yoghurt, remove the juice": she named the list.
- const named=/^([^:\n]{2,60}):\s*(.+)$/.exec(t);
+ // The colon must be a heading's colon: not a time ("9:00"), and the head a name, not a request ("Can you…", "Need to…").
+ const named=/^([^:\n]{2,60}?)(?<!\d):(?!\d)\s*(.+)$/.exec(t);
  if(named&&namedListHead(named[1])){const ms=splitMembers(named[2]);const head=named[1].trim();
   const mine=listNamed(head,lists);const known=isListName(head)||/\blist\b/i.test(head);
   if(ms.length>=2||(ms.length===1&&(known||mine))){const due=saidDate(head.replace(/(\w)[’']s\b/g,'$1'),today).date;const members=ms.map(m=>member(m,today,due));

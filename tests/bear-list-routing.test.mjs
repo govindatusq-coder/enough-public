@@ -202,3 +202,9 @@ test('a list set’s catch-all never leaks: unplaceable things go to her general
  assert.deepEqual(b.categories.find(c=>c.id==='time').items.map(i=>i.title).sort(),['Fix the fence','Mow the lawn']);
  assert.equal(b.categories.find(c=>c.id==='night').items.length,0);
 });
+test('a colon in a time, or a request, is never a list heading (found by the 30,000-evaluation harness)',async()=>{
+ const {planCapture}=await import('../lib/bear/lists/router.ts');
+ for(const t of ['Can you handle walk the dog by Wednesday 9:00? I am working most of the day.','Pick up Leo at 3:30: bring his hat','Need to: call the bank, pay rent','Dentist 10:15: bring the referral'])
+  assert.ok(planCapture(t,[],null,'2026-11-23').kind==='none'||!planCapture(t,[],null,'2026-11-23').groups.some(g=>g.action==='create'),t);
+ const ok=planCapture('Launch checklist: proofread page, confirm support cover',[],null,'2026-11-23');assert.equal(ok.groups[0].title,'Launch checklist');
+});
