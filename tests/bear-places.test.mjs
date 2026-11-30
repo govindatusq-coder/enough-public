@@ -104,6 +104,8 @@ test('a place is kept apart from its lists: reusable, editable, removable; the a
  const {s,place}=await shops();assert.equal(place.kind,'supermarket');assert.equal(place.radiusM,150);
  const again=await addPlace(s,WOOLIES,NOW);assert.equal(again.place.id,place.id,'the same shop picked twice is one place');
  const r=await remindable(s);assert.equal(r.lists.find(l=>l.id==='woolies').label,'Remind me at my shops');
+ await task(s,'Buy a birthday present online',{listId:'night'});await task(s,'Call the chemist',{listId:'calls'});
+ const r2=await remindable(s);assert.equal(r2.lists.some(l=>l.id==='night'||l.id==='calls'),false,'how/when lists never get a location action');
  await updatePlace(s,place.id,{name:'Woolies',radiusM:5000});const b=await placeBook(s);assert.equal(b.places[0].name,'Woolies');assert.equal(b.places[0].radiusM,400,'kept within the size iOS handles well');
  assert.equal((await ensureProfile(s)).lists.length,3,'lists untouched');
 });

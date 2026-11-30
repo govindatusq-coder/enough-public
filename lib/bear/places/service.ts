@@ -88,9 +88,13 @@ export async function errandsHere(store:BearStore,placeId:string,now=new Date())
 
 // Which lists and tasks can have a place reminder, and how the action is worded for each. A list qualifies when what is in it
 // (or its name) is something you'd do at a shop; fuel never does (that stays in "What can I do here?").
+// Lists about a time or a way of working (Night Time, Phone Calls, Waiting on Others…) never get a location action, whatever is
+// in them: "buy a present online" in Night Time isn't an errand at a shop. "When I'm Out", "When Places Are Open" and her own
+// lists can, when what's in them is something you'd do at a shop.
+const NOT_A_PLACE=new Set(['night','calls','followup','aspire','waiting','quiet','longer','quick','before','after','business','bear_prep','someone','just_me','capacity','wellbeing','goals','money','work']);
 export async function remindable(store:BearStore){
  const {profile,tasks,lists}=await context(store);const today=todayISO(profile.lifeRhythm?.timezone||TZ);
- const lists2=lists.map(l=>{const items=tasks.filter(t=>t.listId===l.id&&actionable(t,today));const kind=errandKindOf(l.title)||mostCommon(items.map(t=>errandKindOf(t.title)));
+ const lists2=lists.filter(l=>!NOT_A_PLACE.has(l.id)).map(l=>{const items=tasks.filter(t=>t.listId===l.id&&actionable(t,today));const kind=errandKindOf(l.title)||mostCommon(items.map(t=>errandKindOf(t.title)));
   return {id:l.id,title:l.title,label:remindLabel(kind),kind};}).filter(x=>x.label);
  return {lists:lists2};
 }
