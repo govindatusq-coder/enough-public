@@ -11,6 +11,7 @@ import type {Capture,ExtractedEntity} from '@/lib/bear/domain/types';
 import {CaptureBear} from './art';
 import {BearThinking} from './bear-thinking';
 import {Button,ErrorCard,TopBar,useOnline} from './ui';
+import {captureDone} from '@/lib/bear/client-native';
 
 type Mode='menu'|'text'|'manual'|'voice'|'thinking';
 type Recognition={start:()=>void;stop:()=>void;abort:()=>void;lang:string;continuous:boolean;interimResults:boolean;onresult:((e:{resultIndex:number;results:ArrayLike<ArrayLike<{transcript:string}>&{isFinal:boolean}>})=>void)|null;onend:(()=>void)|null;onerror:((e:{error:string})=>void)|null};
@@ -24,6 +25,10 @@ const options=[
 
 type CaptureResult={capture:Capture;extraction:ExtractedEntity;auto?:{taskId:string};dump?:{captureId:string;projects:{title:string;count:number}[]};
  confirmed?:{taskId:string;title:string;evidence:string};info?:{captureId:string;receipt:boolean};unclear?:boolean};
+// Where a capture's result opens (the same places finish() goes), for a share confirmation to open later.
+function destOf(r:CaptureResult):string{const ask=(r as unknown as {ask?:{captureId:string}}).ask;
+ if(ask)return `/bear/verify/${ask.captureId}`;if(r.confirmed)return `/bear/brain/${r.confirmed.taskId}`;if(r.info)return `/bear/saved/${r.info.captureId}`;
+ if(r.dump)return `/bear/sort/${r.dump.captureId}`;if(r.auto)return `/bear/tasks/${r.auto.taskId}`;return r.capture?`/bear/verify/${r.capture.id}`:'/bear/home';}
 type Outcome={kind:'confirmed';taskId:string;title:string}|{kind:'info';captureId:string;receipt:boolean}|{kind:'unclear'};
 export function CaptureSheet(){
  const router=useRouter();const params=useSearchParams();const online=useOnline();
@@ -53,14 +58,17 @@ const finish=useCallback((result:CaptureResult)=>{
  },[router]);
  async function submitText(method:'text'|'manual'|'voice',body:string){if(!online){setError("You're offline. Bear will be here when you're back.");return;}setMode('thinking');setError(null);setPreview({kind:'text',text:body});
   try{finish(await apiSend<CaptureResult>('/api/bear/captures',{method,text:body}));}catch(e){setMode(method);setError((e as ApiError).message);setPreview(null);}}
- async function submitFile(file:File,method:string,extraText?:string|null){if(!online){setError("You're offline. Bear will be here when you're back.");return;}setMode('thinking');setError(null);
+ async function submitFile(file:File,method:string,extraText?:string|null,shareId?:string|null){if(!online){setError("You're offline. Bear will be here when you're back.");return;}setMode('thinking');setError(null);
   const url=file.type.startsWith('image/')?URL.createObjectURL(file):null;setPreview(url?{kind:'image',url}:null);
   const upload=await shrinkImage(file);
   const form=new FormData();form.append('file',upload);form.append('method',method);if(extraText)form.append('text',extraText);
-  try{finish(await apiForm<CaptureResult>('/api/bear/captures',form));}catch(e){setMode('menu');setError((e as ApiError).message);setPreview(null);}}
+  try{const r=await apiForm<CaptureResult>('/api/bear/captures',form);
+   // Shared from another app: note where it landed (so a retry or the confirmation opens it), then the phone can let it go.
+   if(shareId){await apiSend('/api/bear/share/commit',{captureId:shareId,dest:destOf(r),summary:null},'PUT').catch(()=>{});await captureDone(shareId);}
+   finish(r);}catch(e){setMode('menu');setError((e as ApiError).message);setPreview(null);}}
  // Something was shared to Load Bear from another app on the iPhone: give it straight to Bear, no extra tap.
  useEffect(()=>{
-  const take=()=>{const inbox=window.__bearInbox;if(!inbox)return;window.__bearInbox=undefined;setTimeout(()=>{if(inbox.files[0])void submitFile(inbox.files[0],'upload',inbox.text);else if(inbox.text)void submitText('text',inbox.text);},0);};
+  const take=()=>{const inbox=window.__bearInbox;if(!inbox)return;window.__bearInbox=undefined;setTimeout(()=>{if(inbox.files[0])void submitFile(inbox.files[0],'upload',inbox.text,inbox.shareId);else if(inbox.text)void submitText('text',inbox.text);},0);};
   take();window.addEventListener('bear-share',take);return()=>window.removeEventListener('bear-share',take);
  });
  const pick=(o:typeof options[number])=>{if('unavailable' in o&&o.unavailable)return;if(o.key==='voice'){setMode('voice');if(voiceSupported)startListening();return;}setPending({method:o.key,accept:o.accept,capture:'capture' in o?o.capture:undefined});setTimeout(()=>fileRef.current?.click(),0);};

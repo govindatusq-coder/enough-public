@@ -11,6 +11,7 @@ import {ErrorCard,Skeleton} from '@/components/bear/ui';
 import {Swipe,TaskRow,useBoardActions,type Say} from '@/components/bear/board';
 import {Icon} from '@/components/bear/v2';
 import {useShareBear} from '@/components/bear/share-bear';
+import {PlaceAction,useNativeApp} from '@/components/bear/places';
 
 interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[]}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
@@ -33,6 +34,9 @@ export default function BearBrain(){
  // My Wins: just the count, as a small link at the bottom.
  const say:Say=useCallback((text,undo)=>{if(timer.current)clearTimeout(timer.current);setToast({text,undo,key:Date.now()});timer.current=setTimeout(()=>setToast(null),undo?6000:3500);},[]);
  const {actions,dragging}=useBoardActions(board,setBoard,load,say);
+ // In the iPhone app, lists you'd do at a shop offer "Remind me at my shops" (worded for what each holds).
+ const native=useNativeApp();const [remind,setRemind]=useState<Record<string,string>>({});
+ useEffect(()=>{if(!native)return;apiGet<{lists:{id:string;label:string|null}[]}>('/api/bear/places').then(r=>setRemind(Object.fromEntries(r.lists.filter(l=>l.label).map(l=>[l.id,l.label!])))).catch(()=>{});},[native,board]);
  const byId=useMemo(()=>{const m=new Map<string,BoardTask>();if(board){for(const t of board.inbox)m.set(t.id,t);for(const l of Object.values(board.byList))for(const t of l)m.set(t.id,t);}return m;},[board]);
  if(err&&!brain)return <main id="main" className="bear-screen"><ErrorCard message={err} retry={load}/></main>;
  if(!brain||!board)return <main id="main" className="bear-screen"><Skeleton/></main>;
@@ -73,6 +77,7 @@ export default function BearBrain(){
     <button type="button" className="v2-cat-head" aria-expanded={isOpen} onClick={()=>setOpen(o=>({...o,[c.id]:!o[c.id]}))}>
      <span className="v2-cat-icon" aria-hidden="true">{c.icon}</span><span className="v2-cat-title">{c.title}</span><span className="v2-cat-count">{items.length}</span><span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>
     </button>
+    {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
     {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><TaskRow key={i.id} task={{...byId.get(i.id)!,listId:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
    </section>;})}
   </>}

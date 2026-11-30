@@ -778,12 +778,12 @@
   var plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   function sharePreview(i) {
     const text = i.text.trim();
-    if (!text) return { headline: i.source === "pdf" ? "Save document for Bear" : i.source === "image" ? "Save photo for Bear" : "Nothing to save", lines: [{ kind: "save", text: "Bear will read it when you open Load Bear.", group: null, listId: null, title: "", count: 0, options: [] }], needsApp: true, question: null };
+    if (!text) return { headline: i.source === "pdf" ? "Save document for Bear" : i.source === "image" ? "Save photo for Bear" : "Nothing to save", lines: [{ kind: "save", text: "Bear will read it when you open Load Bear.", group: null, listId: null, title: "", count: 0, options: [] }], needsApp: true, question: null, send: "file" };
     const mine = i.lists.filter((l) => !l.preference).map((l) => ({ id: l.id, title: l.title }));
     const read = interpret(text, i.today);
     if (read && read.kind === "no_action") {
       const what = /school|class|student|teacher|excursion|carnival|camp|uniform|term/i.test(text) ? "school notice" : "notice";
-      return { headline: `Save ${what}`, lines: [{ kind: "notice", text: `No action needed. ${read.reason}`, group: null, listId: null, title: what, count: 0, options: [] }], needsApp: false, question: null };
+      return { headline: `Save ${what}`, lines: [{ kind: "notice", text: `No action needed. ${read.reason}`, group: null, listId: null, title: what, count: 0, options: [] }], needsApp: false, question: null, send: "text" };
     }
     const d = planCapture(text, i.lists, i.recent, i.today, new Date(i.now));
     const lines = [];
@@ -800,8 +800,12 @@
       for (const l of d.loose) for (const part of l.whole ? [l.text] : splitTodos(l.text, 6)) lines.push(taskLine(part, i.today));
     } else for (const part of splitTodos(text, 6)) lines.push(taskLine(part, i.today));
     if (!lines.length) lines.push(taskLine(text, i.today));
+    if ((i.source === "image" || i.source === "pdf") && !lines.some((l) => ["add", "create", "choose", "update"].includes(l.kind))) {
+      const what = i.source === "pdf" ? "document" : "photo";
+      return { headline: `Save ${what} for Bear`, lines: [{ kind: "save", text: "Bear will read it properly when you open Load Bear.", group: null, listId: null, title: "", count: 0, options: [] }], needsApp: true, question: null, send: "file" };
+    }
     const headline = lines.length === 1 ? lines[0].text : summary(lines);
-    return { headline, lines, needsApp: false, question };
+    return { headline, lines, needsApp: false, question, send: "text" };
   }
   function taskLine(s, today) {
     const t2 = sortOne(s, today).title || s;

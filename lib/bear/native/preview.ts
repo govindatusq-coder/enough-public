@@ -12,7 +12,9 @@ import {splitTodos} from '../services/split-todos.ts';
 export interface PreviewLine{kind:'add'|'create'|'choose'|'update'|'task'|'notice'|'save';text:string;
  // For list lines: where it goes now (null = a new list), and the lists she could move it to.
  group:number|null;listId:string|null;title:string;count:number;options:{id:string;title:string}[]}
-export interface SharePreview{headline:string;lines:PreviewLine[];needsApp:boolean;question:string|null}
+// send: 'text' saves what was read through Drop Bear's path (lists, tasks, notices); 'file' sends the photo or PDF itself through
+// the document path (bills, forms and letters keep their own check screen), read in the app.
+export interface SharePreview{headline:string;lines:PreviewLine[];needsApp:boolean;question:string|null;send:'text'|'file'}
 export interface PreviewInput{text:string;lists:RouteList[];recent:RecentRoute|null;today:string;now:string;
  source:'text'|'url'|'image'|'pdf';readText:boolean}
 
@@ -20,12 +22,12 @@ const plural=(n:number,w:string)=>`${n} ${w}${n===1?'':'s'}`;
 
 export function sharePreview(i:PreviewInput):SharePreview{
  const text=i.text.trim();
- if(!text)return {headline:i.source==='pdf'?'Save document for Bear':i.source==='image'?'Save photo for Bear':'Nothing to save',lines:[{kind:'save',text:'Bear will read it when you open Load Bear.',group:null,listId:null,title:'',count:0,options:[]}],needsApp:true,question:null};
+ if(!text)return {headline:i.source==='pdf'?'Save document for Bear':i.source==='image'?'Save photo for Bear':'Nothing to save',lines:[{kind:'save',text:'Bear will read it when you open Load Bear.',group:null,listId:null,title:'',count:0,options:[]}],needsApp:true,question:null,send:'file'};
  const mine=i.lists.filter(l=>!l.preference).map(l=>({id:l.id,title:l.title}));
  // A notice that needs nothing (an opt-out-only school notice): saved as information, never a task.
  const read=interpret(text,i.today);
  if(read&&read.kind==='no_action'){const what=/school|class|student|teacher|excursion|carnival|camp|uniform|term/i.test(text)?'school notice':'notice';
-  return {headline:`Save ${what}`,lines:[{kind:'notice',text:`No action needed. ${read.reason}`,group:null,listId:null,title:what,count:0,options:[]}],needsApp:false,question:null};}
+  return {headline:`Save ${what}`,lines:[{kind:'notice',text:`No action needed. ${read.reason}`,group:null,listId:null,title:what,count:0,options:[]}],needsApp:false,question:null,send:'text'};}
  const d:RouteDecision=planCapture(text,i.lists,i.recent,i.today,new Date(i.now));
  const lines:PreviewLine[]=[];let question:string|null=null;
  if(d.kind==='route'){
@@ -40,8 +42,12 @@ export function sharePreview(i:PreviewInput):SharePreview{
   for(const l of d.loose)for(const part of l.whole?[l.text]:splitTodos(l.text,6))lines.push(taskLine(part,i.today));
  }else for(const part of splitTodos(text,6))lines.push(taskLine(part,i.today));
  if(!lines.length)lines.push(taskLine(text,i.today));
+ // A photo or PDF that isn't a list (a bill, a form, a letter): the document itself goes to Bear, which reads it properly in the
+ // app, rather than a guess from the words on it.
+ if((i.source==='image'||i.source==='pdf')&&!lines.some(l=>['add','create','choose','update'].includes(l.kind))){const what=i.source==='pdf'?'document':'photo';
+  return {headline:`Save ${what} for Bear`,lines:[{kind:'save',text:'Bear will read it properly when you open Load Bear.',group:null,listId:null,title:'',count:0,options:[]}],needsApp:true,question:null,send:'file'};}
  const headline=lines.length===1?lines[0].text:summary(lines);
- return {headline,lines,needsApp:false,question};
+ return {headline,lines,needsApp:false,question,send:'text'};
 }
 function taskLine(s:string,today:string):PreviewLine{const t=sortOne(s,today).title||s;return {kind:'task',text:t,group:null,listId:null,title:t,count:1,options:[]};}
 function summary(lines:PreviewLine[]){const lists=lines.filter(l=>l.kind!=='task'&&l.kind!=='notice'&&l.kind!=='save').length,tasks=lines.filter(l=>l.kind==='task').length;

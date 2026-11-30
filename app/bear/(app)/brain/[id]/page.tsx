@@ -10,6 +10,7 @@ import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
 import {DelegationPanel,ShareBearSheet,useShareBear} from '@/components/bear/share-bear';
 import {confetti} from '@/components/bear/celebrate';
 import {AgentPanel} from '@/components/bear/agent-panel';
+import {CollectionPanel} from '@/components/bear/places';
 
 type Detail=Awaited<ReturnType<typeof import('@/lib/bear/rre/service').detailView>>;
 // What her button says for each kind of step.
@@ -51,6 +52,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
 
   {/* The agent's card: one next action and what the evidence shows. When it's there, it replaces the plan's own Next. */}
   <AgentPanel taskId={id} onPresent={setAgentOn} onPackage={setPkg} onChanged={load}/>
+  {!done&&<CollectionPanel taskId={id} title={d.title} collection={d.collection} onChanged={load}/>}
   {/* Someone has said yes: she isn't asked to do the next step; Bear watches and tells her if anything changes. */}
   {!done&&req?.status==='ACCEPTED'&&<p className="note" style={{marginTop:14}}>{req.to} is handling this. Bear will remind them on the day and tell you if anything changes.</p>}
   {!done&&!agentOn&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>

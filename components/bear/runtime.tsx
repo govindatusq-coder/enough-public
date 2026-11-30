@@ -2,6 +2,8 @@
 import {useCallback,useEffect,useState} from 'react';
 import {usePathname,useRouter} from 'next/navigation';
 import {payloadToInbox,type BearInbox,type NativeSharePayload} from '@/lib/bear/client-share';
+import {apiSend} from '@/lib/bear/client';
+import {captureDone,syncNative} from '@/lib/bear/client-native';
 // The iPhone app calls window.__bearShare when something was shared to Load Bear from another app.
 declare global{interface Window{__bearShare?:(payload:NativeSharePayload)=>boolean;__bearInbox?:BearInbox}}
 // Registers the Load Bear service worker (push receipt + notification clicks) and watches for
@@ -17,6 +19,18 @@ export async function applyUpdate(){
  try{const regs=await navigator.serviceWorker?.getRegistrations();for(const r of regs||[])await r.update();if('caches' in window){for(const k of await caches.keys())await caches.delete(k);}}catch{/* best effort */}
  window.location.reload();
 }
+// A share from the iPhone share sheet. Words go through Drop Bear's path with her list choice; a photo or PDF goes through the
+// capture screen's document path (and reports where it landed). If anything fails, the phone keeps it and offers it again.
+async function saveShared(p:NativeSharePayload,path:string,push:(href:string)=>void){
+ const id=p.captureId!;const source=p.source||{app:null,url:null,sharedAt:new Date().toISOString(),originalAt:null,kind:'text' as const};
+ try{
+  const text=p.send==='file'?'':(p.text||'').trim();
+  const r=await apiSend<{state:'saved'|'already'|'in_progress'|'needs_file';dest:string|null}>('/api/bear/share/commit',{captureId:id,text,choices:p.choices||[],source});
+  if(r.state==='saved'||r.state==='already'){await captureDone(id);window.dispatchEvent(new CustomEvent('bear-share-saved',{detail:{id,dest:r.dest}}));return;}
+  if(r.state==='needs_file'){const inbox={...payloadToInbox(p),text:null,shareId:id};if(!inbox.files.length){await captureDone(id);return;}
+   window.__bearInbox=inbox;window.dispatchEvent(new Event('bear-share'));if(path!=='/bear/capture/more')push(`/bear/capture/more?native=1&share=${encodeURIComponent(id)}`);}
+ }catch{/* offline or signed out: the phone keeps it and offers it again next time */}
+}
 export function BearRuntime(){
  const [update,setUpdate]=useState(false);
  const router=useRouter();const path=usePathname();
@@ -31,9 +45,16 @@ export function BearRuntime(){
  });},[]);
  // Accept what the iPhone Share Extension saved: keep it for the capture screen, which gives it to Bear straight away.
  useEffect(()=>{
-  window.__bearShare=(payload)=>{const inbox=payloadToInbox(payload);if(!inbox.text&&!inbox.files.length)return false;window.__bearInbox=inbox;window.dispatchEvent(new Event('bear-share'));if(path!=='/bear/capture/more')router.push('/bear/capture/more?native=1');return true;};
+  window.__bearShare=(payload)=>{
+   // The newer share sheet: saved by its id (a retry is never saved twice), then the phone's copy is removed.
+   if(payload?.captureId){void saveShared(payload,path,router.push);return true;}
+   const inbox=payloadToInbox(payload);if(!inbox.text&&!inbox.files.length)return false;window.__bearInbox=inbox;window.dispatchEvent(new Event('bear-share'));if(path!=='/bear/capture/more')router.push('/bear/capture/more?native=1');return true;};
   return()=>{delete window.__bearShare;};
  },[path,router]);
+ // In the iPhone app: keep the phone's copy of her places and lists current (moving between screens, and when the app goes to
+ // the background, so a ticked-off list stops its location prompt).
+ useEffect(()=>{void syncNative();},[path]);
+ useEffect(()=>{const on=()=>{void syncNative(document.visibilityState==='hidden');};document.addEventListener('visibilitychange',on);return()=>document.removeEventListener('visibilitychange',on);},[]);
  useEffect(()=>{
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/bear/sw.js',{scope:'/bear/'}).catch(()=>{/* unsupported: in-app reminders still work */});
   // Keep Bear on the phone's clock: tell the server the device's time zone once per session

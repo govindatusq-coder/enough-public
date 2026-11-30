@@ -10,8 +10,9 @@ import {AppHeader,LabelChip,MamaBear} from './v2';
 import {MomentChat} from './moment-chat';
 import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
+import {HereCard} from './here-card';
 
-export type GmState='home'|'break_time'|'break_suggestion'|'talk'|'task_time'|'task_suggestion'|'task_action'|'task_complete'|'share_suggestion'|'task_feedback';
+export type GmState='home'|'break_time'|'break_suggestion'|'talk'|'task_time'|'task_suggestion'|'task_action'|'task_complete'|'share_suggestion'|'task_feedback'|'here';
 type Idea={id:string;title:string;line:string;minutes:number;icon:string};
 type Rec={taskId:string;title:string;label:string;minutes:number;why:string;needsBear:boolean;strategy?:string;primary?:{kind:string;label:string};note?:string|null;share?:boolean};
 type Alt={kind:'allocate'|'offload'|'protect';taskId:string|null;title:string|null;minutes:number|null;text:string};
@@ -141,7 +142,9 @@ export function MomentFlow(){
    <div className="chips gm-chips" role="group" aria-label="Or">
     <Link href="/bear/calendar?from=moment" className="chip">📅 See what’s coming up</Link>
     <button type="button" className="chip" disabled={busy} onClick={()=>shareIdea([])}>🤝 Share a task</button>
+    <button type="button" className="chip" disabled={busy} onClick={()=>go('here')}>📍 What can I do here?</button>
    </div>{note}</>}
+  {cur==='here'&&<>{backBtn}<HereCard minutes={s.minutes} onHome={()=>go('home')}/></>}
   {cur==='task_suggestion'&&<>{backBtn}
    {none||!s.rec?<section className="gm-card" aria-live="polite"><h1 className="gm-card-title">{s.alt?s.alt.text:'Nothing on your list looks like a good fit for the time you’ve got.'}</h1>
      {s.alt?.title&&<p className="gm-card-line"><strong>{s.alt.title}</strong></p>}

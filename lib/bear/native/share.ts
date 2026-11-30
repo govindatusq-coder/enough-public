@@ -35,9 +35,10 @@ export async function commitShare(store:BearStore,provider:StructuredModelProvid
  if(seen?.state==='done')return {state:'already',dest:seen.dest,summary:seen.summary};
  if(seen?.state==='pending'&&now.getTime()-Date.parse(seen.at)<PENDING_MS)return {state:'in_progress',dest:null,summary:null};
  const text=input.text.trim();
- // A photo or PDF the phone couldn't read: the app uploads the file through the usual document path instead.
- if(!text)return {state:'needs_file',dest:null,summary:null};
  await mark(store,input.captureId,{state:'pending',dest:null,summary:null},now);
+ // A photo or PDF that goes the document way: the app uploads the file through the usual path, then reports where it landed
+ // (finishShare). Until then a retry is told it's in progress, so it is never uploaded twice.
+ if(!text)return {state:'needs_file',dest:null,summary:null};
  const source:NonNullable<Capture['source']>={via:'share_sheet',...input.source};
  let dest:string|null=null,summary:string|null=null;
  // The agent first (a reply with a time, a notice needing nothing, a reschedule), exactly as Drop Bear does, unless she already
@@ -61,4 +62,10 @@ export async function commitShare(store:BearStore,provider:StructuredModelProvid
  }
  await mark(store,input.captureId,{state:'done',dest,summary},now);
  return {state:'saved',dest,summary};
+}
+
+// The document path finished for a shared photo or PDF: remember where it landed, so a retry or the confirmation opens it.
+export async function finishShare(store:BearStore,id:string,dest:string|null,summary:string|null,now=new Date()){
+ const seen=await shareStatus(store,id);if(seen?.state==='done')return seen;
+ await mark(store,id,{state:'done',dest,summary},now);return shareStatus(store,id);
 }

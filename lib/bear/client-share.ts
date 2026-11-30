@@ -1,8 +1,12 @@
 // What the iPhone app hands to the web app after something was shared to Load Bear from another app.
 // The native side sends { text, files:[{name,mime,b64}] }; this turns it into text and real File objects,
 // accepting only the kinds of file Bear can read, and never more than a handful.
-export interface NativeSharePayload{text?:string|null;files?:{name?:string;mime?:string;b64?:string}[]}
-export interface BearInbox{text:string|null;files:File[]}
+export interface NativeSharePayload{text?:string|null;files?:{name?:string;mime?:string;b64?:string}[];
+ // Newer share sheet: the id the phone gave this share, what to send (the words it read, or the file itself), her list choices,
+ // and where it came from. Older builds send only text and files.
+ captureId?:string;send?:'text'|'file';choices?:{group:number;listId:string|null;title?:string|null}[];
+ source?:{app:string|null;url:string|null;sharedAt:string;originalAt:string|null;kind:'text'|'url'|'image'|'pdf'}}
+export interface BearInbox{text:string|null;files:File[];shareId?:string|null}
 const ALLOWED=new Set(['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','application/pdf']);
 const MAX_FILES=5;const MAX_BYTES=10*1024*1024;
 export function payloadToInbox(p:NativeSharePayload|null|undefined):BearInbox{

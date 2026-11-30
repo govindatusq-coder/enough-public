@@ -1299,6 +1299,14 @@
 .bear .reminder-ask-text{margin:0;font-size:15px;line-height:1.4;color:var(--ink-2,#334);}
 .bear .reminder-ask-actions{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:12px;}
 @media (min-width:900px){.bear .reminder-ask{bottom:24px;left:auto;right:24px;width:380px;}}
+/* Places: "Remind me at my shops" on a list, the place sheet, My places, and "What can I do here?". */
+.bear .v2-cat-place{padding:4px 12px 8px;}
+.bear .place-chip{font-size:14px;}
+.bear .place-on{margin:0;color:var(--ink-2,#334);}
+.bear .place-sheet h2{margin:4px 0 8px;font-size:20px;color:var(--navy);}
+.bear .linklike{background:none;border:0;padding:0;color:var(--coral-ink,#C2410C);text-decoration:underline;font:inherit;cursor:pointer;}
+.bear .here-caveats{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2,#334);}
+.bear .here-caveats li{margin:2px 0;}
 .bear .gm-chips{justify-content:center;margin-top:18px;}
 /* My Wins: the floor after a confetti party: paper pieces scattered behind the cards, in Load Bear's colours. */
 .bear .mw-party{position:relative;isolation:isolate;}

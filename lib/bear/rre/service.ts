@@ -216,6 +216,8 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   prepared:plan.execution.prepared,log:plan.execution.log,dependencies:plan.dependencies,opportunities:plan.opportunities,
   alternatives:plan.pathways.filter(p=>p.id!==path.id).map(p=>({id:p.id,label:p.label,description:p.description,minutes:p.userMinutes,feasibility:p.feasibility,why:p.why})),
   executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,delegation:t.delegation||null,
+  // A parcel or order to pick up: whether it's ready, where, and until when (for "It's ready to collect" and location reminders).
+  collection:t.collection??null,listId:t.listId??null,
   // Who is carrying each part (noticing, finding options, deciding, doing, keeping track), and the latest useful moment to act.
   carrying:(()=>{const a=attributesOf(t,plan,{status});return {labour:a.labour,latestUsefulActionAt:a.latestUsefulActionAt,humanMinutes:a.humanMinutes,executionMode:a.executionMode};})()};
 }

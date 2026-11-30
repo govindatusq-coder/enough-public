@@ -1,0 +1,51 @@
+'use client';
+// "What can I do here?" in Lighten Load → Get it Done. She asks; Bear looks at where she is (or the place she picks) and offers ONE
+// thing with its reason and a direct action. Nothing is claimed about opening hours or stock unless she told Bear. Optional,
+// weakly-supported ideas live here, never as unprompted alerts. "Useful here" / "Wrong time or place" teach Bear narrowly.
+import {useCallback,useEffect,useState} from 'react';
+import Link from 'next/link';
+import {apiGet,apiSend} from '@/lib/bear/client';
+import {currentLocation,isNativeApp} from '@/lib/bear/client-native';
+import type {HereResult} from '@/lib/bear/places/nearby';
+import type {PlaceBook} from '@/lib/bear/places/model';
+
+type Where={kind:'here';lat:number;lng:number;accuracyM:number|null}|{kind:'place';placeId:string};
+async function locate():Promise<{lat:number;lng:number;accuracyM:number|null}|null>{
+ if(isNativeApp()){try{const r=await currentLocation();return {lat:r.lat,lng:r.lng,accuracyM:r.accuracyM};}catch{return null;}}
+ if(typeof navigator==='undefined'||!navigator.geolocation)return null;
+ return new Promise(res=>navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,accuracyM:p.coords.accuracy}),()=>res(null),{timeout:8000,maximumAge:120000,enableHighAccuracy:false}));
+}
+export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void}){
+ const [book,setBook]=useState<PlaceBook|null>(null);const [r,setR]=useState<HereResult|null>(null);const [busy,setBusy]=useState(false);
+ const [where,setWhere]=useState<Where|null>(null);const [noLoc,setNoLoc]=useState(false);const [fuel,setFuel]=useState(false);const [thanks,setThanks]=useState<string|null>(null);
+ const ask=useCallback(async(w:Where|null,askFuel=false)=>{setBusy(true);setThanks(null);
+  try{const body=w?.kind==='place'?{placeId:w.placeId,here:null}:w?{here:{lat:w.lat,lng:w.lng,accuracyM:w.accuracyM},placeId:null}:{here:null,placeId:null};
+   setR(await apiSend<HereResult>('/api/bear/places/here',{...body,minutes,askFuel}));}catch{setR({suggestion:null,near:[],why:'Bear couldn’t look just now. Nothing has changed.'});}finally{setBusy(false);}},[minutes]);
+ // Asked for "here": use her location once, for this answer only (never stored). If it isn't available, she picks a place.
+ useEffect(()=>{let live=true;(async()=>{const b=await apiGet<{book:PlaceBook}>('/api/bear/places').then(x=>x.book).catch(()=>null);if(live)setBook(b);
+  const loc=await locate();if(!live)return;if(loc){const w:Where={kind:'here',...loc};setWhere(w);await ask(w);}else{setNoLoc(true);setR(null);}})();return()=>{live=false;};},[ask]);
+ const s=r?.suggestion;
+ async function tell(verdict:'useful'|'wrong'){if(!s)return;await apiSend('/api/bear/places/feedback',{placeId:s.placeId,taskId:s.taskId||s.listId||s.key,verdict},'PUT').catch(()=>{});
+  if(verdict==='wrong'){setThanks('Got it. Bear won’t offer that here for now.');await ask(where,fuel);}else setThanks('Thanks. Bear will keep that in mind here.');}
+ return <section className="gm-card here-card" aria-live="polite">
+  <p className="gm-kicker">What can I do here?</p>
+  {busy&&<p className="gm-card-line">Looking at your places…</p>}
+  {!busy&&s&&<>
+   <h1 className="gm-card-title">{s.title}</h1>
+   <p className="gm-card-line">{s.why}</p>
+   <p className="gm-card-small">{s.placeName}{s.strength==='weak'?' · a possibility, not a sure thing':''}</p>
+   <ul className="here-caveats">{s.caveats.map(c=><li key={c}>{c}</li>)}</ul>
+   <div className="gm-actions">
+    <Link className="btn coral wide" href={s.action.url} target={s.action.url.startsWith('http')?'_blank':undefined}>{s.action.label}</Link>
+    <a className="btn ghost wide" href={s.checkUrl} target="_blank" rel="noopener noreferrer">Check hours in Maps</a>
+   </div>
+   {!thanks?<div className="chips gm-chips" role="group" aria-label="Was this right?"><button type="button" className="chip" onClick={()=>tell('useful')}>Useful here</button><button type="button" className="chip" onClick={()=>tell('wrong')}>Wrong time or place</button></div>:<p className="gm-card-small" role="status">{thanks}</p>}
+  </>}
+  {!busy&&!s&&r&&<p className="gm-card-line">{r.why}</p>}
+  {!busy&&noLoc&&!r&&<p className="gm-card-line">Bear can’t see where you are. Pick one of your places:</p>}
+  {!busy&&book&&book.places.length>0&&<div className="chips gm-chips" role="group" aria-label="Or pick a place">{book.places.map(p=><button type="button" key={p.id} className="chip" aria-pressed={where?.kind==='place'&&where.placeId===p.id} onClick={()=>{const w:Where={kind:'place',placeId:p.id};setWhere(w);void ask(w,fuel);}}>📍 {p.name}</button>)}
+   {book.places.some(p=>p.kind==='petrol')&&<button type="button" className="chip" aria-pressed={fuel} onClick={()=>{setFuel(!fuel);void ask(where,!fuel);}}>⛽ Fuel options</button>}</div>}
+  {!busy&&book&&!book.places.length&&<p className="gm-card-small">You haven’t saved any places yet. In the iPhone app, open a grocery list and choose “Remind me at my shops”.</p>}
+  <div className="gm-actions"><button type="button" className="btn quiet wide" onClick={onHome}>Not now</button></div>
+ </section>;
+}

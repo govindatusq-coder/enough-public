@@ -1,0 +1,38 @@
+// The web app talking to the Load Bear iPhone app it runs inside (Capacitor). Everything here is a no-op in a browser: places,
+// share-sheet captures and location only exist in the iPhone app. The native side is native-loadbear/ios/App/App/BearNativePlugin.swift.
+'use client';
+import {apiGet,apiSend} from '@/lib/bear/client';
+
+type Cap={isNativePlatform?:()=>boolean;nativePromise?:(plugin:string,method:string,options?:Record<string,unknown>)=>Promise<unknown>};
+const cap=():Cap|null=>typeof window==='undefined'?null:((window as unknown as {Capacitor?:Cap}).Capacitor||null);
+export const isNativeApp=()=>{const c=cap();try{return !!c?.isNativePlatform?.()&&!!c.nativePromise;}catch{return false;}};
+async function call<T>(method:string,options:Record<string,unknown>={}):Promise<T>{const c=cap();if(!c?.nativePromise)throw new Error('Only in the Load Bear iPhone app.');return c.nativePromise('LoadBear',method,options) as Promise<T>;}
+
+export type LocationStatus='not_determined'|'denied'|'restricted'|'when_in_use'|'always';
+export interface NativeInfo{native:true;location:{status:LocationStatus;precise:boolean;servicesEnabled:boolean;monitoringAvailable:boolean;watching:number};notifications:'authorized'|'denied'|'not_determined'|'provisional'|'ephemeral'}
+export const nativeInfo=()=>call<NativeInfo>('info');
+export interface PickedPlace{name:string;lat:number;lng:number;address:string|null;category:string|null}
+export const pickPlace=(near?:{lat:number;lng:number}|null)=>call<PickedPlace|{cancelled:true}>('pickPlace',near?{lat:near.lat,lng:near.lng}:{});
+// Asks iOS for notifications, then location while using the app, then "Always" (which region reminders need), then precise
+// location if only approximate was given. Each is asked once by iOS; after that only Settings can change it.
+export const enablePlaceReminders=()=>call<NativeInfo>('enablePlaceReminders');
+export const currentLocation=()=>call<{lat:number;lng:number;accuracyM:number}>('currentLocation');
+export const openSettings=()=>call<void>('openSettings');
+export const captureDone=(id:string)=>call<void>('captureDone',{id}).catch(()=>{});
+
+// Bring the phone up to date: what's actionable at each place (it judges arrivals offline from this), leave-by reminders, and her
+// lists for the share sheet. Also hands back what she tapped on notifications ("Turn off for this place") to save.
+let syncing:Promise<void>|null=null;let lastSync=0;
+export function syncNative(force=false){
+ if(!isNativeApp())return Promise.resolve();
+ if(syncing)return syncing;
+ if(!force&&Date.now()-lastSync<20000)return Promise.resolve();
+ lastSync=Date.now();
+ syncing=(async()=>{try{
+  const events=await call<{events:{kind:'turn_off'|'not_this_visit';placeId:string;visitId:string;at:string}[]}>('drainEvents').catch(()=>({events:[]}));
+  if(events.events.length)await apiSend('/api/bear/places/device',{events:events.events}).catch(()=>{});
+  const s=await apiGet<unknown>('/api/bear/places/sync');
+  await call('sync',{json:JSON.stringify(s),server:window.location.origin});
+ }catch{/* next time */}finally{syncing=null;}})();
+ return syncing;
+}

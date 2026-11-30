@@ -11,7 +11,7 @@ import {ensureProfile,saveProfile} from '../lib/bear/services/profile.ts';
 import {saveLists,openTasks} from '../lib/bear/board/service.ts';
 import {routingContext} from '../lib/bear/lists/service.ts';
 import {sharePreview} from '../lib/bear/native/preview.ts';
-import {commitShare} from '../lib/bear/native/share.ts';
+import {commitShare,finishShare} from '../lib/bear/native/share.ts';
 import {addPlace,linkPlace,nativeSync,hereFor,placeFeedback,setCollection,updatePlace,placeBook,remindable} from '../lib/bear/places/service.ts';
 import {emptyVisitState,onEnter,onExit,onAction,reconcile,EXIT_CONFIRM_MIN} from '../lib/bear/places/visit.ts';
 import {regionsToWatch,IOS_REGION_LIMIT,REFRESH_REGION_ID} from '../lib/bear/places/regions.ts';
@@ -45,6 +45,10 @@ test('share preview: selected text, a grocery screenshot, an opt-out notice and 
  assert.deepEqual(mixed.lines.map(l=>[l.kind,l.text]),[['add','Add 3 items to Woolies'],['task','Call the dentist']]);
  assert.equal(mixed.question,null,'nothing to ask: the answer would not change what happens');
  const unread=sharePreview({...base,text:'',source:'image'});assert.ok(unread.needsApp);assert.match(unread.lines[0].text,/when you open Load Bear/);
+ assert.equal(shot.send,'text');assert.equal(notice.send,'text');assert.equal(unread.send,'file');
+ // A photo of a bill isn't a list: the photo itself goes to Bear's document reading (its check screen), not a guess from the words.
+ const bill=sharePreview({...base,text:'AGL Energy\nAmount due $214.60\nDue date 12 Dec 2026\nBPAY biller code 12345',source:'image'});
+ assert.equal(bill.send,'file');assert.equal(bill.headline,'Save photo for Bear');
 });
 
 test('share commit: a retry of the same capture is saved once, even after an interruption; sharing again on purpose still works', async()=>{
@@ -86,7 +90,10 @@ test('share commit: an opt-out notice is kept as a record (no task) and opens th
  assert.equal(r.state,'saved');assert.match(r.summary,/No action needed/);assert.match(r.dest,/^\/bear\/saved\//);
  assert.equal((await openTasks(s)).length,before);
  const cap=await s.get('captures',decodeURIComponent(r.dest.split('/').pop()));assert.equal(cap.source.kind,'pdf');
- assert.equal((await commitShare(s,null,share(id(),'',{kind:'image'}),{},NOW)).state,'needs_file','a photo the phone could not read goes the document way');
+ const photo=id();assert.equal((await commitShare(s,null,share(photo,'',{kind:'image'}),{},NOW)).state,'needs_file','a photo goes the document way');
+ assert.equal((await commitShare(s,null,share(photo,'',{kind:'image'}),{},new Date(NOW.getTime()+20000))).state,'in_progress','not uploaded twice while the first upload runs');
+ await finishShare(s,photo,'/bear/brain/abc','Saved');const again=await commitShare(s,null,share(photo,'',{kind:'image'}),{},new Date(NOW.getTime()+60000));
+ assert.deepEqual([again.state,again.dest],['already','/bear/brain/abc']);
 });
 
 // ---------------------------------------------------------------- Change 2 + 3: places and one prompt per visit
