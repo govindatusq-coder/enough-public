@@ -19,6 +19,8 @@ export const enablePlaceReminders=()=>call<NativeInfo>('enablePlaceReminders');
 export const currentLocation=()=>call<{lat:number;lng:number;accuracyM:number}>('currentLocation');
 export const openSettings=()=>call<void>('openSettings');
 export const captureDone=(id:string)=>call<void>('captureDone',{id}).catch(()=>{});
+// Ask the phone to offer any waiting shares again now (the confirmation page does this, in case a reload cut one off).
+export const redeliverShares=()=>isNativeApp()?call<void>('redeliver').catch(()=>{}):Promise.resolve();
 
 // Bring the phone up to date: what's actionable at each place (it judges arrivals offline from this), leave-by reminders, and her
 // lists for the share sheet. Also hands back what she tapped on notifications ("Turn off for this place") to save.

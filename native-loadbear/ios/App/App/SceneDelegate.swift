@@ -48,6 +48,14 @@ enum ShareInbox {
 
     static func forget(_ id: String) { inFlight[id] = nil }
 
+    /// The page that was taking a share was replaced (a notification tap opened another page): offer everything again now.
+    /// Load Bear's id check makes a second offer harmless.
+    static func redeliver(from window: UIWindow?) {
+        inFlight.removeAll()
+        busy = false
+        deliver(from: window)
+    }
+
     static func deliver(from window: UIWindow?, attempt: Int = 0) {
         if attempt == 0 {
             if busy { return }

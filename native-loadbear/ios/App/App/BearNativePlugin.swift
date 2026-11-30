@@ -66,6 +66,7 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "drainEvents", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "captureDone", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "redeliver", returnType: CAPPluginReturnPromise),
     ]
 
     @objc func info(_ call: CAPPluginCall) {
@@ -119,6 +120,14 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
     /// What she tapped on notifications since the app last asked ("Turn off for this place"), for the web app to save.
     @objc func drainEvents(_ call: CAPPluginCall) {
         call.resolve(["events": PlaceMonitor.shared.drainOutbox()])
+    }
+
+    /// The confirmation page is waiting for a share: offer what's on the phone again now (a reload may have cut the last one off).
+    @objc func redeliver(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            ShareInbox.redeliver(from: self.bridge?.viewController?.view.window)
+            call.resolve()
+        }
     }
 
     /// The web app saved a shared capture (by its id): the phone's copy can go.
