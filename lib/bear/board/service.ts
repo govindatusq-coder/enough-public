@@ -10,7 +10,7 @@ import {caps} from '../services/load.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {sortParts,ensureReminder} from '../services/sort-service.ts';
 import {sortOne,type Sorted} from '../services/sorter.ts';
-import {planCapture} from '../lists/router.ts';
+import {planCapture,type RouteDecision} from '../lists/router.ts';
 import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
 import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
@@ -87,14 +87,16 @@ export async function createOne(store:BearStore,s:Sorted,dumpId:string|null,toda
 export const dumpSchema=z.object({text:z.string().trim().min(1).max(12000),via:z.enum(['text','voice']).default('text')}).strict();
 export interface DumpResult{dumpId:string;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;routed?:Routed|null}
 // The original words are kept first (as a capture), so even if reading them fails nothing is lost and it can be tried again.
-export async function unload(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,now=new Date()):Promise<DumpResult>{
+// opts.adjust: a choice she already made about where it goes (the iPhone share sheet's list picker), applied to Bear's own
+// decision. opts.source: where a shared capture came from, kept on the capture.
+export async function unload(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,now=new Date(),opts:{adjust?:(d:RouteDecision)=>RouteDecision;source?:Capture['source']}={}):Promise<DumpResult>{
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
- const capture=await store.insert('captures',stamp<Capture>(store.userId,{method:input.via,status:'extracting',text:input.text,documentId:null,extractionId:null,error:null,isDemo:false}));
+ const capture=await store.insert('captures',stamp<Capture>(store.userId,{method:input.via,status:'extracting',text:input.text,documentId:null,extractionId:null,error:null,isDemo:false,...(opts.source?{source:opts.source}:{})}));
  try{
   // Lists first: a collection ("milk, eggs, bread", "for Friday's concert…") goes to the list it belongs in, started if
   // need be; what she named goes where she said. Whatever is left is read exactly as before.
-  const rc=await routingContext(store);const decision=planCapture(input.text,rc.lists,rc.recent,today,now);
+  const rc=await routingContext(store);const planned=planCapture(input.text,rc.lists,rc.recent,today,now);const decision=opts.adjust?opts.adjust(planned):planned;
   let routed:Routed|null=null;let rest=input.text;const pre:DumpResult['added']=[],preAlready:DumpResult['already']=[];
   if(decision.kind==='route'){
    routed=await applyRoute(store,decision,{captureId:capture.id,today,now,create:(s,listId,rank)=>createOne(store,s,capture.id,today,rank,listId,now)});

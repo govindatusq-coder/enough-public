@@ -175,7 +175,8 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);const joined:string[]=[];
  for(const l of lines){const prev=joined.length?joined[joined.length-1]:null;const item=!/[,.;:!?]/.test(l.replace(/[.!]$/,''))&&nounLike(l.replace(/[.!]$/,''))&&l.split(/\s+/).length<=4;
   if(item&&prev!==null&&prev.endsWith('\u0001'))joined[joined.length-1]=prev.slice(0,-1)+', '+l.replace(/[.!]$/,'')+'\u0001';else joined.push(item?l.replace(/[.!]$/,'')+'\u0001':l);}
- const t=joined.map(l=>l.endsWith('\u0001')?l.slice(0,-1)+'.':l).join(' ').replace(/\s+/g,' ').trim();if(!t)return {kind:'none'};
+ // A line break ends a thought: "Milk, eggs, bread⏎Call the dentist" is a list and a call, never "Bread Call the dentist".
+ const t=joined.map((l,ix)=>l.endsWith('\u0001')?l.slice(0,-1)+'.':ix<joined.length-1&&!/[.!?;:,]$/.test(l)?l+'.':l).join(' ').replace(/\s+/g,' ').trim();if(!t)return {kind:'none'};
  const recent=recentRoute&&now.getTime()-Date.parse(recentRoute.at)<RECENT_MS?lists.find(l=>l.id===recentRoute.listId)||null:null;
 
  // A pasted notice (a school letter, an email) keeps Bear's ordinary reading: its gear list belongs to the notice, and

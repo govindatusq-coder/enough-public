@@ -80,6 +80,12 @@ export interface Profile extends Owned{
  // Brain Dump Board: the person's own lists (absent = the six starter lists), and what Bear has seen them do when sorting
  // (word -> list, with how many times). Only choices the person actually made are recorded here.
  lists?:{id:string;title:string;icon:string;order:number}[];
+ // Places she chose for location reminders (a supermarket, a parcel counter) and what is linked to each. Where she has BEEN is
+ // never stored here: visits stay on her phone. See lib/bear/places/model.ts.
+ places?:import('../places/model.ts').PlaceBook|null;
+ // Things given to Bear from the iPhone share sheet, by the id the phone gave them, so a retry never adds them twice and opening
+ // the confirmation lands on what was saved. The last 100 only.
+ nativeCaptures?:{id:string;at:string;state:'pending'|'done';dest:string|null;summary:string|null}[];
  listLearning?:{word:string;listId:string;n:number;at:ISODateTime}[];
  // The list her last capture went to, so "oh, and bananas" finds it.
  lastRoute?:{listId:string;at:ISODateTime}|null;
@@ -129,6 +135,9 @@ export type CaptureMethod=typeof captureMethods[number];
 export const captureStatuses=['received','extracting','needs_verification','verified','rejected','failed'] as const;
 export type CaptureStatus=typeof captureStatuses[number];
 export interface Capture extends Owned{method:CaptureMethod;status:CaptureStatus;text:string|null;documentId:Id|null;extractionId:Id|null;error:string|null;isDemo:boolean;
+ // Where it came from when it was shared from another app: the app or link, when it was shared, and when the original was
+ // made if the phone knew (a photo's date). Neither time is ever used as the date of an event in it.
+ source?:{via:'share_sheet';app:string|null;url:string|null;sharedAt:string;originalAt:string|null;kind:'text'|'url'|'image'|'pdf'}|null;
  // Where Drop Bear put it: lists it started, tasks it filed into lists, and things waiting for her to pick a list. Undo reads this.
  routing?:{created:string[];taskIds:string[];pending:string[];undone?:boolean}|null}
 export interface SourceDocument extends Owned{captureId:Id;objectKey:string;mime:string;bytes:number;originalName:string;isDemo:boolean}
@@ -234,6 +243,8 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  agent?:import('../agent/state.ts').AgentState|null;
  // Readiness the person (or a share) set: waiting on someone, or needs something first. Everything else is worked out.
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
+ // A parcel or order waiting to be picked up: actionable (and worth a location prompt) only once it's confirmed ready.
+ collection?:import('../places/errands.ts').Collection|null;
  // Work in progress, saved as it is typed so an interruption loses nothing.
  progress?:{draft?:{to:string;subject:string;body:string}|null;notes?:string|null;steps?:{text:string;done:boolean}[]|null;nextAction?:string|null;savedAt:ISODateTime}|null;
  // Share Bear: this task was handed to someone (out) or came from someone (in).
