@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {Sheet} from '@/components/bear/ui';
 import type {PlaceBook,Place} from '@/lib/bear/places/model';
-import {enablePlaceReminders,isNativeApp,nativeInfo,openSettings,pickPlace,syncNative,type NativeInfo} from '@/lib/bear/client-native';
+import {enablePlaceReminders,isNativeApp,needsAppUpdate,nativeInfo,openSettings,pickPlace,syncNative,type NativeInfo} from '@/lib/bear/client-native';
 import {permissionWords} from '@/lib/bear/places/permission';
 export {permissionWords};
 
@@ -57,6 +57,9 @@ export function PlaceReminderSheet({target,book,onClose,onChanged}:{target:Targe
 // The action itself, shown on a list or task in the iPhone app: "Remind me at my shops", or where it's already set.
 export function PlaceAction({listId=null,taskId=null,title,label}:{listId?:string|null;taskId?:string|null;title:string;label:string|null}){
  const native=useNativeApp();const {book,reload}=usePlaces();const [open,setOpen]=useState(false);
+ const [old,setOld]=useState(false);useEffect(()=>{queueMicrotask(()=>setOld(needsAppUpdate()));},[]);
+ // An older iPhone app build has no location features: say how to get them rather than show a button that does nothing.
+ if(old&&label)return <p className="place-on small"><span aria-hidden="true">📍</span> {label}: update Load Bear in TestFlight to turn this on.</p>;
  if(!native||!book||!label)return null;
  const links=book.links.filter(l=>(listId?l.listId===listId:l.taskId===taskId));
  const at=links.map(l=>({l,p:book.places.find(p=>p.id===l.placeId)})).filter(x=>x.p);

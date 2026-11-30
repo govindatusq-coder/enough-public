@@ -15,12 +15,14 @@ const WOOLIES={name:'Woolies Marrickville',lat:-33.9105,lng:151.1553,address:'Ma
 // iOS's answers survive page loads (as they do on a phone), so they're kept in localStorage.
 const bridge=()=>{window.__calls=[];try{window.__ios=JSON.parse(localStorage.getItem('__ios')||'null');}catch{}window.__ios=window.__ios||{picked:null,info:null,location:null};
  const info=()=>window.__ios.info||{native:true,location:{status:'not_determined',precise:true,servicesEnabled:true,monitoringAvailable:true,watching:0},notifications:'not_determined'};
- window.Capacitor={isNativePlatform:()=>true,nativePromise:async(plugin,method,o)=>{window.__calls.push({plugin,method,o});
+ window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>n==='LoadBear',Plugins:{LoadBear:{}},nativePromise:async(plugin,method,o)=>{window.__calls.push({plugin,method,o});
   switch(method){case 'info':case 'enablePlaceReminders':return info();case 'pickPlace':return window.__ios.picked||{cancelled:true};
    case 'currentLocation':if(!window.__ios.location)throw new Error('denied');return window.__ios.location;case 'drainEvents':return {events:[]};default:return {};}}};};
 const b=await chromium.launch();
+// An older TestFlight build: inside the app, but without Load Bear's own native features (calls to them never answer).
+const oldApp=()=>{window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:()=>false,Plugins:{},nativePromise:()=>new Promise(()=>{})};};
 async function phone(native=true){const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'en-AU',timezoneId:'Australia/Sydney'});
- if(native)await c.addInitScript(bridge);const p=await c.newPage();await p.goto(base+'/bear/welcome');
+ if(native==='old')await c.addInitScript(oldApp);else if(native)await c.addInitScript(bridge);const p=await c.newPage();await p.goto(base+'/bear/welcome');
  const api=(path,body,method='POST')=>p.evaluate(async([path,body,method])=>{const r=await fetch(path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});return r.json();},[path,body,method]);
  await api('/api/bear/me/data',{confirm:'DELETE'},'DELETE').catch(()=>null);
  await api('/api/bear/profile',{onboardingComplete:true,tourSeenAt:new Date().toISOString()},'PUT');
@@ -99,6 +101,11 @@ try{
   await p.goto(base+'/bear/moment');await p.click('text=Get it Done');await p.click('text=What can I do here?');
   await p.waitForSelector('.here-card >> text=📍 Woolies Marrickville',{timeout:15000});await p.click('.here-card >> text=📍 Woolies Marrickville');
   await p.waitForSelector('.here-card >> text=3 things on your Woolies list');await c.close();
+ });
+ await step('An older iPhone app build shows how to get location reminders instead of a button that does nothing',async()=>{
+  const {c,p,api}=await phone('old');await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});
+  await p.goto(base+'/bear/brain?open=woolies');await p.waitForSelector('text=update Load Bear in TestFlight to turn this on');
+  assert.equal(await p.isVisible('button:has-text("Remind me at my shops")'),false);await p.screenshot({path:`${out}/9-old-app.png`});await c.close();
  });
  await step('In a browser (not the iPhone app) lists show no location action',async()=>{
   const {c,p,api}=await phone(false);await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});

@@ -3,9 +3,15 @@
 'use client';
 import {apiGet,apiSend} from '@/lib/bear/client';
 
-type Cap={isNativePlatform?:()=>boolean;nativePromise?:(plugin:string,method:string,options?:Record<string,unknown>)=>Promise<unknown>};
+type Cap={isNativePlatform?:()=>boolean;isPluginAvailable?:(name:string)=>boolean;Plugins?:Record<string,unknown>;nativePromise?:(plugin:string,method:string,options?:Record<string,unknown>)=>Promise<unknown>};
 const cap=():Cap|null=>typeof window==='undefined'?null:((window as unknown as {Capacitor?:Cap}).Capacitor||null);
-export const isNativeApp=()=>{const c=cap();try{return !!c?.isNativePlatform?.()&&!!c.nativePromise;}catch{return false;}};
+// Inside the Load Bear iPhone app at all (any build).
+export const inIPhoneApp=()=>{const c=cap();try{return !!c?.isNativePlatform?.();}catch{return false;}};
+// Inside an iPhone app build that has Load Bear's own native features (places, share sheet hand-off). Older TestFlight builds
+// run the same website but don't have them, so their buttons must not show there (they'd do nothing).
+export const isNativeApp=()=>{const c=cap();try{return inIPhoneApp()&&!!c?.nativePromise&&(c.isPluginAvailable?c.isPluginAvailable('LoadBear'):!!c.Plugins?.LoadBear);}catch{return false;}};
+// An older iPhone app build: place reminders need the update.
+export const needsAppUpdate=()=>inIPhoneApp()&&!isNativeApp();
 async function call<T>(method:string,options:Record<string,unknown>={}):Promise<T>{const c=cap();if(!c?.nativePromise)throw new Error('Only in the Load Bear iPhone app.');return c.nativePromise('LoadBear',method,options) as Promise<T>;}
 
 export type LocationStatus='not_determined'|'denied'|'restricted'|'when_in_use'|'always';

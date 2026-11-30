@@ -12,6 +12,7 @@ import {Swipe,TaskRow,useBoardActions,type Say} from '@/components/bear/board';
 import {Icon} from '@/components/bear/v2';
 import {useShareBear} from '@/components/bear/share-bear';
 import {PlaceAction,useNativeApp} from '@/components/bear/places';
+import {needsAppUpdate} from '@/lib/bear/client-native';
 
 interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[]}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
@@ -36,7 +37,7 @@ export default function BearBrain(){
  const {actions,dragging}=useBoardActions(board,setBoard,load,say);
  // In the iPhone app, lists you'd do at a shop offer "Remind me at my shops" (worded for what each holds).
  const native=useNativeApp();const [remind,setRemind]=useState<Record<string,string>>({});
- useEffect(()=>{if(!native)return;apiGet<{lists:{id:string;label:string|null}[]}>('/api/bear/places').then(r=>setRemind(Object.fromEntries(r.lists.filter(l=>l.label).map(l=>[l.id,l.label!])))).catch(()=>{});},[native,board]);
+ useEffect(()=>{if(!native&&!needsAppUpdate())return;apiGet<{lists:{id:string;label:string|null}[]}>('/api/bear/places').then(r=>setRemind(Object.fromEntries(r.lists.filter(l=>l.label).map(l=>[l.id,l.label!])))).catch(()=>{});},[native,board]);
  const byId=useMemo(()=>{const m=new Map<string,BoardTask>();if(board){for(const t of board.inbox)m.set(t.id,t);for(const l of Object.values(board.byList))for(const t of l)m.set(t.id,t);}return m;},[board]);
  if(err&&!brain)return <main id="main" className="bear-screen"><ErrorCard message={err} retry={load}/></main>;
  if(!brain||!board)return <main id="main" className="bear-screen"><Skeleton/></main>;
