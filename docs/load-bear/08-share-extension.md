@@ -3,56 +3,64 @@
 Status: built and tested on a real iPhone (iOS 26) from a hand-made Xcode target on 26 October. The target is
 now part of the committed project and is built by the automatic TestFlight workflow.
 
-## What it does
+## What it does (Give to Bear, from 30 November)
 
-Load Bear appears in the iPhone share sheet (Messages, Messenger, WhatsApp, Mail, Safari, Photos, Files) for
-text, links, photos and PDFs. Choosing it saves the shared content, and the app turns it into a task or bill with
-no extra taps.
+Load Bear appears in the iPhone share sheet for text, links, photos and PDFs. Choosing it shows, inside the share sheet, what Bear
+will do: "Add 3 items to Woolies", "Save school notice", "Call the dentist". She can move a list's items to another of her lists or
+a new one, or fix the words Bear read, then Save. Opening Load Bear from the "Saved to Load Bear" notification opens exactly what
+was saved.
 
 ## How it works
 
-1. `ShareExtension/ShareViewController.swift` runs inside the share sheet. It never uses the network. It saves
-   text, links, photos (shrunk to 2000 px JPEG, which also converts HEIC) and PDFs into the shared App Group
-   `group.au.loadbear.app`, in `inbox/<id>/`, writing `payload.json` last.
-2. iOS does not let a share extension open its app (confirmed on a real iPhone running iOS 26: the automatic
-   switch does not happen). So the extension posts a local notification, "Given to Bear. Tap to open Load Bear",
-   and also tries the `loadbear://share` route as a best effort. The app asks for notification permission the first
-   time it opens.
-3. `ios/App/App/SceneDelegate.swift` (`ShareInbox`) runs whenever the app becomes active. It reads the inbox, and
-   calls `window.__bearShare(payload)` in the web app. The item is deleted only after the web app accepts it,
-   with retries for 20 seconds while the page loads.
-4. `components/bear/runtime.tsx` keeps the payload, goes to `/bear/capture?native=1`, and the capture screen
-   gives it to Bear immediately: text goes through the normal path, a photo or PDF is uploaded like any other.
-   `lib/bear/client-share.ts` accepts only JPEG, PNG, WebP, GIF, HEIC and PDF, at most 5 files and 10 MB each.
+1. `ShareExtension/ShareViewController.swift` runs inside the share sheet and never uses the network. It reads text and links as
+   they are, photos with Apple's on-device text recognition (Vision) and PDFs with their own text (PDFKit, first 4 pages).
+2. It works out what Bear will do with Load Bear's own rules, run on the phone: `native-loadbear/Shared/bear-core.js` (bundled
+   from `lib/bear/native/core.ts` by `scripts/build-native-core.mjs`) in JavaScriptCore, against her lists as the app last synced
+   them (`native/sync.json` in the App Group). The same list router as Drop Bear, so the preview is what happens.
+   - A photo or PDF that is a list (a grocery screenshot) is saved as the words read from it. One that isn't (a bill, a form, a
+     letter) is sent as the file itself through the existing document path, which reads it properly and keeps the bill check
+     screen. An opt-out-only school notice is "Save school notice": kept as a record, no task.
+   - A question is shown only when two of her lists fit equally (the answer decides where it goes). Bear's limit of three
+     questions per responsibility is kept by the app's agent as before.
+3. On Save it writes the share into the App Group (`inbox/<capture id>/`, files first, `payload.json` last) BEFORE the sheet
+   closes, and posts "Saved to Load Bear". The capture id is made on the phone.
+4. When Load Bear opens, `ShareInbox` (SceneDelegate) hands it to the web app, which saves it with
+   `POST /api/bear/share/commit` (words) or the document upload plus `PUT /api/bear/share/commit` (files). Load Bear records
+   each capture id, so a retry (the app closed half-way, the network dropped) returns what was already saved instead of adding it
+   twice. Sharing the same thing again on purpose is a new id. The phone's copy is removed only once Load Bear confirms
+   (`captureDone`).
+5. The notification opens `/bear/opening?capture=<id>`, which waits for the save and then opens the list
+   (`/bear/brain?open=<list>`), the responsibility (`/bear/brain/<task>`), or the kept notice (`/bear/saved/<capture>`).
+6. Where it came from is kept on the capture (`source`): the link if there was one, when it was shared, and when the original was
+   made if the phone knew (a photo's EXIF date, a PDF's creation date). Neither is ever used as the date of an event in it. iOS
+   does not tell a share extension which app it came from, so that is left blank rather than guessed.
 
-Because the web app does the upload with the existing signed-in session, no login token is shared with the
-extension.
+Older app builds (before this change) still send `{text, files}` and are handled as before.
 
 ## Known limits
 
-* If you are signed out when the app opens, the capture screen sends you to sign in and the shared item is lost.
-  Share again after signing in.
-* Only the first file of a multi-photo share is processed; text shared with it travels along as notes.
-* Messenger and WhatsApp offer Share for photos and links, but usually not for plain text messages. Copy and
-  "Paste from clipboard" in the capture box, or a screenshot, remain the dependable routes there.
-* The automatic switch to the app depends on iOS letting an extension open its app. If it does not, the
-  confirmation says "Open Load Bear to see it" and the item is picked up when you do.
-* A Share Extension counts as app functionality for App Review. Fine for TestFlight; privacy answers must say
-  shared content is sent to Load Bear's servers and the AI provider only when you share it.
+* Saving into Load Bear happens when the app next opens (the share sheet has no signed-in session). Until then the share is safe
+  on the phone and the confirmation says so.
+* If you are signed out when the app opens, the share waits on the phone until you sign in.
+* Only the first file of a multi-photo share goes through the document path.
+* Messenger and WhatsApp usually offer Share for photos and links, not plain text messages.
+* A Share Extension counts as app functionality for App Review; privacy answers must say shared content is sent to Load Bear's
+  servers (and the AI provider for documents) only when you share it.
 
 ## Xcode set-up
 
-The `ShareExtension` target is now in the committed Xcode project (`native-loadbear/ios/App/App.xcodeproj`): it
-builds `ShareExtension/ShareViewController.swift` with `ShareExtension/Info.plist`, targets iOS 15.0, has the
-bundle `au.loadbear.app.ShareExtension`, and is embedded in the app. Both targets carry the App Group
-`group.au.loadbear.app`. Nothing needs adding by hand in Xcode any more, and the automatic TestFlight
-uploads (`native-loadbear/README.md`) include it.
+The `ShareExtension` target is in the committed Xcode project. It builds `ShareExtension/ShareViewController.swift` and
+`Shared/BearShared.swift`, bundles `Shared/bear-core.js`, targets iOS 15.0 and shares the App Group `group.au.loadbear.app` with the
+app. Nothing needs adding by hand in Xcode.
 
 ## Test checklist (on a real iPhone)
 
-1. Messages: select text in a message, Share, Load Bear. Expect "Given to Bear", then a task appears.
-2. Safari: share a web page. Expect a task or note built from the link.
-3. Photos: share a screenshot of a bill. Expect the check screen for a bill.
-4. Files or Mail: share a PDF.
-5. Share while Load Bear is closed, then open it: the item should appear.
-6. Share something unsupported (a Word file): expect "Bear can't read that".
+1. Messages: select "Milk, eggs, bread" and share to Load Bear. Expect "Add 3 items to Woolies" (or your grocery list), Save, then
+   tap the notification: the list opens with them in it.
+2. Photos: share a screenshot of a grocery list. Expect the items read off it and the same list.
+3. Files or Mail: share an opt-out-only school notice PDF. Expect "Save school notice"; the notification opens the kept notice.
+4. Share "Milk, eggs, bread" on one line and "Call the dentist" on the next. Expect the list line and a separate task line.
+5. Change the list in the share sheet ("Change list") to another list or a new one; it lands there.
+6. Share, then force-quit Load Bear before opening it; open it twice. The items appear once.
+7. Photos: share a photo of a bill. Expect "Save photo for Bear", then the bill check screen in the app.
+8. Share something unsupported (a Word file): expect "Bear can't read that".

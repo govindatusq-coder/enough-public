@@ -235,8 +235,8 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     private func boundary(_ id: String, entering: Bool) {
-        var task = UIBackgroundTaskIdentifier.invalid
-        task = UIApplication.shared.beginBackgroundTask(withName: "bear-visit") { UIApplication.shared.endBackgroundTask(task) }
+        // The work below is quick and synchronous; this keeps iOS from suspending the app half-way through writing it down.
+        let task = UIApplication.shared.beginBackgroundTask(withName: "bear-visit", expirationHandler: nil)
         defer { if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
         if id == Self.refreshRegion { refreshRegions(); return }
         guard let digest = BearSync.digestJSON() else { return }

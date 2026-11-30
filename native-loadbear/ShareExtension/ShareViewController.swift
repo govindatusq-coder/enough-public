@@ -245,7 +245,8 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
             var text = line["text"] as? String ?? ""
             if let g = group, let c = choices[g] {
                 let count = line["count"] as? Int ?? 0
-                let name = c.listId.flatMap { id in allLists.first { ($0["id"] as? String) == id }?["title"] as? String } ?? c.title ?? ""
+                var name = c.title ?? ""
+                if let id = c.listId, let l = allLists.first(where: { ($0["id"] as? String) == id }), let t = l["title"] as? String { name = t }
                 text = c.listId != nil ? "Add \(count) item\(count == 1 ? "" : "s") to \(name)" : "Start \(name) with \(count) item\(count == 1 ? "" : "s")"
             }
             label.text = (kindOf == "task" ? "• " : "") + text
@@ -258,7 +259,7 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
                 for l in allLists where !options.contains(where: { ($0["id"] as? String) == (l["id"] as? String) }) { options.append(l) }
                 var actions: [UIAction] = options.compactMap { o in
                     guard let id = o["id"] as? String, let title = o["title"] as? String else { return nil }
-                    return UIAction(title: title) { [weak self] _ in self?.choices[g] = .init(group: g, listId: id, title: nil); self?.render() }
+                    return UIAction(title: title) { [weak self] _ in self?.choices[g] = SharedCapture.Choice(group: g, listId: id, title: nil); self?.render() }
                 }
                 actions.append(UIAction(title: "New list…", image: UIImage(systemName: "plus")) { [weak self] _ in self?.askNewList(group: g, suggested: line["title"] as? String ?? "") })
                 pick.menu = UIMenu(title: "Put these in", children: actions)
@@ -287,7 +288,7 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Use it", style: .default) { [weak self] _ in
             let name = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if !name.isEmpty { self?.choices[group] = .init(group: group, listId: nil, title: String(name.prefix(40))); self?.render() }
+            if !name.isEmpty { self?.choices[group] = SharedCapture.Choice(group: group, listId: nil, title: String(name.prefix(40))); self?.render() }
         })
         present(alert, animated: true)
     }
@@ -312,13 +313,14 @@ final class ShareViewController: UIViewController, UITextViewDelegate {
         let text = (textView.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let capture = SharedCapture(
             id: id, createdAt: BearGroup.isoNow(), text: text,
-            files: send == "file" ? files.map { .init(name: $0.name, mime: $0.mime) } : [],
+            files: send == "file" ? files.map { SharedCapture.File(name: $0.name, mime: $0.mime) } : [],
             // iOS doesn't tell a share extension which app the share came from, so the app is left unknown rather than guessed.
-            source: .init(app: nil, url: link, sharedAt: BearGroup.isoNow(), originalAt: originalAt.map { BearGroup.iso($0) }, kind: kind),
+            source: SharedCapture.Source(app: nil, url: link, sharedAt: BearGroup.isoNow(), originalAt: originalAt.map { BearGroup.iso($0) }, kind: kind),
             choices: choices.values.sorted { $0.group < $1.group }, send: send,
             headline: headline.text ?? "Saved")
         do {
-            try SharedInbox.save(capture, files: send == "file" ? files.map { ($0.name, $0.data) } : [])
+            let keep: [(name: String, data: Data)] = send == "file" ? files.map { (name: $0.name, data: $0.data) } : []
+            try SharedInbox.save(capture, files: keep)
         } catch {
             headline.text = "Bear couldn't save that"
             status.text = "Open Load Bear once, then try sharing again."

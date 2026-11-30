@@ -1,0 +1,73 @@
+name: Load Bear iPhone app (simulator check)
+# Runs the real app in an iOS simulator on GitHub's Mac build machines and checks the location reminders end to end:
+# the app is installed with "Always" location, given one saved place (a supermarket with three things on her linked list),
+# then the simulated location is moved into the place, jittered out and back in, and the app's own visit record is read.
+# Expected: exactly one prompt for the visit. The share sheet itself needs a person (or UI automation) and is a device check.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['native-loadbear/**', 'lib/bear/places/**', 'lib/bear/native/**', 'scripts/sim-digest.mjs', '.github/workflows/loadbear-ios-sim.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: loadbear-ios-sim-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: native-loadbear/package-lock.json
+      - name: Prepare the app
+        working-directory: native-loadbear
+        run: npm ci && node configure.mjs && npx cap sync ios
+      - name: Build for the simulator (signed to run locally, so the App Group works)
+        run: |
+          xcodebuild -project native-loadbear/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -quiet build
+      - name: Start a simulator and install Load Bear
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in sorted(d.items(),reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl privacy "$UDID" grant location-always au.loadbear.app
+          xcrun simctl location "$UDID" set -33.8000,151.0000
+          G=$(xcrun simctl get_app_container "$UDID" au.loadbear.app group.au.loadbear.app)
+          echo "GROUP=$G" >> "$GITHUB_ENV"
+          mkdir -p "$G/native"
+          node --experimental-strip-types --no-warnings scripts/sim-digest.mjs "$G/native/sync.json"
+      - name: Launch, then arrive at the place with boundary jitter
+        run: |
+          xcrun simctl launch "$UDID" au.loadbear.app
+          sleep 20
+          move(){ xcrun simctl location "$UDID" set "$1"; echo "moved to $1"; sleep "$2"; }
+          move -33.9105,151.1553 45      # arrive
+          move -33.9200,151.1700 25      # step outside the boundary
+          move -33.9105,151.1553 35      # back in (same visit)
+          move -33.9200,151.1700 25
+          move -33.9105,151.1553 35
+          echo "--- visit record"; cat "$GROUP/native/visits.json" || true
+      - name: Check exactly one prompt for the visit
+        run: |
+          python3 - "$GROUP/native/visits.json" <<'PY'
+          import json,sys
+          s=json.load(open(sys.argv[1]))
+          log=[e['what'] for e in s.get('log',[]) if e.get('placeId')=='sim-woolies']
+          print('decisions:',log)
+          prompted=[w for w in log if w.startswith('prompted')]
+          assert len(prompted)==1, f'expected one prompt, got {len(prompted)}'
+          assert any(w=='already prompted this visit' for w in log), 'the re-entries should have been treated as the same visit'
+          print('OK: one prompt for the visit; re-entries were the same visit')
+          PY
+      - name: Device log (on failure)
+        if: failure()
+        run: xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "App" OR subsystem == "com.apple.locationd"' | tail -300 || true
