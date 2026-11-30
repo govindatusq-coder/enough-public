@@ -19,6 +19,13 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		D1FF2DBE2CB114CB16214038 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FA5E368C70978FB7059C95B /* Foundation.framework */; };
 		F5BF733B120417B2643E1E95 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 101EA3CFB27ABBEFDB0D1BD5 /* ShareViewController.swift */; };
+		8E53E2F35CE90C21F649613C /* BearNativePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F205DBB8272D9C5467C5936B /* BearNativePlugin.swift */; };
+		A3A063CE7F7B8DFFD3D5FF29 /* PlaceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9926A5319CAE830A15EFA9A /* PlaceMonitor.swift */; };
+		EBB32619C63C17F1225C74E4 /* PlacePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01176BB020E0CFBBB82BBB04 /* PlacePicker.swift */; };
+		E1574A4CBC5B4287D7E547DB /* BearShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC55B77FBB114208C76B5F6D /* BearShared.swift */; };
+		E43CD796532C7CD4D1C25C10 /* bear-core.js in Resources */ = {isa = PBXBuildFile; fileRef = AC00B32F6B4473B0F0C9C494 /* bear-core.js */; };
+		10D33C6EE963F56431D2EA86 /* BearShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC55B77FBB114208C76B5F6D /* BearShared.swift */; };
+		349250065B7B5829554E3BA9 /* bear-core.js in Resources */ = {isa = PBXBuildFile; fileRef = AC00B32F6B4473B0F0C9C494 /* bear-core.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,6 +70,11 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		9E488ADCFC0EEBA6DF793127 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		D039F8DBB2C21D1000E0BB1C /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F205DBB8272D9C5467C5936B /* BearNativePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BearNativePlugin.swift; sourceTree = "<group>"; };
+		D9926A5319CAE830A15EFA9A /* PlaceMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceMonitor.swift; sourceTree = "<group>"; };
+		01176BB020E0CFBBB82BBB04 /* PlacePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacePicker.swift; sourceTree = "<group>"; };
+		AC55B77FBB114208C76B5F6D /* BearShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BearShared.swift; sourceTree = "<group>"; };
+		AC00B32F6B4473B0F0C9C494 /* bear-core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "bear-core.js"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,7 +124,18 @@
 				504EC3051FED79650016851F /* Products */,
 				33F1F9C0AA30F621F16EDA7B /* Frameworks */,
 				2A55DC630F3FB944A709BB2D /* ShareExtension */,
+				19FB251734EE420DD3388128 /* Shared */,
 			);
+			sourceTree = "<group>";
+		};
+		19FB251734EE420DD3388128 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AC55B77FBB114208C76B5F6D /* BearShared.swift */,
+				AC00B32F6B4473B0F0C9C494 /* bear-core.js */,
+			);
+			name = Shared;
+			path = ../../Shared;
 			sourceTree = "<group>";
 		};
 		504EC3051FED79650016851F /* Products */ = {
@@ -128,6 +151,9 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				F205DBB8272D9C5467C5936B /* BearNativePlugin.swift */,
+				D9926A5319CAE830A15EFA9A /* PlaceMonitor.swift */,
+				01176BB020E0CFBBB82BBB04 /* PlacePicker.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -244,6 +270,7 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				E43CD796532C7CD4D1C25C10 /* bear-core.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -251,6 +278,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				349250065B7B5829554E3BA9 /* bear-core.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -263,6 +291,10 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				8E53E2F35CE90C21F649613C /* BearNativePlugin.swift in Sources */,
+				A3A063CE7F7B8DFFD3D5FF29 /* PlaceMonitor.swift in Sources */,
+				EBB32619C63C17F1225C74E4 /* PlacePicker.swift in Sources */,
+				E1574A4CBC5B4287D7E547DB /* BearShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -271,6 +303,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F5BF733B120417B2643E1E95 /* ShareViewController.swift in Sources */,
+				10D33C6EE963F56431D2EA86 /* BearShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

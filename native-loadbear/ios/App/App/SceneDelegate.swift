@@ -10,7 +10,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        window?.rootViewController = BearViewController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
@@ -35,12 +35,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// Picks up what the Share Extension saved in the shared App Group "inbox" and gives it to the web app,
-/// which turns it into a task or bill. An item is only deleted once the web app has accepted it, and the
-/// hand-over is retried for up to 20 seconds in case the page is still loading.
+/// Picks up what the Share Extension saved in the shared App Group "inbox" and gives it to the web app.
+/// Newer shares (with a capture id) stay on the phone until the web app says Load Bear has saved them (captureDone), so an
+/// app closed mid-way just offers them again next time, and Load Bear's id check stops them being saved twice. Older-format
+/// items are removed as soon as the web app accepts them, as before. The hand-over is retried for up to 20 seconds while the
+/// page loads.
 enum ShareInbox {
     static let groupID = "group.au.loadbear.app"
     private static var busy = false
+    /// Handed over and waiting for "saved": not offered again for two minutes.
+    private static var inFlight: [String: Date] = [:]
+
+    static func forget(_ id: String) { inFlight[id] = nil }
 
     static func deliver(from window: UIWindow?, attempt: Int = 0) {
         if attempt == 0 {
@@ -52,14 +58,19 @@ enum ShareInbox {
               let ids = try? FileManager.default.contentsOfDirectory(atPath: root.path)
         else { busy = false; return }
 
-        // Oldest first; an item only counts once its payload.json exists.
-        let ready = ids.sorted().filter { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).appendingPathComponent("payload.json").path) }
+        // Oldest first; an item only counts once its payload.json exists; one already handed over recently waits.
+        let ready = ids.sorted().filter {
+            FileManager.default.fileExists(atPath: root.appendingPathComponent($0).appendingPathComponent("payload.json").path)
+                && (inFlight[$0].map { Date().timeIntervalSince($0) > 120 } ?? true)
+        }
         guard let id = ready.first else { busy = false; return }
         let dir = root.appendingPathComponent(id, isDirectory: true)
 
         guard let raw = try? Data(contentsOf: dir.appendingPathComponent("payload.json")),
               var json = try? JSONSerialization.jsonObject(with: raw) as? [String: Any]
         else { try? FileManager.default.removeItem(at: dir); busy = false; return }
+        let newer = json["send"] != nil
+        if newer { json["captureId"] = json["id"] }
 
         var files: [[String: Any]] = []
         for entry in (json["files"] as? [[String: Any]]) ?? [] {
@@ -82,7 +93,7 @@ enum ShareInbox {
         web.evaluateJavaScript(script) { result, _ in
             DispatchQueue.main.async {
                 if (result as? Bool) == true {
-                    try? FileManager.default.removeItem(at: dir)
+                    if newer { inFlight[id] = Date() } else { try? FileManager.default.removeItem(at: dir) }
                     busy = false
                     deliver(from: window) // any further items waiting
                 } else {

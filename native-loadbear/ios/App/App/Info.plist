@@ -81,6 +81,10 @@
 	<string>Choose a screenshot or photo of a bill to give it to Bear.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Say what is on your mind and Bear will turn it into words.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Bear uses your location to show what you can do where you are, and to notice when you're near a place you chose for a reminder.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>So Bear can remind you about your list when you're near a shop you chose, even when Load Bear is closed. Where you go isn't stored or sent anywhere.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Bear turns what you say into text so you do not have to type.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

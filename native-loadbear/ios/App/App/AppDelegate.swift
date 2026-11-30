@@ -7,7 +7,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Location reminders at her places: ready before anything else, because iOS may have relaunched the app in the
+        // background just to report a place being entered or left.
+        PlaceMonitor.shared.start()
         return true
     }
 
