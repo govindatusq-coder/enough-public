@@ -26,7 +26,8 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
   const loc=await locate();if(!live)return;if(loc){const w:Where={kind:'here',...loc};setWhere(w);await ask(w);}else{setNoLoc(true);setR(null);}})();return()=>{live=false;};},[ask]);
  const s=r?.suggestion;
  async function tell(verdict:'useful'|'wrong'){if(!s)return;await apiSend('/api/bear/places/feedback',{placeId:s.placeId,taskId:s.taskId||s.listId||s.key,verdict},'PUT').catch(()=>{});
-  if(verdict==='wrong'){setThanks('Got it. Bear won’t offer that here for now.');await ask(where,fuel);}else setThanks('Thanks. Bear will keep that in mind here.');}
+  // The note is shown after the next suggestion has loaded, so it isn't wiped by it.
+  if(verdict==='wrong'){await ask(where,fuel);setThanks('Got it. Bear won’t offer that here for now.');}else setThanks('Thanks. Bear will keep that in mind here.');}
  return <section className="gm-card here-card" aria-live="polite">
   <p className="gm-kicker">What can I do here?</p>
   {busy&&<p className="gm-card-line">Looking at your places…</p>}
@@ -42,6 +43,7 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
    {!thanks?<div className="chips gm-chips" role="group" aria-label="Was this right?"><button type="button" className="chip" onClick={()=>tell('useful')}>Useful here</button><button type="button" className="chip" onClick={()=>tell('wrong')}>Wrong time or place</button></div>:<p className="gm-card-small" role="status">{thanks}</p>}
   </>}
   {!busy&&!s&&r&&<p className="gm-card-line">{r.why}</p>}
+  {!busy&&!s&&thanks&&<p className="gm-card-small" role="status">{thanks}</p>}
   {!busy&&noLoc&&!r&&<p className="gm-card-line">Bear can’t see where you are. Pick one of your places:</p>}
   {!busy&&book&&book.places.length>0&&<div className="chips gm-chips" role="group" aria-label="Or pick a place">{book.places.map(p=><button type="button" key={p.id} className="chip" aria-pressed={where?.kind==='place'&&where.placeId===p.id} onClick={()=>{const w:Where={kind:'place',placeId:p.id};setWhere(w);void ask(w,fuel);}}>📍 {p.name}</button>)}
    {book.places.some(p=>p.kind==='petrol')&&<button type="button" className="chip" aria-pressed={fuel} onClick={()=>{setFuel(!fuel);void ask(where,!fuel);}}>⛽ Fuel options</button>}</div>}
