@@ -16,6 +16,7 @@ import {addPlace,linkPlace,nativeSync,hereFor,placeFeedback,setCollection,update
 import {emptyVisitState,onEnter,onExit,onAction,reconcile,EXIT_CONFIRM_MIN} from '../lib/bear/places/visit.ts';
 import {regionsToWatch,IOS_REGION_LIMIT,REFRESH_REGION_ID} from '../lib/bear/places/regions.ts';
 import {leaveBy} from '../lib/bear/places/digest.ts';
+import {permissionWords} from '../lib/bear/places/permission.ts';
 
 const NOW=new Date('2026-11-30T14:00:00+11:00');   // 2 pm Monday in Sydney, outside quiet hours
 const at=(min,base=NOW)=>new Date(base.getTime()+min*60000).toISOString();
@@ -188,6 +189,21 @@ test('iOS region limit: the actionable and nearest places are watched, with a re
  for(let i=0;i<25;i++){const {place}=await addPlace(s,{...WOOLIES,name:`Shop ${i}`,lat:-33.9+i*0.01},NOW);await linkPlace(s,{placeId:place.id,listId:'woolies',taskId:null},NOW);}
  const d=await digestOf(s);const here={lat:-33.9,lng:151.1553};const r=regionsToWatch(d,here);
  assert.equal(r.length,IOS_REGION_LIMIT);assert.equal(r.at(-1).id,REFRESH_REGION_ID);assert.equal(r[0].id,d.places.find(p=>p.name==='Shop 0').id);
+});
+
+test('permission denied, revoked later, While Using only, approximate, Location Services off: the place stays, and she is told exactly what is missing', async()=>{
+ const st=(location,notifications='authorized')=>({location:{precise:true,servicesEnabled:true,monitoringAvailable:true,...location},notifications});
+ assert.equal(permissionWords(st({status:'always'})).ok,true);
+ const denied=permissionWords(st({status:'denied'}));assert.equal(denied.ok,false);assert.match(denied.text,/Your list works as usual/);assert.match(denied.text,/What can I do here/);
+ assert.match(permissionWords(st({status:'when_in_use'})).text,/Always/);
+ assert.match(permissionWords(st({status:'always',precise:false})).text,/Precise Location/);
+ assert.match(permissionWords(st({status:'always',servicesEnabled:false})).text,/Location Services are off/);
+ assert.match(permissionWords(st({status:'always'},'denied')).text,/Notifications are off/);
+ // Revoked after it was working: the saved place and link are untouched, and the phone stops watching (it only watches with
+ // Always + precise; see PlaceMonitor.refreshRegions), while "What can I do here?" still works by picking the place.
+ const {s,place}=await shops();assert.equal(permissionWords(st({status:'denied'})).ok,false);
+ assert.equal((await placeBook(s)).links.length,1);
+ assert.ok((await hereFor(s,{here:null,placeId:place.id,minutes:null,askFuel:false},NOW)).suggestion);
 });
 
 // ---------------------------------------------------------------- Change 4: What can I do here?
