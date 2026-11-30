@@ -9,6 +9,7 @@ import {useCallback,useEffect,useState,useSyncExternalStore} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
+import {turnOnReminders} from '@/lib/bear/client-reminders';
 import type {Profile} from '@/lib/bear/domain/types';
 import {Avatar} from '@/components/bear/art';
 import {Tagline} from '@/components/bear/brand';
@@ -32,13 +33,7 @@ export default function Me(){
  async function runAiTest(){setAiTest('running');setAiResult(null);try{const r=await apiSend<{ok:boolean;model?:string;latencyMs?:number;read?:{title:string|null;kind:string|null};stage?:string;kind?:string;message?:string}>('/api/bear/ai-check',{});setAiResult(r.ok?`Working. ${r.model} read the test picture as “${r.read?.title||r.read?.kind||'something'}” in ${Math.round((r.latencyMs||0)/100)/10}s.`:`Not working. Stage: ${r.stage}${r.kind?' / '+r.kind:''}. ${r.message}`);}catch(e){setAiResult(`Not working. ${(e as Error).message}`);}finally{setAiTest('done');}}
  const load=useCallback(()=>Promise.all([apiGet<Loaded>('/api/bear/profile'),apiGet<{available:boolean;publicKey:string|null;subscriptions:number}>('/api/bear/push')]).then(([d,p])=>{setData(d);setPush(p);setError(null);}).catch(e=>{if(e.status===401)router.replace('/bear/signin');else setError(e.message);}),[router]);
  useEffect(()=>{load();},[load]);
- async function enableNotifications(){if(typeof Notification==='undefined'){setToast('This browser cannot show notifications.');return;}
-  const result=await Notification.requestPermission();setPermTick(t=>t+1);permListeners.forEach(l=>l());
-  await apiSend('/api/bear/profile',{notification:{...data!.profile.notification,permission:result==='granted'?'granted':result==='denied'?'denied':'unknown',pushEnabled:result==='granted'&&!!push?.available}},'PUT').catch(()=>{});
-  if(result!=='granted'){setToast("No worries. Reminders will still show up here in the app.");return;}
-  if(push?.available&&push.publicKey){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(push.publicKey)});const j=sub.toJSON();await apiSend('/api/bear/push',{endpoint:j.endpoint,keys:j.keys});setToast('Push reminders are on.');}catch{setToast('Notifications are on in the app. Push could not be set up on this device.');}}
-  else setToast('Notifications are on while the app is open. Push is not connected yet.');
-  load();}
+ async function enableNotifications(){const r=await turnOnReminders(data!.profile.notification,push);setPermTick(t=>t+1);permListeners.forEach(l=>l());setToast(r.message);load();}
  if(error&&!data)return <main id="main" className="bear-screen"><ErrorCard message={error} retry={load}/></main>;
  if(!data)return <main id="main" className="bear-screen"><Skeleton/></main>;
  const p=data.profile;
@@ -115,4 +110,3 @@ export default function Me(){
  );
 }
 const permListeners=new Set<()=>void>();function subscribePerm(cb:()=>void){permListeners.add(cb);return()=>{permListeners.delete(cb);};}
-function urlBase64ToUint8Array(base64:string){const padding='='.repeat((4-base64.length%4)%4);const b64=(base64+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(b64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
