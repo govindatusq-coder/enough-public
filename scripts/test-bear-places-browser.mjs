@@ -102,10 +102,17 @@ try{
   await p.waitForSelector('.here-card >> text=📍 Woolies Marrickville',{timeout:15000});await p.click('.here-card >> text=📍 Woolies Marrickville');
   await p.waitForSelector('.here-card >> text=3 things on your Woolies list');await c.close();
  });
- await step('An older iPhone app build shows how to get location reminders instead of a button that does nothing',async()=>{
+ await step('An older iPhone app build: Find the place searches by name, saves the shop and links the list; honest that arrival reminders need the newer app',async()=>{
   const {c,p,api}=await phone('old');await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});
-  await p.goto(base+'/bear/brain?open=woolies');await p.waitForSelector('text=update Load Bear in TestFlight to turn this on');
-  assert.equal(await p.isVisible('button:has-text("Remind me at my shops")'),false);await p.screenshot({path:`${out}/9-old-app.png`});await c.close();
+  // The search service is outside this test: answer as OpenStreetMap does, through the app's own search route.
+  await p.route('**/api/bear/places/search?**',r=>r.fulfill({json:{places:[{name:'Woolworths',address:'Marrickville Metro, 34 Victoria Road, Marrickville',lat:-33.9105,lng:151.1553,kind:'supermarket'}]}}));
+  await p.goto(base+'/bear/brain?open=woolies');await p.click('text=Remind me at my shops');await p.click('text=Find the place');
+  await p.fill('input[aria-label="Shop or centre name"]','Woolworths Marrickville');await p.click('.place-sheet >> text=Search');
+  await p.waitForSelector('.place-sheet >> text=Marrickville Metro');await p.screenshot({path:`${out}/9-search.png`});
+  await p.click('.place-sheet >> text=Woolworths');await p.click('text=Yes, remind me here');await p.waitForSelector('text=Place saved');
+  assert.match(await p.textContent('.place-sheet'),/newer Load Bear app/);
+  const book=(await api('/api/bear/places',null,'GET')).book;assert.deepEqual([book.places[0].name,book.places[0].kind,book.links[0].listId],['Woolworths','supermarket','woolies']);
+  assert.equal(await p.evaluate(()=>window.__calls?.length??0),0,'nothing asked of the missing native feature');await c.close();
  });
  await step('In a browser (not the iPhone app) lists show no location action',async()=>{
   const {c,p,api}=await phone(false);await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});

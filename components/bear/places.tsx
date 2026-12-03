@@ -18,16 +18,21 @@ export function usePlaces(){
 }
 
 type Target={listId?:string|null;taskId?:string|null;title:string;label:string};
+type Found={name:string;address:string|null;lat:number;lng:number;kind:string};
 export function PlaceReminderSheet({target,book,onClose,onChanged}:{target:Target;book:PlaceBook;onClose:()=>void;onChanged:()=>void}){
- const [step,setStep]=useState<'intro'|'confirm'|'result'>('intro');const [picked,setPicked]=useState<{name:string;lat:number;lng:number;address:string|null;category:string|null;existing?:Place}|null>(null);
+ const [step,setStep]=useState<'intro'|'search'|'confirm'|'result'>('intro');const [picked,setPicked]=useState<{name:string;lat:number;lng:number;address:string|null;category:string|null;kind?:string;existing?:Place}|null>(null);
  const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);const [info,setInfo]=useState<NativeInfo|null>(null);
- async function find(){setErr(null);try{const r=await pickPlace(null);if('cancelled' in r)return;setPicked(r);setStep('confirm');}catch(e){setErr((e as Error).message);}}
+ // The newer iPhone app opens Apple Maps; anything else (an older app build, a browser) searches by name right here.
+ const native=isNativeApp();const [q,setQ]=useState('');const [found,setFound]=useState<Found[]|null>(null);
+ async function find(){setErr(null);if(!native){setStep('search');return;}try{const r=await pickPlace(null);if('cancelled' in r)return;setPicked(r);setStep('confirm');}catch(e){setErr((e as Error).message);}}
+ async function search(e?:React.FormEvent){e?.preventDefault();if(q.trim().length<2)return;setBusy(true);setErr(null);
+  try{const r=await apiGet<{places:Found[]}>(`/api/bear/places/search?q=${encodeURIComponent(q.trim())}`);setFound(r.places);}catch(x){setErr((x as Error).message);}finally{setBusy(false);}}
  async function confirm(){if(!picked)return;setBusy(true);setErr(null);
   try{
    if(picked.existing)await apiSend('/api/bear/places/links',{placeId:picked.existing.id,listId:target.listId??null,taskId:target.taskId??null});
-   else await apiSend('/api/bear/places',{place:{name:picked.name,lat:picked.lat,lng:picked.lng,address:picked.address,category:picked.category,source:'apple_maps'},link:{listId:target.listId??null,taskId:target.taskId??null}});
-   // Only now, when she has switched it on, does iOS ask (location, then notifications).
-   let i:NativeInfo|null=null;try{i=await enablePlaceReminders();}catch{i=await nativeInfo().catch(()=>null);}
+   else await apiSend('/api/bear/places',{place:{name:picked.name,lat:picked.lat,lng:picked.lng,address:picked.address,category:picked.category,...(picked.kind?{kind:picked.kind}:{}),source:native?'apple_maps':'manual'},link:{listId:target.listId??null,taskId:target.taskId??null}});
+   // Only now, when she has switched it on, does iOS ask (location, then notifications). Without the newer app there's nothing to ask.
+   let i:NativeInfo|null=null;if(native){try{i=await enablePlaceReminders();}catch{i=await nativeInfo().catch(()=>null);}}
    setInfo(i);await syncNative(true);onChanged();setStep('result');
   }catch(e){setErr((e as Error).message);}finally{setBusy(false);}}
  const words=permissionWords(info);
@@ -40,27 +45,33 @@ export function PlaceReminderSheet({target,book,onClose,onChanged}:{target:Targe
      <div className="chips" style={{gap:6}}>{book.places.map(p=><button type="button" key={p.id} className="chip" onClick={()=>{setPicked({name:p.name,lat:p.lat,lng:p.lng,address:p.address,category:null,existing:p});setStep('confirm');}}>📍 {p.name}</button>)}</div></>}
     <div className="btn-row" style={{marginTop:14}}><button type="button" className="btn coral" onClick={find}>{book.places.length?'Find another place':'Find the place'}</button><button type="button" className="btn quiet" onClick={onClose}>Not now</button></div>
    </>}
+   {step==='search'&&<>
+    <h2 id="place-h">Find the place</h2>
+    <form onSubmit={search} style={{display:'flex',gap:8,marginTop:6}}><input autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder="e.g. Woolworths Marrickville" aria-label="Shop or centre name" enterKeyHint="search" style={{flex:1,minWidth:0}}/><button type="submit" className="btn coral sm" disabled={busy||q.trim().length<2}>{busy?'…':'Search'}</button></form>
+    {found&&(found.length?<ul className="v2-plist" style={{marginTop:10}}>{found.map((f,i)=><li key={i}><button type="button" className="v2-prow" style={{width:'100%',textAlign:'left'}} onClick={()=>{setPicked({name:f.name,lat:f.lat,lng:f.lng,address:f.address,category:null,kind:f.kind});setStep('confirm');}}><span className="v2-prow-main"><strong>{f.name}</strong><span>{f.address||''}</span></span></button></li>)}</ul>
+     :<p className="small muted" style={{marginTop:10}}>Nothing found. Try the shop and suburb, like “Coles Newtown”.</p>)}
+    <div className="btn-row" style={{marginTop:12}}><button type="button" className="btn quiet" onClick={()=>setStep('intro')}>Back</button></div>
+   </>}
    {step==='confirm'&&picked&&<>
     <h2 id="place-h">{picked.name}</h2>{picked.address&&<p className="small muted">{picked.address}</p>}
     <p className="small" style={{marginTop:8}}>Remind me about <strong>{target.title}</strong> when I’m near here?</p>
     <div className="btn-row" style={{marginTop:14}}><button type="button" className="btn coral" disabled={busy} onClick={confirm}>{busy?'One moment…':'Yes, remind me here'}</button><button type="button" className="btn ghost" disabled={busy} onClick={()=>setStep('intro')}>Choose another</button></div>
    </>}
    {step==='result'&&<>
-    <h2 id="place-h">{words.ok?'Reminder on':'Saved, but iOS won’t remind you yet'}</h2>
-    <p className="small">{words.text||'Saved.'}</p>
-    <div className="btn-row" style={{marginTop:14}}>{!words.ok&&<button type="button" className="btn ghost" onClick={()=>{void openSettings();}}>Open Settings</button>}<Link className="btn quiet" href="/bear/me/places">My places</Link><button type="button" className="btn coral" onClick={onClose}>Done</button></div>
+    <h2 id="place-h">{!native?'Place saved':words.ok?'Reminder on':'Saved, but iOS won’t remind you yet'}</h2>
+    <p className="small">{!native?'Arrival reminders start once the newer Load Bear app is on your phone. Until then, “What can I do here?” in Lighten Load can use this place.':words.text||'Saved.'}</p>
+    <div className="btn-row" style={{marginTop:14}}>{native&&!words.ok&&<button type="button" className="btn ghost" onClick={()=>{void openSettings();}}>Open Settings</button>}<Link className="btn quiet" href="/bear/me/places">My places</Link><button type="button" className="btn coral" onClick={onClose}>Done</button></div>
    </>}
    {err&&<p className="note coral" role="alert" style={{marginTop:10}}>{err}</p>}
  </div></Sheet>;
 }
 
-// The action itself, shown on a list or task in the iPhone app: "Remind me at my shops", or where it's already set.
+// The action itself, shown on a list or task in the iPhone app (any build): "Remind me at my shops", or where it's already set.
+// In an older build the place is found by name and saved; arrival reminders start with the newer build.
 export function PlaceAction({listId=null,taskId=null,title,label}:{listId?:string|null;taskId?:string|null;title:string;label:string|null}){
  const native=useNativeApp();const {book,reload}=usePlaces();const [open,setOpen]=useState(false);
  const [old,setOld]=useState(false);useEffect(()=>{queueMicrotask(()=>setOld(needsAppUpdate()));},[]);
- // An older iPhone app build has no location features: say how to get them rather than show a button that does nothing.
- if(old&&label)return <p className="place-on small"><span aria-hidden="true">📍</span> {label}: update Load Bear in TestFlight to turn this on.</p>;
- if(!native||!book||!label)return null;
+ if(!(native||old)||!book||!label)return null;
  const links=book.links.filter(l=>(listId?l.listId===listId:l.taskId===taskId));
  const at=links.map(l=>({l,p:book.places.find(p=>p.id===l.placeId)})).filter(x=>x.p);
  return <>

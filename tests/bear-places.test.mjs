@@ -17,6 +17,7 @@ import {emptyVisitState,onEnter,onExit,onAction,reconcile,EXIT_CONFIRM_MIN} from
 import {regionsToWatch,IOS_REGION_LIMIT,REFRESH_REGION_ID} from '../lib/bear/places/regions.ts';
 import {leaveBy} from '../lib/bear/places/digest.ts';
 import {permissionWords} from '../lib/bear/places/permission.ts';
+import {parseNominatim,searchPlaces} from '../lib/bear/places/search.ts';
 
 const NOW=new Date('2026-11-30T14:00:00+11:00');   // 2 pm Monday in Sydney, outside quiet hours
 const at=(min,base=NOW)=>new Date(base.getTime()+min*60000).toISOString();
@@ -206,6 +207,21 @@ test('permission denied, revoked later, While Using only, approximate, Location 
  const {s,place}=await shops();assert.equal(permissionWords(st({status:'denied'})).ok,false);
  assert.equal((await placeBook(s)).links.length,1);
  assert.ok((await hereFor(s,{here:null,placeId:place.id,minutes:null,askFuel:false},NOW)).suggestion);
+});
+
+test('finding a shop by name (older app builds): OpenStreetMap results become places of the right kind; only her words are sent', async()=>{
+ // The shape OpenStreetMap's search returns (jsonv2), trimmed.
+ const sample=[{name:'Woolworths',display_name:'Woolworths, Marrickville Metro, 34 Victoria Road, Marrickville, Sydney, New South Wales, 2204, Australia',lat:'-33.9105',lon:'151.1553',category:'shop',type:'supermarket'},
+  {name:'Shell Coles Express',display_name:'Shell Coles Express, Princes Highway, Sydenham, Australia',lat:'-33.917',lon:'151.166',category:'amenity',type:'fuel'},
+  {name:'Marrickville Post Office',display_name:'Marrickville Post Office, Marrickville Road, Marrickville, Australia',lat:'-33.911',lon:'151.156',category:'amenity',type:'post_office'},
+  {display_name:'',lat:'x',lon:'y'}];
+ const r=parseNominatim(sample);assert.equal(r.length,3);
+ assert.deepEqual([r[0].name,r[0].kind,r[0].lat],['Woolworths','supermarket',-33.9105]);assert.match(r[0].address,/^Marrickville Metro/);assert.doesNotMatch(r[0].address,/Australia/);
+ assert.deepEqual(r.slice(1).map(x=>x.kind),['petrol','post_office']);
+ let asked=null;const found=await searchPlaces('Woolworths Marrickville',{fetcher:async(u,init)=>{asked={u:String(u),ua:init.headers['User-Agent']};return {ok:true,json:async()=>sample};}});
+ assert.equal(found.length,3);assert.match(asked.u,/q=Woolworths\+Marrickville/);assert.match(asked.ua,/^LoadBear/);assert.doesNotMatch(asked.u,/lat|lon|viewbox/,'no position sent unless given');
+ // Saving one keeps the kind it found.
+ const s=await person();const {place}=await addPlace(s,{name:r[1].name,lat:r[1].lat,lng:r[1].lng,address:r[1].address,kind:r[1].kind,source:'manual'},NOW);assert.equal(place.kind,'petrol');
 });
 
 // ---------------------------------------------------------------- Change 4: What can I do here?
