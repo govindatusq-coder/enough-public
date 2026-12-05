@@ -37,12 +37,17 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
    setBook(r.book);setFound(null);setQ('');setFinding(false);setNoLoc(false);const w:Where={kind:'place',placeId:r.place.id};setWhere(w);await ask(w,fuel);}
   catch{setFindErr('That place didn’t save. Try again.');}}
  const s=r?.suggestion;
+ const [keeping,setKeeping]=useState(false);
+ async function keep(f:NonNullable<NonNullable<HereResult['suggestion']>['newPlace']>){setKeeping(true);
+  try{const x=await apiSend<{place:{id:string};book:PlaceBook}>('/api/bear/places',{place:{name:f.name,lat:f.lat,lng:f.lng,address:f.address,kind:f.kind,source:'manual'}});
+   setBook(x.book);setR(cur=>cur?.suggestion?{...cur,suggestion:{...cur.suggestion,newPlace:undefined,placeId:x.place.id}}:cur);setThanks(`Saved. ${f.name} is one of your places now.`);}
+  catch{setFindErr('That place didn’t save. Try again.');}finally{setKeeping(false);}}
  async function tell(verdict:'useful'|'wrong'){if(!s)return;await apiSend('/api/bear/places/feedback',{placeId:s.placeId,taskId:s.taskId||s.listId||s.key,verdict},'PUT').catch(()=>{});
   // The note is shown after the next suggestion has loaded, so it isn't wiped by it.
   if(verdict==='wrong'){await ask(where,fuel);setThanks('Got it. Bear won’t offer that here for now.');}else setThanks('Thanks. Bear will keep that in mind here.');}
  return <section className="gm-card here-card" aria-live="polite">
   <p className="gm-kicker">What can I do here?</p>
-  {busy&&<p className="gm-card-line">Looking at your places…</p>}
+  {busy&&<p className="gm-card-line">Looking at what’s around you…</p>}
   {!busy&&s&&<>
    <h1 className="gm-card-title">{s.title}</h1>
    <p className="gm-card-line">{s.why}</p>
@@ -52,6 +57,8 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
     <Link className="btn coral wide" href={s.action.url} target={s.action.url.startsWith('http')?'_blank':undefined}>{s.action.label}</Link>
     <a className="btn ghost wide" href={s.checkUrl} target="_blank" rel="noopener noreferrer">Check hours in Maps</a>
    </div>
+   {/* A shop from the map she hasn't saved: one tap keeps it as one of her places (for reminders there, and next time). */}
+   {s.newPlace&&<button type="button" className="gm-more" disabled={keeping} onClick={()=>void keep(s.newPlace!)}>{keeping?'Saving…':`Save ${s.placeName} to my places`}</button>}
    {!thanks?<div className="chips gm-chips" role="group" aria-label="Was this right?"><button type="button" className="chip" onClick={()=>tell('useful')}>Useful here</button><button type="button" className="chip" onClick={()=>tell('wrong')}>Wrong time or place</button></div>:<p className="gm-card-small" role="status">{thanks}</p>}
   </>}
   {!busy&&!s&&r&&<p className="gm-card-line">{r.why}</p>}

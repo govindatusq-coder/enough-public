@@ -9,6 +9,7 @@ import {listsOf} from '../board/logic.ts';
 import {routingContext} from '../lists/service.ts';
 import {buildDigest,type PlaceDigest} from './digest.ts';
 import {whatCanIDoHere,type HereResult} from './nearby.ts';
+import {shopsAround,type AroundPlace} from './around.ts';
 import {actionable,isSensitive,type ErrandTask} from './errands.ts';
 import {PLACE_KINDS,clampRadius,emptyBook,errandKindOf,kindFromCategory,remindLabel,type Place,type PlaceBook} from './model.ts';
 
@@ -85,9 +86,16 @@ export async function nativeSync(store:BearStore,now=new Date()):Promise<{digest
    title:sensitive?'Something on your list is due soon':t.title,body:`Due ${due}.${t.remind!.reasons[0]&&!sensitive?' '+t.remind!.reasons[0]:''}`};});
  return {digest,routing:await routingContext(store),today:todayISO(tz,now),tz,reminders};
 }
-export async function hereFor(store:BearStore,input:{here:{lat:number;lng:number;accuracyM:number|null}|null;placeId:string|null;minutes:number|null;askFuel:boolean},now=new Date()):Promise<HereResult>{
+// How the shops around her are found. Tests swap in fixtures (no network).
+let aroundLookup:(here:{lat:number;lng:number})=>Promise<AroundPlace[]>=shopsAround;
+export function setAroundLookup(fn:typeof aroundLookup){aroundLookup=fn;}
+export async function hereFor(store:BearStore,input:{here:{lat:number;lng:number;accuracyM:number|null}|null;placeId:string|null;minutes:number|null;askFuel:boolean},now=new Date(),
+ opts:{around?:(here:{lat:number;lng:number})=>Promise<AroundPlace[]>}={}):Promise<HereResult>{
  const {profile,tasks,lists,tz}=await context(store);const book=profile.places?{...emptyBook(),...profile.places}:emptyBook();
- return whatCanIDoHere({...input,tz},book,tasks,lists,now);
+ // Where she is (not a place she picked): also the real shops around her, from the map. If that lookup fails she still gets
+ // an answer from her saved places, and is told the shops couldn't be checked.
+ const around=input.here&&!input.placeId?await (opts.around||aroundLookup)(input.here).catch(()=>null):undefined;
+ return whatCanIDoHere({...input,tz,around},book,tasks,lists,now);
 }
 // The errands at one place, for the notification's "compact group" page.
 export async function errandsHere(store:BearStore,placeId:string,now=new Date()){

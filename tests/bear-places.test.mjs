@@ -12,13 +12,16 @@ import {saveLists,openTasks} from '../lib/bear/board/service.ts';
 import {routingContext} from '../lib/bear/lists/service.ts';
 import {sharePreview} from '../lib/bear/native/preview.ts';
 import {commitShare,finishShare} from '../lib/bear/native/share.ts';
-import {addPlace,linkPlace,nativeSync,hereFor,placeFeedback,setCollection,updatePlace,placeBook,remindable} from '../lib/bear/places/service.ts';
+import {addPlace,linkPlace,nativeSync,hereFor,placeFeedback,setCollection,updatePlace,placeBook,remindable,setAroundLookup} from '../lib/bear/places/service.ts';
+import {parseAround,aroundQuery} from '../lib/bear/places/around.ts';
 import {emptyVisitState,onEnter,onExit,onAction,reconcile,EXIT_CONFIRM_MIN} from '../lib/bear/places/visit.ts';
 import {regionsToWatch,IOS_REGION_LIMIT,REFRESH_REGION_ID} from '../lib/bear/places/regions.ts';
 import {leaveBy} from '../lib/bear/places/digest.ts';
 import {permissionWords} from '../lib/bear/places/permission.ts';
 import {parseNominatim,searchPlaces} from '../lib/bear/places/search.ts';
 
+// No map lookups from tests: the shops around her are fixtures (none, unless a test says otherwise).
+setAroundLookup(async()=>[]);
 const NOW=new Date('2026-11-30T14:00:00+11:00');   // 2 pm Monday in Sydney, outside quiet hours
 const at=(min,base=NOW)=>new Date(base.getTime()+min*60000).toISOString();
 const WOOLIES={name:'Woolies Marrickville',lat:-33.9105,lng:151.1553,category:'MKPOICategoryFoodMarket',source:'apple_maps'};
@@ -268,4 +271,47 @@ test('the phone bundle is up to date and gives the same answers through its JSON
  const st=JSON.parse(ctx.BearCore.action(JSON.stringify(r.state),JSON.stringify({action:'not_this_visit',placeId:place.id,visitId:r.visitId,at:at(1)})));
  assert.equal(JSON.parse(ctx.BearCore.enter(JSON.stringify(st),d,place.id,at(2),'')).reason,'not this visit');
  assert.equal(JSON.parse(ctx.BearCore.enter('{garbled',d,place.id,at(2),'')).reason,'prompted','unreadable saved state starts fresh rather than failing');
+});
+
+// ---------------------------------------------------------------- What can I do here? with the real shops around her
+// What OpenStreetMap's Overpass API returns: a Coles (a building, so a centre point), a chemist, an unnamed parcel locker with a
+// brand, a café (not an errand place) and the same Coles mapped again as a point.
+const HERE={lat:-33.9100,lng:151.1550};
+const OSM={elements:[
+ {type:'way',id:11,center:{lat:-33.9112,lon:151.1556},tags:{shop:'supermarket',name:'Coles Marrickville Metro','addr:street':'Smidmore Street'}},
+ {type:'node',id:12,lat:-33.9113,lon:151.1557,tags:{shop:'supermarket',name:'Coles Marrickville Metro'}},
+ {type:'node',id:13,lat:-33.9090,lon:151.1570,tags:{amenity:'pharmacy',name:'Priceline Pharmacy'}},
+ {type:'node',id:14,lat:-33.9105,lon:151.1545,tags:{amenity:'parcel_locker',brand:'Australia Post'}},
+ {type:'node',id:15,lat:-33.9101,lon:151.1551,tags:{amenity:'cafe',name:'Two Chaps'}},
+]};
+test('the shops around her are read from the map: errand places only, duplicates merged, nearest first; position rounded', ()=>{
+ const a=parseAround(OSM,HERE);
+ assert.deepEqual(a.map(x=>[x.name,x.kind]),[['Australia Post parcel locker','collection_point'],['Coles Marrickville Metro','supermarket'],['Priceline Pharmacy','pharmacy']]);
+ assert.ok(a.every(x=>x.id.startsWith('osm:')&&x.distanceM<400));
+ assert.match(aroundQuery({lat:-33.910049,lng:151.155012}),/around:700,-33\.91,151\.155\)/,'sent to about 100 m, never her exact spot');
+});
+test('What can I do here with no saved places: her grocery list at the Coles around the corner, and she can save it', async()=>{
+ const s=await person();await groceries(s);
+ const r=await hereFor(s,{here:{...HERE,accuracyM:20},placeId:null,minutes:15,askFuel:false},NOW,{around:async()=>parseAround(OSM,HERE)});
+ assert.equal(r.suggestion.title,'Woolies list');assert.match(r.suggestion.why,/3 things on your Woolies list you could get at Coles Marrickville Metro \(about \d+ m away\)/);
+ assert.equal(r.suggestion.newPlace.name,'Coles Marrickville Metro');assert.equal(r.suggestion.newPlace.kind,'supermarket');
+ assert.ok(r.suggestion.caveats.includes('Opening hours not checked.'));
+ // Something vague ("buy a birthday present") is never pinned on a shop she hasn't chosen.
+ const s2=await person();await task(s2,'Buy a birthday present for Mia');
+ const r2=await hereFor(s2,{here:{...HERE,accuracyM:20},placeId:null,minutes:15,askFuel:false},NOW,{around:async()=>parseAround(OSM,HERE)});
+ assert.equal(r2.suggestion,null);assert.match(r2.why,/Nothing on your lists needs the shops around you right now \(Australia Post parcel locker, Coles Marrickville Metro, Priceline Pharmacy\)/);
+ // A prescription goes to the chemist.
+ const s3=await person();await task(s3,'Pick up the prescription');
+ const r3=await hereFor(s3,{here:{...HERE,accuracyM:20},placeId:null,minutes:15,askFuel:false},NOW,{around:async()=>parseAround(OSM,HERE)});
+ assert.equal(r3.suggestion.placeName,'Priceline Pharmacy');assert.match(r3.suggestion.why,/Priceline Pharmacy \(about \d+ m away\) looks like a place you could do this/);
+});
+test('What can I do here: a saved place still comes first, and a failed map lookup says so instead of "no places"', async()=>{
+ const {s}=await shops();
+ const r=await hereFor(s,{here:{lat:WOOLIES.lat,lng:WOOLIES.lng,accuracyM:30},placeId:null,minutes:10,askFuel:false},NOW,{around:async()=>parseAround(OSM,HERE)});
+ assert.equal(r.suggestion.placeName,'Woolies Marrickville');assert.equal(r.suggestion.newPlace,undefined);
+ const s2=await person();await groceries(s2);
+ const down=await hereFor(s2,{here:{...HERE,accuracyM:20},placeId:null,minutes:10,askFuel:false},NOW,{around:async()=>{throw new Error('down');}});
+ assert.equal(down.suggestion,null);assert.match(down.why,/couldn’t look up the shops around you/);
+ const empty=await hereFor(s2,{here:{...HERE,accuracyM:20},placeId:null,minutes:10,askFuel:false},NOW);
+ assert.match(empty.why,/can’t see any shops within a few minutes of you/);
 });
