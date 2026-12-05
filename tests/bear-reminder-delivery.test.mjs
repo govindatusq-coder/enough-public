@@ -12,11 +12,18 @@ import {usageOf} from '../lib/bear/services/bill-extraction.ts';
 
 const SUB={endpoint:'https://push.example/1',keys:{p256dh:'p',auth:'a'}},SUB2={endpoint:'https://push.example/2',keys:{p256dh:'p',auth:'a'}};
 const WHEN=new Date('2026-11-11T19:00:00+11:00');
-async function world(text='Return the excursion permission note by 12 November.'){
+async function world(text='Return the excursion permission note by 12 November.',on=true){
  const s=new MemoryBackend().for('31313131-3131-4313-8313-313131313131');await ensureProfile(s);await saveProfile(s,{name:'Sarah',areas:['family','home','money'],onboardingComplete:true});
- const {extraction}=await createCapture(s,null,{method:'text',text,referenceYear:2026});const task=(await maybeAutoSetup(s,extraction,new Date('2026-11-09T09:00:00+11:00'))).task;return {s,task};
+ const {extraction}=await createCapture(s,null,{method:'text',text,referenceYear:2026});const task=(await maybeAutoSetup(s,extraction,new Date('2026-11-09T09:00:00+11:00'))).task;
+ // Reminders reach the phone only when she turns them on for the task.
+ if(on)await s.update('tasks',task.id,{remind:{on:true,at:null,by:'bear',snoozedUntil:null,risk:null,reasons:[],reminderId:null,setAt:'2026-11-09T09:00:00+11:00'}});return {s,task};
 }
 const sender=(plan={})=>{const calls=[];const f=async(sub,payload)=>{calls.push({sub:sub.endpoint,payload});const r=plan[sub.endpoint];if(r==='throw')throw new Error('network');return r||'sent';};f.calls=calls;return f;};
+
+test('a reminder she has not switched on never reaches her phone (it still shows in the app)',async()=>{
+ const {s}=await world(undefined,false);assert.ok((await dueReminders(s,WHEN)).length>=1,'Bear still has it in mind');
+ const send=sender();const r=await deliverForUser(s,[SUB],send,WHEN);assert.equal(r.delivered,0);assert.equal(send.calls.length,0);
+});
 
 test('a due reminder is sent once; running the job again never re-sends the same one',async()=>{
  const {s}=await world();assert.ok((await dueReminders(s,WHEN)).length>=1,'there is something to remind about');

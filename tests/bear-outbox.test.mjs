@@ -17,7 +17,9 @@ async function world(){
  const s=new MemoryBackend().for('41414141-4141-4414-8414-414141414141');await ensureProfile(s);await saveProfile(s,{name:'Sarah',areas:['family'],onboardingComplete:true});
  await s.insert('push_subscriptions',stamp(s.userId,{endpoint:SUB.endpoint,keys:SUB.keys,userAgent:null}));
  const {extraction}=await createCapture(s,null,{method:'text',text:'Return the excursion permission note by 12 November.',referenceYear:2026});
- const task=(await maybeAutoSetup(s,extraction,new Date('2026-11-09T09:00:00+11:00'))).task;return {s,task};
+ const task=(await maybeAutoSetup(s,extraction,new Date('2026-11-09T09:00:00+11:00'))).task;
+ await s.update('tasks',task.id,{remind:{on:true,at:null,by:'bear',snoozedUntil:null,risk:null,reasons:[],reminderId:null,setAt:'2026-11-09T09:00:00+11:00'}});   // she switched the reminder on
+ return {s,task};
 }
 const sender=(result='sent')=>{const calls=[];const f=async(sub,payload)=>{calls.push({sub:sub.endpoint,payload});return result;};f.calls=calls;return f;};
 

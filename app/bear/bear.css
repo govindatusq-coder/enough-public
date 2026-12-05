@@ -1307,6 +1307,9 @@
 .bear .linklike{background:none;border:0;padding:0;color:var(--coral-ink,#C2410C);text-decoration:underline;font:inherit;cursor:pointer;}
 .bear .here-caveats{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2,#334);}
 .bear .here-caveats li{margin:2px 0;}
+/* Reminder on a task: Bear's time and why, snooze, change time, move the due date. */
+.bear .reminder-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;}
+.bear .reminder-panel .btn-row .btn{margin:0;}
 .bear .gm-chips{justify-content:center;margin-top:18px;}
 /* My Wins: the floor after a confetti party: paper pieces scattered behind the cards, in Load Bear's colours. */
 .bear .mw-party{position:relative;isolation:isolate;}

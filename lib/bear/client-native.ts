@@ -24,6 +24,8 @@ export const pickPlace=(near?:{lat:number;lng:number}|null)=>call<PickedPlace|{c
 export const enablePlaceReminders=()=>call<NativeInfo>('enablePlaceReminders');
 export const currentLocation=()=>call<{lat:number;lng:number;accuracyM:number}>('currentLocation');
 export const openSettings=()=>call<void>('openSettings');
+// Turning on a deadline reminder in the iPhone app: iOS asks once for notifications.
+export const enableNotifications=()=>call<NativeInfo>('enableNotifications');
 export const captureDone=(id:string)=>call<void>('captureDone',{id}).catch(()=>{});
 // Ask the phone to offer any waiting shares again now (the confirmation page does this, in case a reload cut one off).
 export const redeliverShares=()=>isNativeApp()?call<void>('redeliver').catch(()=>{}):Promise.resolve();
@@ -37,8 +39,12 @@ export function syncNative(force=false){
  if(!force&&Date.now()-lastSync<20000)return Promise.resolve();
  lastSync=Date.now();
  syncing=(async()=>{try{
-  const events=await call<{events:{kind:'turn_off'|'not_this_visit';placeId:string;visitId:string;at:string}[]}>('drainEvents').catch(()=>({events:[]}));
-  if(events.events.length)await apiSend('/api/bear/places/device',{events:events.events}).catch(()=>{});
+  type Ev={kind:'turn_off'|'not_this_visit';placeId:string;visitId:string;at:string}|{kind:'snooze';taskId:string;until:string};
+  const events=await call<{events:Ev[]}>('drainEvents').catch(()=>({events:[] as Ev[]}));
+  const place=events.events.filter((e):e is Extract<Ev,{placeId:string}>=>e.kind!=='snooze');
+  if(place.length)await apiSend('/api/bear/places/device',{events:place}).catch(()=>{});
+  // "Snooze" tapped on a reminder notification: the phone already moved it; Load Bear notes the new time.
+  for(const e of events.events)if(e.kind==='snooze')await apiSend(`/api/bear/tasks/${encodeURIComponent(e.taskId)}/remind`,{action:'snooze',until:e.until}).catch(()=>{});
   const s=await apiGet<unknown>('/api/bear/places/sync');
   await call('sync',{json:JSON.stringify(s),server:window.location.origin});
  }catch{/* next time */}finally{syncing=null;}})();

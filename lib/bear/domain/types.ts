@@ -245,6 +245,9 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
  // A parcel or order waiting to be picked up: actionable (and worth a location prompt) only once it's confirmed ready.
  collection?:import('../places/errands.ts').Collection|null;
+ // Reminders are her choice, and only for something with a deadline. When on, Bear picks the time from what it depends on and
+ // what could go wrong (lib/bear/reminders/timing.ts) unless she chose one ('you'); she can snooze it or move the due date.
+ remind?:{on:boolean;at:string|null;by:'bear'|'you';snoozedUntil:string|null;risk:'low'|'medium'|'high'|null;reasons:string[];reminderId:string|null;setAt:string}|null;
  // Work in progress, saved as it is typed so an interruption loses nothing.
  progress?:{draft?:{to:string;subject:string;body:string}|null;notes?:string|null;steps?:{text:string;done:boolean}[]|null;nextAction?:string|null;savedAt:ISODateTime}|null;
  // Share Bear: this task was handed to someone (out) or came from someone (in).

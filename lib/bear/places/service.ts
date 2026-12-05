@@ -72,10 +72,18 @@ async function context(store:BearStore){
  return {profile,tasks,lists:listsOf(profile).map(l=>({id:l.id,title:l.title})),tz:profile.lifeRhythm?.timezone||TZ};
 }
 // Everything the phone needs, in one go: the place digest, and her lists as Drop Bear sees them for the share-sheet preview.
-export async function nativeSync(store:BearStore,now=new Date()):Promise<{digest:PlaceDigest;routing:Awaited<ReturnType<typeof routingContext>>;today:string;tz:string}>{
+// A deadline reminder she switched on, for the phone to schedule itself (so it arrives on time with nothing else running).
+export interface PhoneReminder{id:string;taskId:string;at:string;title:string;body:string;url:string}
+export async function nativeSync(store:BearStore,now=new Date()):Promise<{digest:PlaceDigest;routing:Awaited<ReturnType<typeof routingContext>>;today:string;tz:string;reminders:PhoneReminder[]}>{
  const {profile,tasks,lists,tz}=await context(store);const book=profile.places?{...emptyBook(),...profile.places}:emptyBook();
  const digest=buildDigest(book,tasks,lists,{tz,quiet:profile.notification},now);
- return {digest,routing:await routingContext(store),today:todayISO(tz,now),tz};
+ const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
+ const fmt=(iso:string)=>new Intl.DateTimeFormat('en-AU',{timeZone:tz,weekday:'short',day:'numeric',month:'short'}).format(new Date(iso));
+ const reminders:PhoneReminder[]=open.filter(t=>t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)>now.getTime()&&t.dueAt).map(t=>{
+  const sensitive=isSensitive(t.title+' '+(t.notes||''));const due=fmt(`${t.dueAt}T12:00:00Z`);
+  return {id:`remind-${t.id}-${Date.parse(t.remind!.at!).toString(36)}`,taskId:t.id,at:t.remind!.at!,url:`/bear/brain/${encodeURIComponent(t.id)}?remind=1`,
+   title:sensitive?'Something on your list is due soon':t.title,body:`Due ${due}.${t.remind!.reasons[0]&&!sensitive?' '+t.remind!.reasons[0]:''}`};});
+ return {digest,routing:await routingContext(store),today:todayISO(tz,now),tz,reminders};
 }
 export async function hereFor(store:BearStore,input:{here:{lat:number;lng:number;accuracyM:number|null}|null;placeId:string|null;minutes:number|null;askFuel:boolean},now=new Date()):Promise<HereResult>{
  const {profile,tasks,lists,tz}=await context(store);const book=profile.places?{...emptyBook(),...profile.places}:emptyBook();

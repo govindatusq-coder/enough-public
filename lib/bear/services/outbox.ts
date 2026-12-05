@@ -34,6 +34,7 @@ export async function buildOutbox(store:BearStore,previous:Outbox|null,now=new D
  const items:OutboxItem[]=[];
  for(const r of reminders){
   const t=await store.get('tasks',r.taskId);if(!t||t.status!=='open')continue;
+  if(!t.remind?.on)continue;   // only reminders she switched on reach her phone
   const b=r.billId?await store.get('bills',r.billId):null;
   items.push({reminder:{id:r.id,taskId:r.taskId,billId:r.billId,status:r.status,scheduledFor:r.scheduledFor,kind:r.kind,message:r.message,attempts:r.attempts,deliveredAt:r.deliveredAt,deliveredVia:r.deliveredVia},
    task:{id:t.id,title:t.title,status:t.status,dueAt:t.dueAt,timing:t.timing,estimatedMinutes:t.estimatedMinutes},bill:b?{id:b.id,category:b.category}:null});

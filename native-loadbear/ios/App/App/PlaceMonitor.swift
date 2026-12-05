@@ -21,6 +21,12 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     static let turnOff = "BEAR_TURN_OFF_PLACE"
     static let visitCategory = "BEAR_VISIT"
     static let refreshRegion = "bear-refresh"
+    // Deadline reminders she switched on: scheduled on the phone itself, with Snooze and Move-the-date buttons.
+    static let remindCategory = "BEAR_REMIND"
+    static let snoozeHour = "BEAR_SNOOZE_HOUR"
+    static let snoozeTomorrow = "BEAR_SNOOZE_TOMORROW"
+    static let moveDue = "BEAR_MOVE_DUE"
+    private static let remindOutboxFile = "remind-outbox.json"
     private static let stateFile = "visits.json"
     private static let askedAlwaysKey = "bear.askedAlwaysLocation"
 
@@ -38,8 +44,12 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         let notThis = UNNotificationAction(identifier: Self.notThisVisit, title: "Not this visit", options: [])
         let off = UNNotificationAction(identifier: Self.turnOff, title: "Turn off for this place", options: [.destructive])
+        let hour = UNNotificationAction(identifier: Self.snoozeHour, title: "Snooze 1 hour", options: [])
+        let morning = UNNotificationAction(identifier: Self.snoozeTomorrow, title: "Tomorrow morning", options: [])
+        let move = UNNotificationAction(identifier: Self.moveDue, title: "Move the due date", options: [.foreground])
         UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: Self.visitCategory, actions: [notThis, off], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: Self.remindCategory, actions: [hour, morning, move], intentIdentifiers: [], options: []),
         ])
         NotificationCenter.default.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         refreshRegions()
@@ -161,6 +171,7 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     /// After every sync: cancel prompts that no longer stand (list ticked off, place turned off), reschedule leave-by reminders,
     /// and choose which places to watch.
     func apply() {
+        scheduleReminders()
         guard let digest = BearSync.digestJSON() else { return }
         let center = UNUserNotificationCenter.current()
         if let r = BearCoreJS.shared.json("reconcile", [BearGroup.read(Self.stateFile) ?? "", digest, BearGroup.isoNow()]) {
@@ -276,7 +287,71 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     /// Taps waiting to be saved to Load Bear (handed to the web app, then cleared here).
+    // MARK: - Deadline reminders
+
+    /// Schedules (or reschedules) her switched-on reminders from the latest sync, and drops any that are no longer wanted.
+    func scheduleReminders() {
+        let items = (BearSync.payload()?["reminders"] as? [[String: Any]]) ?? []
+        let center = UNUserNotificationCenter.current()
+        let wanted = Set(items.compactMap { $0["id"] as? String })
+        center.getPendingNotificationRequests { pending in
+            // Snoozed copies ("remind-…-snz") are hers until they fire; everything else not in the sync goes.
+            let stale = pending.map { $0.identifier }.filter { $0.hasPrefix("remind-") && !$0.contains("-snz") && !wanted.contains($0) }
+            center.removePendingNotificationRequests(withIdentifiers: stale)
+        }
+        let parse = ISO8601DateFormatter()
+        parse.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        for r in items {
+            guard let id = r["id"] as? String, let at = (r["at"] as? String).flatMap({ parse.date(from: $0) }), at > Date() else { continue }
+            post(reminder: id, title: r["title"] as? String ?? "Load Bear", body: r["body"] as? String ?? "", path: r["url"] as? String ?? "/bear/brain",
+                 taskId: r["taskId"] as? String ?? "", at: at)
+        }
+    }
+
+    private func post(reminder id: String, title: String, body: String, path: String, taskId: String, at: Date) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.categoryIdentifier = Self.remindCategory
+        content.threadIdentifier = "reminders"
+        content.userInfo = ["path": path, "taskId": taskId, "kind": "remind"]
+        content.interruptionLevel = .active
+        let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+    }
+
+    /// "Snooze 1 hour" / "Tomorrow morning" on the notification: rescheduled here at once (works with the app closed), and handed to
+    /// Load Bear next time the app is open so the task shows the new time.
+    func snooze(action: String, content: UNNotificationContent) {
+        guard let taskId = content.userInfo["taskId"] as? String else { return }
+        let until: Date
+        if action == Self.snoozeHour {
+            until = Date().addingTimeInterval(3600)
+        } else {
+            var c = Calendar.current.dateComponents([.year, .month, .day], from: Date().addingTimeInterval(86400))
+            c.hour = 8
+            c.minute = 30
+            until = Calendar.current.date(from: c) ?? Date().addingTimeInterval(86400)
+        }
+        post(reminder: "remind-\(taskId)-snz-\(Int(until.timeIntervalSince1970))", title: content.title, body: content.body,
+             path: content.userInfo["path"] as? String ?? "/bear/brain", taskId: taskId, at: until)
+        var events = remindEvents()
+        events.append(["kind": "snooze", "taskId": taskId, "until": BearGroup.iso(until)])
+        if let d = try? JSONSerialization.data(withJSONObject: events), let t = String(data: d, encoding: .utf8) { BearGroup.write(Self.remindOutboxFile, t) }
+    }
+
+    private func remindEvents() -> [[String: Any]] {
+        guard let t = BearGroup.read(Self.remindOutboxFile), let d = t.data(using: .utf8) else { return [] }
+        return ((try? JSONSerialization.jsonObject(with: d)) as? [[String: Any]]) ?? []
+    }
+
     func drainOutbox() -> [[String: Any]] {
+        let reminders = remindEvents()
+        BearGroup.write(Self.remindOutboxFile, "[]")
+        return drainPlaceOutbox() + reminders
+    }
+
+    private func drainPlaceOutbox() -> [[String: Any]] {
         guard var s = stateDict() else { return [] }
         let out = (s["outbox"] as? [[String: Any]]) ?? []
         s["outbox"] = []

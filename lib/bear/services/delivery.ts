@@ -13,6 +13,8 @@ export async function deliverForUser(store:BearStore,subs:{endpoint:string;keys:
  const out:UserDelivery={delivered:0,failed:0,gone:[]};
  for(const due of await dueReminders(store,now)){
   if(due.reminder.deliveredVia.includes('push'))continue;
+  // Reminders reach her phone only when she turned them on for that task (and it has a deadline).
+  const task=await store.get('tasks',due.reminder.taskId);if(!task?.remind?.on)continue;
   let sent=false;
   for(const s of subs){
    let r:'sent'|'gone'|'failed';try{r=await send(s,{title:'Load Bear',body:due.decision.message,url:reminderUrl(due),tag:due.reminder.id});}catch{r='failed';}

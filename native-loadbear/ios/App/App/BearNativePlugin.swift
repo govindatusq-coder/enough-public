@@ -41,6 +41,14 @@ final class NotificationTaps: NSObject, NotificationHandlerProtocol {
         switch response.actionIdentifier {
         case PlaceMonitor.notThisVisit, PlaceMonitor.turnOff:
             PlaceMonitor.shared.handle(action: response.actionIdentifier, userInfo: info)
+        case PlaceMonitor.snoozeHour, PlaceMonitor.snoozeTomorrow:
+            PlaceMonitor.shared.snooze(action: response.actionIdentifier, content: response.notification.request.content)
+        case PlaceMonitor.moveDue:
+            // Opens the task with the due-date picker showing.
+            let p = (path ?? "/bear/brain").replacingOccurrences(of: "remind=1", with: "remind=due")
+            DispatchQueue.main.async {
+                if let vc = BearViewController.current { vc.open(path: p) } else { self.pendingPath = p }
+            }
         case UNNotificationDismissActionIdentifier:
             break
         default:
@@ -66,6 +74,7 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "drainEvents", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "captureDone", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enableNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "redeliver", returnType: CAPPluginReturnPromise),
     ]
 
@@ -99,6 +108,13 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func enablePlaceReminders(_ call: CAPPluginCall) {
         DispatchQueue.main.async { PlaceMonitor.shared.enable { call.resolve($0) } }
+    }
+
+    /// Turning on a deadline reminder: iOS asks once for notifications (no location needed).
+    @objc func enableNotifications(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+            PlaceMonitor.shared.info { call.resolve($0) }
+        }
     }
 
     @objc func currentLocation(_ call: CAPPluginCall) {
