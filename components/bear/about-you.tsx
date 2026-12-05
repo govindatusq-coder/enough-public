@@ -32,7 +32,8 @@ export function AboutYou({step,onNext}:{step:'work'|'people';onNext:()=>void}){
   const had=(profile.loadMap?.caringResponsibilities||[]).filter((k):k is Group=>['children','older_family','support_needs','pets'].includes(k));
   setCare([...new Set([...had,...GROUPS.filter(g=>people.some(x=>x.role===ROLE[g.key])).map(g=>g.key)])]);}).catch(()=>setP({name:''}));},[]);
  if(!p)return null;
- const toggle=(g:Group)=>setCare(c=>c.includes(g)?c.filter(x=>x!==g):[...c,g]);
+ const toggle=(g:Group)=>{const turningOn=!care.includes(g);setCare(c=>c.includes(g)?c.filter(x=>x!==g):[...c,g]);
+  if(turningOn)setTimeout(()=>document.querySelector<HTMLInputElement>(`.ob-group[data-group="${g}"] input`)?.focus(),60);};
  const setEntry=(g:Group,i:number,patch:Partial<Entry>)=>setNames(n=>({...n,[g]:n[g].map((e,k)=>k===i?{...e,...patch}:e)}));
  async function save(next:()=>void){setBusy(true);setErr(null);
   try{
@@ -63,18 +64,20 @@ export function AboutYou({step,onNext}:{step:'work'|'people';onNext:()=>void}){
  return <section className="ob-q about-you" aria-live="polite">
   <h1 className="ob-h">Who do you look after?</h1>
   <p className="ob-why"><strong>Why Bear asks:</strong> so it knows whose things are whose. A note about the excursion goes with your child, the vet goes with your dog, and Bear can tell what applies to who.</p>
-  <ul className="ob-options" role="group" aria-label="Who you look after">{GROUPS.map(g=>{const on=care.includes(g.key);return <li key={g.key}><button type="button" role="checkbox" aria-checked={on} className={`ob-opt${on?' on':''}`} onClick={()=>toggle(g.key)}><span className="ob-tick" aria-hidden="true"/>{g.label}</button></li>;})}</ul>
-  {care.length>0&&<div className="ob-names">
-   <p className="ob-why"><strong>Their names, if you like:</strong> when you mention someone, Bear knows who you mean and files it with them. Names stay in your Load Bear and aren’t shared with anyone.</p>
-   {GROUPS.filter(g=>care.includes(g.key)).map(g=><fieldset key={g.key} className="ob-group"><legend>{g.label}</legend>
+  <p className="ob-why"><strong>Add their names, if you like:</strong> tick who you look after and type their names in the boxes that open. When you mention someone, Bear knows who you mean. Names stay in your Load Bear and aren’t shared with anyone.</p>
+  <ul className="ob-options" role="group" aria-label="Who you look after">{GROUPS.map(g=>{const on=care.includes(g.key);return <li key={g.key}>
+   <button type="button" role="checkbox" aria-checked={on} className={`ob-opt${on?' on':''}`} onClick={()=>toggle(g.key)}><span className="ob-tick" aria-hidden="true"/>{g.label}</button>
+   {/* Ticking a group opens its name boxes right under it, with the cursor in the first one. */}
+   {on&&<fieldset className="ob-group" data-group={g.key}><legend className="sr-only">{g.label}: names</legend>
     {names[g.key].map((e,i)=><div key={i} className="ob-name-row">
-     <input aria-label={`${g.name} ${i+1}`} value={e.name} placeholder={g.placeholder} maxLength={40} onChange={x=>setEntry(g.key,i,{name:x.target.value})}/>
-     {g.key==='children'&&<input aria-label={`Age ${i+1}`} className="ob-age" inputMode="numeric" value={e.age} placeholder="Age" maxLength={3} onChange={x=>setEntry(g.key,i,{age:x.target.value.replace(/\D/g,'')})}/>}
+     <label className="ob-field">{i===0?g.name:`${g.name.replace('’s name','')} ${i+1}`.replace(/^Their name \d+$/,`Name ${i+1}`)}
+      <input aria-label={`${g.name} ${i+1}`} value={e.name} placeholder={g.placeholder} maxLength={40} autoComplete="off" onChange={x=>setEntry(g.key,i,{name:x.target.value})}/></label>
+     {g.key==='children'&&<label className="ob-field ob-age">Age<input aria-label={`Age ${i+1}`} inputMode="numeric" value={e.age} placeholder="e.g. 8" maxLength={3} onChange={x=>setEntry(g.key,i,{age:x.target.value.replace(/\D/g,'')})}/></label>}
     </div>)}
-    {g.many&&<button type="button" className="linklike small" onClick={()=>setNames(n=>({...n,[g.key]:[...n[g.key],{name:'',age:''}]}))}>Add another</button>}
-    {g.key==='children'&&<p className="tiny muted">Ages help Bear read school notes (which year level is whose).</p>}
-   </fieldset>)}
-  </div>}
+    {g.many&&<button type="button" className="ob-add" onClick={()=>setNames(n=>({...n,[g.key]:[...n[g.key],{name:'',age:''}]}))}>+ Add another {g.key==='children'?'child':g.key==='pets'?'pet':'person'}</button>}
+    {g.key==='children'&&<p className="tiny muted" style={{margin:'6px 2px 0'}}>Ages help Bear read school notes (which year level is whose).</p>}
+   </fieldset>}
+  </li>;})}</ul>
   <button type="button" className="btn coral wide ob-go" disabled={busy} onClick={()=>save(onNext)}>{busy?'One moment…':'Next'}</button>
   {err&&<p className="note coral" role="alert">{err}</p>}
  </section>;
