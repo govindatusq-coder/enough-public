@@ -7,17 +7,18 @@ import {useRouter} from 'next/navigation';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {Art} from './art';
 import {HowBearWorks} from './how-bear-works';
+import {AboutYou} from './about-you';
 
 type One={key:string;label:string};
-type Q={id:'control'|'howDone'|'barriers'|'assist'|'helpers'|'comms'|'country';q:string;sub?:string;multi?:boolean;options:One[];art:string};
+type Q={id:'control'|'howDone'|'barriers'|'assist'|'helpers'|'comms'|'country';q:string;sub?:string;why?:string;multi?:boolean;options:One[];art:string};
 const QUESTIONS:Q[]=[
- {id:'control',art:'ob-q-control',q:'How much control do you usually have over your day?',options:[{key:'plan_own',label:'I can usually plan my own time.'},{key:'fixed_routine',label:'My day follows a fairly fixed routine.'},{key:'flexible_changing',label:'I have flexibility, but things change constantly.'},{key:'depends_others',label:'My time mostly depends on other people.'},{key:'depends_day',label:'It really depends on the day.'}]},
- {id:'howDone',art:'ob-q-how-done',q:'When you get something done, how does it usually happen?',options:[{key:'in_advance',label:'I make time for it in advance.'},{key:'routine',label:'I fit it into my usual routine.'},{key:'grab_moment',label:'I grab a moment when I can.'},{key:'when_urgent',label:'Usually when it becomes urgent.'},{key:'someone_helps',label:'Someone else helps me get it done.'}]},
- {id:'barriers',art:'ob-q-barriers',q:'What tends to get in your way?',sub:'Pick as many as you like.',multi:true,options:[{key:'competing',label:'Too many things competing for my attention.'},{key:'not_enough_time',label:'Not enough time.'},{key:'interruptions',label:'Constant interruptions.'},{key:'exhausted',label:'Feeling mentally exhausted.'},{key:'depend_on_others',label:'Having to depend on other people.'},{key:'remembering',label:'Remembering everything that needs doing.'},{key:'getting_started',label:'Getting started.'},{key:'following_up',label:'Having to follow things up.'}]},
- {id:'assist',art:'ob-q-assist',q:'What would you most like Bear to help you with?',sub:'Pick as many as you like.',multi:true,options:[{key:'organise',label:'Organise everything on my mind.'},{key:'what_needs_attention',label:'Help me work out what needs attention.'},{key:'find_moments',label:'Find things I can do when I have a moment.'},{key:'prepare',label:'Prepare things so I can just finish them.'},{key:'share',label:'Help me share responsibilities with others.'},{key:'take_off_plate',label:'Take things off my plate.'}]},
- {id:'helpers',art:'ob-q-helpers',q:'Can other people help with some of your responsibilities?',options:[{key:'regularly',label:'Yes, regularly.'},{key:'sometimes_if_organised',label:'Sometimes, if I organise it.'},{key:'rarely',label:'Rarely.'},{key:'independent',label:'I’d rather work independently.'},{key:'depends',label:'It depends on the responsibility.'}]},
- {id:'comms',art:'ob-q-comms',q:'How would you like Bear to help you throughout the day?',sub:'You can change this any time. Notifications stay off until you turn them on.',options:[{key:'only_when_open',label:'Only when I open the app.'},{key:'daily_checkin',label:'A gentle daily check-in.'},{key:'important_only',label:'When something important needs attention.'},{key:'as_i_go',label:'Help me decide as I go.'}]},
- {id:'country',art:'ob-q-country',q:'Where do you live?',sub:'For dates, money and holidays.',options:[{key:'AU',label:'Australia'},{key:'CA',label:'Canada'},{key:'US',label:'United States'},{key:'Other',label:'Somewhere else'}]},
+ {id:'control',why:'so Bear suggests things when you can actually do them, not on a schedule you don’t have.',art:'ob-q-control',q:'How much control do you usually have over your day?',options:[{key:'plan_own',label:'I can usually plan my own time.'},{key:'fixed_routine',label:'My day follows a fairly fixed routine.'},{key:'flexible_changing',label:'I have flexibility, but things change constantly.'},{key:'depends_others',label:'My time mostly depends on other people.'},{key:'depends_day',label:'It really depends on the day.'}]},
+ {id:'howDone',why:'so Bear helps in the way you already get things done.',art:'ob-q-how-done',q:'When you get something done, how does it usually happen?',options:[{key:'in_advance',label:'I make time for it in advance.'},{key:'routine',label:'I fit it into my usual routine.'},{key:'grab_moment',label:'I grab a moment when I can.'},{key:'when_urgent',label:'Usually when it becomes urgent.'},{key:'someone_helps',label:'Someone else helps me get it done.'}]},
+ {id:'barriers',why:'so Bear can work around what usually gets in your way.',art:'ob-q-barriers',q:'What tends to get in your way?',sub:'Pick as many as you like.',multi:true,options:[{key:'competing',label:'Too many things competing for my attention.'},{key:'not_enough_time',label:'Not enough time.'},{key:'interruptions',label:'Constant interruptions.'},{key:'exhausted',label:'Feeling mentally exhausted.'},{key:'depend_on_others',label:'Having to depend on other people.'},{key:'remembering',label:'Remembering everything that needs doing.'},{key:'getting_started',label:'Getting started.'},{key:'following_up',label:'Having to follow things up.'}]},
+ {id:'assist',why:'so Bear focuses on what you want help with, and leaves the rest alone.',art:'ob-q-assist',q:'What would you most like Bear to help you with?',sub:'Pick as many as you like.',multi:true,options:[{key:'organise',label:'Organise everything on my mind.'},{key:'what_needs_attention',label:'Help me work out what needs attention.'},{key:'find_moments',label:'Find things I can do when I have a moment.'},{key:'prepare',label:'Prepare things so I can just finish them.'},{key:'share',label:'Help me share responsibilities with others.'},{key:'take_off_plate',label:'Take things off my plate.'}]},
+ {id:'helpers',why:'so Bear knows whether to suggest handing things to someone else.',art:'ob-q-helpers',q:'Can other people help with some of your responsibilities?',options:[{key:'regularly',label:'Yes, regularly.'},{key:'sometimes_if_organised',label:'Sometimes, if I organise it.'},{key:'rarely',label:'Rarely.'},{key:'independent',label:'I’d rather work independently.'},{key:'depends',label:'It depends on the responsibility.'}]},
+ {id:'comms',why:'so Bear only gets in touch the way you want it to.',art:'ob-q-comms',q:'How would you like Bear to help you throughout the day?',sub:'You can change this any time. Notifications stay off until you turn them on.',options:[{key:'only_when_open',label:'Only when I open the app.'},{key:'daily_checkin',label:'A gentle daily check-in.'},{key:'important_only',label:'When something important needs attention.'},{key:'as_i_go',label:'Help me decide as I go.'}]},
+ {id:'country',why:'so dates, money and public holidays are right for where you live.',art:'ob-q-country',q:'Where do you live?',options:[{key:'AU',label:'Australia'},{key:'CA',label:'Canada'},{key:'US',label:'United States'},{key:'Other',label:'Somewhere else'}]},
 ];
 type Answers=Partial<Record<Q['id'],string|string[]|null>>;
 type View={temporal:unknown;explanation:string|null;recommended:string;style:string|null;country:string|null;lists:{id:string;title:string;icon:string}[];
@@ -35,27 +36,28 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   if(mode==='onboarding'&&!profile.tourSeenAt){let seen=false;try{seen=localStorage.getItem('bear-intro-seen')==='1';}catch{/* not available */}
    if(seen)void apiSend('/api/bear/profile',{tourSeenAt:new Date().toISOString()},'PUT').catch(()=>null);else setStep(-2);}
   setA({...(profile.temporal?.answers||{}),country:profile.temporal?.answers?.country??profile.country??guessCountry()});}).catch(e=>{if((e as {status?:number}).status===401)router.replace('/bear/signin');});},[router,mode]);
+ // Onboarding adds two "about you" screens after the questions: her work, and who she looks after (with names).
+ const EXTRA=mode==='onboarding'?2:0;const total=QUESTIONS.length+EXTRA;
  const q=step>=0&&step<QUESTIONS.length?QUESTIONS[step]:null;
  async function submit(){setBusy(true);setErr(null);
   try{const answers=Object.fromEntries(Object.entries(a).filter(([,v])=>v!==undefined));
-   const v=await apiSend<View>('/api/bear/adaptive',{answers,...(mode==='onboarding'&&!hadName&&name.trim()?{name:name.trim()}:{})});setView(v);setPick(v.recommended);setStep(QUESTIONS.length);window.scrollTo({top:0});}
+   const v=await apiSend<View>('/api/bear/adaptive',{answers,...(mode==='onboarding'&&!hadName&&name.trim()?{name:name.trim()}:{})});setView(v);setPick(v.recommended);setStep(total);window.scrollTo({top:0});}
   catch(e){setErr((e as Error).message||'That didn’t save. Try again.');}finally{setBusy(false);}}
- const next=()=>{if(step+1>=QUESTIONS.length)submit();else{setStep(step+1);window.scrollTo({top:0});}};
+ const next=()=>{if(step+1>=total)submit();else{setStep(step+1);window.scrollTo({top:0});}};
  function choose(k:string){if(!q)return;if(q.multi){const cur=(a[q.id] as string[]|undefined)||[];setA({...a,[q.id]:cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]});return;}
-  setA({...a,[q.id]:k});setTimeout(()=>{if(step+1>=QUESTIONS.length)submit();else{setStep(s=>s+1);window.scrollTo({top:0});}},180);}
+  setA({...a,[q.id]:k});setTimeout(()=>{if(step+1>=total)submit();else{setStep(s=>s+1);window.scrollTo({top:0});}},180);}
  async function finish(style:string|null,then:'start'|'edit'){setBusy(true);setErr(null);
   try{if(style&&!(style==='classic'&&!view?.style))await apiSend('/api/bear/adaptive/lists',{style});
    if(mode==='onboarding')await apiSend('/api/bear/profile',{onboardingComplete:true},'PUT');
    router.replace(then==='edit'?'/bear/me/lists':mode==='onboarding'?'/bear/home?tour=1':'/bear/brain');}
   catch(e){setErr((e as Error).message||'That didn’t save. Try again.');setBusy(false);}}
- const total=QUESTIONS.length;
  const set=view?.sets.find(s=>s.style===pick)||null;
 
  if(step===-2)return <HowBearWorks onboarding onDone={()=>setStep(-1)}/>;
  return <main id="main" className="bear-screen v2-screen ob">
   {step>=0&&step<total&&<div className="ob-top">
    <button type="button" className="ob-back" onClick={()=>step>0?setStep(step-1):mode==='onboarding'?setStep(-1):router.back()} aria-label="Back">‹ Back</button>
-   <div className="ob-dots" aria-label={`Question ${step+1} of ${total}`}>{QUESTIONS.map((_,i)=><i key={i} className={i<=step?'on':''}/>)}</div>
+   <div className="ob-dots" aria-label={`Question ${step+1} of ${total}`}>{Array.from({length:total},(_,i)=><i key={i} className={i<=step?'on':''}/>)}</div>
    <button type="button" className="ob-skip" disabled={busy} onClick={next}>Skip</button>
   </div>}
   {step===-1&&<section className="ob-intro">
@@ -70,6 +72,7 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   {q&&<section className="ob-q" aria-live="polite" key={q.id}>
    <Art file={q.art} className="ob-art"/>
    <h1 className="ob-h">{q.q}</h1>{q.sub&&<p className="ob-p">{q.sub}</p>}
+   {q.why&&<p className="ob-why"><strong>Why Bear asks:</strong> {q.why}</p>}
    <ul className="ob-options" role={q.multi?'group':'radiogroup'} aria-label={q.q}>
     {q.options.map(o=>{const on=q.multi?((a[q.id] as string[]|undefined)||[]).includes(o.key):a[q.id]===o.key;
      return <li key={o.key}><button type="button" role={q.multi?'checkbox':'radio'} aria-checked={on} className={`ob-opt${on?' on':''}`} disabled={busy} onClick={()=>choose(o.key)}><span className="ob-tick" aria-hidden="true"/>{o.label}</button></li>;})}
@@ -77,6 +80,8 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    {q.multi&&<button type="button" className="btn coral wide ob-go" disabled={busy} onClick={next}>{busy?'One moment…':'Next'}</button>}
    {err&&<p className="note coral" role="alert">{err}</p>}
   </section>}
+  {EXTRA>0&&step===QUESTIONS.length&&<AboutYou step="work" onNext={next}/>}
+  {EXTRA>0&&step===QUESTIONS.length+1&&<AboutYou step="people" onNext={next}/>}
   {step===total&&view&&<section className="ob-done" aria-live="polite">
    <Art file="ob-done" className="ob-art ob-hero"/>
    <h1 className="ob-h">{name.trim()?`Thanks, ${name.trim()}.`:'Thanks.'}</h1>

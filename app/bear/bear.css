@@ -1310,6 +1310,14 @@
 /* Reminder on a task: Bear's time and why, snooze, change time, move the due date. */
 .bear .reminder-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;}
 .bear .reminder-panel .btn-row .btn{margin:0;}
+/* Onboarding: "Why Bear asks" under each question, and the names of the people she looks after. */
+.bear .ob-why{margin:6px 0 14px;font-size:15px;line-height:1.4;color:var(--ink-2,#334);background:rgba(255,255,255,.6);border-radius:14px;padding:10px 12px;text-align:left;}
+.bear .ob-names{margin-top:14px;text-align:left;}
+.bear .ob-group{border:0;margin:0 0 12px;padding:0;}
+.bear .ob-group legend{font-weight:700;color:var(--navy);margin-bottom:6px;}
+.bear .ob-name-row{display:flex;gap:8px;margin-bottom:6px;}
+.bear .ob-name-row input{flex:1;min-width:0;}
+.bear .ob-name-row .ob-age{flex:0 0 72px;}
 .bear .gm-chips{justify-content:center;margin-top:18px;}
 /* My Wins: the floor after a confetti party: paper pieces scattered behind the cards, in Load Bear's colours. */
 .bear .mw-party{position:relative;isolation:isolate;}

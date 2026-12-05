@@ -41,7 +41,7 @@ try{
   await page.click('.tour button:has-text("Let’s get started")');await page.waitForURL(/\/bear\/signin\?mode=create/);await page.waitForSelector('text=Get yourself a Bear.');});
  await step('after signing up, onboarding goes straight to how her days work (the three screens aren’t shown twice)',async()=>{await page.goto(base+'/bear');await page.waitForURL(/\/bear\/onboarding/);
   await page.waitForSelector('text=Your life doesn’t always go to plan. That’s okay.');assert.equal(await page.$('.tour'),null,'no second tour');await shot('02-days-intro');});
- await step('how your days work: one question per screen, every one skippable, no demographic questions',async()=>{
+ await step('how your days work: one question per screen, every one skippable and explained; then her work and who she looks after',async()=>{
   // Her name is only asked here if signing up didn't give it.
   if(await page.$('.ob-name input'))await page.fill('.ob-name input','Sarah');await page.click('button:has-text("Let’s start")');
   assert.ok(await page.isVisible('.ob-q .ob-art'),'a Load Bear picture with each question');
@@ -55,7 +55,18 @@ try{
   await page.click('.ob-opt:has-text("Sometimes, if I organise it.")');await page.waitForSelector('h1:has-text("How would you like Bear to help you throughout the day?")');
   assert.match(await page.textContent('.ob-q'),/Notifications stay off until you turn them on/);
   await page.click('.ob-opt:has-text("Only when I open the app.")');await page.waitForSelector('h1:has-text("Where do you live?")');
-  await page.click('.ob-opt:has-text("Australia")');await page.waitForSelector('.ob-done');
+  assert.match(await page.textContent('.ob-why'),/Why Bear asks:/,'every question says why it is asked');
+  await page.click('.ob-opt:has-text("Australia")');
+  // About her: work, and who she looks after, by name. Each says why Bear asks; all optional.
+  await page.waitForSelector('h1:has-text("What does your work look like?")');assert.match(await page.textContent('.ob-why'),/plans around when you’re working/);
+  await page.click('.ob-opt:has-text("Part-time")');await page.click('.about-you button:has-text("Next")');
+  await page.waitForSelector('h1:has-text("Who do you look after?")');assert.match(await page.textContent('.ob-why'),/whose things are whose/);
+  await page.click('.ob-opt:has-text("Children")');await page.click('.ob-opt:has-text("Pets")');
+  await page.fill('input[aria-label="Child’s name 1"]','Ava');await page.fill('input[aria-label="Age 1"]','8');await page.fill('input[aria-label="Pet’s name 1"]','Biscuit');
+  await shot('05a-about-you');await page.click('.about-you button:has-text("Next")');await page.waitForSelector('.ob-done');
+  {const prof=(await page.evaluate(async()=>(await (await fetch('/api/bear/profile')).json()).profile));
+   assert.ok(prof.people.some(x=>x.role==='child'&&x.name==='Ava')&&prof.people.some(x=>x.role==='pet'&&x.name==='Biscuit'),'names saved with who they are');
+   assert.equal(prof.family.find(f=>f.name==='Ava').age,8);assert.equal(prof.loadMap.workPattern.type,'part_time');assert.deepEqual(prof.loadMap.caringResponsibilities.sort(),['children','pets']);}
   const body=await page.textContent('body');assert.ok(!/gender|date of birth|your age|planner|juggler|improviser|on-call|autonomy/i.test(body),'no demographics, no labels');
   assert.ok((await page.textContent('.ob-explain')).length>20,'a personal explanation');assert.equal(await page.$$eval('.ob-lists li',e=>e.length),6);await shot('05-days-done');
  });
