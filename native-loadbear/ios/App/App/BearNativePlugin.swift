@@ -12,6 +12,8 @@ class BearViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(BearNativePlugin())
         // Taps on Load Bear's own notifications (location reminders, leave-by reminders, "Saved to Load Bear").
         bridge?.notificationRouter.localNotificationHandler = NotificationTaps.shared
+        // And taps on the ones Load Bear's server sends (same buttons, same pages).
+        bridge?.notificationRouter.pushNotificationHandler = NotificationTaps.shared
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -82,6 +84,7 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "captureDone", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "redeliver", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pushToken", returnType: CAPPluginReturnPromise),
     ]
 
     @objc func info(_ call: CAPPluginCall) {
@@ -119,8 +122,15 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
     /// Turning on a deadline reminder: iOS asks once for notifications (no location needed).
     @objc func enableNotifications(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+            PushToken.registerIfAllowed()
             PlaceMonitor.shared.info { call.resolve($0) }
         }
+    }
+
+    /// This phone's address for notifications from Load Bear's server, if iOS has given one (null until notifications are allowed).
+    @objc func pushToken(_ call: CAPPluginCall) {
+        PushToken.registerIfAllowed()
+        call.resolve(PushToken.info)
     }
 
     @objc func currentLocation(_ call: CAPPluginCall) {

@@ -100,8 +100,8 @@ test('the phone gets only reminders she turned on, with the task link; private t
  const s=await person();const a=await task(s,'Return the excursion form',{dueAt:'2026-12-10'});const b=await task(s,'Pay the rego',{dueAt:'2026-12-11'});
  const c=await task(s,'Pick up the prescription',{dueAt:'2026-12-09'});
  await setRemind(s,a.id,{action:'on'},NOW);await setRemind(s,c.id,{action:'on'},NOW);
- const all=(await nativeSync(s,NOW)).reminders;const r=all.filter(x=>!x.id.includes('-after-'));assert.equal(r.length,2);
- assert.equal(all.filter(x=>x.id.includes('-after-')).length,2,'each also gets a "Did you get to it?" check-in after the due date');assert.ok(!r.some(x=>x.taskId===b.id),'not switched on: not sent to the phone');
+ const all=(await nativeSync(s,NOW)).reminders;const r=all.filter(x=>x.kind==='remind');assert.equal(r.length,2);
+ assert.equal(all.filter(x=>x.kind==='checkin').length,2,'each also gets a "Did you get to it?" check-in after the due date');assert.ok(!r.some(x=>x.taskId===b.id),'not switched on: not sent to the phone');
  const ra=r.find(x=>x.taskId===a.id);assert.equal(ra.title,'Return the excursion form');assert.equal(ra.url,`/bear/brain/${a.id}?remind=1`);assert.match(ra.body,/^Due /);
  assert.equal(r.find(x=>x.taskId===c.id).title,'Something on your list is due soon');
  await s.update('tasks',a.id,{status:'done'});assert.equal((await nativeSync(s,NOW)).reminders.filter(x=>x.taskId===a.id).length,0,'done: its reminder and check-in are withdrawn from the phone');

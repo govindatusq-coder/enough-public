@@ -1,7 +1,7 @@
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {json} from '@/lib/bear/server/context';
-import {pushConfig,sendPush} from '@/lib/bear/server/push';
+import {apnsReady,pushConfig,sendPush} from '@/lib/bear/server/push';
 import {SupabaseStore} from '@/lib/bear/store/supabase';
 import {deliverForUser} from '@/lib/bear/services/delivery';
 import {deliverOutbox} from '@/lib/bear/services/outbox';
@@ -48,8 +48,8 @@ async function outboxRun(){
  const boxes=await allOutboxes();if(!boxes)return json({delivered:0,skipped:'outbox_unreadable'},503);
  let delivered=0,failed=0,usersFailed=0;
  for(const box of boxes){
-  try{const r=await deliverOutbox(box,sendPush,now);delivered+=r.delivered;failed+=r.failed;if(r.changed)await saveOutbox(r.box);}
+  try{const r=await deliverOutbox(box,sendPush,now,{apns:apnsReady()});delivered+=r.delivered;failed+=r.failed;if(r.changed)await saveOutbox(r.box);}
   catch{usersFailed++;}   // one person's problem never stops everyone else's reminders
  }
- return json({delivered,failed,usersFailed,users:boxes.length,via:'outbox'},usersFailed>0&&delivered===0?500:200);
+ return json({delivered,failed,usersFailed,users:boxes.length,via:'outbox',iphone:apnsReady()?'on':'waiting_for_apple_key'},usersFailed>0&&delivered===0?500:200);
 }

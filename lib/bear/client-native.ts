@@ -45,6 +45,10 @@ export function syncNative(force=false){
   if(place.length)await apiSend('/api/bear/places/device',{events:place}).catch(()=>{});
   // "Snooze" tapped on a reminder notification: the phone already moved it; Load Bear notes the new time.
   for(const e of events.events)if(e.kind==='snooze')await apiSend(`/api/bear/tasks/${encodeURIComponent(e.taskId)}/remind`,{action:'snooze',until:e.until}).catch(()=>{});
+  // This phone's address for notifications from Load Bear's server: saved when new, and again weekly (in case it was removed).
+  const push=await call<{token:string|null;env:'production'|'sandbox';team:string|null}>('pushToken').catch(()=>null);
+  if(push?.token){const k='bear.pushToken',stamp=`${push.token}|${Math.floor(Date.now()/(7*864e5))}`;let had:string|null=null;try{had=localStorage.getItem(k);}catch{/* private mode */}
+   if(had!==stamp&&await apiSend('/api/bear/push/device',{token:push.token,env:push.env,team:push.team}).then(()=>true).catch(()=>false)){try{localStorage.setItem(k,stamp);}catch{/* fine */}}}
   const s=await apiGet<unknown>('/api/bear/places/sync');
   await call('sync',{json:JSON.stringify(s),server:window.location.origin});
  }catch{/* next time */}finally{syncing=null;}})();

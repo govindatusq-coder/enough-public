@@ -5,7 +5,9 @@ import {dueReminders,markDelivered,type DueReminder} from './reminders.ts';
 //  - a reminder already delivered by push is skipped (so a second run doesn't double-send);
 //  - a failed send is NOT marked delivered, so the next run tries again (at-least-once: a missed reminder is worse than a repeat);
 //  - one bad subscription or failure never stops the rest.
-export type PushSender=(sub:{endpoint:string;keys:{p256dh:string;auth:string}},payload:{title:string;body:string;url:string;tag:string})=>Promise<'sent'|'gone'|'failed'>;
+// What a push carries. The iPhone also gets the task (for Done ✓), a category (which buttons show) and a thread (how they group).
+export interface PushPayload{title:string;body:string;url:string;tag:string;taskId?:string|null;category?:string|null;thread?:string|null}
+export type PushSender=(sub:{endpoint:string;keys?:{p256dh:string;auth:string}|null},payload:PushPayload)=>Promise<'sent'|'gone'|'failed'>;
 // Opens the right thing: a bill opens its bill, everything else opens the task itself (never just "home").
 export const reminderUrl=(d:Pick<DueReminder,'billId'|'reminder'>)=>d.billId?`/bear/bills/${d.billId}?reminder=${d.reminder.id}`:`/bear/tasks/${d.reminder.taskId}?reminder=${d.reminder.id}`;
 export interface UserDelivery{delivered:number;failed:number;gone:string[]}

@@ -99,6 +99,7 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     /// each once; after that only Settings can change it).
     func enable(_ done: @escaping ([String: Any]) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+            PushToken.registerIfAllowed()
             DispatchQueue.main.async { self.askLocation { self.refreshRegions(); self.info(done) } }
         }
     }
@@ -292,14 +293,22 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     /// Taps waiting to be saved to Load Bear (handed to the web app, then cleared here).
     // MARK: - Deadline reminders
 
-    /// Schedules (or reschedules) her switched-on reminders from the latest sync, and drops any that are no longer wanted.
+    /// Schedules (or reschedules) Bear's planned messages from the latest sync (her reminders, "Did you get to it?", the weekly
+    /// note, chases), and drops any that are no longer wanted. When Load Bear's server is sending them as notifications
+    /// (serverPush), the phone schedules none of its own, snoozed copies included (the server already knows about the snooze).
     func scheduleReminders() {
-        let items = (BearSync.payload()?["reminders"] as? [[String: Any]]) ?? []
+        let payload = BearSync.payload()
+        let serverPush = (payload?["serverPush"] as? Bool) ?? false
+        let items = serverPush ? [] : ((payload?["reminders"] as? [[String: Any]]) ?? [])
         let center = UNUserNotificationCenter.current()
         let wanted = Set(items.compactMap { $0["id"] as? String })
+        let mine = ["remind-", "brief-", "today-", "chase-"]
         center.getPendingNotificationRequests { pending in
-            // Snoozed copies ("remind-…-snz") are hers until they fire; everything else not in the sync goes.
-            let stale = pending.map { $0.identifier }.filter { $0.hasPrefix("remind-") && !$0.contains("-snz") && !wanted.contains($0) }
+            // Snoozed copies ("remind-…-snz") are hers until they fire, unless the server has taken over; everything else not
+            // in the sync goes.
+            let stale = pending.map { $0.identifier }.filter { id in
+                mine.contains(where: { id.hasPrefix($0) }) && !wanted.contains(id) && (serverPush || !id.contains("-snz"))
+            }
             center.removePendingNotificationRequests(withIdentifiers: stale)
         }
         let parse = ISO8601DateFormatter()
@@ -307,16 +316,16 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
         for r in items {
             guard let id = r["id"] as? String, let at = (r["at"] as? String).flatMap({ parse.date(from: $0) }), at > Date() else { continue }
             post(reminder: id, title: r["title"] as? String ?? "Load Bear", body: r["body"] as? String ?? "", path: r["url"] as? String ?? "/bear/brain",
-                 taskId: r["taskId"] as? String ?? "", at: at)
+                 taskId: r["taskId"] as? String ?? "", at: at, category: r["category"] as? String)
         }
     }
 
-    private func post(reminder id: String, title: String, body: String, path: String, taskId: String, at: Date) {
+    private func post(reminder id: String, title: String, body: String, path: String, taskId: String, at: Date, category: String? = PlaceMonitor.remindCategory) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.categoryIdentifier = Self.remindCategory
-        content.threadIdentifier = "reminders"
+        if let c = category { content.categoryIdentifier = c }
+        content.threadIdentifier = category == nil ? "bear" : "reminders"
         content.userInfo = ["path": path, "taskId": taskId, "kind": "remind"]
         content.interruptionLevel = .active
         let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)

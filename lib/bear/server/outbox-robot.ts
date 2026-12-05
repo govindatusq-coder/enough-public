@@ -34,3 +34,8 @@ export async function claimWindow(windowKey:string):Promise<'claimed'|'taken'|'u
  const {error}=await r.db.from(TABLE).insert({id:uuidFor(r.secret,'lock:'+windowKey),user_id:r.userId,endpoint:'lock:'+windowKey,body:{at:new Date().toISOString()}});
  if(!error){await r.db.from(TABLE).delete().eq('user_id',r.userId).like('endpoint','lock:%').lt('created_at',new Date(Date.now()-48*3600000).toISOString());return 'claimed';}
  return error.code==='23505'?'taken':'unavailable';}
+// Whether the delivery job has been running lately (each run leaves a window lock). If it stops (a paused schedule), the iPhone
+// goes back to scheduling her notifications itself.
+export async function deliveryRunning(withinMs=2*3600000):Promise<boolean>{const r=await robot();if(!r)return false;
+ const {data,error}=await r.db.from(TABLE).select('id').eq('user_id',r.userId).like('endpoint','lock:%').gte('created_at',new Date(Date.now()-withinMs).toISOString()).limit(1);
+ return !error&&!!data?.length;}

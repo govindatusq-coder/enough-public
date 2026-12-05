@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -10,7 +11,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Location reminders at her places: ready before anything else, because iOS may have relaunched the app in the
         // background just to report a place being entered or left.
         PlaceMonitor.shared.start()
+        // Notifications sent from Load Bear's server: ask iOS for this phone's address whenever notifications are allowed.
+        PushToken.registerIfAllowed()
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        PushToken.save(deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        // No address this time (no network, or no push entitlement in this build): local notifications carry on as before.
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
@@ -28,7 +39,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        // She may have allowed notifications in Settings since: pick up the address then.
+        PushToken.registerIfAllowed()
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -42,5 +54,33 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+/// This phone's address for notifications from Load Bear's server (an Apple device token), handed to the web app to save.
+enum PushToken {
+    private static let key = "bear.apnsToken"
+
+    static func registerIfAllowed() {
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            guard [.authorized, .provisional, .ephemeral].contains(s.authorizationStatus) else { return }
+            DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
+        }
+    }
+
+    static func save(_ token: Data) {
+        UserDefaults.standard.set(token.map { String(format: "%02x", $0) }.joined(), forKey: key)
+    }
+
+    /// TestFlight and App Store builds use Apple's production service; builds run from Xcode use the sandbox.
+    static var info: [String: Any] {
+        #if DEBUG
+        let env = "sandbox"
+        #else
+        let env = "production"
+        #endif
+        let team = (Bundle.main.object(forInfoDictionaryKey: "BearTeamID") as? String) ?? ""
+        return ["token": UserDefaults.standard.string(forKey: key) ?? NSNull(), "env": env,
+                "team": team.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil ? team : NSNull()]
     }
 }

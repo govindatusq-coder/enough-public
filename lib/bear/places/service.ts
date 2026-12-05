@@ -10,7 +10,7 @@ import {routingContext} from '../lists/service.ts';
 import {buildDigest,type PlaceDigest} from './digest.ts';
 import {whatCanIDoHere,type HereResult} from './nearby.ts';
 import {shopsAround,type AroundPlace} from './around.ts';
-import {afterDueAt} from '../services/checkin.ts';
+import {planMessages,type Message} from '../services/messages.ts';
 import {HOME_RADIUS_M,atHome} from './context.ts';
 import {actionable,isSensitive,type ErrandTask} from './errands.ts';
 import {PLACE_KINDS,clampRadius,emptyBook,errandKindOf,kindFromCategory,remindLabel,type Place,type PlaceBook} from './model.ts';
@@ -75,24 +75,15 @@ async function context(store:BearStore){
  return {profile,tasks,lists:listsOf(profile).map(l=>({id:l.id,title:l.title})),tz:profile.lifeRhythm?.timezone||TZ};
 }
 // Everything the phone needs, in one go: the place digest, and her lists as Drop Bear sees them for the share-sheet preview.
-// A deadline reminder she switched on, for the phone to schedule itself (so it arrives on time with nothing else running).
-export interface PhoneReminder{id:string;taskId:string;at:string;title:string;body:string;url:string}
-export async function nativeSync(store:BearStore,now=new Date()):Promise<{digest:PlaceDigest;routing:Awaited<ReturnType<typeof routingContext>>;today:string;tz:string;reminders:PhoneReminder[]}>{
+// What the phone schedules itself (so it arrives on time with nothing else running): every message Bear has planned for her
+// (lib/bear/services/messages.ts). When Load Bear's server sends them as iPhone notifications instead (serverPush), the phone
+// schedules none of its own, so nothing arrives twice.
+export type PhoneReminder=Pick<Message,'id'|'taskId'|'at'|'title'|'body'|'url'|'category'|'kind'>;
+export async function nativeSync(store:BearStore,now=new Date(),opts:{serverPush?:boolean}={}):Promise<{digest:PlaceDigest;routing:Awaited<ReturnType<typeof routingContext>>;today:string;tz:string;reminders:PhoneReminder[];serverPush:boolean}>{
  const {profile,tasks,lists,tz}=await context(store);const book=profile.places?{...emptyBook(),...profile.places}:emptyBook();
  const digest=buildDigest(book,tasks,lists,{tz,quiet:profile.notification},now);
- const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
- const fmt=(iso:string)=>new Intl.DateTimeFormat('en-AU',{timeZone:tz,weekday:'short',day:'numeric',month:'short'}).format(new Date(iso));
- const reminders:PhoneReminder[]=open.filter(t=>t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)>now.getTime()&&t.dueAt).map(t=>{
-  const sensitive=isSensitive(t.title+' '+(t.notes||''));const due=fmt(`${t.dueAt}T12:00:00Z`);
-  return {id:`remind-${t.id}-${Date.parse(t.remind!.at!).toString(36)}`,taskId:t.id,at:t.remind!.at!,url:`/bear/brain/${encodeURIComponent(t.id)}?remind=1`,
-   title:sensitive?'Something on your list is due soon':t.title,body:`Due ${due}.${t.remind!.reasons[0]&&!sensitive?' '+t.remind!.reasons[0]:''}`};});
- // After the due date, for a reminder she switched on: "Did you get to it?" with Done ✓ on the notification.
- const quiet={startMinute:profile.notification.quietStartMinute,endMinute:profile.notification.quietEndMinute};
- for(const t of open){if(!t.remind?.on||!t.dueAt)continue;const at=afterDueAt(t,tz,quiet);if(!at||Date.parse(at)<=now.getTime())continue;
-  const sensitive=isSensitive(t.title+' '+(t.notes||''));
-  reminders.push({id:`remind-${t.id}-after-${Date.parse(at).toString(36)}`,taskId:t.id,at,url:`/bear/brain/${encodeURIComponent(t.id)}?checkin=1`,
-   title:'Did you get to it?',body:sensitive?'Something on your list was due today. Tick it off, or move the date.':`${t.title}. Tick it off, or move the date.`});}
- return {digest,routing:await routingContext(store),today:todayISO(tz,now),tz,reminders};
+ const reminders:PhoneReminder[]=(await planMessages(store,now)).map(m=>({id:m.id,taskId:m.taskId,at:m.at,title:m.title,body:m.body,url:m.url,category:m.category,kind:m.kind}));
+ return {digest,routing:await routingContext(store),today:todayISO(tz,now),tz,reminders,serverPush:!!opts.serverPush};
 }
 // How the shops around her are found. Tests swap in fixtures (no network).
 let aroundLookup:(here:{lat:number;lng:number})=>Promise<AroundPlace[]>=shopsAround;

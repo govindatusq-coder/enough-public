@@ -85,6 +85,10 @@ export interface Profile extends Owned{
  places?:import('../places/model.ts').PlaceBook|null;
  // "Done it?" check-ins she answered "Not yet" to: task id → when Bear may ask again.
  checkinLater?:Record<string,string>|null;
+ // The weekly note (which day, what time) and the "today" note on busy days. See lib/bear/services/messages.ts.
+ brief?:Partial<import('../services/messages.ts').BriefPrefs>|null;
+ // Reminders on by default for anything with a due date (she can still turn any one off). false: only the ones she turns on.
+ remindDefault?:boolean|null;
  // Things given to Bear from the iPhone share sheet, by the id the phone gave them, so a retry never adds them twice and opening
  // the confirmation lands on what was saved. The last 100 only.
  nativeCaptures?:{id:string;at:string;state:'pending'|'done';dest:string|null;summary:string|null}[];

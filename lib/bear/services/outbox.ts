@@ -2,30 +2,38 @@
 // It is rebuilt from the person's own data whenever they use Bear, and read by the scheduled job. It holds only what the
 // decision needs (titles, dates, reminder wording, notification settings, push addresses): never documents or notes.
 import type {Bill,Profile,Reminder,Task} from '../domain/types.ts';
-import {todayISO} from '../domain/dates.ts';
+import {localParts,todayISO} from '../domain/dates.ts';
 import type {BearStore} from '../store/store.ts';
 import {behaviourSignals,type BehaviourSignals} from './behaviour.ts';
 import {decide} from './notification-decision.ts';
 import {activeDayMode,ensureProfile} from './profile.ts';
 import {reminderUrl,type PushSender} from './delivery.ts';
 import {markDelivered} from './reminders.ts';
+import {planMessages,type Message} from './messages.ts';
+import {isApns} from './apns.ts';
 
-export type OutboxSub={endpoint:string;keys:{p256dh:string;auth:string}};
+export type OutboxSub={endpoint:string;keys?:{p256dh:string;auth:string}|null};
 export interface OutboxItem{reminder:Pick<Reminder,'id'|'taskId'|'billId'|'status'|'scheduledFor'|'kind'|'message'|'attempts'|'deliveredAt'|'deliveredVia'>;task:Pick<Task,'id'|'title'|'status'|'dueAt'|'timing'|'estimatedMinutes'>;bill:Pick<Bill,'id'|'category'>|null}
 export interface Outbox{v:1;userId:string;builtAt:string;subs:OutboxSub[];profile:Pick<Profile,'lifeRhythm'|'notification'|'dayMode'|'dayModeSetAt'>;signals:BehaviourSignals;items:OutboxItem[];
  // reminder id -> the scheduled time it was sent for (a snoozed reminder has a new time, so it can be sent again)
- sent:Record<string,{for:string;at:string;task?:string}>}
+ sent:Record<string,{for:string;at:string;task?:string}>;
+ // iPhone notifications from the server: everything Bear has planned to say (lib/bear/services/messages.ts), and whether Apple
+ // has been taking them (after repeated failures the phone goes back to scheduling its own, so nothing is lost).
+ planned?:Message[];apns?:{okAt:string|null;fails:number;failAt?:string|null};
+ // Set when the phone was last told the server is sending (so it scheduled none of its own): only then does the job send.
+ serverPush?:boolean}
 const MAX_ITEMS=150;
 const sentKey=(r:{id:string;scheduledFor:string})=>r.id;
 
 // Built in the person's own session. `previous` carries over what the job already sent, and those sends are written back
 // to the person's own reminder rows here (the job itself cannot touch them).
 export async function buildOutbox(store:BearStore,previous:Outbox|null,now=new Date()):Promise<Outbox|null>{
- const subs=(await store.list('push_subscriptions')).filter(s=>/^https:\/\//.test(s.endpoint)).map(s=>({endpoint:s.endpoint,keys:s.keys}));
+ const subs=(await store.list('push_subscriptions')).filter(s=>/^https:\/\//.test(s.endpoint)||isApns(s.endpoint)).map(s=>isApns(s.endpoint)?{endpoint:s.endpoint}:{endpoint:s.endpoint,keys:s.keys});
  if(!subs.length)return null;
  const sent:Outbox['sent']={};
  for(const [id,s] of Object.entries(previous?.sent||{})){
   if(now.getTime()-new Date(s.at).getTime()>7*86400000)continue;   // old sends are forgotten
+  if(isNote(id)){sent[id]=s;continue;}                                 // a planned message already sent stays sent
   const r=await store.get('reminders',id);if(!r)continue;
   if(r.scheduledFor===s.for){if(!r.deliveredVia.includes('push')&&(r.status==='scheduled'||r.status==='snoozed'))await markDelivered(store,id,'push',new Date(s.at)).catch(()=>null);sent[id]=s;}
  }
@@ -41,16 +49,21 @@ export async function buildOutbox(store:BearStore,previous:Outbox|null,now=new D
  }
  // Her choice of how Bear helps through the day (How your days work) decides what reaches her phone.
  const {commsFilter}=await import('../adaptive/comms.ts');const pushed=commsFilter(items,profile.temporal?.comms,profile.lifeRhythm.timezone||'Australia/Sydney');
- return {v:1,userId:store.userId,builtAt:now.toISOString(),subs,profile:{lifeRhythm:profile.lifeRhythm,notification:profile.notification,dayMode:profile.dayMode,dayModeSetAt:profile.dayModeSetAt},signals,items:pushed,sent};
+ const planned=subs.some(x=>isApns(x.endpoint))?(await planMessages(store,now)).slice(0,120):undefined;
+ return {v:1,userId:store.userId,builtAt:now.toISOString(),subs,...(planned?{planned}:{}),apns:previous?.apns||{okAt:null,fails:0},serverPush:previous?.serverPush??false,profile:{lifeRhythm:profile.lifeRhythm,notification:profile.notification,dayMode:profile.dayMode,dayModeSetAt:profile.dayModeSetAt},signals,items:pushed,sent};
 }
 
+const isNote=(id:string)=>/^(remind|brief|today|chase)-/.test(id);
+const inQuiet=(p:Profile,now:Date)=>{const m=localParts(now,p.lifeRhythm.timezone||'Australia/Sydney').minuteOfDay;const q=p.notification;return q.quietStartMinute===q.quietEndMinute?false:q.quietStartMinute>q.quietEndMinute?m>=q.quietStartMinute||m<q.quietEndMinute:m>=q.quietStartMinute&&m<q.quietEndMinute;};
 // Run by the scheduled job for one person. Same decision as the app itself (quiet hours, hard days, deadlines), one
 // reminder per task, never the same reminder twice, a failed send is retried next run, dead push addresses are dropped.
-export async function deliverOutbox(box:Outbox,send:PushSender,now=new Date()):Promise<{box:Outbox;delivered:number;failed:number;changed:boolean}>{
+export async function deliverOutbox(box:Outbox,send:PushSender,now=new Date(),opts:{apns?:boolean}={}):Promise<{box:Outbox;delivered:number;failed:number;changed:boolean}>{
  const profile=box.profile as Profile;const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);const dayMode=activeDayMode(profile,today);
  let delivered=0,failed=0,changed=false;const seenTasks=new Set<string>();const gone=new Set<string>();const sent={...box.sent};
  const items=box.items.map(i=>({...i,reminder:{...i.reminder}}));
- for(const item of items){
+ // Browsers get reminders as before; the iPhone gets Bear's planned messages (below), which include those same reminders.
+ const web=box.subs.filter(s=>!isApns(s.endpoint));
+ for(const item of web.length?items:[]){
   if(seenTasks.has(item.task.id))continue;
   const prior=sent[sentKey(item.reminder)];if(prior&&prior.for===item.reminder.scheduledFor)continue;
   // One push per task per day at most: a task with several reminders lined up never buzzes again and again.
@@ -58,12 +71,34 @@ export async function deliverOutbox(box:Outbox,send:PushSender,now=new Date()):P
   const d=decide({reminder:item.reminder as Reminder,task:item.task as Task,bill:item.bill as Bill|null,profile,dayMode,signals:box.signals,now});
   if(!d.deliver)continue;
   seenTasks.add(item.task.id);let ok=false;
-  for(const s of box.subs){if(gone.has(s.endpoint))continue;
+  for(const s of web){if(gone.has(s.endpoint))continue;
    let r:'sent'|'gone'|'failed';try{r=await send(s,{title:'Load Bear',body:d.message,url:reminderUrl({billId:item.bill?.id||null,reminder:item.reminder as Reminder}),tag:item.reminder.id});}catch{r='failed';}
    if(r==='sent')ok=true;else if(r==='gone')gone.add(s.endpoint);}
   if(ok){delivered++;changed=true;sent[item.reminder.id]={for:item.reminder.scheduledFor,at:now.toISOString(),task:item.task.id};item.reminder.deliveredAt=item.reminder.deliveredAt||now.toISOString();item.reminder.deliveredVia=[...new Set([...item.reminder.deliveredVia,'push' as const])];}
   else failed++;
  }
+ // The iPhone: what Bear planned, once each, when it's due. Planned within her limits already; checked again here against
+ // today's quiet hours, a hard day, and two a day (a third only for something due within a day).
+ const phones=opts.apns&&box.serverPush?box.subs.filter(s=>isApns(s.endpoint)):[];let apns=box.apns||{okAt:null,fails:0};
+ if(phones.length){
+  const tz=profile.lifeRhythm.timezone||'Australia/Sydney';
+  const today2=todayISO(tz,now);let todayCount=Object.values(sent).filter(s=>todayISO(tz,new Date(s.at))===today2).length;
+  for(const m of (box.planned||[]).filter(n=>Date.parse(n.at)<=now.getTime()).sort((a,b)=>a.at.localeCompare(b.at))){
+   if(sent[m.id])continue;
+   if(now.getTime()-Date.parse(m.at)>(m.essential?12:3)*3600e3)continue;          // too late to be useful now
+   if(inQuiet(profile,now))break;
+   if(!m.essential&&(dayMode==='chaos'||dayMode==='wiped'))continue;
+   if(todayCount>=(m.essential?3:2))continue;
+   if(m.taskId&&Object.values(sent).some(s=>s.task===m.taskId&&now.getTime()-new Date(s.at).getTime()<20*3600e3))continue;
+   let ok=false,anyFail=false;
+   for(const s of phones){if(gone.has(s.endpoint))continue;
+    let r:'sent'|'gone'|'failed';try{r=await send(s,{title:m.title,body:m.body,url:m.url,tag:m.id,taskId:m.taskId,category:m.category,thread:m.kind==='brief'||m.kind==='today'?'bear':'reminders'});}catch{r='failed';}
+    if(r==='sent')ok=true;else if(r==='gone')gone.add(s.endpoint);else anyFail=true;}
+   changed=true;
+   if(ok){delivered++;todayCount++;sent[m.id]={for:m.at,at:now.toISOString(),...(m.taskId?{task:m.taskId}:{})};apns={okAt:now.toISOString(),fails:0};}
+   else if(anyFail){failed++;apns={...apns,fails:apns.fails+1,failAt:now.toISOString()};}
+  }
+ }
  if(gone.size)changed=true;
- return {box:{...box,items,sent,subs:box.subs.filter(s=>!gone.has(s.endpoint))},delivered,failed,changed};
+ return {box:{...box,items,sent,apns,subs:box.subs.filter(s=>!gone.has(s.endpoint))},delivered,failed,changed};
 }
