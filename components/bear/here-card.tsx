@@ -6,6 +6,7 @@ import {useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {currentLocation,isNativeApp,needsAppUpdate} from '@/lib/bear/client-native';
+// An older iPhone app build has no location permission at all, so Bear doesn't try; she says where she is instead.
 import type {HereResult} from '@/lib/bear/places/nearby';
 import type {PlaceBook} from '@/lib/bear/places/model';
 
@@ -26,6 +27,15 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
  // Asked for "here": use her location once, for this answer only (never stored). If it isn't available, she picks a place.
  useEffect(()=>{let live=true;(async()=>{const b=await apiGet<{book:PlaceBook}>('/api/bear/places').then(x=>x.book).catch(()=>null);if(live)setBook(b);
   const loc=await locate();if(!live)return;if(loc){const w:Where={kind:'here',...loc};setWhere(w);await ask(w);}else{setNoLoc(true);setR(null);}})();return()=>{live=false;};},[ask]);
+ // Finding where she is by name (no location needed): search, pick, and the place is saved and asked about straight away.
+ type Found={name:string;address:string|null;lat:number;lng:number;kind:string};
+ const [finding,setFinding]=useState(false);const [q,setQ]=useState('');const [found,setFound]=useState<Found[]|null>(null);const [searching,setSearching]=useState(false);const [findErr,setFindErr]=useState<string|null>(null);
+ async function find(e:React.FormEvent){e.preventDefault();if(q.trim().length<2)return;setSearching(true);setFindErr(null);
+  try{setFound((await apiGet<{places:Found[]}>(`/api/bear/places/search?q=${encodeURIComponent(q.trim())}`)).places);}catch{setFindErr('Place search isn’t answering just now. Try again in a minute.');}finally{setSearching(false);}}
+ async function pick(f:Found){setFindErr(null);
+  try{const r=await apiSend<{place:{id:string};book:PlaceBook}>('/api/bear/places',{place:{name:f.name,lat:f.lat,lng:f.lng,address:f.address,kind:f.kind,source:'manual'}});
+   setBook(r.book);setFound(null);setQ('');setFinding(false);setNoLoc(false);const w:Where={kind:'place',placeId:r.place.id};setWhere(w);await ask(w,fuel);}
+  catch{setFindErr('That place didn’t save. Try again.');}}
  const s=r?.suggestion;
  async function tell(verdict:'useful'|'wrong'){if(!s)return;await apiSend('/api/bear/places/feedback',{placeId:s.placeId,taskId:s.taskId||s.listId||s.key,verdict},'PUT').catch(()=>{});
   // The note is shown after the next suggestion has loaded, so it isn't wiped by it.
@@ -46,10 +56,17 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
   </>}
   {!busy&&!s&&r&&<p className="gm-card-line">{r.why}</p>}
   {!busy&&!s&&thanks&&<p className="gm-card-small" role="status">{thanks}</p>}
-  {!busy&&noLoc&&!r&&<p className="gm-card-line">{needsAppUpdate()?'This version of the Load Bear app can’t use your location (the next app update can). Tap the place you’re at:':'Bear can’t see where you are. Tap the place you’re at:'}</p>}
-  {!busy&&book&&book.places.length>0&&<div className="chips gm-chips" role="group" aria-label="Or pick a place">{book.places.map(p=><button type="button" key={p.id} className="chip" aria-pressed={where?.kind==='place'&&where.placeId===p.id} onClick={()=>{const w:Where={kind:'place',placeId:p.id};setWhere(w);void ask(w,fuel);}}>📍 {p.name}</button>)}
+  {!busy&&noLoc&&!r&&<p className="gm-card-line">Where are you right now?</p>}
+  {!busy&&book&&book.places.length>0&&<div className="chips gm-chips" role="group" aria-label="Your places">{book.places.map(p=><button type="button" key={p.id} className="chip" aria-pressed={where?.kind==='place'&&where.placeId===p.id} onClick={()=>{const w:Where={kind:'place',placeId:p.id};setWhere(w);void ask(w,fuel);}}>📍 {p.name}</button>)}
    {book.places.some(p=>p.kind==='petrol')&&<button type="button" className="chip" aria-pressed={fuel} onClick={()=>{setFuel(!fuel);void ask(where,!fuel);}}>⛽ Fuel options</button>}</div>}
-  {!busy&&book&&!book.places.length&&<p className="gm-card-small">You haven’t saved any places yet. In the iPhone app, open a grocery list and choose “Remind me at my shops”.</p>}
+  {/* Wherever she is, she can say so: type the shop or place, pick it, and Bear answers (and keeps the place for next time). */}
+  {!busy&&(noLoc||finding)&&<form className="here-find" onSubmit={find}>
+   <input value={q} onChange={e=>setQ(e.target.value)} placeholder={book?.places.length?'Somewhere else? e.g. Coles Newtown':'Type the shop or place, e.g. Coles Newtown'} aria-label="Where are you?" enterKeyHint="search"/>
+   <button type="submit" className="btn coral sm" disabled={searching||q.trim().length<2}>{searching?'…':'Search'}</button></form>}
+  {!busy&&found&&(found.length?<ul className="v2-plist here-found">{found.map((f,i)=><li key={i}><button type="button" className="v2-prow" style={{width:'100%',textAlign:'left'}} onClick={()=>void pick(f)}><span className="v2-prow-main"><strong>{f.name}</strong><span>{f.address||''}</span></span></button></li>)}</ul>
+   :<p className="gm-card-small">Nothing found. Try the shop and suburb, like “Coles Newtown”.</p>)}
+  {!busy&&!noLoc&&!finding&&<button type="button" className="gm-more" onClick={()=>setFinding(true)}>Somewhere else?</button>}
+  {findErr&&<p className="gm-card-small" role="alert">{findErr}</p>}
   <div className="gm-actions"><button type="button" className="btn quiet wide" onClick={onHome}>Not now</button></div>
  </section>;
 }

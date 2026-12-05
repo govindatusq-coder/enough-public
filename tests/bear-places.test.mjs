@@ -238,6 +238,16 @@ test('What can I do here: one suggestion with its reason and action; hours are n
  assert.ok((await hereFor(s,{here:null,placeId:place.id,minutes:null,askFuel:false},new Date(NOW.getTime()+13*3600e3))).suggestion,'back after 12 hours');
 });
 
+test('a shop she has just found (nothing linked to it yet) suggests her grocery list', async()=>{
+ const s=await person();await groceries(s);const {place}=await addPlace(s,{...WOOLIES,name:'Coles Marrickville',kind:'supermarket'},NOW);
+ const r=await hereFor(s,{here:null,placeId:place.id,minutes:10,askFuel:false},NOW);
+ assert.equal(r.suggestion.title,'Woolies list');assert.match(r.suggestion.why,/3 things on your Woolies list you could get here/);assert.equal(r.suggestion.action.url,'/bear/brain?open=woolies');
+ assert.ok(r.suggestion.caveats.some(c=>/hasn’t checked whether they have everything/.test(c)));
+ // A Night Time list of online orders isn't offered at the supermarket.
+ const s2=await person();await task(s2,'Order the school photos online',{listId:'night'});const {place:p2}=await addPlace(s2,WOOLIES,NOW);
+ assert.equal((await hereFor(s2,{here:null,placeId:p2.id,minutes:10,askFuel:false},NOW)).suggestion,null);
+});
+
 test('a passing petrol station with no fuel task suggests nothing; a fuel task or asking about fuel does', async()=>{
  const s=await person();const {place}=await addPlace(s,SHELL,NOW);assert.equal(place.kind,'petrol');
  const near={here:{lat:SHELL.lat,lng:SHELL.lng,accuracyM:20},placeId:null,minutes:5,askFuel:false};

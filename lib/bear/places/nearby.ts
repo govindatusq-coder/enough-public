@@ -24,7 +24,7 @@ export function whatCanIDoHere(input:HereInput,book:PlaceBook,tasks:(ErrandTask&
  const near=input.placeId?book.places.filter(p=>p.id===input.placeId).map(p=>({p,d:input.here?distanceM(input.here,p):null}))
   :input.here?book.places.map(p=>({p,d:distanceM(input.here!,p)})).filter(x=>x.d!<=Math.max(NEAR_M,x.p.radiusM+(input.here!.accuracyM||0))).sort((a,b)=>a.d!-b.d!):[];
  const nearOut=near.map(x=>({id:x.p.id,name:x.p.name,distanceM:x.d==null?null:Math.round(x.d)}));
- if(!near.length)return {suggestion:null,near:nearOut,why:input.here?'None of your saved places is close by. Pick one, or save this place from a list with “Remind me…”.':'Bear doesn’t know where you are. Pick one of your places.'};
+ if(!near.length)return {suggestion:null,near:nearOut,why:input.here?'None of your saved places is close by. Type where you are below.':'Type where you are, or pick one of your places.'};
  const wrongNow=(placeId:string,key:string)=>book.feedback.some(f=>f.verdict==='wrong'&&f.placeId===placeId&&(f.taskId===key)&&(!f.until||Date.parse(f.until)>now.getTime()));
  const useful=(placeId:string,key:string)=>book.feedback.some(f=>f.verdict==='useful'&&f.placeId===placeId&&f.taskId===key);
  type C={s:HereSuggestion;rank:number[]};const cands:C[]=[];
@@ -43,8 +43,19 @@ export function whatCanIDoHere(input:HereInput,book:PlaceBook,tasks:(ErrandTask&
    cands.push({s:{key,placeId:p.id,placeName:p.name,title:g.kind==='list'?`${g.title} list`:g.title,why,
     action:{label:g.kind==='list'?'Open the list':'Open it',url:g.url},caveats:fits(est)?cav:[`Might take longer than the time you have (about ${est} min).`,...cav],
     checkUrl:mapsLink(p),strength:'strong',taskId:g.taskId,listId:g.listId},rank:[urgent,fits(est)?0:1,useful(p.id,key)?0:1,d??0]});}
+  // A list of hers this kind of place serves, even if she never linked them (her grocery list at a supermarket she just found).
+  const listed=new Set<string>();
+  for(const l of lists){if(cands.some(c=>c.s.placeId===p.id&&c.s.listId===l.id)||wrongNow(p.id,l.id))continue;
+   const items=tasks.filter(t=>t.listId===l.id&&actionable(t,today));if(!items.length)continue;
+   const kinds=items.map(t=>errandKindOf(t.title)).filter(Boolean) as string[];
+   const k=errandKindOf(l.title)||(kinds.length*2>=items.length?kinds.sort((a,b)=>kinds.filter(x=>x===b).length-kinds.filter(x=>x===a).length)[0]:null);
+   if(!k||k==='fuel'||!(SERVES[p.kind] as string[]).includes(k))continue;
+   items.forEach(t=>listed.add(t.id));const n=items.length;
+   cands.push({s:{key:l.id,placeId:p.id,placeName:p.name,title:`${l.title} list`,why:`${n} thing${n===1?'':'s'} on your ${l.title} list you could get here.`,
+    action:{label:'Open the list',url:`/bear/brain?open=${encodeURIComponent(l.id)}`},caveats:[...caveats,'Bear hasn’t checked whether they have everything.'],checkUrl:mapsLink(p),strength:'weak',taskId:null,listId:l.id},
+    rank:[0.4,fits(Math.min(45,8+n*2))?0:1,useful(p.id,l.id)?0:1,d??0]});}
   // Weak: an open task this kind of place can serve, not linked to it ("buy sunscreen" at the shopping centre).
-  for(const t of tasks){if(!actionable(t,today)||t.listId&&book.links.some(l=>l.listId===t.listId&&l.placeId===p.id))continue;
+  for(const t of tasks){if(!actionable(t,today)||listed.has(t.id)||t.listId&&book.links.some(l=>l.listId===t.listId&&l.placeId===p.id))continue;
    if(cands.some(c=>c.s.placeId===p.id&&c.s.key===t.id))continue;
    const k=errandKindOf(t.title);if(!k||!SERVES[p.kind].includes(k)||wrongNow(p.id,t.id))continue;
    if(k==='fuel'&&p.kind!=='petrol')continue;
