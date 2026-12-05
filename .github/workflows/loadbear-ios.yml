@@ -38,7 +38,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: native-loadbear/package-lock.json
-      - run: xcodebuild -version
+      - name: Use the newest released Xcode on the build machine (Apple wants apps built with the iOS 27 SDK from April 2027)
+        run: |
+          X=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
       - run: npm ci
       - name: Point the app at the live site
         run: node configure.mjs && npx cap sync ios

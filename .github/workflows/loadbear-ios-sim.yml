@@ -19,6 +19,11 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+      - name: Use the newest released Xcode on the build machine (Apple wants apps built with the iOS 27 SDK from April 2027)
+        run: |
+          X=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
       - uses: actions/setup-node@v4
         with:
           node-version: 22
