@@ -23,7 +23,51 @@ async function phone(answer){
  await p.evaluate(()=>fetch('/api/bear/profile',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({onboardingComplete:true,tourSeenAt:new Date().toISOString()})}));
  return {c,p};
 }
+// The Load Bear iPhone app: a stand-in for its bridge (window.Capacitor). What iOS answers to its prompts is scripted, and
+// remembered across reloads like the real phone. `answer` is what she picks: 'always', 'when_in_use' or 'denied'.
+async function iphone({start='not_determined',answer='always',old=false}={}){
+ const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'en-AU',timezoneId:'Australia/Sydney'});
+ await c.addInitScript(({start,answer,old})=>{try{localStorage.setItem('bear-test-reminder-ask','1');if(!localStorage.getItem('fake-loc'))localStorage.setItem('fake-loc',start);}catch{}
+  window.__calls=[];const loc=()=>localStorage.getItem('fake-loc');
+  const info=()=>({native:true,location:{status:loc(),precise:true,servicesEnabled:true,monitoringAvailable:true,watching:0},notifications:loc()==='not_determined'?'not_determined':'authorized'});
+  if(old){window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:()=>false,Plugins:{},nativePromise:()=>new Promise(()=>{})};return;}
+  window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>n==='LoadBear',Plugins:{LoadBear:{}},nativePromise:async(plugin,method)=>{window.__calls.push(method);
+   if(method==='enablePlaceReminders'&&loc()==='not_determined')localStorage.setItem('fake-loc',answer);
+   if(method==='info'||method==='enablePlaceReminders')return info();
+   if(method==='drainEvents')return {events:[]};return {};}};},{start,answer,old});
+ const p=await c.newPage();
+ await p.goto(base+'/bear/welcome');
+ await p.evaluate(()=>fetch('/api/bear/profile',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({onboardingComplete:true,tourSeenAt:new Date().toISOString()})}));
+ return {c,p};
+}
 try{
+ await step('iPhone app: opening it asks for location and notifications; "Turn on" asks iOS, then says it is all set',async()=>{
+  const {c,p}=await iphone({answer:'always'});await p.goto(base+'/bear/home');
+  await p.waitForSelector('.reminder-ask[data-step="ask"]',{timeout:8000});await p.screenshot({path:`${out}/5-iphone-ask.png`});
+  assert.match(await p.textContent('.reminder-ask'),/right time and place/);
+  await p.click('.reminder-ask button:has-text("Turn on")');await p.waitForSelector('.reminder-ask',{state:'detached'});
+  assert.ok((await p.evaluate(()=>window.__calls)).includes('enablePlaceReminders'));
+  await p.waitForSelector('text=All set');
+  await p.reload();await delay(3500);assert.equal(!!await p.$('.reminder-ask'),false,'not asked again once all is on');await c.close();
+ });
+ await step('iPhone app: she picks "While Using", so it says to choose Always in Settings, opens Settings, and goes once she has',async()=>{
+  const {c,p}=await iphone({answer:'when_in_use'});await p.goto(base+'/bear/home');
+  await p.waitForSelector('.reminder-ask[data-step="ask"]',{timeout:8000});await p.click('.reminder-ask button:has-text("Turn on")');
+  await p.waitForSelector('.reminder-ask[data-step="always"]');await p.screenshot({path:`${out}/6-iphone-always.png`});
+  assert.match(await p.textContent('.reminder-ask'),/choose Always/);
+  await p.click('.reminder-ask button:has-text("Open Settings")');assert.ok((await p.evaluate(()=>window.__calls)).includes('openSettings'));
+  // She changes it in Settings and comes back to Load Bear.
+  await p.evaluate(()=>{localStorage.setItem('fake-loc','always');document.dispatchEvent(new Event('visibilitychange'));});
+  await p.waitForSelector('.reminder-ask',{state:'detached'});await c.close();
+ });
+ await step('iPhone app: location turned off for Load Bear shows how to turn it on in Settings',async()=>{
+  const {c,p}=await iphone({start:'denied'});await p.goto(base+'/bear/home');
+  await p.waitForSelector('.reminder-ask[data-step="settings"]',{timeout:8000});assert.match(await p.textContent('.reminder-ask'),/Location is off for Load Bear/);await c.close();
+ });
+ await step('Older iPhone app build: says to update it in TestFlight',async()=>{
+  const {c,p}=await iphone({old:true});await p.goto(base+'/bear/home');
+  await p.waitForSelector('.reminder-ask[data-step="update"]',{timeout:8000});assert.match(await p.textContent('.reminder-ask'),/TestFlight/);await c.close();
+ });
  await step('Opening the app asks; "Yes, remind me" calls the browser prompt and records yes',async()=>{
   const {c,p}=await phone('granted');await p.goto(base+'/bear/home');
   await p.waitForSelector('.reminder-ask',{timeout:8000});await p.screenshot({path:`${out}/1-ask.png`});
