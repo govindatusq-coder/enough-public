@@ -18,7 +18,10 @@ export interface PlaceBook{v:1;places:Place[];links:PlaceLink[];
  // Places where she chose "Turn off for this place" (all prompts there stop; the place and its links stay so she can turn it back on).
  off:string[];
  // Minutes before the same place can prompt again (boundary jitter, popping back for something forgotten). Default 3 hours.
- cooldownMin:number;feedback:PlaceFeedback[]}
+ cooldownMin:number;feedback:PlaceFeedback[];
+ // Home: the spot she said is home ("Are you at home right now?" → Yes, or Settings → Places). Kept in her Load Bear only.
+ home?:Home|null}
+export interface Home{lat:number;lng:number;radiusM:number;setAt:string}
 
 export const DEFAULT_COOLDOWN_MIN=180;
 // Apple recommends regions of roughly 100–400 m for timely events; smaller ones are unreliable, bigger ones fire far away.

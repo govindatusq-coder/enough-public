@@ -14,6 +14,8 @@ import {sharePreview} from '../lib/bear/native/preview.ts';
 import {commitShare,finishShare} from '../lib/bear/native/share.ts';
 import {addPlace,linkPlace,nativeSync,hereFor,placeFeedback,setCollection,updatePlace,placeBook,remindable,setAroundLookup} from '../lib/bear/places/service.ts';
 import {parseAround,aroundQuery} from '../lib/bear/places/around.ts';
+import {setHome,forgetHome} from '../lib/bear/places/service.ts';
+import {doingOf,readMoment} from '../lib/bear/places/context.ts';
 import {emptyVisitState,onEnter,onExit,onAction,reconcile,EXIT_CONFIRM_MIN} from '../lib/bear/places/visit.ts';
 import {regionsToWatch,IOS_REGION_LIMIT,REFRESH_REGION_ID} from '../lib/bear/places/regions.ts';
 import {leaveBy} from '../lib/bear/places/digest.ts';
@@ -314,4 +316,56 @@ test('What can I do here: a saved place still comes first, and a failed map look
  assert.equal(down.suggestion,null);assert.match(down.why,/couldn’t look up the shops around you/);
  const empty=await hereFor(s2,{here:{...HERE,accuracyM:20},placeId:null,minutes:10,askFuel:false},NOW);
  assert.match(empty.why,/can’t see any shops within a few minutes of you/);
+});
+
+// ---------------------------------------------------------------- What can I do here? reads the moment: home, time, open hours
+const HOME_AT={lat:-33.9050,lng:151.1500};
+const FRI_7PM=new Date('2026-12-04T19:00:00+11:00'),MON_10AM=new Date('2026-11-30T10:00:00+11:00'),TUE_11PM=new Date('2026-12-01T23:00:00+11:00');
+const dueIn=(days,base)=>new Date(base.getTime()+days*864e5).toISOString().slice(0,10);
+test('what kind of doing a task is: a call (business or personal), online, at home, an errand', ()=>{
+ assert.equal(doingOf({title:'Call the dentist to book a check-up',listId:null}),'call_business');
+ assert.equal(doingOf({title:'Ring Mum about Sunday',listId:null}),'call_person');
+ assert.equal(doingOf({title:'Pay the swimming invoice',listId:null}),'online');
+ assert.equal(doingOf({title:'Fold the washing',listId:null}),'at_home');
+ assert.equal(doingOf({title:'Milk',listId:'woolies'}),'errand');
+ assert.equal(doingOf({title:'Order nappies online',listId:null}),'online','ordering online is done from anywhere, not at the shop');
+ assert.equal(readMoment(FRI_7PM,'Australia/Sydney','home',15).label,'At home · Friday evening · 15 min');
+});
+test('at home on a Friday evening: something online that is due, not the dentist (closed) and no shop lookup', async()=>{
+ const s=await person();await setHome(s,{...HOME_AT,accuracyM:20},FRI_7PM);
+ await task(s,'Call the dentist to book a check-up',{dueAt:dueIn(1,FRI_7PM)});
+ await task(s,'Pay the swimming invoice',{dueAt:dueIn(1,FRI_7PM),estimatedMinutes:5});
+ await task(s,'Fold the washing',{estimatedMinutes:15});
+ let looked=0;const r=await hereFor(s,{here:{...HOME_AT,accuracyM:25},placeId:null,minutes:15,askFuel:false},FRI_7PM,{around:async()=>{looked++;return [];}});
+ assert.equal(looked,0,'shops are not looked up at home');
+ assert.equal(r.where.setting,'home');assert.equal(r.askHome,false);
+ assert.equal(r.suggestion.title,'Pay the swimming invoice');
+ assert.match(r.suggestion.why,/^You’re at home this evening, and it can be done online from here\. It’s due tomorrow\. About 5 min, and you have 15\./);
+ assert.equal(r.suggestion.action.url,`/bear/brain/${encodeURIComponent(r.suggestion.taskId)}`);
+ // "Something else": the job that needs her at home.
+ const next=await hereFor(s,{here:{...HOME_AT,accuracyM:25},placeId:null,minutes:15,askFuel:false,skip:[r.suggestion.key]},FRI_7PM);
+ assert.equal(next.suggestion.title,'Fold the washing');assert.match(next.suggestion.why,/needs you at home/);
+ // Nothing else that fits: said plainly.
+ const none=await hereFor(s,{here:{...HOME_AT,accuracyM:25},placeId:null,minutes:15,askFuel:false,skip:[r.suggestion.key,next.suggestion.key]},FRI_7PM);
+ assert.equal(none.suggestion,null);assert.match(none.why,/Nothing on your lists fits right now at home/);
+});
+test('out on a weekday morning: places are open, so ring the dentist; jobs for home wait', async()=>{
+ const s=await person();await setHome(s,{...HOME_AT,accuracyM:20},MON_10AM);
+ await task(s,'Fold the washing',{estimatedMinutes:15,dueAt:dueIn(0,MON_10AM)});await task(s,'Call the dentist to book a check-up',{estimatedMinutes:5});
+ const r=await hereFor(s,{here:{lat:-33.95,lng:151.20,accuracyM:20},placeId:null,minutes:10,askFuel:false},MON_10AM);
+ assert.equal(r.where.setting,'out');assert.equal(r.suggestion.title,'Call the dentist to book a check-up');assert.match(r.suggestion.why,/places are open now, so it’s a good time to ring/);
+ // At 11 pm nobody is rung, and the washing still needs home.
+ const late=await hereFor(s,{here:{lat:-33.95,lng:151.20,accuracyM:20},placeId:null,minutes:10,askFuel:false},TUE_11PM);
+ assert.equal(late.suggestion,null);
+});
+test('home is only ever saved on her say-so: asked when unknown, remembered, and can be forgotten', async()=>{
+ const s=await person();await task(s,'Pay the swimming invoice',{dueAt:dueIn(1,FRI_7PM)});
+ const first=await hereFor(s,{here:{...HOME_AT,accuracyM:25},placeId:null,minutes:15,askFuel:false},FRI_7PM);
+ assert.equal(first.askHome,true);assert.notEqual(first.where.setting,'home');
+ const book=await setHome(s,{...HOME_AT,accuracyM:40},FRI_7PM);assert.equal(book.home.radiusM,150);assert.equal(book.home.lat,HOME_AT.lat);
+ const after=await hereFor(s,{here:{lat:HOME_AT.lat+0.001,lng:HOME_AT.lng,accuracyM:25},placeId:null,minutes:15,askFuel:false},FRI_7PM);
+ assert.equal(after.askHome,false);assert.equal(after.where.setting,'home','about 110 m away is still home');
+ const far=await hereFor(s,{here:{lat:HOME_AT.lat+0.01,lng:HOME_AT.lng,accuracyM:25},placeId:null,minutes:15,askFuel:false},FRI_7PM);
+ assert.notEqual(far.where.setting,'home','a kilometre away is not');
+ assert.equal((await forgetHome(s)).home,null);
 });

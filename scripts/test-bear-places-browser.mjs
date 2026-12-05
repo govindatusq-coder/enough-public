@@ -95,6 +95,20 @@ try{
   await p.screenshot({path:`${out}/8-what-here.png`});
   await p.click('text=Wrong time or place');await p.waitForSelector('text=Bear won’t offer that here for now');await c.close();
  });
+ await step('What can I do here? at home: asks "Are you at home?", Yes saves home, then suggests what fits home and the time',async()=>{
+  const {c,p,api}=await phone();await api('/api/bear/board/dump',{text:'Pay the swimming invoice'});
+  await ios(p,{location:{lat:-33.9050,lng:151.1500,accuracyM:20}});
+  await p.goto(base+'/bear/moment');await p.click('text=Get it Done');await p.click('text=What can I do here?');
+  await p.waitForSelector('.here-card >> text=Are you at home right now?',{timeout:15000});await p.screenshot({path:`${out}/11-home-ask.png`});
+  await p.click('.here-card >> text=Yes, this is home');await p.waitForSelector('.here-card >> text=Saved. Bear will know when you’re home.');
+  const card=await p.textContent('.here-card');assert.match(card,/At home · \w+day (morning|afternoon|evening|night)/);assert.match(card,/Pay the swimming invoice/);
+  assert.match(card,/You’re at home (this \w+|tonight), and it can be done online from here/);assert.doesNotMatch(card,/Are you at home right now/);
+  await p.screenshot({path:`${out}/12-at-home.png`});
+  const book=(await api('/api/bear/places',null,'GET')).book;assert.equal(book.home.lat,-33.905);
+  // Settings → Places shows home and can forget it.
+  await p.goto(base+'/bear/me/places');await p.waitForSelector('text=🏠 Home');await p.click('text=Forget home');await p.waitForSelector('text=Home forgotten.');
+  assert.equal((await api('/api/bear/places',null,'GET')).book.home,null);await c.close();
+ });
  await step('What can I do here? without location (a browser that says no): she picks one of her places',async()=>{
   const {c,p,api}=await phone(false);await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});await api('/api/bear/places',{place:{...WOOLIES,source:'apple_maps'},link:{listId:'woolies'}});
   await c.setGeolocation(null).catch(()=>{});

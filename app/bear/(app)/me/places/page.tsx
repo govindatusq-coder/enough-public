@@ -8,20 +8,36 @@ import {isNativeApp,nativeInfo,openSettings,pickPlace,syncNative,type NativeInfo
 import {permissionWords} from '@/components/bear/places';
 import {ErrorCard,Skeleton} from '@/components/bear/ui';
 import {SmartBack} from '@/components/bear/smart-back';
+import {locate} from '@/components/bear/here-card';
 export default function Places(){
  const [book,setBook]=useState<PlaceBook|null>(null);const [lists,setLists]=useState<{id:string;title:string}[]>([]);const [err,setErr]=useState<string|null>(null);
- const [info,setInfo]=useState<NativeInfo|null>(null);const [edit,setEdit]=useState<string|null>(null);const [draft,setDraft]=useState<Partial<Place>&{hoursText?:string}>({});
+ const [info,setInfo]=useState<NativeInfo|null>(null);const [note,setNote]=useState<string|null>(null);const [edit,setEdit]=useState<string|null>(null);const [draft,setDraft]=useState<Partial<Place>&{hoursText?:string}>({});
  const load=()=>Promise.all([apiGet<{book:PlaceBook}>('/api/bear/places'),apiGet<{lists:{id:string;title:string}[]}>('/api/bear/board/lists')]).then(([p,l])=>{setBook(p.book);setLists(l.lists);}).catch(e=>setErr((e as Error).message));
  useEffect(()=>{void load();if(isNativeApp())nativeInfo().then(setInfo).catch(()=>{});},[]);
  if(err&&!book)return <main id="main" className="bear-screen"><ErrorCard message={err}/></main>;
  if(!book)return <main id="main" className="bear-screen"><Skeleton/></main>;
  const after=async(p:Promise<unknown>)=>{try{await p;await load();await syncNative(true);}catch(e){setErr((e as Error).message);}};
  const words=permissionWords(info);
+ // Home: saved where she is when she says so, so "What can I do here?" knows when she's home.
+ const [homeNote,setHomeNote]=[note,setNote];
+ async function homeHere(){setHomeNote('Finding where you are…');const l=await locate();
+  if(!l){setHomeNote('Bear couldn’t get your location. Check Load Bear is allowed Location in Settings.');return;}
+  await after(apiSend('/api/bear/places/home',{lat:l.lat,lng:l.lng,accuracyM:l.accuracyM},'PUT'));setHomeNote('Saved. This is home now.');}
  return <main id="main" className="bear-screen">
   <SmartBack fallback={{href:'/bear/me',label:'Settings'}}/>
   <h1>My places</h1>
   <p className="small muted" style={{marginTop:6}}>Shops and pick-up points for “Remind me…”. Bear sends at most one reminder per visit, never in your quiet hours. Where you go isn’t stored.</p>
   {info&&!words.ok&&<p className="note coral" style={{marginTop:10}}>{words.text} <button type="button" className="btn ghost sm" onClick={()=>{void openSettings();}}>Open Settings</button></p>}
+  <section className="glass" style={{marginTop:16,padding:'12px 14px'}} aria-labelledby="home-h">
+   <h2 id="home-h" style={{margin:0,fontSize:17}}>🏠 Home</h2>
+   <p className="small muted" style={{margin:'4px 0 8px'}}>So “What can I do here?” knows when you’re home and suggests things you can do there. Only this one spot is kept, in your Load Bear.</p>
+   {book.home?<p className="small" style={{margin:'0 0 8px'}}>Saved {new Date(book.home.setAt).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}.</p>:<p className="small" style={{margin:'0 0 8px'}}>Not saved yet.</p>}
+   <div className="btn-row">
+    <button type="button" className="btn coral sm" onClick={()=>void homeHere()}>{book.home?'I’m at home: update it':'I’m at home now: save it'}</button>
+    {book.home&&<button type="button" className="btn ghost sm" onClick={()=>after(apiSend('/api/bear/places/home',{},'DELETE')).then(()=>setHomeNote('Home forgotten.'))}>Forget home</button>}
+   </div>
+   {homeNote&&<p className="tiny muted" role="status" style={{margin:'6px 0 0'}}>{homeNote}</p>}
+  </section>
   {!book.places.length&&<p className="small" style={{marginTop:16}}>No places yet. Open a grocery list in Bear Brain and choose “Remind me at my shops”.</p>}
   <ul className="b-list glass" style={{marginTop:16,padding:'4px 8px'}}>{book.places.map(p=>{const off=book.off.includes(p.id);const links=book.links.filter(l=>l.placeId===p.id);
    return <li key={p.id} className="b-row" style={{flexDirection:'column',alignItems:'stretch'}}>

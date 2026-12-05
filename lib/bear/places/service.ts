@@ -10,6 +10,7 @@ import {routingContext} from '../lists/service.ts';
 import {buildDigest,type PlaceDigest} from './digest.ts';
 import {whatCanIDoHere,type HereResult} from './nearby.ts';
 import {shopsAround,type AroundPlace} from './around.ts';
+import {HOME_RADIUS_M,atHome} from './context.ts';
 import {actionable,isSensitive,type ErrandTask} from './errands.ts';
 import {PLACE_KINDS,clampRadius,emptyBook,errandKindOf,kindFromCategory,remindLabel,type Place,type PlaceBook} from './model.ts';
 
@@ -89,12 +90,13 @@ export async function nativeSync(store:BearStore,now=new Date()):Promise<{digest
 // How the shops around her are found. Tests swap in fixtures (no network).
 let aroundLookup:(here:{lat:number;lng:number})=>Promise<AroundPlace[]>=shopsAround;
 export function setAroundLookup(fn:typeof aroundLookup){aroundLookup=fn;}
-export async function hereFor(store:BearStore,input:{here:{lat:number;lng:number;accuracyM:number|null}|null;placeId:string|null;minutes:number|null;askFuel:boolean},now=new Date(),
+export async function hereFor(store:BearStore,input:{here:{lat:number;lng:number;accuracyM:number|null}|null;placeId:string|null;minutes:number|null;askFuel:boolean;skip?:string[]},now=new Date(),
  opts:{around?:(here:{lat:number;lng:number})=>Promise<AroundPlace[]>}={}):Promise<HereResult>{
  const {profile,tasks,lists,tz}=await context(store);const book=profile.places?{...emptyBook(),...profile.places}:emptyBook();
  // Where she is (not a place she picked): also the real shops around her, from the map. If that lookup fails she still gets
  // an answer from her saved places, and is told the shops couldn't be checked.
- const around=input.here&&!input.placeId?await (opts.around||aroundLookup)(input.here).catch(()=>null):undefined;
+ // At home, the shops around aren't looked up at all.
+ const around=input.here&&!input.placeId&&!atHome(book.home,input.here)?await (opts.around||aroundLookup)(input.here).catch(()=>null):undefined;
  return whatCanIDoHere({...input,tz,around},book,tasks,lists,now);
 }
 // The errands at one place, for the notification's "compact group" page.
@@ -122,3 +124,11 @@ export async function setCollection(store:BearStore,taskId:string,input:z.infer<
  const t=await store.get('tasks',taskId);if(!t)return null;
  return store.update('tasks',taskId,{collection:{status:input.status,placeId:input.placeId??t.collection?.placeId??null,holdUntil:input.holdUntil??null,confirmedAt:input.status==='ready'?now.toISOString():t.collection?.confirmedAt??null,by:'user'}});
 }
+
+// Home: saved where she is when she says "I'm at home" (or forgotten). Only her own say-so sets it; Bear never guesses it.
+export const homeInput=z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180),accuracyM:z.number().min(0).max(100000).nullable().default(null)}).strict();
+export async function setHome(store:BearStore,input:z.infer<typeof homeInput>,now=new Date()){
+ const book=await placeBook(store);
+ return saveBook(store,{...book,home:{lat:input.lat,lng:input.lng,radiusM:Math.round(Math.max(HOME_RADIUS_M,Math.min(input.accuracyM??0,300))),setAt:now.toISOString()}});
+}
+export async function forgetHome(store:BearStore){const book=await placeBook(store);return saveBook(store,{...book,home:null});}
