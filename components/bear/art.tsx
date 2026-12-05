@@ -8,7 +8,7 @@ export function HeroLockup({width='100%'}:{width?:number|string}){
  return <img src={base+'hero-lockup.webp'} alt="Load Bear. Your mental load is ours to bear." style={{width,height:'auto',display:'block',mixBlendMode:'multiply'}} fetchPriority="high"/>;
 }
 export function HeroBear({width=260}:{width?:number}){
- return <img src={base+'hero-bear.webp'} alt="Mama Bear flexing" style={{width,height:'auto',display:'block',margin:'0 auto',mixBlendMode:'multiply'}}/>;
+ return <img src={base+seasonal('hero-bear')+'.webp'} alt="Mama Bear flexing" style={{width,height:'auto',display:'block',margin:'0 auto',mixBlendMode:'multiply'}}/>;
 }
 export function RoundBadge({size=140}:{size?:number}){
  return <img src={base+'badge-round.webp'} alt="Load Bear. Your mental load is ours to bear." width={size} height={size} style={{width:size,height:size,display:'block',margin:'0 auto'}}/>;
@@ -22,7 +22,14 @@ export const interestArt:Record<string,string>={'Family time':'family-time','Fri
 export function Avatar({size=80}:{size?:number}){return <img src={base+'avatar.webp'} alt="Your Bear" width={size} height={size} style={{width:size,height:size,borderRadius:'50%',objectFit:'cover',flex:'none'}}/>;}
 export function PeopleHeader(){return <img src={base+'people-header.webp'} alt="" aria-hidden="true"/>;}
 export function CapacityArt(){return <img src={base+'capacity-rest.webp'} alt="Mama Bear resting in an armchair with a cup of tea" className="capacity-art" loading="lazy"/>;}
-export function Art({file,width,height,alt='',className='art-inline',style}:{file:string;width?:number;height?:number;alt?:string;className?:string;style?:React.CSSProperties}){return <img src={base+file+'.webp'} alt={alt} aria-hidden={alt?undefined:true} width={width} height={height} className={className} style={{width,height,...style}} loading="lazy"/>;}
+// Christmas: the Santa-hat Mama Bear from 1 December to 6 January (Sydney time, so the server and the phone agree), then
+// back to the usual one by itself.
+const XMAS:Record<string,string>={'hero-bear-cut':'hero-bear-xmas','hero-bear':'hero-bear-xmas'};
+export function seasonal(file:string,now=new Date()){
+ const [m,d]=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',month:'2-digit',day:'2-digit'}).format(now).split('-').map(Number);
+ return (m===12||(m===1&&d<=6))&&XMAS[file]?XMAS[file]:file;
+}
+export function Art({file,width,height,alt='',className='art-inline',style}:{file:string;width?:number;height?:number;alt?:string;className?:string;style?:React.CSSProperties}){return <img src={base+seasonal(file)+'.webp'} alt={alt} aria-hidden={alt?undefined:true} width={width} height={height} className={className} style={{width,height,...style}} loading="lazy"/>;}
 export function HeroVertical(){return <img src={base+'hero-vertical.webp'} alt="Load Bear. Your mental load is ours to bear." style={{width:'100%',maxWidth:300,height:'auto',display:'block',margin:'0 auto',mixBlendMode:'multiply'}} fetchPriority="high"/>;}
 export const prefArt:Record<string,string>={reminderLeadTime:'pref-lead',nudgeTolerance:'pref-nudge',planningDetail:'pref-detail',proactiveSuggestions:'pref-suggest',tone:'pref-tone'};
 export const strengthArt:Record<string,string>={'Planning ahead':'planning-ahead','Getting things done':'getting-things-done','Looking after people':'looking-after-people','Money':'money','Work':'work','Routines':'routines','Cooking':'cooking','Staying active':'staying-active','Problem solving':'problem-solving','Asking for help':'asking-for-help','Keeping calm in chaos':'keeping-calm'};
