@@ -114,6 +114,12 @@ try{
   const book=(await api('/api/bear/places',null,'GET')).book;assert.deepEqual([book.places[0].name,book.places[0].kind,book.links[0].listId],['Woolworths','supermarket','woolies']);
   assert.equal(await p.evaluate(()=>window.__calls?.length??0),0,'nothing asked of the missing native feature');await c.close();
  });
+ await step('What can I do here? in an older app build says plainly it can’t use location, and offers her places',async()=>{
+  const {c,p,api}=await phone('old');await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});await api('/api/bear/places',{place:{...WOOLIES,source:'manual'},link:{listId:'woolies'}});
+  await p.goto(base+'/bear/moment');await p.click('text=Get it Done');await p.click('text=What can I do here?');
+  await p.waitForSelector('text=This version of the Load Bear app can’t use your location');await p.click('.here-card >> text=📍 Woolies Marrickville');
+  await p.waitForSelector('.here-card >> text=3 things on your Woolies list');await c.close();
+ });
  await step('In a browser (not the iPhone app) lists show no location action',async()=>{
   const {c,p,api}=await phone(false);await api('/api/bear/board/dump',{text:'Milk, eggs, bread'});
   await p.goto(base+'/bear/brain?open=woolies');await p.waitForSelector('[data-drop="woolies"] .v2-cat-list');await delay(800);

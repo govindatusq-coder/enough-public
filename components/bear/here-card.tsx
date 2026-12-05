@@ -5,12 +5,14 @@
 import {useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
-import {currentLocation,isNativeApp} from '@/lib/bear/client-native';
+import {currentLocation,isNativeApp,needsAppUpdate} from '@/lib/bear/client-native';
 import type {HereResult} from '@/lib/bear/places/nearby';
 import type {PlaceBook} from '@/lib/bear/places/model';
 
 type Where={kind:'here';lat:number;lng:number;accuracyM:number|null}|{kind:'place';placeId:string};
 async function locate():Promise<{lat:number;lng:number;accuracyM:number|null}|null>{
+ // An older Load Bear iPhone app isn't allowed location by iOS at all (the permission isn't in that build), so don't try.
+ if(needsAppUpdate())return null;
  if(isNativeApp()){try{const r=await currentLocation();return {lat:r.lat,lng:r.lng,accuracyM:r.accuracyM};}catch{return null;}}
  if(typeof navigator==='undefined'||!navigator.geolocation)return null;
  return new Promise(res=>navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,accuracyM:p.coords.accuracy}),()=>res(null),{timeout:8000,maximumAge:120000,enableHighAccuracy:false}));
@@ -44,7 +46,7 @@ export function HereCard({minutes,onHome}:{minutes:number|null;onHome:()=>void})
   </>}
   {!busy&&!s&&r&&<p className="gm-card-line">{r.why}</p>}
   {!busy&&!s&&thanks&&<p className="gm-card-small" role="status">{thanks}</p>}
-  {!busy&&noLoc&&!r&&<p className="gm-card-line">Bear can’t see where you are. Pick one of your places:</p>}
+  {!busy&&noLoc&&!r&&<p className="gm-card-line">{needsAppUpdate()?'This version of the Load Bear app can’t use your location (the next app update can). Tap the place you’re at:':'Bear can’t see where you are. Tap the place you’re at:'}</p>}
   {!busy&&book&&book.places.length>0&&<div className="chips gm-chips" role="group" aria-label="Or pick a place">{book.places.map(p=><button type="button" key={p.id} className="chip" aria-pressed={where?.kind==='place'&&where.placeId===p.id} onClick={()=>{const w:Where={kind:'place',placeId:p.id};setWhere(w);void ask(w,fuel);}}>📍 {p.name}</button>)}
    {book.places.some(p=>p.kind==='petrol')&&<button type="button" className="chip" aria-pressed={fuel} onClick={()=>{setFuel(!fuel);void ask(where,!fuel);}}>⛽ Fuel options</button>}</div>}
   {!busy&&book&&!book.places.length&&<p className="gm-card-small">You haven’t saved any places yet. In the iPhone app, open a grocery list and choose “Remind me at my shops”.</p>}
