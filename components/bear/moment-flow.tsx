@@ -12,6 +12,7 @@ import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
 import {HereCard} from './here-card';
 import {Spotlight,type SpotStep} from './spotlight';
+import {FOLLOW_UPS,type FollowUp,type Help} from '@/lib/bear/services/break-followup';
 const GET_IT_DONE_TOUR:SpotStep[]=[
  {target:'gm-time',title:'How much time have you got?',text:'Pick roughly how long you have right now, even 2 minutes. Bear only suggests something you can finish (or hand off) in that time. Not sure? Tap “Not sure”.'},
  {target:'gm-calendar',title:'See what’s coming up',text:'Your calendar: everything with a date, day by day. You can add things to it, and to your phone’s calendar.'},
@@ -21,12 +22,14 @@ const GET_IT_DONE_TOUR:SpotStep[]=[
 
 export type GmState='home'|'break_time'|'break_suggestion'|'talk'|'task_time'|'task_suggestion'|'task_action'|'task_complete'|'share_suggestion'|'task_feedback'|'here';
 type Idea={id:string;title:string;line:string;minutes:number;icon:string};
+// After "Sounds good": what Bear knows that makes this break easier (and the help it turns into), or one quick question.
+type After={topic:string;answer?:{choice:string;label:string};help?:Help|null;ask?:FollowUp};
 type Rec={taskId:string;title:string;label:string;minutes:number;why:string;needsBear:boolean;strategy?:string;primary?:{kind:string;label:string};note?:string|null;share?:boolean};
 type Alt={kind:'allocate'|'offload'|'protect';taskId:string|null;title:string|null;minutes:number|null;text:string};
 type Share={taskId:string;title:string;why:string;dueAt:string|null;dueTime:string|null};
 type Detail={id:string;title:string;taskStatus:string;status:string;dueAt:string|null;dueTime:string|null;deadlines:{outcome:string|null};next:{text:string;minutes:number;needsBear:boolean}|null;current:{who:string;text:string}|null;
  prepared:{title:string;lines:string[];links:{label:string;url:string}[];draft?:{to:string;subject:string;body:string}|null;note:string}|null};
-interface Saved{stack:GmState[];minutes:number|null;idea:Idea|null;rec:Rec|null;seen:string[];done:string[];share?:Share|null;shareSeen?:string[];unsure?:boolean;alt?:Alt|null;askFeedback?:boolean;reliefMsg?:string|null}
+interface Saved{stack:GmState[];minutes:number|null;idea:Idea|null;after?:After|null;rec:Rec|null;seen:string[];done:string[];share?:Share|null;shareSeen?:string[];unsure?:boolean;alt?:Alt|null;askFeedback?:boolean;reliefMsg?:string|null}
 const KEY='bear-gm-state';
 const TIMES=[2,5,10,20];
 const svg=(d:React.ReactNode,size=26)=><svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -63,12 +66,22 @@ export function MomentFlow(){
 
  // ---------- Need a Break ----------
  async function idea(minutes:number,exclude:string[]){setBusy(true);setMsg(null);setEnjoy(false);
-  try{const r=await apiSend<{idea:Idea|null}>('/api/bear/moment/break',{minutes,exclude});
+  setHelp(null);setFree('');
+  try{const r=await apiSend<{idea:Idea|null;after?:After|null}>('/api/bear/moment/break',{minutes,exclude});
    if(!r.idea){if(exclude.length){setS(v=>({...v,seen:[]}));setMsg('That’s all my ideas for that much time. Here’s the first again.');return idea(minutes,[]);}setMsg('Even a minute with your eyes closed counts.');return;}
-   go('break_suggestion',{minutes,idea:r.idea,seen:[...exclude,r.idea.id]});}
+   go('break_suggestion',{minutes,idea:r.idea,after:r.after||null,seen:[...exclude,r.idea.id]});}
   catch{setMsg('Bear couldn’t come up with an idea just now. Even a minute with your eyes closed counts.');}
   finally{setBusy(false);}}
- async function soundsGood(){if(!s.idea)return;setEnjoy(true);apiSend('/api/bear/moment/break',{id:s.idea.id,value:'liked'},'PUT').catch(()=>{});}
+ async function soundsGood(){if(!s.idea)return;setEnjoy(true);setHelp(s.after?.help||null);apiSend('/api/bear/moment/break',{id:s.idea.id,value:'liked'},'PUT').catch(()=>{});}
+ // The one follow-up question: a tap (or her own few words) becomes help straight away; "Skip" asks nothing more.
+ const [help,setHelp]=useState<Help|null>(null);const [free,setFree]=useState('');
+ async function answer(choice:string,label:string){if(!s.idea)return;const id=s.idea.id;
+  setS(v=>({...v,after:v.after?{topic:v.after.topic,answer:{choice,label}}:null}));
+  try{const r=await apiSend<{help:Help|null}>('/api/bear/moment/break',{id,value:'answer',choice,label},'PUT');setHelp(r.help);}catch{/* the break still stands */}}
+ function skipAsk(){if(!s.idea)return;apiSend('/api/bear/moment/break',{id:s.idea.id,value:'skip'},'PUT').catch(()=>{});setS(v=>({...v,after:null}));}
+ // "Change": forget that answer and ask again.
+ function changeAnswer(){const a=s.after;if(!a)return;apiSend('/api/bear/moment/break',{topic:a.topic},'DELETE').catch(()=>{});
+  const f=FOLLOW_UPS[a.topic];setHelp(null);setS(v=>({...v,after:f?{topic:a.topic,ask:f}:null}));}
 
  // ---------- Finish a Task ----------
  async function task(minutes:number,exclude:string[],unsure=false){setBusy(true);setMsg(null);setNone(false);
@@ -123,7 +136,8 @@ export function MomentFlow(){
  return <main id="main" className="bear-screen v2-screen gm" data-state={cur}>
   {cur==='home'&&<>
    <AppHeader/>
-   <h1 className="gm-title">Lighten Load</h1>
+   {/* The page name stays for screen readers; on screen the bear says it. */}
+   <h1 className="gm-title sr-only">Lighten Load</h1>
    <MamaBear className="v2-bear gm-bear"/>
    <p className="gm-headline">What do you need right now?</p>
    <ul className="gm-choices">
@@ -138,7 +152,20 @@ export function MomentFlow(){
    <section className="gm-card" aria-live="polite">
     <span className="gm-card-icon">{breakIcon[s.idea.icon]||Ico.cup}</span>
     <h1 className="gm-card-title">{s.idea.title}</h1><p className="gm-card-line">{s.idea.line}</p>
-    {enjoy?<p className="gm-enjoy" role="status">Enjoy it. Everything else can wait.</p>
+    {enjoy?<>
+     <p className="gm-enjoy" role="status">Enjoy it. Everything else can wait.</p>
+     {help&&<div className="gm-help"><p className="gm-card-line">{help.line}</p>
+      {help.link&&<a className="btn ghost wide" href={help.link.url} target={help.link.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{help.link.label}</a>}</div>}
+     {s.after?.answer&&<p className="gm-card-small">Bear remembers: {s.after.answer.label.replace(/^./,c=>c.toLowerCase())}. <button type="button" className="linklike" onClick={changeAnswer}>Change</button></p>}
+     {s.after?.ask&&!s.after.answer&&<div className="gm-ask" role="group" aria-labelledby="gm-ask-q">
+      <p id="gm-ask-q" className="gm-ask-q">{s.after.ask.question}</p>
+      {s.after.ask.options.length>0&&<div className="chips gm-chips">{s.after.ask.options.map(o=><button key={o.id} type="button" className="chip" onClick={()=>void answer(o.id,o.label)}>{o.label}</button>)}</div>}
+      {s.after.ask.free&&<form className="gm-ask-free" onSubmit={e=>{e.preventDefault();if(free.trim())void answer(free.trim(),free.trim());}}>
+       <input value={free} onChange={e=>setFree(e.target.value)} maxLength={40} placeholder={s.after.ask.free.placeholder} aria-label={s.after.ask.question} enterKeyHint="done"/>
+       <button type="submit" className="btn coral sm" disabled={!free.trim()}>OK</button></form>}
+      <button type="button" className="gm-more" onClick={skipAsk}>Skip</button>
+     </div>}
+    </>
      :<div className="gm-actions"><button type="button" className="btn coral wide" onClick={soundsGood}>Sounds good</button><button type="button" className="btn ghost wide" disabled={busy} onClick={()=>idea(s.minutes||5,s.seen)}>{busy?'One moment…':'Another idea'}</button><button type="button" className="btn quiet wide" onClick={()=>go('home')}>Not now</button></div>}
     {enjoy&&<button type="button" className="btn quiet wide" onClick={()=>go('home')}>Back to Lighten Load</button>}
    </section>{note}</>}

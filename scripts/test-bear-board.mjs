@@ -83,6 +83,10 @@ try{
   await p.click('.gm-time:has-text("5 min")');await p.waitForSelector('.gm-card-title');const first=(await p.textContent('.gm-card-title')).trim();
   await p.click('button:has-text("Another idea")');await p.waitForFunction(t=>document.querySelector('.gm-card-title')?.textContent.trim()!==t,first);
   await shot('v04b-break');await p.click('button:has-text("Sounds good")');await p.waitForSelector('.gm-enjoy');
+  // One quick question that makes the break easier (if this idea has one): a tap turns into help straight away.
+  if(await p.$('.gm-ask')){await shot('v04c-break-ask');const chip=await p.$('.gm-ask .chip');
+   if(chip){await chip.click();await p.waitForSelector('.gm-help');assert.equal(!!await p.$('.gm-ask'),false,'asked once');await shot('v04d-break-help');}
+   else{await p.click('.gm-ask button:has-text("Skip")');await p.waitForSelector('.gm-ask',{state:'detached'});}}
   await p.click('button:has-text("Back to Lighten Load")');await p.waitForSelector('.gm-choices');
   // Talk It Out: straight into the conversation
   await p.click('.gm-choice:has-text("Talk it out")');await p.waitForSelector('.mc-chat');

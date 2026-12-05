@@ -4,6 +4,7 @@
 import {z} from 'zod';
 import type {BearStore} from '../store/store.ts';
 import {ensureProfile} from './profile.ts';
+import {FOLLOW_UPS,TOPIC_OF,helpFor,personalLine,type Answer,type FollowUp,type Help} from './break-followup.ts';
 
 export interface BreakIdea{id:string;title:string;line:string;minutes:number;kind:string;interests:string[];icon:'air'|'music'|'tea'|'walk'|'book'|'heart'|'rest'|'create'|'sun'}
 // Interests as onboarding names them: Family time, Friends, Movement, Quiet, Creativity, Travel, Learning, Career, Outdoors,
@@ -38,7 +39,11 @@ export const BREAKS:BreakIdea[]=[
 ];
 const DAY=86400000;
 export const breakSchema=z.object({minutes:z.number().int().min(1).max(240),exclude:z.array(z.string().max(40)).max(30).default([])}).strict();
-export const breakFeedbackSchema=z.object({id:z.string().max(40),value:z.literal('liked')}).strict();
+export const breakFeedbackSchema=z.discriminatedUnion('value',[
+ z.object({id:z.string().max(40),value:z.literal('liked')}).strict(),
+ // Her answer to the follow-up question (one of its options, or a name or a few words of her own), or "Skip".
+ z.object({id:z.string().max(40),value:z.literal('answer'),choice:z.string().trim().min(1).max(40),label:z.string().trim().min(1).max(40)}).strict(),
+ z.object({id:z.string().max(40),value:z.literal('skip')}).strict()]);
 // Pick one idea. Fits the time; her interests and past "Sounds good"s count; something she saw in the last day counts
 // against it; "another idea" never repeats and moves to a different kind of break when it can.
 export function chooseBreak(minutes:number,interests:string[],liked:Record<string,number>,recent:{id:string;at:string}[],exclude:string[],now=new Date()):BreakIdea|null{
@@ -52,13 +57,42 @@ export function chooseBreak(minutes:number,interests:string[],liked:Record<strin
 }
 export async function suggestBreak(store:BearStore,input:z.infer<typeof breakSchema>,now=new Date()){
  const p=await ensureProfile(store);const prefs=p.breakPrefs||{liked:{},recent:[]};
- const idea=chooseBreak(input.minutes,p.pins?.interests||[],prefs.liked,prefs.recent,input.exclude,now);
- if(idea)await store.update('profiles',p.id,{breakPrefs:{liked:prefs.liked,recent:[{id:idea.id,at:now.toISOString()},...prefs.recent].slice(0,20)}});
- return {idea,personal:(p.pins?.interests||[]).length>0||Object.keys(prefs.liked).length>0};
+ const chosen=chooseBreak(input.minutes,p.pins?.interests||[],prefs.liked,prefs.recent,input.exclude,now);
+ if(chosen)await store.update('profiles',p.id,{breakPrefs:{...prefs,recent:[{id:chosen.id,at:now.toISOString()},...prefs.recent].slice(0,20)}});
+ const after=chosen?followUpFor(chosen.id,prefs,p.people||[],now):null;
+ const idea=chosen?{...chosen,line:personalLine(chosen.id,after?.answer)||chosen.line}:null;
+ return {idea,personal:(p.pins?.interests||[]).length>0||Object.keys(prefs.liked).length>0,after};
 }
+// After "Sounds good": what Bear already knows for this idea (and the help it turns into), or the one question to ask.
+// A skipped question isn't asked again for a month.
+export interface After{topic:string;answer?:Answer;help?:Help|null;ask?:FollowUp}
+export function followUpFor(ideaId:string,prefs:NonNullable<import('../domain/types.ts').Profile['breakPrefs']>,people:{role:string;name:string}[],now:Date):After|null{
+ const topic=TOPIC_OF[ideaId];if(!topic)return null;const answer=prefs.answers?.[topic];
+ if(answer)return {topic,answer,help:helpFor(ideaId,answer)};
+ const skipped=prefs.skipped?.[topic];if(skipped&&now.getTime()-Date.parse(skipped)<30*DAY)return null;
+ const f=FOLLOW_UPS[topic];
+ // "Who always lifts you up?": the people she told Bear about are one tap away.
+ const options=f.people?people.filter(x=>x.role!=='me'&&x.role!=='pet'&&x.name).slice(0,4).map(x=>({id:x.name,label:x.name})):f.options;
+ return {topic,ask:{...f,options}};
+}
+// Her answer (or "Skip"). Saved as what recharges her; returns the help it turns into right now.
+export async function answerBreak(store:BearStore,id:string,a:{choice:string;label:string}|null,now=new Date()):Promise<Help|null>{
+ const topic=TOPIC_OF[id];if(!topic)return null;const p=await ensureProfile(store);const prefs=p.breakPrefs||{liked:{},recent:[]};
+ if(!a){await store.update('profiles',p.id,{breakPrefs:{...prefs,skipped:{...prefs.skipped,[topic]:now.toISOString()}}});return null;}
+ const f=FOLLOW_UPS[topic];const opt=f.options.find(o=>o.id===a.choice);
+ // A listed option is saved as listed; anything else must be her own words (a name, a place), kept short.
+ if(!opt&&!f.free)return null;
+ const answer:Answer={choice:opt?opt.id:a.label.slice(0,40),label:opt?opt.label:a.label.slice(0,40),at:now.toISOString()};
+ await store.update('profiles',p.id,{breakPrefs:{...prefs,answers:{...prefs.answers,[topic]:answer}}});
+ return helpFor(id,answer);
+}
+// "Change" on what Bear remembers: forget that answer so the question is asked again.
+export async function forgetBreakAnswer(store:BearStore,topic:string){const p=await ensureProfile(store);const prefs=p.breakPrefs||{liked:{},recent:[]};
+ const answers={...prefs.answers};delete answers[topic];await store.update('profiles',p.id,{breakPrefs:{...prefs,answers}});}
 // Her "Sounds good": the only signal Bear learns from.
 export async function likeBreak(store:BearStore,id:string){
  if(!BREAKS.some(b=>b.id===id))return;const p=await ensureProfile(store);const prefs=p.breakPrefs||{liked:{},recent:[]};
  {const {recordRelief}=await import('../adaptive/relief.ts');await recordRelief(store,{event:'recovery_chosen',taskId:null,source:'need_a_break',verified:'user_confirmed',visible:false});}
  await store.update('profiles',p.id,{breakPrefs:{...prefs,liked:{...prefs.liked,[id]:Math.min((prefs.liked[id]||0)+1,20)}}});
 }
+export type {FollowUp,Help};

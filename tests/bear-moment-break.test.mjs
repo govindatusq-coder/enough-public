@@ -36,3 +36,38 @@ test('Talk It Out: listen first, short, ask before doing, never turn distress in
  const p=momentSystemPrompt({today:'2026-11-22',weekday:'Sunday',name:'Sarah',children:[]});
  for(const re of [/Listen before offering solutions/,/one or two short sentences/,/Want me to remember that\?/,/Never turn distress into a task/,/Nothing is saved until she approves it/])assert.match(p,re);
 });
+
+// ---------------------------------------------------------------- After "Sounds good": one question that makes it easier
+import {answerBreak,followUpFor,forgetBreakAnswer} from '../lib/bear/services/moment-break.ts';
+import {FOLLOW_UPS,TOPIC_OF,helpFor,personalLine} from '../lib/bear/services/break-followup.ts';
+test('every follow-up is one short question with a few taps (or a name), and every answer turns into something useful', ()=>{
+ for(const [id,topic] of Object.entries(TOPIC_OF)){assert.ok(BREAKS.some(b=>b.id===id),`${id} is a real idea`);const f=FOLLOW_UPS[topic];assert.ok(f,topic);
+  assert.ok(f.question.endsWith('?')&&f.question.split(' ').length<=8,`${topic}: short question`);assert.ok(f.options.length<=6);assert.ok(f.options.length>=3||f.free,`${topic}: easy to answer`);
+  const answers=f.options.length?f.options:[{id:'Jess',label:'Jess'}];
+  for(const o of answers){const h=helpFor(id,{choice:o.id,label:o.label,at:NOW.toISOString()});assert.ok(h&&h.line.length>10,`${id}/${o.id}`);
+   assert.doesNotMatch(h.line,/undefined|  /,`${id}/${o.id}: ${h.line}`);if(h.link)assert.match(h.link.url,/^(https:\/\/|sms:|photos-redirect:)/);}}
+});
+test('podcast: asked once what she likes; the answer opens matching podcasts now, and words the idea her way next time', async()=>{
+ const s=await mum({interests:[]});const p0=(await ensureProfile(s)).breakPrefs||{liked:{},recent:[]};
+ const first=followUpFor('podcast',p0,[],NOW);assert.equal(first.ask.question,'What kind of podcasts do you like?');assert.equal(first.answer,undefined);
+ const help=await answerBreak(s,'podcast',{choice:'comedy',label:'Comedy'},NOW);
+ assert.match(help.line,/comedy podcasts/);assert.equal(help.link.url,'https://podcasts.apple.com/au/search?term=comedy');
+ const prefs=(await ensureProfile(s)).breakPrefs;assert.equal(prefs.answers.podcast.label,'Comedy');
+ const again=followUpFor('podcast',prefs,[],NOW);assert.equal(again.ask,undefined,'not asked twice');assert.match(again.help.line,/comedy podcasts/);
+ assert.equal(personalLine('podcast',prefs.answers.podcast),'Put on a comedy podcast and get comfy.');
+ // The idea itself comes back in her words.
+ let r;for(let i=0;i<30&&r?.idea?.id!=='podcast';i++)r=await suggestBreak(s,{minutes:10,exclude:BREAKS.filter(b=>b.id!=='podcast').map(b=>b.id).slice(0,30)},NOW);
+ assert.equal(r.idea.line,'Put on a comedy podcast and get comfy.');assert.equal(r.after.answer.label,'Comedy');
+ // "Change" forgets it, so it's asked again.
+ await forgetBreakAnswer(s,'podcast');assert.ok(followUpFor('podcast',(await ensureProfile(s)).breakPrefs,[],NOW).ask);
+});
+test('who lifts her up: her people are one tap away, her own name for someone works, and Skip means no more asking for a month', async()=>{
+ const s=await mum({interests:[]});
+ const ask=followUpFor('hello-friend',{liked:{},recent:[]},[{role:'me',name:'Sarah'},{role:'partner',name:'Sam'},{role:'pet',name:'Biscuit'},{role:'family',name:'Jess'}],NOW).ask;
+ assert.deepEqual(ask.options.map(o=>o.label),['Sam','Jess']);assert.ok(ask.free);
+ const help=await answerBreak(s,'hello-friend',{choice:'Aunty Lee',label:'Aunty Lee'},NOW);assert.equal(help.line,'Send Aunty Lee a quick hello. No plans to make.');assert.match(help.link.url,/^sms:/);
+ assert.equal(await answerBreak(s,'podcast',{choice:'made-up',label:'Made up'},NOW),null,'only listed options for a question without free words');
+ await answerBreak(s,'short-walk',null,NOW);const prefs=(await ensureProfile(s)).breakPrefs;
+ assert.equal(followUpFor('long-walk',prefs,[],NOW),null,'skipped: not asked');assert.ok(followUpFor('long-walk',prefs,[],new Date(NOW.getTime()+31*864e5)).ask,'asked again after a month');
+ assert.equal(followUpFor('fresh-air',prefs,[],NOW),null,'some ideas need no question');
+});
