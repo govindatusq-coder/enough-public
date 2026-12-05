@@ -37,6 +37,9 @@ export const profilePatchSchema=z.object({
  // What the person said about offers for a group: only these four groups, only yes or no. Sensitive groups are not storable.
  formFacts:z.object({parentName:z.string().trim().max(80).optional(),phone:z.string().trim().max(40).optional(),email:z.string().trim().max(120).optional(),address:z.string().trim().max(200).optional()}).strict().optional(),
  offerGroups:z.object({staff:z.enum(['yes','no']).optional(),student:z.enum(['yes','no']).optional(),senior:z.enum(['yes','no']).optional(),parent:z.enum(['yes','no']).optional()}).strict().optional(),
+ // The weekly note (day 0 = Sunday, minute of the day) and the "today" note on busy days; reminders on by default.
+ brief:z.object({on:z.boolean(),weekday:z.number().int().min(0).max(6),minute:z.number().int().min(0).max(1439),today:z.boolean(),todayMinute:z.number().int().min(0).max(1439)}).partial().strict().optional(),
+ remindDefault:z.boolean().optional(),
 }).strict();
 export type ProfilePatch=z.infer<typeof profilePatchSchema>;
 

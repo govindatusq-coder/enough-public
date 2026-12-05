@@ -22,7 +22,7 @@ export interface ErrandGroup{key:string;kind:'list'|'task';listId:string|null;ta
  deadline:{at:string;label:string}|null}
 
 // Health, money and legal things are worded generically on the lock screen.
-const SENSITIVE=/\b(prescription|script|pharmacy|chemist|medication|medicine|doctor|gp\b|clinic|pathology|blood test|test results?|pregnan|contracept|ivf|fertility|mental health|psych|counsell|therap|std|sti\b|hiv|condoms?|lawyer|legal|court|centrelink|debt|loan|overdue|divorce|custody)\b/i;
+const SENSITIVE=/\b(prescription|script|pharmacy|chemist|medication|medicine|doctor|gp\b|clinic|pathology|blood test|test results?|pregnan\w*|contracept\w*|ivf|fertility|mental health|psych\w*|counsell?\w*|therap\w*|std|sti\b|hiv|condoms?|lawyer|legal|court|centrelink|debt|loan|overdue|divorce|custody)\b/i;
 export const isSensitive=(text:string)=>SENSITIVE.test(text);
 
 // Is it hers to do now? Handed to someone who accepted it (or transferred outright) means the previous owner isn't reminded.

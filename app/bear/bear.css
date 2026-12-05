@@ -1381,3 +1381,10 @@
 .bear .done-text span{font-size:13px;color:var(--ink-2,#556);}
 .bear .done-later{flex:none;min-height:44px;border:0;background:transparent;color:var(--ink-2,#556);text-decoration:underline;font-size:14px;cursor:pointer;}
 .bear .checkin-card{margin-top:12px;}
+.bear .ready-now{box-shadow:0 0 0 2px var(--teal,#2a9d8f);scroll-margin-top:72px;}
+/* Me → Reminders: reminders by default, the weekly note, busy days. */
+.bear .brief-settings{margin-top:12px;display:grid;gap:10px;}
+.bear .brief-row{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35;}
+.bear .brief-row input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--teal);}
+.bear .brief-when{display:flex;gap:8px;flex-wrap:wrap;margin-left:28px;}
+.bear .brief-when select{min-height:40px;border-radius:10px;border:1px solid #c9d4de;padding:0 10px;background:#fff;font:inherit;}

@@ -28,6 +28,7 @@ export function MyWinsScreen(){
    <section className="v2-card mw-count" aria-label="Things done">
     <b>{d.total}</b><span>{d.total===1?'thing done':'things done'}</span>
     <p>This week {d.week} · This month {d.month}</p>
+    {d.week>0&&d.weekBear>0&&<p className="mw-bear">Bear set up {d.weekBear} of this week’s</p>}
    </section>
    <div className="mw-saved">
     <section className="v2-card mw-tile" aria-label="Time saved, estimated"><span className="mw-emoji" aria-hidden="true">⏱️</span>{d.timeMinutes?<b>{hours(d.timeMinutes)}</b>:<b className="mw-none">None yet</b>}<span>time saved</span></section>

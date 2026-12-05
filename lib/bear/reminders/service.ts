@@ -112,3 +112,30 @@ export async function setRemind(store:BearStore,taskId:string,input:RemindInput,
  await save({at:until,snoozedUntil:until,reminderId:r?.id??null});
  return {view:await reminderView(store,taskId,now)};
 }
+
+// The due date (or time) changed somewhere other than the reminder controls (the task editor, a document, an agreed slot): a
+// reminder Bear timed is timed again for the new date; a time she picked stays while it still fits; one whose date has passed
+// is switched off rather than left pointing at the old date. Nothing else about the task changes.
+export async function replanReminder(store:BearStore,taskId:string,now=new Date()){
+ const t=await store.get('tasks',taskId);const cur=t?.remind;if(!t||!cur?.on||t.status!=='open')return;
+ const s=t.dueAt?await suggest(store,t,now):null;
+ if(cur.by==='you'&&cur.at&&s?.timing&&Date.parse(cur.at)<Date.parse(s.timing.due)&&Date.parse(cur.at)>now.getTime())return;
+ if(!s?.timing){await cancel(store,taskId);await store.update('tasks',taskId,{remind:{...cur,on:false,at:null,reminderId:null}});return;}
+ if(cur.at===s.timing.at)return;
+ const r=await schedule(store,t,s.timing.at,'Bear’s reminder',s.timing.reasons.join(' '),now);
+ await store.update('tasks',taskId,{remind:{...cur,on:true,at:s.timing.at,by:'bear',snoozedUntil:null,risk:s.timing.risk,reasons:s.timing.reasons,reminderId:r?.id??null}});
+}
+
+// Reminders on by default: anything open with a due date still ahead gets Bear's reminder, unless she has already said what she
+// wants for it (turned it off, picked a time) or switched the default off. A few at a time, so a big list never slows a screen.
+export async function remindByDefault(store:BearStore,now=new Date(),max=12):Promise<number>{
+ const profile=await ensureProfile(store);if(profile.remindDefault===false)return 0;
+ const today=todayISO(profile.lifeRhythm?.timezone||TZ,now);
+ const due=(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(t=>t.dueAt&&!t.remind&&!t.isDemo&&t.dueAt.slice(0,10)>=today)
+  .sort((a,b)=>(a.dueAt||'').localeCompare(b.dueAt||''));
+ let n=0;
+ for(const t of due.slice(0,max)){const r=await setRemind(store,t.id,{action:'on'},now).catch(()=>null);
+  // Couldn't be timed (too close, or past): mark it decided so it isn't tried again every time.
+  if(!r?.view?.on)await store.update('tasks',t.id,{remind:{on:false,at:null,by:'bear',snoozedUntil:null,risk:null,reasons:[],reminderId:null,setAt:now.toISOString()}}).catch(()=>null);else n++;}
+ return n;
+}

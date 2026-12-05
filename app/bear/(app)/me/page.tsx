@@ -1,4 +1,5 @@
 'use client';
+import {BriefSettings} from '@/components/bear/brief-settings';
 import {ForwardToBear} from '@/components/bear/forward-to-bear';
 import {CalendarConnect} from '@/components/bear/calendar-connect';
 import {DeleteMyData} from '@/components/bear/delete-my-data';
@@ -84,6 +85,7 @@ export default function Me(){
     <p className="small">Bear only gets in touch when it can make something easier. Reminders always show up on My Bear{perm==='granted'?', and as notifications on this device':''}.</p>
     <p className="small muted" style={{marginTop:8}}>Device notifications: <strong>{perm==='granted'?'on':perm==='denied'?'blocked in your browser settings':'off'}</strong> · Push when the app is closed: <strong>{push?.available?(push.subscriptions?'on':'not set up on this device'):'not connected yet'}</strong></p>
     {perm!=='granted'&&perm!=='denied'&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Turn on notifications</Button></div>}
+    <BriefSettings profile={p} onSaved={setToast}/>
     <p className="small" style={{marginTop:10}}><Link href="/bear/me/places">My places</Link> <span className="muted">· shops and pick-up points for location reminders</span></p>
     {perm==='granted'&&push?.available&&!push.subscriptions&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Set up push on this device</Button></div>}
    </div></section>

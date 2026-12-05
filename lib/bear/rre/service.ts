@@ -218,6 +218,8 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,delegation:t.delegation||null,
   // A parcel or order to pick up: whether it's ready, where, and until when (for "It's ready to collect" and location reminders).
   collection:t.collection??null,listId:t.listId??null,
+  // Who she's waiting to hear from (for a nudge), and her first name to sign it.
+  waitingFor:t.agent?.waitingFor&&t.agent.waitingFor!=='a reply'?t.agent.waitingFor:null,signOff:(ctx.profile.name||'').split(/\s+/)[0]||null,
   // Who is carrying each part (noticing, finding options, deciding, doing, keeping track), and the latest useful moment to act.
   carrying:(()=>{const a=attributesOf(t,plan,{status});return {labour:a.labour,latestUsefulActionAt:a.latestUsefulActionAt,humanMinutes:a.humanMinutes,executionMode:a.executionMode};})()};
 }

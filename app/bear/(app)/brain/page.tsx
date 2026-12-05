@@ -13,6 +13,7 @@ import {Icon} from '@/components/bear/v2';
 import {useShareBear} from '@/components/bear/share-bear';
 import {BrainSearch} from '@/components/bear/brain-search';
 import {DoneCard} from '@/components/bear/done-card';
+import {WeekCard} from '@/components/bear/week-card';
 import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
 
@@ -28,6 +29,8 @@ export default function BearBrain(){
  // Both fold away until tapped: the full list of everything, and Priority Actions.
  const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const sb=useShareBear();
  const [searching,setSearching]=useState(false);
+ // Opened from the weekly note: the week first.
+ const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const load=useCallback(()=>Promise.all([apiGet<Brain>('/api/bear/rre/brain'),apiGet<{onboarding?:boolean;board?:BoardView}>('/api/bear/board')]).then(([b,bd])=>{if(bd.onboarding){router.replace('/bear/onboarding');return;}setBrain(b);setBoard(bd.board||null);
    // Opened from Drop Bear's "Created Groceries · 3 items": that list is open and in view.
@@ -58,6 +61,7 @@ export default function BearBrain(){
   </header>
   {/* Search: a word and/or a due date, across current or completed tasks (searched on the server, so completed ones are found too). */}
   {searching?<BrainSearch/>:<>
+   {week&&<WeekCard/>}
    <DoneCard say={say} onChanged={load}/>
    <section className="v2-card v2-fold">
     <button type="button" className="v2-fold-head" aria-expanded={allOpen} onClick={()=>setAllOpen(o=>!o)}><span>All Tasks ({counts.all})</span><span className={`v2-chev${allOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>

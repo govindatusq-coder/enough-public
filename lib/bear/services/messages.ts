@@ -12,6 +12,7 @@ import {addDays,daysBetween,formatAU,localParts,todayISO,zonedDateTime} from '..
 import {ensureProfile} from './profile.ts';
 import {afterDueAt} from './checkin.ts';
 import {isSensitive} from '../places/errands.ts';
+import {nudgeAbout} from '../domain/nudge.ts';
 
 const TZ='Australia/Sydney';
 export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase';
@@ -42,10 +43,11 @@ export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:numb
  const out:Message[]=[];
  for(const list of byDay.values()){
   const sorted=[...list].sort((a,b)=>(a.essential===b.essential?0:a.essential?-1:1)||RANK[a.kind]-RANK[b.kind]||a.at.localeCompare(b.at));
-  const tasks=new Set<string>();let n=0;const limit=o.comms==='daily_checkin'?1:cap;
+  // Two a day; something due within a day may be a third (never a fourth), never at the cost of the other two.
+  const tasks=new Set<string>();let n=0,optional=0;const daily=o.comms==='daily_checkin';const urgent=!daily&&sorted.some(m=>m.essential);
   for(const m of sorted){if(m.taskId&&tasks.has(m.taskId))continue;
-   if(n>=limit&&!(m.essential&&n<limit+1&&o.comms!=='daily_checkin'))continue;
-   out.push(m);n++;if(m.taskId)tasks.add(m.taskId);}
+   if(daily?n>=1:m.essential?n>=cap+1:optional>=cap||n>=cap+(urgent?1:0))continue;
+   out.push(m);n++;if(!m.essential)optional++;if(m.taskId)tasks.add(m.taskId);}
  }
  return out.sort((a,b)=>a.at.localeCompare(b.at));
 }
@@ -67,7 +69,7 @@ export const setUpByBear=(t:Pick<Task,'rre'|'agent'|'prepared'|'preparedForm'>)=
 const sens=(t:Task)=>isSensitive(t.title+' '+(t.notes||''));
 const nameOf=(t:Task)=>sens(t)?'Something on your list':t.title;
 const short=(s:string,n=40)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
-const fmtDay=(day:string)=>new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'}).format(new Date(`${day}T12:00:00Z`));
+const fmtDay=(day:string)=>new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'}).format(new Date(`${day}T12:00:00Z`)).replace(',','');
 const first=(s:string|null)=>(s||'').trim().split(/\s+/)[0]||'them';
 
 // What she finished lately (and whether Bear set it up), for the weekly note's "You got 9 things done this week".
@@ -131,7 +133,7 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
   for(const n of [2,5,9]){const at=zonedDateTime(addDays(start,n),10*60,tz);if(Date.parse(at)<=now.getTime())continue;
    out.push({id:`chase-${t.id}-${n}`,kind:'chase',taskId:t.id,at,category:null,essential:false,
     title:who?`No reply from ${first(who)} yet`:'Still waiting?',
-    body:sens(t)?'Still waiting to hear back about something on your list? Bear can draft a quick nudge.':who?`${first(who)} hasn’t replied about “${short(t.title)}”. Want Bear to draft a quick nudge?`:`Still waiting to hear back about “${short(t.title)}”? Bear can draft a quick nudge.`,
+    body:sens(t)?'Still waiting to hear back about something on your list? Bear can draft a quick nudge.':who?`${first(who)} hasn’t replied ${short(nudgeAbout(t.title),48)}. Want Bear to draft a quick nudge?`:`Still waiting to hear back ${short(nudgeAbout(t.title),48)}? Bear can draft a quick nudge.`,
     url:`/bear/brain/${encodeURIComponent(t.id)}?chase=1`});break;}
  }
  return fitMessages(out.filter(m=>todayISO(tz,new Date(m.at))<=end),{tz,quiet,now,comms:profile.temporal?.comms??null});
@@ -150,5 +152,13 @@ export async function planMessages(store:BearStore,now=new Date()):Promise<Messa
  const profile=await ensureProfile(store);
  const tasks=await store.list('tasks',{where:[{column:'status',value:'open'}]});
  return buildMessages({tasks,profile,now,done:await recentDone(store,now).catch(()=>[])});
+}
+// The week, as the weekly note opens it: what's due in the next seven days (with what Bear has ready), and what she got done.
+export async function weekView(store:BearStore,now=new Date()){
+ const profile=await ensureProfile(store);const tz=profile.lifeRhythm?.timezone||TZ;const today=todayISO(tz,now);const end=addDays(today,7);
+ const open=(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(t=>!t.isDemo&&t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=end).sort((a,b)=>(a.dueAt||'').localeCompare(b.dueAt||''));
+ const done=(await recentDone(store,now)).filter(d=>Date.parse(d.at)>now.getTime()-7*864e5);
+ return {items:open.slice(0,12).map(t=>{const r=readyStep(t);return {taskId:t.id,title:nameOf(t),due:t.dueAt!.slice(0,10),ready:r?.label||null,url:r?.url||`/bear/brain/${encodeURIComponent(t.id)}`};}),
+  more:Math.max(0,open.length-12),done:done.length,bear:done.filter(d=>d.bear).length};
 }
 export {WEEKDAYS};

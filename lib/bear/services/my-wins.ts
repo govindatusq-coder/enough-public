@@ -4,10 +4,11 @@ import {addDays,todayISO} from '../domain/dates.ts';
 import type {BearStore} from '../store/store.ts';
 import {ensureProfile} from './profile.ts';
 import {selectedPath} from '../rre/plan.ts';
+import {setUpByBear} from './messages.ts';
 
 // Time and money saved are estimates, and say so: money only from savings Bear can show (a late fee avoided, a discount
 // used); time from Bear's own estimate of the steps it prepared on finished things, plus any time Bear recorded saving.
-export interface MyWins{total:number;week:number;month:number;recent:{taskId:string;title:string;at:string}[];timeMinutes:number;moneyCents:number}
+export interface MyWins{total:number;week:number;weekBear:number;month:number;recent:{taskId:string;title:string;at:string}[];timeMinutes:number;moneyCents:number}
 const dayIn=(iso:string,tz:string)=>todayISO(tz,new Date(iso));
 export async function myWins(store:BearStore,now=new Date()):Promise<MyWins>{
  const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';
@@ -17,7 +18,8 @@ export async function myWins(store:BearStore,now=new Date()):Promise<MyWins>{
  const seen=new Set<string>();const done=completions.filter(c=>{const t=tasks.get(c.taskId);if(!t||t.isDemo||seen.has(c.taskId))return false;seen.add(c.taskId);return true;});
  const today=todayISO(tz,now);const wd=(new Date(today+'T12:00:00Z').getUTCDay()+6)%7;const monday=addDays(today,-wd);const monthStart=today.slice(0,8)+'01';
  const days=done.map(c=>dayIn(c.completedAt,tz));
- return {total:done.length,week:days.filter(d=>d>=monday).length,month:days.filter(d=>d>=monthStart).length,
+ const weekBear=done.filter((c,i)=>days[i]>=monday&&setUpByBear(tasks.get(c.taskId)!)).length;
+ return {total:done.length,week:days.filter(d=>d>=monday).length,weekBear,month:days.filter(d=>d>=monthStart).length,
   recent:done.slice(0,20).map(c=>({taskId:c.taskId,title:tasks.get(c.taskId)!.title,at:c.completedAt})),...await savedSoFar(store,done.map(c=>tasks.get(c.taskId)!))};
 }
 async function savedSoFar(store:BearStore,done:{rre?:import('../rre/plan.ts').Plan|null}[]){

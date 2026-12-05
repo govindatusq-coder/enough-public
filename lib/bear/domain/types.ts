@@ -89,6 +89,8 @@ export interface Profile extends Owned{
  brief?:Partial<import('../services/messages.ts').BriefPrefs>|null;
  // Reminders on by default for anything with a due date (she can still turn any one off). false: only the ones she turns on.
  remindDefault?:boolean|null;
+ // Things Bear looked at to prepare ahead today (task id → that day), so each is tried once a day at most.
+ prepTried?:Record<string,string>|null;
  // Things given to Bear from the iPhone share sheet, by the id the phone gave them, so a retry never adds them twice and opening
  // the confirmation lands on what was saved. The last 100 only.
  nativeCaptures?:{id:string;at:string;state:'pending'|'done';dest:string|null;summary:string|null}[];

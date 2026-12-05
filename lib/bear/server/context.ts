@@ -3,6 +3,7 @@ import {ShareError} from '@/lib/bear/board/shares';
 import {ZodError} from 'zod';
 import {after} from 'next/server';
 import {syncOutbox} from '@/lib/bear/server/outbox-sync';
+import {backgroundWork} from '@/lib/bear/server/background';
 import {bearSession} from '@/lib/bear/server/session';
 import {trustedWrite} from '@/lib/public-auth';
 import {providerFromEnv,type StructuredModelProvider} from '@/lib/bear/ai/provider';
@@ -27,7 +28,8 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
   // After the person changes something (or opens the main screen), refresh what the reminder job will send for them.
   const path=new URL(req.url).pathname;
   if(response.status<400&&(req.method!=='GET'||path==='/api/bear/home'||path==='/api/bear/board')&&!path.startsWith('/api/bear/me/data')){
-   try{after(()=>syncOutbox(session.store));}catch{/* outside a request: nothing to schedule */}
+   // Reminders on by default for anything with a due date, and Bear's prep for what's coming up, then the delivery outbox.
+   try{after(async()=>{await backgroundWork(session.store,provider);await syncOutbox(session.store);});}catch{/* outside a request: nothing to schedule */}
   }
   return response;
  }catch(error){return errorResponse(error);}

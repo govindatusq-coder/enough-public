@@ -59,6 +59,8 @@ export async function updateTask(store:BearStore,taskId:string,input:UpdateTaskI
  let next=await store.update('tasks',task.id,{...patch});
  // A new date is a new fact for the load: Bear re-plans around it (and stops asking for it).
  if(input.dueAt!==undefined&&input.dueAt!==task.dueAt&&next.load&&!next.load.migrated){next=await store.update('tasks',task.id,{load:await relayLoadDate(store,next,input.dueAt)});}
+ // Its reminder follows the new date.
+ if((input.dueAt!==undefined&&input.dueAt!==task.dueAt)||(input.dueTime!==undefined&&input.dueTime!==task.dueTime)){const {replanReminder}=await import('../reminders/service.ts');await replanReminder(store,task.id).catch(()=>null);next=(await store.get('tasks',task.id))||next;}
  if(input.title!==undefined&&input.title!==task.title&&next.load&&!next.load.migrated){next=await store.update('tasks',task.id,{load:await retitleLoad(store,next,input.title)});}
  // A project that holds only this task is named after it, so a rename shows on My Bear and in the area lists too.
  if(input.title!==undefined&&input.title!==task.title){const siblings=await store.list('tasks',{where:[{column:'project_id',value:task.projectId}]});if(siblings.length===1)await store.update('projects',task.projectId,{title:input.title.slice(0,120)}).catch(()=>null);}

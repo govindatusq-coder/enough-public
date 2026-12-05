@@ -12,11 +12,14 @@ import {confetti} from '@/components/bear/celebrate';
 import {AgentPanel} from '@/components/bear/agent-panel';
 import {CollectionPanel} from '@/components/bear/places';
 import {ReminderPanel} from '@/components/bear/reminder-panel';
+import {nudgeText} from '@/lib/bear/domain/nudge';
 
 type Detail=Awaited<ReturnType<typeof import('@/lib/bear/rre/service').detailView>>;
 // What her button says for each kind of step.
 const doneLabel:Record<string,string>={order:'I’ve ordered it',buy:'I’ve bought it',ask:'I’ve sent it',send:'I’ve sent it',call:'Done, I’ve called',book:'Booked',pay:'Paid',check:'Done',review:'I’ve picked some',wrap:'Wrapped',first:'Done for now',do:'Done',arrived:'It’s arrived',got:'Got it',booked:'Booked',done:'Done',buyGifts:'Bought them'};
 const fmt=(d:string|null)=>d?`${formatAU(d,'weekday')} ${formatAU(d,'short')}`:null;
+// The last step on something Bear prepared: what she does now (Bear never sends, pays or books it for her).
+const readyLabel:Record<string,string>={draft:'Review & send',bill:'Pay',call:'Book',form:'Check & submit',shopping:'Choose & order',shortlist:'Choose & order'};
 export default function ResponsibilityPage({params}:{params:Promise<{id:string}>}){
  const {id}=use(params);
  const [d,setD]=useState<Detail|null>(null);const [lists,setLists]=useState<BearList[]>([]);const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [saved,setSaved]=useState<string|null>(null);
@@ -24,8 +27,15 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  useEffect(()=>{load();},[load]);
  // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
  const [check,setCheck]=useState<'done'|'ask'|'ticked'|'later'|null>(null);const ticking=useRef(false);
+ const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|null>(null);const prepping=useRef(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
  useEffect(()=>{const q=new URLSearchParams(window.location.search);const c=q.get('done')==='1'?'done':q.get('checkin')==='1'?'ask':null;
-  if(c){queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
+  const a=q.get('ready')==='1'?'ready':q.get('chase')==='1'?'chase':q.get('remind')==='1'?'remind':null;if(a)queueMicrotask(()=>setArrived(a));
+  if(c||a==='ready'||a==='chase'){if(c)queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');q.delete('ready');q.delete('chase');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
+ // Opened from a reminder: if Bear hasn't done its part yet (she hasn't opened Load Bear since), it does it now, so the reminder
+ // still brings finished work. Then the prepared work is what she sees first.
+ useEffect(()=>{if(!d||(arrived!=='ready'&&arrived!=='remind'))return;const finished=d.taskStatus==='done'||d.status==='completed';if(finished)return;
+  if(!d.prepared&&d.current?.who==='bear'&&!prepping.current){prepping.current=true;queueMicrotask(()=>{void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(()=>{});});return;}
+  if(d.prepared&&arrived==='ready')queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));},[arrived,d,id]);
  const tickOff=useCallback(async()=>{if(ticking.current)return;ticking.current=true;setErr(null);
   try{await apiSend(`/api/bear/tasks/${id}/complete`,{method:null});await load();setCheck('ticked');confetti(document.querySelector('.v2-detail-title'));}
   catch(e){const m=(e as Error).message||'';if(/already/i.test(m)){await load();setCheck('ticked');}else{setErr('That didn’t save. Nothing was lost; try again.');setCheck('ask');}}
@@ -60,6 +70,16 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
     <a className="btn ghost sm" href={`/bear/brain/${encodeURIComponent(id)}?remind=due`}>Move the date</a></div></section>}
   {check==='ticked'&&done&&<p className="note teal checkin-done" role="status" style={{marginTop:10}}>Ticked off. That’s one less thing to carry. <button type="button" className="linklike" onClick={()=>void untick()}>Undo</button></p>}
   {check==='later'&&<p className="note" role="status" style={{marginTop:10}}>No worries. Bear will check in again in a couple of days.</p>}
+  {arrived==='chase'&&!done&&(()=>{const text=nudgeText(d.title,d.waitingFor,d.signOff);return <section className="v2-card checkin-card" aria-labelledby="nudge-h">
+   <h2 id="nudge-h" className="v2-h3">{d.waitingFor?`A quick nudge for ${d.waitingFor.split(/\s+/)[0]}`:'A quick nudge'}</h2>
+   {nudged==='replied'?<p className="note teal" role="status">Good. Bear won’t ask about this again.</p>:nudged==='later'?<p className="note" role="status">Fine. Bear will ask again in a few days.</p>:<>
+   <p className="small" style={{whiteSpace:'pre-wrap'}}>{text}</p>
+   <div className="btn-row" style={{marginTop:8}}><a className="btn coral sm" href={smsFor({to:'',body:text})}>Open in Messages</a><a className="btn ghost sm" href={mailtoFor({to:'',subject:`Following up: ${d.title}`,body:text})}>Open in Mail</a>
+    <button type="button" className="btn ghost sm" onClick={()=>{void navigator.clipboard?.writeText(text).then(()=>setNudged('copied')).catch(()=>{});}}>{nudged==='copied'?'Copied':'Copy'}</button></div>
+   <p className="tiny muted" style={{marginTop:6}}>Bear doesn’t send it for you: you pick who it goes to.</p>
+   <div className="btn-row" style={{marginTop:6}}>{cur?.kind==='wait'&&<button type="button" className="linklike" onClick={()=>{void act('rep',`/api/bear/rre/${id}/step`,{action:'replied'});setNudged('replied');}}>They’ve replied</button>}
+    <button type="button" className="linklike" onClick={()=>setNudged('later')}>Not yet</button></div></>}
+  </section>;})()}
   {saved&&<p className="note teal" role="status" style={{marginTop:10}}>{saved}</p>}
   {req&&<DelegationPanel r={req} onChanged={refresh} askAgain={preset=>setAsking({preset})}/>}
   {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}
@@ -88,7 +108,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    <ul className="carry-list">{([['anticipation','Noticing it'],['identification','Working out the options'],['decision','Deciding'],['execution','Doing it'],['monitoring','Keeping track']] as const).map(([k,l])=>{const w=d.carrying.labour[k];
     return <li key={k}><span>{l}</span><b className={`cw-${w}`}>{w==='bear'?'Bear':w==='you'?'You':w==='someone_else'?'Someone else':w==='done'?'Done':'Not needed'}</b></li>;})}</ul></section>}
 
-  {d.prepared&&<section className="v2-card v2-sec"><h2 className="v2-h3">What Bear has done</h2><p><strong>{d.prepared.title}</strong></p>
+  {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{arrived==='ready'&&!done?`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`:'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
    {d.prepared.lines.length>0&&<ul className="v2-lines">{d.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
    {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}

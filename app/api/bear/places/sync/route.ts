@@ -3,6 +3,7 @@ import {nativeSync} from '@/lib/bear/places/service';
 import {apnsReady} from '@/lib/bear/server/push';
 import {deliveryRunning,loadOutbox,saveOutbox} from '@/lib/bear/server/outbox-robot';
 import {isApns} from '@/lib/bear/services/apns';
+import {remindByDefault} from '@/lib/bear/reminders/service';
 export const dynamic='force-dynamic';
 // For the iPhone app: what is actionable at each of her places (so arrivals can be judged offline, on the phone), her reminders
 // and Bear's other planned messages, and her lists as Drop Bear sees them (for the share-sheet preview). Nothing about where she
@@ -12,6 +13,7 @@ export const dynamic='force-dynamic';
 // Apple key, her phone is registered, the delivery job is running, and Apple hasn't been refusing them (a day after failures it
 // tries again). The answer is recorded with her delivery outbox, so the job sends exactly when the phone doesn't.
 export const GET=(req:Request)=>withBear(req,async({store})=>{
+ await remindByDefault(store).catch(()=>0);   // so the phone has today's reminders even on a first sync
  let serverPush=false;
  if(apnsReady()&&(await store.list('push_subscriptions')).some(s=>isApns(s.endpoint))){
   const box=await loadOutbox(store.userId).catch(()=>null);
