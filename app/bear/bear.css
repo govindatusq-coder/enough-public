@@ -1369,3 +1369,15 @@
 .bear .agent-badge.verified{background:#dff5ea;color:#11643d;}
 .bear .agent-badge.reported{background:#eef2f7;color:#334e68;}
 .bear .agent-badge.awaiting{background:#fff1d6;color:#8a5300;}
+
+/* Bear Brain: "Done any of these?" (one tap ticks off; Not yet waits two days) */
+.bear .done-card{margin-bottom:14px;}
+.bear .done-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+.bear .done-row{display:flex;align-items:center;gap:12px;padding:6px 0;}
+.bear .done-tick{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #3FA77A;background:#fff;color:#3FA77A;font-size:20px;font-weight:800;cursor:pointer;}
+.bear .done-tick:active,.bear .done-tick:disabled{background:#3FA77A;color:#fff;}
+.bear .done-text{flex:1;min-width:0;display:flex;flex-direction:column;color:inherit;text-decoration:none;}
+.bear .done-text strong{font-size:16px;color:var(--navy);overflow-wrap:anywhere;}
+.bear .done-text span{font-size:13px;color:var(--ink-2,#556);}
+.bear .done-later{flex:none;min-height:44px;border:0;background:transparent;color:var(--ink-2,#556);text-decoration:underline;font-size:14px;cursor:pointer;}
+.bear .checkin-card{margin-top:12px;}

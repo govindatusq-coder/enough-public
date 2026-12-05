@@ -26,6 +26,7 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
     static let snoozeHour = "BEAR_SNOOZE_HOUR"
     static let snoozeTomorrow = "BEAR_SNOOZE_TOMORROW"
     static let moveDue = "BEAR_MOVE_DUE"
+    static let markDone = "BEAR_MARK_DONE"
     private static let remindOutboxFile = "remind-outbox.json"
     private static let stateFile = "visits.json"
     private static let askedAlwaysKey = "bear.askedAlwaysLocation"
@@ -47,9 +48,11 @@ final class PlaceMonitor: NSObject, CLLocationManagerDelegate {
         let hour = UNNotificationAction(identifier: Self.snoozeHour, title: "Snooze 1 hour", options: [])
         let morning = UNNotificationAction(identifier: Self.snoozeTomorrow, title: "Tomorrow morning", options: [])
         let move = UNNotificationAction(identifier: Self.moveDue, title: "Move the due date", options: [.foreground])
+        // "Done ✓" opens Load Bear on the task and ticks it off there (with Undo), so she sees it come off her list.
+        let done = UNNotificationAction(identifier: Self.markDone, title: "Done ✓", options: [.foreground])
         UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: Self.visitCategory, actions: [notThis, off], intentIdentifiers: [], options: []),
-            UNNotificationCategory(identifier: Self.remindCategory, actions: [hour, morning, move], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: Self.remindCategory, actions: [done, hour, morning, move], intentIdentifiers: [], options: []),
         ])
         NotificationCenter.default.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         refreshRegions()

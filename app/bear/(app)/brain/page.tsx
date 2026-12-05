@@ -12,6 +12,7 @@ import {Swipe,TaskRow,useBoardActions,type Say} from '@/components/bear/board';
 import {Icon} from '@/components/bear/v2';
 import {useShareBear} from '@/components/bear/share-bear';
 import {BrainSearch} from '@/components/bear/brain-search';
+import {DoneCard} from '@/components/bear/done-card';
 import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
 
@@ -57,6 +58,7 @@ export default function BearBrain(){
   </header>
   {/* Search: a word and/or a due date, across current or completed tasks (searched on the server, so completed ones are found too). */}
   {searching?<BrainSearch/>:<>
+   <DoneCard say={say} onChanged={load}/>
    <section className="v2-card v2-fold">
     <button type="button" className="v2-fold-head" aria-expanded={allOpen} onClick={()=>setAllOpen(o=>!o)}><span>All Tasks ({counts.all})</span><span className={`v2-chev${allOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {allOpen&&<>

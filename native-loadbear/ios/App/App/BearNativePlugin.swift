@@ -49,6 +49,12 @@ final class NotificationTaps: NSObject, NotificationHandlerProtocol {
             DispatchQueue.main.async {
                 if let vc = BearViewController.current { vc.open(path: p) } else { self.pendingPath = p }
             }
+        case PlaceMonitor.markDone:
+            guard let taskId = info["taskId"] as? String, !taskId.isEmpty else { return }
+            let p = "/bear/brain/\(taskId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? taskId)?done=1"
+            DispatchQueue.main.async {
+                if let vc = BearViewController.current { vc.open(path: p) } else { self.pendingPath = p }
+            }
         case UNNotificationDismissActionIdentifier:
             break
         default:

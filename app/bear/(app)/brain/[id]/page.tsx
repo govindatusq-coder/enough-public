@@ -1,6 +1,6 @@
 'use client';
 // One responsibility: what needs to be true, by when, how Bear plans to get there, what's happened, and what's next.
-import {use,useCallback,useEffect,useState} from 'react';
+import {use,useRef,useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
@@ -22,6 +22,17 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  const [d,setD]=useState<Detail|null>(null);const [lists,setLists]=useState<BearList[]>([]);const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [saved,setSaved]=useState<string|null>(null);
  const load=useCallback(()=>Promise.all([apiGet<Detail>(`/api/bear/rre/${id}`),apiGet<{lists:BearList[]}>('/api/bear/board/lists')]).then(([x,l])=>{setD(x);setLists(l.lists);setErr(null);}).catch(e=>setErr((e as Error).message)),[id]);
  useEffect(()=>{load();},[load]);
+ // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
+ const [check,setCheck]=useState<'done'|'ask'|'ticked'|'later'|null>(null);const ticking=useRef(false);
+ useEffect(()=>{const q=new URLSearchParams(window.location.search);const c=q.get('done')==='1'?'done':q.get('checkin')==='1'?'ask':null;
+  if(c){queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
+ const tickOff=useCallback(async()=>{if(ticking.current)return;ticking.current=true;setErr(null);
+  try{await apiSend(`/api/bear/tasks/${id}/complete`,{method:null});await load();setCheck('ticked');confetti(document.querySelector('.v2-detail-title'));}
+  catch(e){const m=(e as Error).message||'';if(/already/i.test(m)){await load();setCheck('ticked');}else{setErr('That didn’t save. Nothing was lost; try again.');setCheck('ask');}}
+  finally{ticking.current=false;}},[id,load]);
+ async function untick(){try{await apiSend(`/api/bear/tasks/${id}/reopen`,{});await load();setCheck(null);}catch{setErr('That didn’t undo. Try again.');}}
+ async function notYet(){apiSend('/api/bear/checkin',{taskId:id},'PUT').catch(()=>{});setCheck('later');}
+ useEffect(()=>{if(check!=='done'||!d)return;const open=d.taskStatus!=='done'&&d.status!=='completed';queueMicrotask(()=>{if(open)void tickOff();else setCheck('ticked');});},[check,d,tickOff]);
  const [agentOn,setAgentOn]=useState(false);const [pkg,setPkg]=useState<string|null>(null);
  const sb=useShareBear();const [asking,setAsking]=useState<{preset:{name:string;phone:string}|null}|null>(null);
  // When Share Bear news has just updated this task (an answer, a "done"), show the task as it is now.
@@ -44,6 +55,11 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   <p className={`v2-status s-${d.status}`}>{d.statusLabel}</p>
   <h1 className="v2-detail-title">{done?<span className="crossed-off">{d.title}</span>:d.title}</h1>
   {!done&&!helping&&<p className="sb-entry-row"><button type="button" className="sb-entry" onClick={()=>setAsking({preset:null})}><span aria-hidden="true">🐻</span> Share Bear</button></p>}
+  {check==='ask'&&!done&&<section className="v2-card checkin-card" aria-labelledby="ci-h"><h2 id="ci-h" className="v2-h3">Did you get to it?</h2>
+   <div className="btn-row"><button type="button" className="btn coral sm" onClick={()=>void tickOff()}>Yes, tick it off ✓</button><button type="button" className="btn ghost sm" onClick={()=>void notYet()}>Not yet</button>
+    <a className="btn ghost sm" href={`/bear/brain/${encodeURIComponent(id)}?remind=due`}>Move the date</a></div></section>}
+  {check==='ticked'&&done&&<p className="note teal checkin-done" role="status" style={{marginTop:10}}>Ticked off. That’s one less thing to carry. <button type="button" className="linklike" onClick={()=>void untick()}>Undo</button></p>}
+  {check==='later'&&<p className="note" role="status" style={{marginTop:10}}>No worries. Bear will check in again in a couple of days.</p>}
   {saved&&<p className="note teal" role="status" style={{marginTop:10}}>{saved}</p>}
   {req&&<DelegationPanel r={req} onChanged={refresh} askAgain={preset=>setAsking({preset})}/>}
   {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}

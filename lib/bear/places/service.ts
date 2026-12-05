@@ -10,6 +10,7 @@ import {routingContext} from '../lists/service.ts';
 import {buildDigest,type PlaceDigest} from './digest.ts';
 import {whatCanIDoHere,type HereResult} from './nearby.ts';
 import {shopsAround,type AroundPlace} from './around.ts';
+import {afterDueAt} from '../services/checkin.ts';
 import {HOME_RADIUS_M,atHome} from './context.ts';
 import {actionable,isSensitive,type ErrandTask} from './errands.ts';
 import {PLACE_KINDS,clampRadius,emptyBook,errandKindOf,kindFromCategory,remindLabel,type Place,type PlaceBook} from './model.ts';
@@ -85,6 +86,12 @@ export async function nativeSync(store:BearStore,now=new Date()):Promise<{digest
   const sensitive=isSensitive(t.title+' '+(t.notes||''));const due=fmt(`${t.dueAt}T12:00:00Z`);
   return {id:`remind-${t.id}-${Date.parse(t.remind!.at!).toString(36)}`,taskId:t.id,at:t.remind!.at!,url:`/bear/brain/${encodeURIComponent(t.id)}?remind=1`,
    title:sensitive?'Something on your list is due soon':t.title,body:`Due ${due}.${t.remind!.reasons[0]&&!sensitive?' '+t.remind!.reasons[0]:''}`};});
+ // After the due date, for a reminder she switched on: "Did you get to it?" with Done ✓ on the notification.
+ const quiet={startMinute:profile.notification.quietStartMinute,endMinute:profile.notification.quietEndMinute};
+ for(const t of open){if(!t.remind?.on||!t.dueAt)continue;const at=afterDueAt(t,tz,quiet);if(!at||Date.parse(at)<=now.getTime())continue;
+  const sensitive=isSensitive(t.title+' '+(t.notes||''));
+  reminders.push({id:`remind-${t.id}-after-${Date.parse(at).toString(36)}`,taskId:t.id,at,url:`/bear/brain/${encodeURIComponent(t.id)}?checkin=1`,
+   title:'Did you get to it?',body:sensitive?'Something on your list was due today. Tick it off, or move the date.':`${t.title}. Tick it off, or move the date.`});}
  return {digest,routing:await routingContext(store),today:todayISO(tz,now),tz,reminders};
 }
 // How the shops around her are found. Tests swap in fixtures (no network).

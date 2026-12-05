@@ -83,6 +83,8 @@ export interface Profile extends Owned{
  // Places she chose for location reminders (a supermarket, a parcel counter) and what is linked to each. Where she has BEEN is
  // never stored here: visits stay on her phone. See lib/bear/places/model.ts.
  places?:import('../places/model.ts').PlaceBook|null;
+ // "Done it?" check-ins she answered "Not yet" to: task id → when Bear may ask again.
+ checkinLater?:Record<string,string>|null;
  // Things given to Bear from the iPhone share sheet, by the id the phone gave them, so a retry never adds them twice and opening
  // the confirmation lands on what was saved. The last 100 only.
  nativeCaptures?:{id:string;at:string;state:'pending'|'done';dest:string|null;summary:string|null}[];
