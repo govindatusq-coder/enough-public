@@ -11,6 +11,7 @@ import {ErrorCard,Skeleton} from '@/components/bear/ui';
 import {Swipe,TaskRow,useBoardActions,type Say} from '@/components/bear/board';
 import {Icon} from '@/components/bear/v2';
 import {useShareBear} from '@/components/bear/share-bear';
+import {BrainSearch} from '@/components/bear/brain-search';
 import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
 
@@ -25,7 +26,7 @@ export default function BearBrain(){
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
  const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const sb=useShareBear();
- const [searching,setSearching]=useState(false);const [q,setQ]=useState('');
+ const [searching,setSearching]=useState(false);
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const load=useCallback(()=>Promise.all([apiGet<Brain>('/api/bear/rre/brain'),apiGet<{onboarding?:boolean;board?:BoardView}>('/api/bear/board')]).then(([b,bd])=>{if(bd.onboarding){router.replace('/bear/onboarding');return;}setBrain(b);setBoard(bd.board||null);
    // Opened from Drop Bear's "Created Groceries · 3 items": that list is open and in view.
@@ -43,9 +44,7 @@ export default function BearBrain(){
  if(!brain||!board)return <main id="main" className="bear-screen"><Skeleton/></main>;
  const all=brain.categories.flatMap(c=>c.items).filter(i=>byId.has(i.id));
  const counts={all:all.length,attention:brain.priority.filter(i=>byId.has(i.id)).length,waiting:all.filter(i=>i.status==='waiting').length,check:all.filter(i=>i.status==='awaiting_approval').length};
- const term=q.trim().toLowerCase();
  const listed=filter==='attention'?brain.priority.filter(i=>byId.has(i.id)):filter==='waiting'?all.filter(i=>i.status==='waiting'):filter==='check'?all.filter(i=>i.status==='awaiting_approval'):all;
- const found=term?all.filter(i=>i.title.toLowerCase().includes(term)):null;
  const prio=brain.priority.filter(i=>byId.has(i.id));
  const catOf=new Map(brain.categories.flatMap(c=>c.items.map(i=>[i.id,c] as const)));
  const row=(i:BrainItem,withCat=false)=><Swipe key={i.id} label={i.title} onDelete={()=>{const t=byId.get(i.id);if(t)actions.remove(t);}}><Link href={`/bear/brain/${i.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour[i.dot]}} aria-hidden="true"/><span className="v2-prow-main"><strong>{i.title}</strong><span>{withCat&&catOf.get(i.id)?`${catOf.get(i.id)!.icon} ${catOf.get(i.id)!.title} · `:''}{whenText(i)}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></Swipe>;
@@ -53,11 +52,11 @@ export default function BearBrain(){
   <header className="v2-brain-head">
    <span className="v2-brain-icon" aria-hidden="true">{Icon.brain(28)}</span>
    <div className="v2-brain-titles"><h1>Bear Brain</h1><p>All your tasks, plans and progress.</p></div>
-   <button type="button" className="v2-icon-btn" aria-label="Search" aria-expanded={searching} onClick={()=>{setSearching(s=>!s);setQ('');}}>{Icon.search()}</button>
+   <button type="button" className="v2-icon-btn" aria-label="Search" aria-expanded={searching} onClick={()=>setSearching(s=>!s)}>{Icon.search()}</button>
    <Link href="/bear/me" className="v2-icon-btn" aria-label="Settings and categories">{Icon.sliders()}</Link>
   </header>
-  {searching&&<input className="v2-search" autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder="Search everything Bear is holding" aria-label="Search"/>}
-  {found?<section className="v2-card" aria-label="Search results">{found.length?<ul className="v2-plist">{found.map(i=>row(i,true))}</ul>:<p className="faint" style={{padding:'14px 4px'}}>Nothing matches that.</p>}</section>:<>
+  {/* Search: a word and/or a due date, across current or completed tasks (searched on the server, so completed ones are found too). */}
+  {searching?<BrainSearch/>:<>
    <section className="v2-card v2-fold">
     <button type="button" className="v2-fold-head" aria-expanded={allOpen} onClick={()=>setAllOpen(o=>!o)}><span>All Tasks ({counts.all})</span><span className={`v2-chev${allOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {allOpen&&<>

@@ -11,6 +11,13 @@ import {MomentChat} from './moment-chat';
 import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
 import {HereCard} from './here-card';
+import {Spotlight,type SpotStep} from './spotlight';
+const GET_IT_DONE_TOUR:SpotStep[]=[
+ {target:'gm-time',title:'How much time have you got?',text:'Pick roughly how long you have right now, even 2 minutes. Bear only suggests something you can finish (or hand off) in that time. Not sure? Tap “Not sure”.'},
+ {target:'gm-calendar',title:'See what’s coming up',text:'Your calendar: everything with a date, day by day. You can add things to it, and to your phone’s calendar.'},
+ {target:'gm-share',title:'Share a task',text:'Share Bear finds something someone else could take, and drafts the message for you. Nothing is sent until you send it.'},
+ {target:'gm-here',title:'What can I do here?',text:'Out and about? Bear looks at where you are (or a place you pick) and offers one thing you can do there.'},
+];
 
 export type GmState='home'|'break_time'|'break_suggestion'|'talk'|'task_time'|'task_suggestion'|'task_action'|'task_complete'|'share_suggestion'|'task_feedback'|'here';
 type Idea={id:string;title:string;line:string;minutes:number;icon:string};
@@ -136,14 +143,16 @@ export function MomentFlow(){
     {enjoy&&<button type="button" className="btn quiet wide" onClick={()=>go('home')}>Back to Lighten Load</button>}
    </section>{note}</>}
 
-  {cur==='task_time'&&<>{backBtn}<h1 className="gm-h">Let’s get something off your list.</h1><p className="gm-q">How much time have you got?</p>{times('task')}
+  {cur==='task_time'&&<>{backBtn}<h1 className="gm-h">Let’s get something off your list.</h1><p className="gm-q">How much time have you got?</p><div data-tour="gm-time">{times('task')}</div>
    <button type="button" className="gm-more" disabled={busy} onClick={()=>task(10,s.done,true)}>Not sure</button>
    {/* Other ways in, as chips: what's coming up, or hand something to someone. */}
    <div className="chips gm-chips" role="group" aria-label="Or">
-    <Link href="/bear/calendar?from=moment" className="chip">📅 See what’s coming up</Link>
-    <button type="button" className="chip" disabled={busy} onClick={()=>shareIdea([])}>🤝 Share a task</button>
-    <button type="button" className="chip" disabled={busy} onClick={()=>go('here')}>📍 What can I do here?</button>
-   </div>{note}</>}
+    <Link href="/bear/calendar?from=moment" className="chip" data-tour="gm-calendar">📅 See what’s coming up</Link>
+    <button type="button" className="chip" disabled={busy} onClick={()=>shareIdea([])} data-tour="gm-share">🤝 Share a task</button>
+    <button type="button" className="chip" disabled={busy} onClick={()=>go('here')} data-tour="gm-here">📍 What can I do here?</button>
+   </div>{note}
+   {/* The first time here: what each of these does (it isn't obvious why Bear asks how much time she has). */}
+   <Spotlight id="get-it-done" steps={GET_IT_DONE_TOUR}/></>}
   {cur==='here'&&<>{backBtn}<HereCard minutes={s.minutes} onHome={()=>go('home')}/></>}
   {cur==='task_suggestion'&&<>{backBtn}
    {none||!s.rec?<section className="gm-card" aria-live="polite"><h1 className="gm-card-title">{s.alt?s.alt.text:'Nothing on your list looks like a good fit for the time you’ve got.'}</h1>
