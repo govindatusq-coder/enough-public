@@ -49,7 +49,7 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
  async function finish(style:string|null,then:'start'|'edit'){setBusy(true);setErr(null);
   try{if(style&&!(style==='classic'&&!view?.style))await apiSend('/api/bear/adaptive/lists',{style});
    if(mode==='onboarding')await apiSend('/api/bear/profile',{onboardingComplete:true},'PUT');
-   router.replace(then==='edit'?'/bear/me/lists':mode==='onboarding'?'/bear/home?tour=1':'/bear/brain');}
+   router.replace(then==='edit'?(style==='custom'?`/bear/me/lists?blank=1${mode==='onboarding'?'&next=start':''}`:'/bear/me/lists'):mode==='onboarding'?'/bear/home?tour=1':'/bear/brain');}
   catch(e){setErr((e as Error).message||'That didn’t save. Try again.');setBusy(false);}}
  const set=view?.sets.find(s=>s.style===pick)||null;
 
@@ -86,6 +86,13 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    <Art file="ob-done" className="ob-art ob-hero"/>
    <h1 className="ob-h">{name.trim()?`Thanks, ${name.trim()}.`:'Thanks.'}</h1>
    {view.explanation&&<p className="ob-explain">{view.explanation}</p>}
+   {!choosing&&pick==='custom'&&<>
+    <p className="ob-p">You’ll name your own lists next: as many as you like, called whatever makes sense to you. Bear learns what goes where as you move things.</p>
+    <div className="gm-actions">
+     <button type="button" className="btn coral wide" disabled={busy} onClick={()=>finish('custom','edit')}>{busy?'One moment…':'Make my lists'}</button>
+     <button type="button" className="btn ghost wide" disabled={busy} onClick={()=>setChoosing(true)}>Choose a different style</button>
+    </div>
+   </>}
    {!choosing&&set&&<>
     <p className="ob-p">{pick==='classic'?'Bear will keep things in these lists:':'Here are some lists that might suit you:'}</p>
     <ul className="ob-lists">{set.lists.map(l=><li key={l.id}><span aria-hidden="true">{l.icon}</span>{l.title}</li>)}</ul>
@@ -100,8 +107,10 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    {choosing&&<>
     <p className="ob-p">Choose how you’d like Bear Brain organised. You can rename, reorder or mix them later.</p>
     <ul className="ob-styles">{view.sets.map(s=><li key={s.style}><button type="button" className={`ob-style${pick===s.style?' on':''}`} aria-pressed={pick===s.style} onClick={()=>setPick(s.style)}>
-     <strong>{s.name}{s.style===view.recommended?<em> · suggested</em>:null}</strong><span>{s.line}</span><span className="ob-style-lists">{s.lists.map(l=>`${l.icon} ${l.title}`).join(' · ')}</span></button></li>)}</ul>
-    <button type="button" className="btn coral wide ob-go" disabled={busy} onClick={()=>setChoosing(false)}>Use these lists</button>
+     <strong>{s.name}{s.style===view.recommended?<em> · suggested</em>:null}</strong><span>{s.line}</span><span className="ob-style-lists">{s.lists.map(l=>`${l.icon} ${l.title}`).join(' · ')}</span></button></li>)}
+     <li><button type="button" className={`ob-style${pick==='custom'?' on':''}`} aria-pressed={pick==='custom'} onClick={()=>setPick('custom')}>
+      <strong>Make my own</strong><span>Name your own lists, as many as you like</span><span className="ob-style-lists">✏️ Your lists, your words</span></button></li></ul>
+    <button type="button" className="btn coral wide ob-go" disabled={busy} onClick={()=>setChoosing(false)}>{pick==='custom'?'Make my own lists':'Use these lists'}</button>
    </>}
    {err&&<p className="note coral" role="alert">{err}</p>}
   </section>}

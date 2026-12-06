@@ -4,7 +4,8 @@
 // Nothing is invented: a date is "stated" only when the person said it; anything Bear proposes is kept apart as a suggestion.
 import {addDays,daysBetween,parseAUDate,parseISODate,toISODate} from '../domain/dates.ts';
 import {areaKeys,type AreaKey} from '../domain/types.ts';
-import {splitTodos} from './split-todos.ts';
+import {hasAction,looseItem,runOn,splitTodos} from './split-todos.ts';
+import {isWork} from '../domain/work.ts';
 
 export type Light='red'|'amber'|'green';
 export interface Sorted{
@@ -57,16 +58,21 @@ export function saidDate(text:string,today:string):SaidDate{
 // ---------- which of the six areas: by what the thing is FOR ----------
 const HEALTH=/\b(dentist|dental|doctor|dr\.?|gp|physio|chiro|medical|medication|medicine|prescription|script|pharmacy|chemist|vaccin\w*|immunis\w*|optometrist|eye test|hospital|specialist|paediatrician|pediatrician|psycholog\w*|counsell\w*|therap\w*|blood test|scan|x-?ray|check-?up|health|skin check|mammogram|referral|ndis)\b/i;
 const MONEY=/\b(bill|invoice|pay(?:ment)?|bank|banking|tax|ato|bas|insurance|refund|budget|super(?:annuation)?|rego|registration fee|rates|loan|mortgage|rent|subscription|fees?|fine|bpay|transfer|centrelink|medicare claim|claim|credit card|debt|accountant|payslip)\b/i;
-const WORK=/\b(work|report|manager|boss|client|colleague|team|office|presentation|timesheet|meeting|project|proposal|grant|hr|performance review|roster|shift|conference|deadline for work|my students|lecture|marking|ticket|deploy|stakeholder|quarterly|kpi)\b/i;
+const WORK=/\b(work|report|manager|boss|client|colleague|team|(?<!post |doctor(?:'|’)?s |dentist(?:'|’)?s )office|presentation|timesheet|meeting|project|proposal|grant|hr|performance review|roster|shift|conference|deadline for work|my students|lecture|marking|ticket|deploy|stakeholder|quarterly|kpi)\b/i;
 const FAMILY=/\b(school|kinder|kindy|childcare|daycare|permission|excursion|incursion|uniform|lunchbox|homework|parent[- ]teacher|teacher|kids?|children|child|son|daughter|baby|toddler|mum|mom|mother|dad|father|grandma|grandpa|nan|nanna|pop|grandparents?|partner|husband|wife|in-?laws?|sister|brother|aunt|uncle|cousin|niece|nephew|family|birthday|anniversary|christening|swimming lessons?|soccer|netball|footy|ballet|playdate)\b/i;
 const HOME=/\b(tap|plumber|electrician|handyman|repair|leak\w*|clean\w*|laundry|washing|lawn|mow|garden|bins?|groceries|grocery|supermarket|car service|mechanic|tyres?|internet|nbn|landlord|real estate|furniture|appliance|dishwasher|fridge|oven|pest|gutter|smoke alarm|vet|dog|cat|pet|milk|bread|eggs|nappies|toilet paper|shopping list|house|kitchen|bathroom|bedroom|garage|declutter|electricity connection|gas connection|removalist|strata)\b/i;
 const ME=/\b(friend|gym|run|yoga|pilates|hobby|haircut|hairdresser|book club|read|meditat\w*|self[- ]care|massage|catch[- ]?up|coffee with|dinner|drinks|date night|holiday|trip|course|guitar|paint\w*|journal|walk)\b/i;
 const order:[AreaKey,RegExp][]=[['health',HEALTH],['money',MONEY],['work',WORK],['family',FAMILY],['home',HOME],['me',ME]];
 export function classify(text:string,children:string[]=[]):{domain:AreaKey;secondary:AreaKey[]}{
- const hits=order.filter(([,re])=>re.test(text)).map(([k])=>k);
+ const hits=order.filter(([,re])=>re.test(text)).map(([k])=>k);if(!hits.length&&isWork(text))hits.push('work');
  const kid=children.some(n=>n&&new RegExp(`\\b${n.replace(/[^\w]/g,'')}\\b`,'i').test(text));if(kid&&!hits.includes('family'))hits.push('family');
  if(!hits.length)return {domain:'me',secondary:[]};
  let domain=hits[0];
+ // Clearly about her job ("send the invoice to the client", "slides for the team meeting"): work, whatever else it mentions.
+ if(isWork(text)&&!hits.includes('health'))domain='work';
+ // A school report or a teacher's meeting is about the kids, not her job.
+ else if(domain==='work'&&hits.includes('family')&&/\b(school|teacher|homework|class|kindy|kinder|daycare|childcare)\b/i.test(text))domain='family';
+ if(!hits.includes(domain))hits.push(domain);
  // A payment that is for a child's school thing, or a family occasion, is still about money only when paying is the point.
  if(domain==='money'&&hits.includes('family')&&/\b(permission|form|note|slip)\b/i.test(text)&&!/^\s*pay\b/i.test(text))domain='family';
  if(domain==='money'&&/\bbirthday|anniversary\b/i.test(text)&&!/\bpay|bill|invoice\b/i.test(text))domain='family';
@@ -77,7 +83,7 @@ export function classify(text:string,children:string[]=[]):{domain:AreaKey;secon
 
 // ---------- a clear, action-led title, with nothing added that the person didn't say ----------
 const FILLER=/^(?:(?:and|then|also|plus|oh|ok|okay|so|um|uh|actually|first|next|finally|lastly|eventually|someday|maybe)\b[\s,]*)*(?:(?:i|we)\s+(?:(?:also|still|really|urgently|desperately|just|probably)\s+)*(?:need|have|want|ought|should|must|gotta|got)\s*(?:to\s+)?|(?:i|we)(?:'|’)?ve\s+got\s+to\s+|(?:please\s+)?remind\s+me\s+(?:to\s+|about\s+)|don(?:'|’)?t\s+(?:let\s+me\s+)?forget\s+(?:to\s+|about\s+)?|remember\s+to\s+|need\s+to\s+|have\s+to\s+|got\s+to\s+|gotta\s+|please\s+|also\s+|there(?:'|’)?s\s+|there\s+is\s+)*/i;
-const VERB_LED=/^(?:call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try)\b/i;
+const VERB_LED=/^(?:call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try|finalise|finalize|catch|share|approve|discuss|present|prep|reconcile|hand|give|grade|mark|sweep|chat)\b/i;
 const cap=(s:string)=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const the=(s:string)=>/^(?:the|a|an|my|our|your|his|her|their|\w+(?:'|’)s)\b/i.test(s)?s:'the '+s;
 // A time of day she said: "9:30", "09:00", "3 pm", "at 4.15pm". Never a bare number (that could be anything).
@@ -183,17 +189,22 @@ export function withoutContext(text:string):string{
 export function segment(text:string,max=12):string[]{
  const src=withoutContext(text.trim());if(src.length<8||src.length>1200||NOT_A_LIST.test(src))return [src];
  const hard=src.replace(/\s+(?=\(?\d{1,2}[.)]\s+\S)/g,'\n').split(/\n+/).map(l=>l.replace(/^[\s\-–—•*·>]+/,'').replace(/^\(?\d{1,2}[.):]\s*/,''))
-  .flatMap(l=>l.split(/;\s*|(?<=[a-z0-9)’'"])[.!?]\s+(?=\S)/i)).map(s=>s.trim()).filter(Boolean);
+  .flatMap(l=>l.split(/;\s*|(?<=[a-z0-9)’'"])[.!?]\s+(?=\S)/i)).map(s=>s.trim()).filter(Boolean).flatMap(runOn);
  const parts:string[]=[];
  for(const piece of hard){
   const re=/\s*,\s*(?:and\s+|then\s+|also\s+|plus\s+)?|\s+(?:and\s+then|and\s+also|and|then|also|plus)\s+/gi;
-  const cuts:number[]=[0];const ends:number[]=[];let m;while((m=re.exec(piece))){ends.push(m.index);cuts.push(m.index+m[0].length);}ends.push(piece.length);
+  const cuts:number[]=[0];const ends:number[]=[];const commas:boolean[]=[false];let m;while((m=re.exec(piece))){ends.push(m.index);cuts.push(m.index+m[0].length);commas.push(m[0].includes(','));}ends.push(piece.length);
   let start=0,end=ends[0];const out:string[]=[];
-  for(let i=1;i<cuts.length;i++){const next=piece.slice(cuts[i],ends[i]);if(standsAlone(next)){out.push(piece.slice(start,end));start=cuts[i];}end=ends[i];}
+  // A new to-do starts at a new action or a statement with its own timing; after a comma, also at a thing with its own date or
+  // job ("Dentist Tuesday, swim fees Friday"), but only when what came before has no action in it: in "pay the school
+  // fees, excursion levies and fundraising before Friday" the rest are what to pay.
+  for(let i=1;i<cuts.length;i++){const next=piece.slice(cuts[i],ends[i]);if(standsAlone(next)||(commas[i]&&looseItem(next)&&!hasAction(piece.slice(start,end)))){out.push(piece.slice(start,end));start=cuts[i];}end=ends[i];}
   out.push(piece.slice(start,end));parts.push(...out);
  }
  const cleaned=parts.map(s=>s.replace(/[\s,;.]+$/,'').trim()).filter(Boolean);
- if(cleaned.length<2||cleaned.length>max||!cleaned.every(standsAlone)||cleaned.some(c=>c.replace(FILLER,'').length<4)){const strict=splitTodos(src);return strict.length>1?strict:[src];}
+ // Each part must stand on its own: an action, a statement with its own timing, or a thing with its own date or job.
+ const ok=(c:string)=>standsAlone(c)||looseItem(c);
+ if(cleaned.length<2||cleaned.length>max||!cleaned.every(ok)||cleaned.some(c=>c.replace(FILLER,'').length<4)){const strict=splitTodos(src);return strict.length>1?strict:[src];}
  return cleaned;
 }
 export function sortMessage(text:string,today:string,children:string[]=[]):Sorted[]{return segment(text).map(p=>sortOne(p,today,children));}

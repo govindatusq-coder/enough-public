@@ -28,8 +28,7 @@ export default function CalendarPage(){
  async function add(){setBusy(true);setErr(null);try{await apiSend('/api/bear/calendar-view',{title:title.trim(),date,time:time||null});setTitle('');setDate('');setTime('');setAdding(false);await load();}catch(e){setErr((e as Error).message);}finally{setBusy(false);}}
  return <main id="main" className="bear-screen flow">
   <SmartBack fallback={{href:'/bear/brain',label:'Bear Brain'}}/>
-  <h1>Calendar</h1>
-  {!adding&&<div className="btn-row"><button type="button" className="btn coral sm" onClick={()=>setAdding(true)}>Add to calendar</button></div>}
+  <div className="cal-head"><h1>Calendar</h1>{!adding&&<button type="button" className="btn coral sm" onClick={()=>setAdding(true)}>Add to calendar</button>}</div>
   {adding&&<form className="card cal-addform" onSubmit={e=>{e.preventDefault();void add();}}>
    <label className="ce-field">What<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ava’s swimming carnival" maxLength={120} autoFocus/></label>
    <span className="fam-row"><label className="ce-field">Day<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label className="ce-field">Time (optional)<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label></span>
@@ -39,7 +38,7 @@ export default function CalendarPage(){
   {v&&<>
    {v.overdue.length>0&&<section className="section"><p className="eyebrow" style={{color:'#B42318'}}>Past its date</p><ul className="cal-list">{v.overdue.map(e=><Row key={e.taskId} e={e}/>)}</ul></section>}
    {v.days.map(d=><section key={d.date} id={`d-${d.date}`} className="section"><p className="eyebrow">{dayLabel(d.date,v.today)}{(daysBetween(v.today,d.date)??0)>1&&(daysBetween(v.today,d.date)??0)<7?` · ${formatAU(d.date,'short')}`:''}</p><ul className="cal-list">{d.items.map(e=><Row key={e.taskId} e={e}/>)}</ul></section>)}
-   {!v.days.length&&!v.overdue.length&&<div className="card"><p className="muted">Nothing with a date yet. Anything you give Bear with a date shows here.</p><div className="btn-row"><Link href="/bear/capture" className="btn sm">Give it to Bear</Link></div></div>}
+   {!v.days.length&&!v.overdue.length&&<div className="card cal-empty"><p className="muted">Nothing with a date yet. Anything you give Bear with a date shows here.</p><div className="btn-row"><Link href="/bear/capture" className="btn ghost sm">Give it to Bear</Link></div></div>}
    {v.undated>0&&<p className="small muted" style={{marginTop:14}}>{v.undated} more {v.undated===1?'thing has':'things have'} no date. <Link href="/bear/me/everything" style={{textDecoration:'underline'}}>See them</Link></p>}
   </>}
  </main>;

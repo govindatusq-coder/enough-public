@@ -78,7 +78,7 @@
   }
 
   // lib/bear/services/split-todos.ts
-  var VERBS = new Set("call ring phone text email message msg buy get grab pick drop book rebook schedule reschedule organise organize arrange plan pay renew cancel return send post mail order reorder fix clean wash vacuum pack unpack sign fill complete submit lodge check find ask tell remind make cook prepare take bring collect register enrol enroll apply update change transfer print write read finish start sort tidy mow water feed walk visit see meet confirm reply respond follow chase look research compare download upload set put move replace repair service donate sell wrap bake do speak talk contact invite rsvp return review file claim top sew iron fold hang charge measure label photocopy scan backup back refill restock swap exchange deliver hire quote decide choose pickup dropoff declutter defrost assemble install test try learn practise practice study revise edit draft proofread upload".split(" "));
+  var VERBS = new Set("call ring phone text email message msg buy get grab pick drop book rebook schedule reschedule organise organize arrange plan pay renew cancel return send post mail order reorder fix clean wash vacuum pack unpack sign fill complete submit lodge check find ask tell remind make cook prepare take bring collect register enrol enroll apply update change transfer print write read finish start sort tidy mow water feed walk visit see meet confirm reply respond follow chase look research compare download upload set put move replace repair service donate sell wrap bake do speak talk contact invite rsvp return review file claim top sew iron fold hang charge measure label photocopy scan backup back refill restock swap exchange deliver hire quote decide choose pickup dropoff declutter defrost assemble install test try learn practise practice study revise edit draft proofread upload finalise finalize catch share approve discuss present prep reconcile hand give grade mark sweep chat attend go".split(" "));
   var LEAD = /^(?:(?:and|then|also|plus|next|after that|afterwards|finally|lastly|oh|ok|okay|so|first|firstly|second|secondly|third|thirdly)\b[\s,]*)*(?:(?:i|we)\s+(?:also\s+)?(?:need|have|want|ought|should|must|gotta|got)\s*(?:to\s+)?|(?:i|we)(?:'|’)?ve\s+got\s+to\s+|(?:please\s+)?remind\s+me\s+to\s+|don(?:'|’)?t\s+(?:let\s+me\s+)?forget\s+to\s+|remember\s+to\s+|need\s+to\s+|have\s+to\s+|got\s+to\s+|gotta\s+|please\s+|also\s+|to\s+)*/i;
   var NOT_A_LIST = /\b(?:subject:|from:|dear\b|hi (?:parents|families|all|everyone)|regards|permission|excursion|incursion|camp\b|newsletter|invoice|account number|bpay|biller code|unsubscribe)\b/i;
   var strip = (s) => s.replace(/^[\s\-–—•*·>]+/, "").replace(/^\(?\d{1,2}[.):]\s*/, "").replace(LEAD, "").trim();
@@ -92,7 +92,7 @@
     const whole = [text];
     const src = text.trim();
     if (src.length < 8 || src.length > 700 || NOT_A_LIST.test(src)) return whole;
-    const hard = src.replace(/\s+(?=\(?\d{1,2}[.)]\s+\S)/g, "\n").split(/\n+/).map((l) => l.replace(/^[\s\-–—•*·>]+/, "").replace(/^\(?\d{1,2}[.):]\s*/, "")).flatMap((l) => l.split(new RegExp(`;\\s*|(?<=[a-z0-9)’'"])[.!?]\\s+(?=\\S)`, "i"))).map((s) => s.trim()).filter(Boolean);
+    const hard = src.replace(/\s+(?=\(?\d{1,2}[.)]\s+\S)/g, "\n").split(/\n+/).map((l) => l.replace(/^[\s\-–—•*·>]+/, "").replace(/^\(?\d{1,2}[.):]\s*/, "")).flatMap((l) => l.split(new RegExp(`;\\s*|(?<=[a-z0-9)’'"])[.!?]\\s+(?=\\S)`, "i"))).map((s) => s.trim()).filter(Boolean).flatMap(runOn);
     const parts = [];
     for (const piece of hard) {
       const bits = piece.split(/\s*,\s*(?:and\s+|then\s+|also\s+)?|\s+(?:and\s+then|and\s+also|and|then|also|plus)\s+/i).map((s) => s.trim()).filter(Boolean);
@@ -116,7 +116,8 @@
       }
       for (let i = 0; i < bits.length; i++) {
         const seg = rebuilt.slice(starts[i], i + 1 < bits.length ? starts[i + 1] : rebuilt.length);
-        if (i === 0 || actionLed(bits[i])) {
+        const comma = i > 0 && /,\s*$/.test(rebuilt.slice(0, starts[i]).replace(/\s*(?:and|then|also)\s*$/i, ""));
+        if (i === 0 || actionLed(bits[i]) || comma && looseItem(bits[i]) && !hasAction(current)) {
           if (current) out2.push(current);
           current = seg;
         } else current += seg;
@@ -125,10 +126,50 @@
       parts.push(...out2.map((s) => s.replace(/[\s,]+(?:and\s+then|and\s+also|and|then|also|plus)?[\s,]*$/i, "")));
     }
     const cleaned = parts.map(tidy).filter(Boolean);
-    if (cleaned.length < 2 || cleaned.length > max || !parts.every(actionLed)) return whole;
+    if (cleaned.length < 2 || cleaned.length > max || !parts.every((p) => actionLed(p) || looseItem(p))) return whole;
     if (cleaned.some((c) => c.length < 4)) return whole;
     return cleaned;
   }
+  var DATEWORD = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:today|tomorrow|tonight|weekend|next week|this week|morning|arvo|afternoon|evening)\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)/i;
+  var TASK_NOUN = /\b(?:appointment|appt|fees?|bill|form|meeting|rego|renewal|deadline|booking|report|slides|interview|service|haircut|invoice|payment|excursion|assignment|presentation|party|birthday|dinner|lunch|check-?up|rsvp|tax return|insurance|subscription|vaccination|photos)\b/i;
+  var NOT_GERUND = /* @__PURE__ */ new Set(["morning", "evening", "nothing", "something", "anything", "everything", "thing", "king", "ring", "spring", "string", "wedding", "building", "ceiling", "sibling", "meeting", "clothing", "swimming", "training", "parking", "booking", "reading", "painting", "setting", "spelling", "lightning", "pudding", "stuffing", "dressing", "icing"]);
+  var hasAction = (s) => strip(s).toLowerCase().split(/[^a-z’']+/).filter(Boolean).some((w) => VERBS.has(w) || w === "handle" || /ing$/.test(w) && !NOT_GERUND.has(w) && w.length > 5);
+  var looseItem = (s) => {
+    const w = s.trim().split(/\s+/).filter(Boolean);
+    return w.length >= 2 && (DATEWORD.test(s) || TASK_NOUN.test(s));
+  };
+  var RUN_VERBS = new Set("call ring phone text email message buy book pay renew cancel reply send order submit finalise finalize collect return post drop pick grab organise organize schedule reschedule fix clean wash sign fill lodge chase confirm finish prepare print".split(" "));
+  var NOT_BEFORE = new Set("to the a an and or i we you he she they it can could will would should must need needs please not my our your his her their this that for about of with from at on in by up off then also just also was is are be been get got have has had do does did me us them him some any one more".split(" "));
+  var NOT_AFTER = new Set("to and of is was for with at on in up off out back".split(" "));
+  function runOn(piece) {
+    if (/[,;.!?\n]/.test(piece.trim().replace(/[.!?]$/, "")) || /\b(?:and|then|also|plus)\b/i.test(piece)) return [piece];
+    const w = piece.trim().split(/\s+/);
+    if (w.length < 6) return [piece];
+    const cuts = [];
+    for (let i = 2; i < w.length - 1; i++) {
+      const v = w[i].toLowerCase().replace(/[^a-z]/g, "");
+      if (!RUN_VERBS.has(v)) continue;
+      const before = w[i - 1].toLowerCase().replace(/[^a-z']/g, ""), after = w[i + 1].toLowerCase().replace(/[^a-z]/g, "");
+      if (NOT_BEFORE.has(before)) continue;
+      if (v === "pick" && after !== "up" || v === "drop" && after !== "off") continue;
+      if (v !== "pick" && v !== "drop" && NOT_AFTER.has(after)) continue;
+      if (i - (cuts.at(-1) ?? 0) < 2) continue;
+      cuts.push(i);
+    }
+    if (!cuts.length) return [piece];
+    const out2 = [];
+    let from = 0;
+    for (const c of [...cuts, w.length]) {
+      out2.push(w.slice(from, c).join(" "));
+      from = c;
+    }
+    return out2.every((o) => o.split(/\s+/).length >= 2) ? out2 : [piece];
+  }
+
+  // lib/bear/domain/work.ts
+  var WORK_SIGNAL = new RegExp("\\b(?:at work|for work|from work|to work|work(?:'s|’s)? (?:email|emails|christmas|xmas|party|drinks|laptop|phone|trip|event|function|lunch|dinner|stuff|thing|things|deadline|project|meeting)|(?:my|the|our) (?:boss|manager|team|colleagues?|clients?|customers?|director|ceo)|(?<!post |doctor(?:'|’)?s |dentist(?:'|’)?s |box |home )office|colleagues?|clients?|stakeholders?|timesheets?|payroll|performance review|one[- ]on[- ]one|1:1|board (?:papers?|meeting|report)|agenda|meeting minutes|slides|slide deck|powerpoint|spreadsheet|quarterly|kpis?|okrs?|sprint|stand-?up|cv|resum[eé]|job (?:application|interview|ad)|cover letter|linkedin|conference|(?:the|this|our|my) (?:work )?project|team meeting|staff meeting|work meeting|presentation|proposal|tender|work contract|employment contract|invoic(?:e|ing) (?:a|the|my) client|onboarding|recruit\\w*|job interview|interview (?:prep|questions))\\b", "i");
+  var NOT_WORK = /\b(school|teacher|homework|class|kindy|kinder|daycare|childcare|parent[- ]teacher|work ?out|workout|doesn(?:'|’)t work|not working|won(?:'|’)t work)\b/i;
+  var isWork = (text) => WORK_SIGNAL.test(text) && !NOT_WORK.test(text);
 
   // lib/bear/services/sorter.ts
   var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -193,24 +234,28 @@
   }
   var HEALTH = /\b(dentist|dental|doctor|dr\.?|gp|physio|chiro|medical|medication|medicine|prescription|script|pharmacy|chemist|vaccin\w*|immunis\w*|optometrist|eye test|hospital|specialist|paediatrician|pediatrician|psycholog\w*|counsell\w*|therap\w*|blood test|scan|x-?ray|check-?up|health|skin check|mammogram|referral|ndis)\b/i;
   var MONEY = /\b(bill|invoice|pay(?:ment)?|bank|banking|tax|ato|bas|insurance|refund|budget|super(?:annuation)?|rego|registration fee|rates|loan|mortgage|rent|subscription|fees?|fine|bpay|transfer|centrelink|medicare claim|claim|credit card|debt|accountant|payslip)\b/i;
-  var WORK = /\b(work|report|manager|boss|client|colleague|team|office|presentation|timesheet|meeting|project|proposal|grant|hr|performance review|roster|shift|conference|deadline for work|my students|lecture|marking|ticket|deploy|stakeholder|quarterly|kpi)\b/i;
+  var WORK = new RegExp("\\b(work|report|manager|boss|client|colleague|team|(?<!post |doctor(?:'|’)?s |dentist(?:'|’)?s )office|presentation|timesheet|meeting|project|proposal|grant|hr|performance review|roster|shift|conference|deadline for work|my students|lecture|marking|ticket|deploy|stakeholder|quarterly|kpi)\\b", "i");
   var FAMILY = /\b(school|kinder|kindy|childcare|daycare|permission|excursion|incursion|uniform|lunchbox|homework|parent[- ]teacher|teacher|kids?|children|child|son|daughter|baby|toddler|mum|mom|mother|dad|father|grandma|grandpa|nan|nanna|pop|grandparents?|partner|husband|wife|in-?laws?|sister|brother|aunt|uncle|cousin|niece|nephew|family|birthday|anniversary|christening|swimming lessons?|soccer|netball|footy|ballet|playdate)\b/i;
   var HOME = /\b(tap|plumber|electrician|handyman|repair|leak\w*|clean\w*|laundry|washing|lawn|mow|garden|bins?|groceries|grocery|supermarket|car service|mechanic|tyres?|internet|nbn|landlord|real estate|furniture|appliance|dishwasher|fridge|oven|pest|gutter|smoke alarm|vet|dog|cat|pet|milk|bread|eggs|nappies|toilet paper|shopping list|house|kitchen|bathroom|bedroom|garage|declutter|electricity connection|gas connection|removalist|strata)\b/i;
   var ME = /\b(friend|gym|run|yoga|pilates|hobby|haircut|hairdresser|book club|read|meditat\w*|self[- ]care|massage|catch[- ]?up|coffee with|dinner|drinks|date night|holiday|trip|course|guitar|paint\w*|journal|walk)\b/i;
   var order = [["health", HEALTH], ["money", MONEY], ["work", WORK], ["family", FAMILY], ["home", HOME], ["me", ME]];
   function classify(text, children = []) {
     const hits = order.filter(([, re]) => re.test(text)).map(([k]) => k);
+    if (!hits.length && isWork(text)) hits.push("work");
     const kid = children.some((n) => n && new RegExp(`\\b${n.replace(/[^\w]/g, "")}\\b`, "i").test(text));
     if (kid && !hits.includes("family")) hits.push("family");
     if (!hits.length) return { domain: "me", secondary: [] };
     let domain = hits[0];
+    if (isWork(text) && !hits.includes("health")) domain = "work";
+    else if (domain === "work" && hits.includes("family") && /\b(school|teacher|homework|class|kindy|kinder|daycare|childcare)\b/i.test(text)) domain = "family";
+    if (!hits.includes(domain)) hits.push(domain);
     if (domain === "money" && hits.includes("family") && /\b(permission|form|note|slip)\b/i.test(text) && !/^\s*pay\b/i.test(text)) domain = "family";
     if (domain === "money" && /\bbirthday|anniversary\b/i.test(text) && !/\bpay|bill|invoice\b/i.test(text)) domain = "family";
     if (domain === "me" && hits.length > 1) domain = hits.find((h) => h !== "me") || "me";
     return { domain, secondary: hits.filter((h) => h !== domain) };
   }
   var FILLER = /^(?:(?:and|then|also|plus|oh|ok|okay|so|um|uh|actually|first|next|finally|lastly|eventually|someday|maybe)\b[\s,]*)*(?:(?:i|we)\s+(?:(?:also|still|really|urgently|desperately|just|probably)\s+)*(?:need|have|want|ought|should|must|gotta|got)\s*(?:to\s+)?|(?:i|we)(?:'|’)?ve\s+got\s+to\s+|(?:please\s+)?remind\s+me\s+(?:to\s+|about\s+)|don(?:'|’)?t\s+(?:let\s+me\s+)?forget\s+(?:to\s+|about\s+)?|remember\s+to\s+|need\s+to\s+|have\s+to\s+|got\s+to\s+|gotta\s+|please\s+|also\s+|there(?:'|’)?s\s+|there\s+is\s+)*/i;
-  var VERB_LED = /^(?:call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try)\b/i;
+  var VERB_LED = /^(?:call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try|finalise|finalize|catch|share|approve|discuss|present|prep|reconcile|hand|give|grade|mark|sweep|chat)\b/i;
   var cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   var the = (s) => /^(?:the|a|an|my|our|your|his|her|their|\w+(?:'|’)s)\b/i.test(s) ? s : "the " + s;
   function timeOf(text) {

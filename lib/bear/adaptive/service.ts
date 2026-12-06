@@ -16,7 +16,7 @@ export const answersSchema=z.object({
  assist:z.array(z.enum(ASSIST)).max(6).optional(),helpers:z.enum(HELPERS).nullable().optional(),comms:z.enum(COMMS).nullable().optional(),country:z.enum(COUNTRIES).nullable().optional(),
 }).strict();
 export const saveAnswersSchema=z.object({answers:answersSchema,name:z.string().trim().max(40).optional(),complete:z.boolean().optional()}).strict();
-export const listStyleSchema=z.object({style:z.enum(['classic','areas','routine','windows','support'])}).strict();
+export const listStyleSchema=z.object({style:z.enum(['classic','areas','routine','windows','support','custom'])}).strict();
 export const resetSchema=z.object({what:z.enum(['category','strategy','timing','feedback','all','profile'])}).strict();
 
 const hasChildren=(p:Awaited<ReturnType<typeof ensureProfile>>)=>(p.family||[]).some(f=>f.relation==='child')||(p.people||[]).some(x=>x.role==='child')||!!p.loadMap?.household?.shape?.includes('children');
@@ -38,7 +38,12 @@ export async function saveAnswers(store:BearStore,input:z.infer<typeof saveAnswe
 // She chose a set of lists. Things in lists that go away aren't deleted: they return to My Brain Dump, where Bear suggests
 // a place for them in the new lists (and nothing she filed herself in a list that stays is moved).
 export async function chooseListStyle(store:BearStore,input:z.infer<typeof listStyleSchema>,now=new Date()){
- const p=await ensureProfile(store);const lists=listsForStyle(input.style,{children:hasChildren(p)});const keep=new Set(lists.map(l=>l.id));
+ const p=await ensureProfile(store);
+ // Her own lists: nothing changes until she names them (on My Lists), so nothing moves now.
+ if(input.style==='custom'){await store.update('profiles',p.id,{listStyle:'custom',revision:p.revision+1});
+  await recordBehaviour(store,'research_signal',{kind:'list_style_chosen',style:'custom',recommended:recommendStyle(p.temporal||null)},now).catch(()=>null);
+  return {...(await adaptiveView(store)),returned:0};}
+ const lists=listsForStyle(input.style,{children:hasChildren(p)});const keep=new Set(lists.map(l=>l.id));
  let returned=0;for(const t of await store.list('tasks',{where:[{column:'status',value:'open'}]}))if(t.listId&&!keep.has(t.listId)){await store.update('tasks',t.id,{listId:null,suggestion:null});returned++;}
  await store.update('profiles',p.id,{lists,listStyle:input.style as ListStyle,revision:p.revision+1});
  await recordBehaviour(store,'research_signal',{kind:'list_style_chosen',style:input.style,recommended:recommendStyle(p.temporal||null)},now).catch(()=>null);

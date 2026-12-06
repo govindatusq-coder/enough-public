@@ -1,11 +1,13 @@
 import {z} from 'zod';
 import {json,readJson,withBear} from '@/lib/bear/server/context';
-import {pushConfig} from '@/lib/bear/server/push';
+import {apnsReady,pushConfig} from '@/lib/bear/server/push';
+import {isApns} from '@/lib/bear/services/apns';
 import {stamp} from '@/lib/bear/store/store';
 import type {PushSubscriptionRow} from '@/lib/bear/domain/types';
 export const dynamic='force-dynamic';
 const schema=z.object({endpoint:z.string().url().max(2000),keys:z.object({p256dh:z.string().min(10).max(500),auth:z.string().min(5).max(200)}).strict()}).strict();
-export const GET=(req:Request)=>withBear(req,async({store})=>{const cfg=pushConfig();const subs=await store.list('push_subscriptions');return json({available:!!cfg,publicKey:cfg?.publicKey||null,subscriptions:subs.length});});
+export const GET=(req:Request)=>withBear(req,async({store})=>{const cfg=pushConfig();const subs=await store.list('push_subscriptions');// phones: iPhones registered for notifications from Load Bear's server; iphone: whether the server can send to them yet.
+ return json({available:!!cfg,publicKey:cfg?.publicKey||null,subscriptions:subs.filter(s=>!isApns(s.endpoint)).length,phones:subs.filter(s=>isApns(s.endpoint)).length,iphone:apnsReady()});});
 export const POST=(req:Request)=>withBear(req,async({store})=>{
  if(!pushConfig())return json({error:'Push notifications are not connected yet.'},503);
  const sub=schema.parse(await readJson(req));

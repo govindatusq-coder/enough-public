@@ -651,6 +651,10 @@
 .bear .cal-add{font-size:13px;font-weight:700;color:var(--navy);text-decoration:underline;padding:6px;}
 .bear .home-cal-link{display:inline-block;margin-top:8px;font-weight:700;color:var(--navy);}
 .bear .cal-addform{display:grid;gap:10px;margin-top:10px;}
+.bear .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+.bear .cal-head h1{margin:0;}
+.bear .cal-head .btn{flex:none;}
+.bear .cal-empty{margin-top:14px;}
 .bear .cal-list,.bear section[id^="d-"]{scroll-margin-top:16px;}
 
 /* ---------- Brain Dump Board (interrupted-lives redesign) ---------- */

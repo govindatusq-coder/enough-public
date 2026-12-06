@@ -6,11 +6,12 @@ import {DeleteMyData} from '@/components/bear/delete-my-data';
 import {FamilyDetails} from '@/components/bear/family-details';
 import {CoverageSettings} from '@/components/bear/coverage-settings';
 import {StudySettings} from '@/components/bear/study-settings';
-import {useCallback,useEffect,useState,useSyncExternalStore} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
-import {turnOnReminders} from '@/lib/bear/client-reminders';
+import {devicePermission,turnOnReminders,type Permission,type PushInfo} from '@/lib/bear/client-reminders';
+import {isNativeApp,openSettings} from '@/lib/bear/client-native';
 import type {Profile} from '@/lib/bear/domain/types';
 import {Avatar} from '@/components/bear/art';
 import {Tagline} from '@/components/bear/brand';
@@ -23,7 +24,7 @@ import {browserClient,linkClient} from '@/lib/supabase/client';
 import {ValuesEditor} from '@/components/bear/values-editor';
 type Loaded={profile:Profile;user:{email:string|null;name:string};emailConfirmed?:boolean;aiAvailable:boolean;pushAvailable:boolean;dayMode:'good'|'full'|'wiped'|'chaos'|null};
 export default function Me(){
- const router=useRouter();const [data,setData]=useState<Loaded|null>(null);const [error,setError]=useState<string|null>(null);const [toast,setToast]=useState<string|null>(null);const [push,setPush]=useState<{available:boolean;publicKey:string|null;subscriptions:number}|null>(null);const [updateState,setUpdateState]=useState<'idle'|'checking'|'current'|'update'|'unknown'>('idle');const perm=useSyncExternalStore(subscribePerm,()=>typeof Notification==='undefined'?'unknown':Notification.permission,()=>'unknown');const [permTick,setPermTick]=useState(0);
+ const router=useRouter();const [data,setData]=useState<Loaded|null>(null);const [error,setError]=useState<string|null>(null);const [toast,setToast]=useState<string|null>(null);const [push,setPush]=useState<PushInfo|null>(null);const [updateState,setUpdateState]=useState<'idle'|'checking'|'current'|'update'|'unknown'>('idle');const [perm,setPerm]=useState<Permission>('unknown');const [native,setNative]=useState(false);
  const [nameDraft,setNameDraft]=useState<string|null>(null);
  const [loggingOut,setLoggingOut]=useState<'idle'|'confirm'|'busy'>('idle');
  const [confirmSent,setConfirmSent]=useState<'idle'|'sending'|'sent'>('idle');
@@ -32,9 +33,12 @@ export default function Me(){
  window.location.assign('/bear/welcome');}
  const [aiTest,setAiTest]=useState<'idle'|'running'|'done'>('idle');const [aiResult,setAiResult]=useState<string|null>(null);
  async function runAiTest(){setAiTest('running');setAiResult(null);try{const r=await apiSend<{ok:boolean;model?:string;latencyMs?:number;read?:{title:string|null;kind:string|null};stage?:string;kind?:string;message?:string}>('/api/bear/ai-check',{});setAiResult(r.ok?`Working. ${r.model} read the test picture as “${r.read?.title||r.read?.kind||'something'}” in ${Math.round((r.latencyMs||0)/100)/10}s.`:`Not working. Stage: ${r.stage}${r.kind?' / '+r.kind:''}. ${r.message}`);}catch(e){setAiResult(`Not working. ${(e as Error).message}`);}finally{setAiTest('done');}}
- const load=useCallback(()=>Promise.all([apiGet<Loaded>('/api/bear/profile'),apiGet<{available:boolean;publicKey:string|null;subscriptions:number}>('/api/bear/push')]).then(([d,p])=>{setData(d);setPush(p);setError(null);}).catch(e=>{if(e.status===401)router.replace('/bear/signin');else setError(e.message);}),[router]);
+ const load=useCallback(()=>Promise.all([apiGet<Loaded>('/api/bear/profile'),apiGet<PushInfo>('/api/bear/push')]).then(([d,p])=>{setData(d);setPush(p);setError(null);}).catch(e=>{if(e.status===401)router.replace('/bear/signin');else setError(e.message);}),[router]);
  useEffect(()=>{load();},[load]);
- async function enableNotifications(){const r=await turnOnReminders(data!.profile.notification,push);setPermTick(t=>t+1);permListeners.forEach(l=>l());setToast(r.message);load();}
+ // The device's notification permission: iOS's answer in the iPhone app. Checked again on coming back (from Settings).
+ useEffect(()=>{const check=()=>{setNative(isNativeApp());void devicePermission().then(setPerm);};check();
+  const onVisible=()=>{if(document.visibilityState==='visible')check();};document.addEventListener('visibilitychange',onVisible);return()=>document.removeEventListener('visibilitychange',onVisible);},[]);
+ async function enableNotifications(){const r=await turnOnReminders(data!.profile.notification,push);setPerm(await devicePermission());setToast(r.message);load();}
  if(error&&!data)return <main id="main" className="bear-screen"><ErrorCard message={error} retry={load}/></main>;
  if(!data)return <main id="main" className="bear-screen"><Skeleton/></main>;
  const p=data.profile;
@@ -83,11 +87,13 @@ export default function Me(){
    <section className="section"><p className="eyebrow">Today</p><div className="card"><p className="small">How&rsquo;s today? Bear goes gentler when you say it&rsquo;s a hard one. It asks again tomorrow.</p><div className="chips" role="group" aria-label="How's today" style={{marginTop:10}}>{(['good','full','wiped','chaos'] as const).map(m=><button key={m} type="button" className="chip" aria-pressed={data.dayMode===m} onClick={async()=>{await apiSend('/api/bear/day',{mode:data.dayMode===m?null:m});await load();}}>{{good:'Good',full:'Full',wiped:'Wiped',chaos:'Chaos'}[m]}</button>)}</div></div></section>
    <section className="section"><p className="eyebrow">Reminders</p><div className="card">
     <p className="small">Bear only gets in touch when it can make something easier. Reminders always show up on My Bear{perm==='granted'?', and as notifications on this device':''}.</p>
-    <p className="small muted" style={{marginTop:8}}>Device notifications: <strong>{perm==='granted'?'on':perm==='denied'?'blocked in your browser settings':'off'}</strong> · Push when the app is closed: <strong>{push?.available?(push.subscriptions?'on':'not set up on this device'):'not connected yet'}</strong></p>
+    <p className="small muted" style={{marginTop:8}}>{native?<>Notifications on this iPhone: <strong>{perm==='granted'?'on':perm==='denied'?'off in iPhone Settings':'off'}</strong>{perm==='granted'&&<> · When Load Bear is closed: <strong>{push?.phones?(push.iphone?'on':'your phone reminds you'):'connecting…'}</strong></>}</>
+     :<>Device notifications: <strong>{perm==='granted'?'on':perm==='denied'?'blocked in your browser settings':'off'}</strong> · Push when the app is closed: <strong>{push?.available?(push.subscriptions?'on':'not set up on this device'):'not connected yet'}</strong></>}</p>
     {perm!=='granted'&&perm!=='denied'&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Turn on notifications</Button></div>}
+    {perm==='denied'&&native&&<div className="btn-row"><Button className="sm" onClick={()=>{void openSettings().catch(()=>{});}}>Open Settings</Button></div>}
     <BriefSettings profile={p} onSaved={setToast}/>
     <p className="small" style={{marginTop:10}}><Link href="/bear/me/places">My places</Link> <span className="muted">· shops and pick-up points for location reminders</span></p>
-    {perm==='granted'&&push?.available&&!push.subscriptions&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Set up push on this device</Button></div>}
+    {!native&&perm==='granted'&&push?.available&&!push.subscriptions&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Set up push on this device</Button></div>}
    </div></section>
    <section className="section"><p className="eyebrow">Reading photos and documents</p><div className="card"><p className="small">{data.aiAvailable?'Photos, screenshots and PDFs of anything (bills, school notes, appointments, forms, messages) are read by the AI service on Bear\u2019s server. Nothing you give Bear is used to train anything, and nothing is paid without you.':'The AI service is not connected, so pictures and PDFs are off. Typed, pasted and spoken things still work.'}</p>{data.aiAvailable&&<div className="btn-row" style={{marginTop:10}}><Button className="sm" variant="ghost" disabled={aiTest==='running'} onClick={runAiTest}>{aiTest==='running'?'Testing…':'Test photo reading'}</Button></div>}{aiResult&&<p className="small" role="status" style={{marginTop:10,wordBreak:'break-word'}}>{aiResult}</p>}</div></section>
    <CoverageSettings/>
@@ -107,9 +113,7 @@ export default function Me(){
    <DeleteMyData/>
    <div style={{marginTop:32,textAlign:'center'}}><Art file="wordmark" className="wordmark-img" alt="Load Bear"/><Tagline size={20}/></div>
    <Toast message={toast} onDone={()=>setToast(null)}/>
-   <span className="sr-only" data-tick={permTick}/>
    <p className="faint small" style={{textAlign:'center',marginTop:18}}>Version {(CURRENT_BUILD||'dev').slice(0,7)}</p>
   </main>
  );
 }
-const permListeners=new Set<()=>void>();function subscribePerm(cb:()=>void){permListeners.add(cb);return()=>{permListeners.delete(cb);};}

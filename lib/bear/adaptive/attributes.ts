@@ -7,6 +7,7 @@ import {minutesFor,readinessOf,type Readiness} from '../board/logic.ts';
 import {selectedPath,type Plan,type RStatus} from '../rre/plan.ts';
 import {delegationEligible} from '../rre/share-pick.ts';
 import type {Capability} from './capabilities.ts';
+import {isWork,workAdmin} from '../domain/work.ts';
 
 export const DOMAINS=['meals','cleaning_laundry','school_admin','childcare','child_health','wellbeing','work_admin','work_deliverables',
  'finances','home_maintenance','transport','shopping','family_coordination','adult_caregiving','pets','digital_admin','social',
@@ -34,7 +35,7 @@ export type Awareness='captured'|'understood_not_ready'|'ready_for_her'|'prepare
 const DOMAIN_RULES:[Domain,RegExp][]=[
  ['school_admin',/\b(school|excursion|permission|newsletter|uniform|term|teacher|class|homework|canteen|book ?club|book week|crazy hair|sport day|carnival|enrol\w*)\b/i],
  ['child_health',/\b(paediatric\w*|pediatric\w*|immuni[sz]\w*|vaccin\w*|kids?'? (?:dentist|doctor|gp)|(?:dentist|doctor|gp) for the kids|orthodont\w*|asthma)\b/i],
- ['childcare',/\b(daycare|day care|childcare|babysit\w*|nanny|pick ?up|drop ?off|before school care|after school care|vacation care)\b/i],
+ ['childcare',/\b(daycare|day care|childcare|babysit\w*|nanny|before school care|after school care|vacation care|(?:pick(?:ing)? ?up|drop(?:ping)? ?off|collect)\s+(?:the\s+)?(?:kids?|children|boys|girls)|(?:pick(?:ing)? ?up|drop(?:ping)? ?off)\b.*\b(?:from|at|to)\s+(?:school|daycare|day care|childcare|kindy|kinder|swimming|soccer|footy|netball|ballet|training|practice))\b/i],
  ['adult_caregiving',/\b(mum'?s|dad'?s|mother'?s|father'?s|nan|grandma|grandpa|aged care|carer|ndis)\b/i],
  ['pets',/\b(dog|cat|vet|flea|worming|pet|puppy|kitten|litter|kennel)\b/i],
  ['finances',/\b(bill|invoice|pay|tax|bank|budget|insurance|super|refund|rates|loan|mortgage|fees?|levy|levies)\b/i],
@@ -55,6 +56,7 @@ const DOMAIN_RULES:[Domain,RegExp][]=[
 ];
 const KIND_DOMAIN:Record<string,Domain>={acquire:'shopping',gifts:'social',appointment:'family_coordination',call:'family_coordination',form:'school_admin',bill:'finances',followup:'family_coordination',chore:'cleaning_laundry',aspiration:'personal_goals',general:'general'};
 export function domainOf(text:string,kind:string):{domain:Domain;confidence:number}{
+ if(isWork(text))return {domain:workAdmin(text)?'work_admin':'work_deliverables',confidence:.75};
  for(const [d,re] of DOMAIN_RULES)if(re.test(text))return {domain:d,confidence:.7};
  return {domain:KIND_DOMAIN[kind]||'general',confidence:KIND_DOMAIN[kind]&&kind!=='general'?.4:.1};
 }
