@@ -1,5 +1,6 @@
 'use client';
 import type {RoutedView} from './routed-note';
+import {NO_WHEN,WhenButton,WhenChipIcon,isSet,summary,type When} from '@/components/bear/when-picker';
 // The Brain Dump Board: unload, see, sort, share, do. Any step can be the last; nothing is lost between them.
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
@@ -18,11 +19,13 @@ type Rec={start():void;stop():void;abort():void;onresult:((e:{resultIndex:number
 const DRAFT_KEY='bear-dump-draft';
 // What the agent said back, when it took the capture: one line, one next action, or one question.
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null}
-export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy}:{onBusy?:(busy:boolean)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
+export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
  const fileRef=useRef<HTMLInputElement>(null);
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [failed,setFailed]=useState<string|null>(null);
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);const rec=useRef<Rec|null>(null);const via=useRef<'text'|'voice'>('text');
  const box=useRef<HTMLTextAreaElement>(null);
+ // When she wants it done (the date button), sent with her words and cleared once Bear has them.
+ const [when,setWhen]=useState<When>(NO_WHEN);
  useEffect(()=>{onBusy?.(busy);},[busy,onBusy]);
  // What she was typing survives the app closing mid-thought.
  const restored=useRef(false);
@@ -56,7 +59,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  async function unload(){
   const t=text.trim();if(!t||busy)return;if(listening)rec.current?.stop();
   setBusy(true);setFailed(null);
-  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null}>('/api/bear/board/dump',{text:t,via:via.current});setText('');via.current='text';onUnloaded(r);}
+  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{})});setText('');setWhen(NO_WHEN);via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldn’t take that just now.');}
   finally{setBusy(false);}
  }
@@ -65,7 +68,9 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
   <label htmlFor="dump-text" className="sr-only">What’s on your mind?</label>
   <textarea id="dump-text" ref={box} value={text} rows={1} onChange={e=>{setText(e.target.value);if(!listening)via.current='text';}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();unload();}}}
    placeholder={listening?'Listening…':placeholder} disabled={busy} maxLength={12000}/>
+  {withWhen&&isSet(when)&&<p className="when-chip"><button type="button" className="when-chip-text" onClick={()=>setWhen(NO_WHEN)} aria-label={`${summary(when)}. Remove`}><WhenChipIcon w={when}/> {summary(when)} <span aria-hidden="true" className="when-chip-x">✕</span></button></p>}
   {card&&<span className="drop-spacer" aria-hidden="true"/>}
+  {withWhen&&<WhenButton value={when} onChange={setWhen} title={text.trim().split('\n')[0].slice(0,80)} disabled={busy}/>}
   {onFiles&&<><input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)onFiles(f);}}/>
    <button type="button" className="dump-mic drop-attach" onClick={()=>fileRef.current?.click()} aria-label="Add a photo or PDF" disabled={busy||filesBusy}>
     {filesBusy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>}</button></>}

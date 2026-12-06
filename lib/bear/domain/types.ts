@@ -257,6 +257,8 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  // Reminders are her choice, and only for something with a deadline. When on, Bear picks the time from what it depends on and
  // what could go wrong (lib/bear/reminders/timing.ts) unless she chose one ('you'); she can snooze it or move the due date.
  remind?:{on:boolean;at:string|null;by:'bear'|'you';snoozedUntil:string|null;risk:'low'|'medium'|'high'|null;reasons:string[];reminderId:string|null;setAt:string}|null;
+ // Set from Drop Bear's date button: comes round again when ticked off, and how many minutes ahead she wants reminding.
+ repeat?:import('../services/when.ts').Repeat|null;early?:number|null;
  // Work in progress, saved as it is typed so an interruption loses nothing.
  progress?:{draft?:{to:string;subject:string;body:string}|null;notes?:string|null;steps?:{text:string;done:boolean}[]|null;nextAction?:string|null;savedAt:ISODateTime}|null;
  // Share Bear: this task was handed to someone (out) or came from someone (in).

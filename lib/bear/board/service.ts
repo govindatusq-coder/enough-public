@@ -1,5 +1,6 @@
 // Brain Dump Board: storage side. Unload, see, sort, share, do. Any step can be the last one; nothing is lost between them.
 import {z} from 'zod';
+import {whenSchema} from '../services/when.ts';
 import {todayISO} from '../domain/dates.ts';
 import type {Area,AreaKey,Capture,Project,Task} from '../domain/types.ts';
 import {areaLabels} from '../domain/labels.ts';
@@ -84,7 +85,7 @@ export async function createOne(store:BearStore,s:Sorted,dumpId:string|null,toda
  if(listId!=='aspire')await ensureReminder(store,task,now);
  return task;
 }
-export const dumpSchema=z.object({text:z.string().trim().min(1).max(12000),via:z.enum(['text','voice']).default('text')}).strict();
+export const dumpSchema=z.object({text:z.string().trim().min(1).max(12000),via:z.enum(['text','voice']).default('text'),when:whenSchema.nullable().optional()}).strict();
 export interface DumpResult{dumpId:string;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;routed?:Routed|null}
 // The original words are kept first (as a capture), so even if reading them fails nothing is lost and it can be tried again.
 // opts.adjust: a choice she already made about where it goes (the iPhone share sheet's list picker), applied to Bear's own
