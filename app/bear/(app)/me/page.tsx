@@ -89,6 +89,7 @@ export default function Me(){
     <p className="small">Bear only gets in touch when it can make something easier. Reminders always show up on My Bear{perm==='granted'?', and as notifications on this device':''}.</p>
     <p className="small muted" style={{marginTop:8}}>{native?<>Notifications on this iPhone: <strong>{perm==='granted'?'on':perm==='denied'?'off in iPhone Settings':'off'}</strong>{perm==='granted'&&<> · When Load Bear is closed: <strong>{push?.phones?(push.iphone?'on':'your phone reminds you'):'connecting…'}</strong></>}</>
      :<>Device notifications: <strong>{perm==='granted'?'on':perm==='denied'?'blocked in your browser settings':'off'}</strong> · Push when the app is closed: <strong>{push?.available?(push.subscriptions?'on':'not set up on this device'):'not connected yet'}</strong></>}</p>
+    <ZoneLine saved={p.lifeRhythm.timezone} native={native}/>
     {perm!=='granted'&&perm!=='denied'&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Turn on notifications</Button></div>}
     {perm==='denied'&&native&&<div className="btn-row"><Button className="sm" onClick={()=>{void openSettings().catch(()=>{});}}>Open Settings</Button></div>}
     <BriefSettings profile={p} onSaved={setToast}/>
@@ -116,4 +117,14 @@ export default function Me(){
    <p className="faint small" style={{textAlign:'center',marginTop:18}}>Version {(CURRENT_BUILD||'dev').slice(0,7)}</p>
   </main>
  );
+}
+
+// Which clock Bear times reminders by: the zone of the phone or computer she is using ("Sydney time (AEDT), the same as this iPhone").
+function zoneName(tz:string){const city=(tz.split('/').pop()||tz).replace(/_/g,' ');
+ let short='';try{short=new Intl.DateTimeFormat('en-AU',{timeZone:tz,timeZoneName:'short'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName')?.value||'';}catch{/* unknown zone */}
+ return `${city} time${short&&!/^GMT|^UTC/.test(short)?` (${short})`:''}`;}
+function ZoneLine({saved,native}:{saved:string;native:boolean}){
+ let here='';try{here=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch{/* no Intl */}
+ const device=native?'this iPhone':'this device';
+ return <p className="small muted" style={{marginTop:6}}>Reminder times: <strong>{zoneName(saved||'Australia/Sydney')}</strong>{!here||here===saved?`, the same as ${device}.`:`. ${device[0].toUpperCase()+device.slice(1)} is on ${zoneName(here)}, so Bear will switch to it next time you add or change something.`}</p>;
 }

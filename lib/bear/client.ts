@@ -4,7 +4,10 @@ export class ApiError extends Error{readonly status:number;readonly body:Record<
 export const OFFLINE_MESSAGE="You're offline. Bear will be here when you're back.";
 async function parse(res:Response){let body:Record<string,unknown>={};try{body=await res.json();}catch{/* no body */}
  if(!res.ok)throw new ApiError(typeof body.error==='string'?body.error:res.status===401?'Sign in to give things to Bear.':res.status===413?'That photo is too big to send. Try a screenshot of it, or a smaller photo.':`Bear hit a snag (${res.status}). Please try again.`,res.status,body);return body;}
-async function run(input:string,init?:RequestInit){try{return await fetch(input,{credentials:'same-origin',...init});}catch{throw new ApiError(typeof navigator!=='undefined'&&!navigator.onLine?OFFLINE_MESSAGE:'Bear could not reach the server. Check your connection and try again.',0);}}
+// Every call says which time zone this phone or computer is on right now, so Bear plans in the clock she is looking at.
+const zone=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch{return '';}};
+async function run(input:string,init?:RequestInit){const tz=zone();const headers=new Headers(init?.headers);if(tz)headers.set('X-Bear-Time-Zone',tz);
+ try{return await fetch(input,{credentials:'same-origin',...init,headers});}catch{throw new ApiError(typeof navigator!=='undefined'&&!navigator.onLine?OFFLINE_MESSAGE:'Bear could not reach the server. Check your connection and try again.',0);}}
 export async function apiGet<T=Record<string,unknown>>(path:string):Promise<T>{return parse(await run(path,{headers:{Accept:'application/json'}})) as Promise<T>;}
 // Anything that changes Bear's data tells the rest of the screen (e.g. the Bear Ideas badge) to refresh.
 const changed=()=>{try{window.dispatchEvent(new Event('bear-changed'));}catch{/* not in a browser */}};

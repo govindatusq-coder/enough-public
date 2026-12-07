@@ -10,6 +10,7 @@ import {providerFromEnv,type StructuredModelProvider} from '@/lib/bear/ai/provid
 import {StoreError,type BearStore} from '@/lib/bear/store/store';
 import {CaptureError} from '@/lib/bear/services/capture';
 import {ConfirmError} from '@/lib/bear/services/task-inference';
+import {isValidTimeZone,setTimeZone} from '@/lib/bear/services/timezone';
 
 export const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 export interface BearContext{store:BearStore;provider:StructuredModelProvider|null;user:{id:string;email:string|null;name:string;emailConfirmed?:boolean};aiAvailable:boolean}
@@ -17,6 +18,8 @@ export class HttpError extends Error{readonly status:number;constructor(message:
 
 // Every /api/bear route: verify the user, build a request-scoped store (RLS applies),
 // run the handler and translate errors into honest, non-technical messages.
+// The screens that line reminders up when opened (Home, the board, the iPhone's sync), and Settings, which shows the zone.
+const ZONE_READS=new Set(['/api/bear/home','/api/bear/board','/api/bear/places/sync','/api/bear/profile']);
 export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Response>,options:{write?:boolean}={}){
  const write=options.write??req.method!=='GET';
  if(write&&!trustedWrite(req))return json({error:'Request origin is not allowed.'},403);
@@ -24,6 +27,11 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
   const session=await bearSession(req);
   if(!session)return json({error:'Sign in to give things to Bear.',signIn:'/bear/signin'},401);
   const provider=providerFromEnv();
+  // Bear follows the clock of the device she is using: when it reports a different time zone (she travelled, or last used a
+  // computer set to another zone), the saved one changes first, so what this request plans is in her local time.
+  const path0=new URL(req.url).pathname;
+  const tz=req.headers.get('x-bear-time-zone');
+  if(tz&&isValidTimeZone(tz)&&(write||ZONE_READS.has(path0)))await setTimeZone(session.store,tz).catch(()=>null);
   const response=await handler({store:session.store,provider,user:session.user,aiAvailable:!!provider});
   // After the person changes something (or opens the main screen), refresh what the reminder job will send for them.
   const path=new URL(req.url).pathname;
