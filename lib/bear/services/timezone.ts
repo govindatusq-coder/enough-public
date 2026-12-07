@@ -1,6 +1,7 @@
 import type {BearStore} from '../store/store.ts';
 import {ensureProfile} from './profile.ts';
 import {acceptPlan,recommendPlan} from './reminder-planning.ts';
+import {replanReminder} from '../reminders/service.ts';
 
 // Bear follows the phone's clock. When the phone's zone differs from the saved one, the saved
 // zone changes and any reminder still waiting is planned again for the new zone, so nothing
@@ -16,6 +17,8 @@ export async function setTimeZone(store:BearStore,timeZone:string,now=new Date()
  const taskIds=[...new Set(waiting.filter(r=>r.kind==='planned').map(r=>r.taskId))];
  for(const taskId of taskIds){
   const task=await store.get('tasks',taskId);if(!task||task.status!=='open')continue;
+  // A deadline reminder: a time she picked stays exactly as she set it; Bear's own is timed again by the same rules that set it.
+  if(task.remind?.on){try{await replanReminder(store,taskId,now);replanned++;}catch{/* the old one stands */}continue;}
   const billId=waiting.find(r=>r.taskId===taskId)?.billId||null;const bill=billId?await store.get('bills',billId):null;
   try{
    const plan=await recommendPlan(store,bill,task,now);

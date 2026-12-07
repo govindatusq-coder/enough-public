@@ -54,10 +54,11 @@ export async function applyWhen(store:BearStore,taskIds:string[],when:When,now=n
  }
 }
 
-// Urgent or an early reminder: her own reminder time (the alarm). Otherwise Bear's usual reminder, timed from the new date.
+// A time she picked, Urgent, or an early reminder: her own reminder time, exactly then (minus the early reminder). Only a bare day
+// leaves the timing to Bear (worked out from what the task needs).
 async function remindAsAsked(store:BearStore,id:string,when:Pick<When,'date'|'time'|'urgent'|'early'>,tz:string,now:Date){
  if(!when.date)return;
- if(when.urgent||when.early!==null){
+ if(when.urgent||when.early!==null||when.time){
   const at=new Date(zoned(when.date,minuteOf(when.time),tz).getTime()-(when.early??0)*60e3);
   if(at.getTime()>now.getTime()+60e3){await setRemind(store,id,{action:'at',at:at.toISOString()},now);return;}
  }

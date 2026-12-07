@@ -11,7 +11,9 @@ import {activeDayMode,ensureProfile} from './profile.ts';
 // Reminder delivery and interaction. `dueReminders` is what the home screen and the cron
 // route call; it returns reminders the decision service says should be delivered now.
 export interface DueReminder{reminder:Reminder;decision:Extract<Decision,{deliver:true}>;taskTitle:string;billId:string|null}
-export async function dueReminders(store:BearStore,now=new Date()):Promise<DueReminder[]>{
+// For a push (opts.push): only reminders whose own time has come in the last 12 hours, so one long past never stands in for the
+// one due now, and nothing buzzes early.
+export async function dueReminders(store:BearStore,now=new Date(),opts:{push?:boolean}={}):Promise<DueReminder[]>{
  await ensureNudges(store,now);
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);const dayMode=activeDayMode(profile,today);
  const signals=await behaviourSignals(store);
@@ -20,6 +22,7 @@ export async function dueReminders(store:BearStore,now=new Date()):Promise<DueRe
  const out:DueReminder[]=[];const seenTasks=new Set<string>();
  for(const reminder of reminders){
   if(seenTasks.has(reminder.taskId))continue;
+  if(opts.push){const late=now.getTime()-Date.parse(reminder.scheduledFor);if(late<0||late>12*3600e3)continue;}
   const task=await store.get('tasks',reminder.taskId);
   // A finished, dropped or archived task never produces a reminder, even if its reminder row was left behind.
   if(!task||task.status!=='open')continue;

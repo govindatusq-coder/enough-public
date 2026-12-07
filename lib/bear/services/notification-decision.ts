@@ -6,7 +6,9 @@ import type {BehaviourSignals} from './behaviour.ts';
 // notification. Bear never reminds users that they have failed; it offers to make
 // the next step easier. Repeated deferral changes the plan instead of escalating.
 export type Decision={deliver:true;message:string;actions:{key:string;label:string}[];essential:boolean;reason:string}|{deliver:false;reason:string;revisitAt:string|null};
-export interface DecisionContext{reminder:Reminder;task:Task;bill:Bill|null;profile:Profile;dayMode:DayMode|null;signals:BehaviourSignals;now:Date;quietHours?:boolean}
+export interface DecisionContext{reminder:Reminder;task:Task;bill:Bill|null;profile:Profile;dayMode:DayMode|null;signals:BehaviourSignals;now:Date;quietHours?:boolean;
+ // A time she chose herself (her own time, Urgent, an early reminder): it goes then, even in quiet hours or on a hard day.
+ own?:boolean}
 
 export const assistanceActions=(bill:Bill|null,minutes:number)=>[{key:'help',label:`${bill?'Pay it':'Do it'} · ~${minutes} min`},{key:'tonight',label:'Tonight'},{key:'another_time',label:'Another time'}];
 export const nudgeActions=[{key:'help',label:'Have a look'},{key:'another_time',label:'Not now'},{key:'stop_nudges',label:'Stop reminding me'}];
@@ -25,9 +27,9 @@ export function decide(ctx:DecisionContext):Decision{
  if(reminder.scheduledFor>now.toISOString()&&!essential)return {deliver:false,reason:'not_yet',revisitAt:reminder.scheduledFor};
  // Quiet hours: optional reminders wait; essential ones go through in the morning rather than late at night.
  const local=localParts(now,tz);const q=profile.notification;const quiet=q.quietStartMinute>q.quietEndMinute?local.minuteOfDay>=q.quietStartMinute||local.minuteOfDay<q.quietEndMinute:local.minuteOfDay>=q.quietStartMinute&&local.minuteOfDay<q.quietEndMinute;
- if(quiet&&!(essential&&local.minuteOfDay>=6*60))return {deliver:false,reason:'quiet_hours',revisitAt:null};
+ if(quiet&&!ctx.own&&!(essential&&local.minuteOfDay>=6*60))return {deliver:false,reason:'quiet_hours',revisitAt:null};
  // Chaos / wiped: only things that genuinely can't wait.
- if((dayMode==='chaos'||dayMode==='wiped')&&!essential)return {deliver:false,reason:'day_mode_'+dayMode,revisitAt:null};
+ if((dayMode==='chaos'||dayMode==='wiped')&&!essential&&!ctx.own)return {deliver:false,reason:'day_mode_'+dayMode,revisitAt:null};
  // 6. Already nudged? 7. Repeatedly postponed? 8. Does the plan need changing?
  // A gentle nudge stays gentle: no "keeps getting pushed back", no escalation, just an open door.
  if(reminder.kind==='nudge')return {deliver:true,message:reminder.message||`No rush. ${task.title} is here whenever you feel like it.`,actions:nudgeActions,essential:false,reason:'gentle_nudge'};
@@ -37,7 +39,7 @@ export function decide(ctx:DecisionContext):Decision{
  if(reminder.deliveredAt&&!essential){const since=(now.getTime()-new Date(reminder.deliveredAt).getTime())/3600000;if(since<20)return {deliver:false,reason:'already_nudged',revisitAt:null};}
  // 3. Capacity: if nothing is urgent and this is a known low-capacity hour, wait for a better window soon (5).
  const hourScore=signals.sampleSize>=5?signals.hourResponsiveness[local.hour]:0;
- if(!essential&&hourScore<-0.5)return {deliver:false,reason:'low_capacity_hour',revisitAt:null};
+ if(!essential&&!ctx.own&&hourScore<-0.5)return {deliver:false,reason:'low_capacity_hour',revisitAt:null};
  // 4. Can Bear make it easier? Build the offer around what Bear can do.
  const minutes=task.estimatedMinutes||2;
  const when=due===null?'':due<0?'':due===0?' today':due===1?' tomorrow':` on ${task.dueAt}`;

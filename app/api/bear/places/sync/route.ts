@@ -1,27 +1,19 @@
 import {json,withBear} from '@/lib/bear/server/context';
 import {nativeSync} from '@/lib/bear/places/service';
-import {apnsReady} from '@/lib/bear/server/push';
-import {deliveryRunning,loadOutbox,saveOutbox} from '@/lib/bear/server/outbox-robot';
-import {isApns} from '@/lib/bear/services/apns';
+import {loadOutbox,saveOutbox} from '@/lib/bear/server/outbox-robot';
 import {remindByDefault} from '@/lib/bear/reminders/service';
 export const dynamic='force-dynamic';
 // For the iPhone app: what is actionable at each of her places (so arrivals can be judged offline, on the phone), her reminders
 // and Bear's other planned messages, and her lists as Drop Bear sees them (for the share-sheet preview). Nothing about where she
 // has been is sent here.
 //
-// serverPush: Load Bear's server sends her notifications, so the phone schedules none of its own. Only when the server has its
-// Apple key, her phone is registered, the delivery job is running, and Apple hasn't been refusing them (a day after failures it
-// tries again). The answer is recorded with her delivery outbox, so the job sends exactly when the phone doesn't.
+// The phone always schedules her reminders itself: they go off at exactly the right minute, even offline or with the app closed.
+// What it was given is recorded with her delivery outbox, so Load Bear's server sends the phone only what it doesn't have
+// (anything planned after this sync), never a second copy, and never instead of the phone's own exact-time one.
 export const GET=(req:Request)=>withBear(req,async({store})=>{
  await remindByDefault(store).catch(()=>0);   // so the phone has today's reminders even on a first sync
- let serverPush=false;
- if(apnsReady()&&(await store.list('push_subscriptions')).some(s=>isApns(s.endpoint))){
-  const box=await loadOutbox(store.userId).catch(()=>null);
-  if(box){
-   const a=box.apns||{okAt:null,fails:0};const refused=a.fails>=3&&!!a.failAt&&Date.now()-Date.parse(a.failAt)<24*3600e3;
-   serverPush=!refused&&await deliveryRunning().catch(()=>false);
-   if(box.serverPush!==serverPush)await saveOutbox({...box,serverPush,apns:refused?a:{...a,fails:0}}).catch(()=>false);
-  }
- }
- return json(await nativeSync(store,new Date(),{serverPush}));
+ const now=new Date();const out=await nativeSync(store,now,{serverPush:false});
+ const box=await loadOutbox(store.userId).catch(()=>null);
+ if(box)await saveOutbox({...box,serverPush:false,phone:{at:now.toISOString(),ids:out.reminders.map(r=>r.id)}}).catch(()=>false);
+ return json(out);
 });

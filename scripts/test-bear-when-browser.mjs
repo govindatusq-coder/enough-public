@@ -36,6 +36,7 @@ try{
   await delay(350);await p.screenshot({path:`${out}/3-custom.png`});
   await p.click('.when-day:not(:disabled) >> nth=3');
   await p.click('[role=switch][aria-label="Time"]');await p.fill('.when-time input','19:00');
+  assert.match(await p.textContent('.when-sheet'),/Bear will remind you at 7 pm\./,'a time she picks is when she is reminded, even without Urgent');
   await p.click('[role=switch][aria-label="Urgent"]');assert.match(await p.textContent('.when-sheet'),/Bear will set an alarm for 7 pm\./);
   await p.click('.when-row:has-text("Repeat")');await p.getByRole('radio',{name:'Every week',exact:true}).click();
   await p.click('.when-row:has-text("Early Reminder")');await p.getByRole('radio',{name:'30 minutes before',exact:true}).click();

@@ -13,7 +13,8 @@ export const reminderUrl=(d:Pick<DueReminder,'billId'|'reminder'>)=>d.billId?`/b
 export interface UserDelivery{delivered:number;failed:number;gone:string[]}
 export async function deliverForUser(store:BearStore,subs:{endpoint:string;keys:{p256dh:string;auth:string}}[],send:PushSender,now=new Date()):Promise<UserDelivery>{
  const out:UserDelivery={delivered:0,failed:0,gone:[]};
- for(const due of await dueReminders(store,now)){
+ // A push goes at its time: never early (Home may show something due soon ahead of time; a notification doesn't), never hours late.
+ for(const due of await dueReminders(store,now,{push:true})){
   if(due.reminder.deliveredVia.includes('push'))continue;
   // Reminders reach her phone only when she turned them on for that task (and it has a deadline).
   const task=await store.get('tasks',due.reminder.taskId);if(!task?.remind?.on)continue;

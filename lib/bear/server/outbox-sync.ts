@@ -9,8 +9,8 @@ export async function syncOutbox(store:BearStore){
  try{
   if(!pushConfig()||!(await robot()))return;
   const box=await buildOutbox(store,await loadOutbox(store.userId));
-  // The phone may have been told "the server is sending" while this was being built: keep that, so the job keeps sending.
-  if(box){const latest=await loadOutbox(store.userId);if(latest&&latest.serverPush!==undefined)box.serverPush=latest.serverPush;await saveOutbox(box);}
+  // The phone may have synced while this was being built: keep what it was given, so the job never sends it a second copy.
+  if(box){const latest=await loadOutbox(store.userId);if(latest&&latest.serverPush!==undefined)box.serverPush=latest.serverPush;if(latest?.phone)box.phone=latest.phone;await saveOutbox(box);}
   else await removeOutbox(store.userId);
  }catch{/* in-app reminders still work */}
 }

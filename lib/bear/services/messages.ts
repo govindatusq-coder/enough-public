@@ -5,7 +5,8 @@
 //
 // The limits are the same for every kind: never in her quiet hours (moved to when they end), at most two a day (a third only
 // for something due within a day), one per task a day, and her "How your days work" choice still decides (only when open:
-// none; important only: just what's due within a day; a daily check-in: one a day).
+// none; important only: just what's due within a day; a daily check-in: one a day). A reminder at a time she chose herself
+// (her time, Urgent, an early reminder) is hers: it goes at exactly that time, never moved, never dropped by a limit.
 import type {BearStore} from '../store/store.ts';
 import type {Profile,Task} from '../domain/types.ts';
 import {addDays,daysBetween,formatAU,localParts,todayISO,zonedDateTime} from '../domain/dates.ts';
@@ -18,7 +19,9 @@ const TZ='Australia/Sydney';
 export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase';
 export interface Message{id:string;kind:MessageKind;taskId:string|null;at:string;title:string;body:string;url:string;
  // BEAR_REMIND gives the notification its Done ✓ / Snooze / Move the date buttons.
- category:'BEAR_REMIND'|null;essential:boolean}
+ category:'BEAR_REMIND'|null;essential:boolean;
+ // A time she chose herself: sent exactly then, whatever Bear's limits say.
+ own?:boolean}
 export interface BriefPrefs{on:boolean;weekday:number;minute:number;today:boolean;todayMinute:number}
 export const BRIEF_DEFAULT:BriefPrefs={on:true,weekday:0,minute:19*60,today:true,todayMinute:7*60+45};
 export const DAILY_CAP=2;
@@ -32,6 +35,7 @@ export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:numb
  const cap=o.cap??DAILY_CAP;if(o.comms==='only_when_open')return [];
  const moved:Message[]=[];
  for(const m of cands){
+  if(m.own){if(Date.parse(m.at)>o.now.getTime()&&o.comms!=='only_when_open')moved.push(m);continue;}
   let at=m.at;const p=localParts(at,o.tz);
   // In quiet hours: when they end (the same morning, or the next one if they started tonight).
   if(inQuiet(o.quiet,p.minuteOfDay)){const day=o.quiet.startMinute>o.quiet.endMinute&&p.minuteOfDay>=o.quiet.startMinute?addDays(p.date,1):p.date;at=zonedDateTime(day,o.quiet.endMinute,o.tz);}
@@ -45,7 +49,9 @@ export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:numb
   const sorted=[...list].sort((a,b)=>(a.essential===b.essential?0:a.essential?-1:1)||RANK[a.kind]-RANK[b.kind]||a.at.localeCompare(b.at));
   // Two a day; something due within a day may be a third (never a fourth), never at the cost of the other two.
   const tasks=new Set<string>();let n=0,optional=0;const daily=o.comms==='daily_checkin';const urgent=!daily&&sorted.some(m=>m.essential);
-  for(const m of sorted){if(m.taskId&&tasks.has(m.taskId))continue;
+  // Hers first, and they don't use up Bear's two.
+  for(const m of sorted.filter(x=>x.own)){out.push(m);if(m.taskId)tasks.add(m.taskId);}
+  for(const m of sorted){if(m.own||(m.taskId&&tasks.has(m.taskId)))continue;
    if(daily?n>=1:m.essential?n>=cap+1:optional>=cap||n>=cap+(urgent?1:0))continue;
    out.push(m);n++;if(!m.essential)optional++;if(m.taskId)tasks.add(m.taskId);}
  }
@@ -84,7 +90,7 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
  // Deadline reminders she has on. When Bear has done its part, the reminder brings the finished work.
  for(const t of open){if(!t.remind?.on||!t.remind.at||!t.dueAt||Date.parse(t.remind.at)<=now.getTime())continue;
   const ready=readyStep(t);const due=fmtDay(t.dueAt.slice(0,10));
-  out.push({id:`remind-${t.id}-${Date.parse(t.remind.at).toString(36)}`,kind:'remind',taskId:t.id,at:t.remind.at,category:'BEAR_REMIND',essential:essentialAt(t,t.remind.at),
+  out.push({id:`remind-${t.id}-${Date.parse(t.remind.at).toString(36)}`,kind:'remind',taskId:t.id,at:t.remind.at,category:'BEAR_REMIND',essential:essentialAt(t,t.remind.at),own:t.remind.by==='you',
    title:sens(t)?'Something on your list is due soon':t.title,
    body:ready?`Bear has it ready: ${ready.label}. Due ${due}.`:`Due ${due}.${t.remind.reasons?.[0]&&!sens(t)?' '+t.remind.reasons[0]:''}`,
    url:ready?.url||`/bear/brain/${encodeURIComponent(t.id)}?remind=1`});}

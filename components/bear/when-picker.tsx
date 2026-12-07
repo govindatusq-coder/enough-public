@@ -44,11 +44,12 @@ export function WhenButton({value,onChange,title,disabled}:{value:When;onChange:
 }
 
 // When the alarm goes off, in her words: "Bear will set an alarm for 6:30 pm" (30 minutes before 7 pm), "for 9 am the day before".
-function alarmNote(w:When){
+// Without Urgent, a time she picked (or an early reminder) is still exactly when Bear reminds her: "Bear will remind you at 7 pm".
+function alarmNote(w:When,what='set an alarm for'){
  const due=parse(w.date!);const [h,m]=(w.time||'09:00').split(':').map(Number);due.setHours(h,m,0,0);const at=new Date(due.getTime()-(w.early||0)*60e3);
  const days=Math.round((new Date(due.getFullYear(),due.getMonth(),due.getDate()).getTime()-new Date(at.getFullYear(),at.getMonth(),at.getDate()).getTime())/864e5);
  const when=timeLabel(`${pad2(at.getHours())}:${pad2(at.getMinutes())}`);
- return `Bear will set an alarm for ${when}${days===1?' the day before':days>1?`, ${days} days before`:w.time||w.early?'':' on the day'}.`;
+ return `Bear will ${what} ${when}${days===1?' the day before':days>1?`, ${days} days before`:w.time||w.early?'':' on the day'}.`;
 }
 const pad2=(n:number)=>String(n).padStart(2,'0');
 // The Custom page. Shown over everything (outside the card, whose blur would otherwise trap it).
@@ -63,7 +64,7 @@ function WhenSheet({value,title,onCancel,onDone}:{value:When;title:string;onCanc
  const cells=[...Array(first).fill(null),...Array.from({length:days},(_,i)=>i+1)];
  const thisMonth=new Date(parse(p.today).getFullYear(),parse(p.today).getMonth(),1);
  const canBack=month>thisMonth;
- const note=w.urgent?(w.date?alarmNote(w):'Pick a date for the alarm.'):'Turn on Urgent to set an alarm.';
+ const note=w.urgent?(w.date?alarmNote(w):'Pick a date for the alarm.'):w.date&&(w.time||w.early!==null)?`${alarmNote(w,'remind you at')} Turn on Urgent to set an alarm.`:'Turn on Urgent to set an alarm.';
  if(!root)return null;
  return createPortal(<div className="when-sheet" role="dialog" aria-modal="true" aria-labelledby="when-h">
   <div className="when-sheet-in">
