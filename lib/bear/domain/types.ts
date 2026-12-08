@@ -136,6 +136,12 @@ export interface Profile extends Owned{
  anticipations?:Record<string,{status:'watching'|'not_this_year';year:string;askOn:ISODate}>;
  ideaHistory?:Record<string,{status:'accepted'|'deferred'|'dismissed';at:ISODateTime;until?:ISODate|null}>;
  capacityToday?:{value:'5'|'15'|'30'|'block'|'none';date:ISODate}|null;
+ // Proactive Help (Bear Systems, lib/bear/systems): her four answers and on/off; the systems she said yes to; how each system's
+ // suggestion has gone (so a dismissed one waits); and facts with where each came from. All optional; absent means off.
+ proactive?:import('../systems/types.ts').ProactivePrefs|null;
+ systems?:Record<string,import('../systems/types.ts').SystemInstance>;
+ systemHints?:Record<string,import('../systems/types.ts').SystemHint>;
+ facts?:import('../systems/types.ts').Fact[];
 }
 
 // ---------- Capture ----------
@@ -302,7 +308,7 @@ export type WealthReason='late_fee_avoided'|'early_discount_used'|'subscription_
 export interface ValueLedgerEntry extends Owned{kind:LedgerKind;reason:WealthReason|'care_task'|'protected_time';label:string;amountCents:number|null;minutes:number|null;occurredAt:ISODateTime;sourceTaskId:Id|null;sourceBillId:Id|null;defensible:boolean;isDemo:boolean;source?:'user'}
 
 // ---------- Behaviour ----------
-export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief'] as const;
+export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive'] as const;
 export type BehaviourType=typeof behaviourTypes[number];
 export interface BehaviourEvent extends Owned{type:BehaviourType;at:ISODateTime;hourLocal:number;weekday:Weekday;detail:Record<string,unknown>}
 

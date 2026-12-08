@@ -8,9 +8,11 @@ import {apiGet,apiSend} from '@/lib/bear/client';
 import {Art} from './art';
 import {HowBearWorks} from './how-bear-works';
 import {AboutYou} from './about-you';
+import {CATEGORIES,HOUSEHOLD,WEEKS,WINDOWS} from '@/lib/bear/systems/types';
 
 type One={key:string;label:string};
-type Q={id:'control'|'howDone'|'barriers'|'assist'|'helpers'|'comms'|'country';q:string;sub?:string;why?:string;multi?:boolean;options:One[];art:string};
+type ProId='p_categories'|'p_household'|'p_week'|'p_windows';
+type Q={id:'control'|'howDone'|'barriers'|'assist'|'helpers'|'comms'|'country'|ProId;q:string;sub?:string;why?:string;multi?:boolean;options:One[];art:string};
 const QUESTIONS:Q[]=[
  {id:'control',why:'so Bear suggests things when you can actually do them, not on a schedule you don’t have.',art:'ob-q-control',q:'How much control do you usually have over your day?',options:[{key:'plan_own',label:'I can usually plan my own time.'},{key:'fixed_routine',label:'My day follows a fairly fixed routine.'},{key:'flexible_changing',label:'I have flexibility, but things change constantly.'},{key:'depends_others',label:'My time mostly depends on other people.'},{key:'depends_day',label:'It really depends on the day.'}]},
  {id:'howDone',why:'so Bear helps in the way you already get things done.',art:'ob-q-how-done',q:'When you get something done, how does it usually happen?',options:[{key:'in_advance',label:'I make time for it in advance.'},{key:'routine',label:'I fit it into my usual routine.'},{key:'grab_moment',label:'I grab a moment when I can.'},{key:'when_urgent',label:'Usually when it becomes urgent.'},{key:'someone_helps',label:'Someone else helps me get it done.'}]},
@@ -19,6 +21,14 @@ const QUESTIONS:Q[]=[
  {id:'helpers',why:'so Bear knows whether to suggest handing things to someone else.',art:'ob-q-helpers',q:'Can other people help with some of your responsibilities?',options:[{key:'regularly',label:'Yes, regularly.'},{key:'sometimes_if_organised',label:'Sometimes, if I organise it.'},{key:'rarely',label:'Rarely.'},{key:'independent',label:'I’d rather work independently.'},{key:'depends',label:'It depends on the responsibility.'}]},
  {id:'comms',why:'so Bear only gets in touch the way you want it to.',art:'ob-q-comms',q:'How would you like Bear to help you throughout the day?',sub:'You can change this any time. Notifications stay off until you turn them on.',options:[{key:'only_when_open',label:'Only when I open the app.'},{key:'daily_checkin',label:'A gentle daily check-in.'},{key:'important_only',label:'When something important needs attention.'},{key:'as_i_go',label:'Help me decide as I go.'}]},
  {id:'country',why:'so dates, money and public holidays are right for where you live.',art:'ob-q-country',q:'Where do you live?',options:[{key:'AU',label:'Australia'},{key:'CA',label:'Canada'},{key:'US',label:'United States'},{key:'Other',label:'Somewhere else'}]},
+];
+// Proactive Help (onboarding only): four quick taps, each skippable. Saved to /api/bear/proactive, not scored with the above.
+const opts=(a:readonly {key:string;label:string}[])=>a.map(x=>({key:x.key,label:x.label}));
+const PRO:Q[]=[
+ {id:'p_categories',art:'ob-q-assist',q:'What would you like Bear to help with?',sub:'Pick as many as you like.',multi:true,why:'so Bear only offers help with the things you care about.',options:opts(CATEGORIES)},
+ {id:'p_household',art:'ob-q-helpers',q:'Who’s at home?',sub:'Pick as many as you like.',multi:true,why:'so Bear never suggests school lists without children, or pet reminders without pets.',options:opts(HOUSEHOLD)},
+ {id:'p_week',art:'ob-q-control',q:'What does your usual week look like?',why:'so Bear’s help fits the days you’re busiest.',options:opts(WEEKS)},
+ {id:'p_windows',art:'ob-q-comms',q:'When is help most welcome?',sub:'Pick as many as you like.',multi:true,why:'so Bear only offers help at times that suit you.',options:opts(WINDOWS)},
 ];
 type Answers=Partial<Record<Q['id'],string|string[]|null>>;
 type View={temporal:unknown;explanation:string|null;recommended:string;style:string|null;country:string|null;lists:{id:string;title:string;icon:string}[];
@@ -37,13 +47,22 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    if(seen)void apiSend('/api/bear/profile',{tourSeenAt:new Date().toISOString()},'PUT').catch(()=>null);else setStep(-2);}
   setA({...(profile.temporal?.answers||{}),country:profile.temporal?.answers?.country??profile.country??guessCountry()});}).catch(e=>{if((e as {status?:number}).status===401)router.replace('/bear/signin');});},[router,mode]);
  // Onboarding adds two "about you" screens after the questions: her work, and who she looks after (with names).
- const EXTRA=mode==='onboarding'?2:0;const total=QUESTIONS.length+EXTRA;
- const q=step>=0&&step<QUESTIONS.length?QUESTIONS[step]:null;
- async function submit(){setBusy(true);setErr(null);
-  try{const answers=Object.fromEntries(Object.entries(a).filter(([,v])=>v!==undefined));
+ // Then the four Proactive Help taps.
+ const EXTRA=mode==='onboarding'?2+PRO.length:0;const total=QUESTIONS.length+EXTRA;const PRO_AT=QUESTIONS.length+2;
+ const q=step>=0&&step<QUESTIONS.length?QUESTIONS[step]:mode==='onboarding'&&step>=PRO_AT&&step<total?PRO[step-PRO_AT]:null;
+ // Who's at home and her usual week start from what she already told Bear (the "people" and "work" screens); a tap confirms.
+ useEffect(()=>{if(mode!=='onboarding'||step!==PRO_AT)return;
+  apiGet<{derived?:{household:string[]|null;week:string|null}}>('/api/bear/proactive').then(r=>setA(x=>({...x,...(x.p_household===undefined&&r.derived?.household?{p_household:r.derived.household}:{}),...(x.p_week===undefined&&r.derived?.week?{p_week:r.derived.week}:{})}))).catch(()=>null);},[mode,step,PRO_AT]);
+ async function submit(skipped?:Q['id']){setBusy(true);setErr(null);
+  try{const answers=Object.fromEntries(Object.entries(a).filter(([k,v])=>v!==undefined&&!k.startsWith('p_')));
+   // Proactive Help is on for anyone who came through onboarding; anything skipped stays unanswered.
+   if(mode==='onboarding'){const a2={...a,...(skipped?{[skipped]:null}:{})};const list=(v:unknown)=>Array.isArray(v)&&v.length?v:null;
+    await apiSend('/api/bear/proactive',{on:true,via:'onboarding',categories:list(a2.p_categories),household:list(a2.p_household),week:typeof a2.p_week==='string'?a2.p_week:null,windows:list(a2.p_windows)},'PUT').catch(()=>null);}
    const v=await apiSend<View>('/api/bear/adaptive',{answers,...(mode==='onboarding'&&!hadName&&name.trim()?{name:name.trim()}:{})});setView(v);setPick(v.recommended);setStep(total);window.scrollTo({top:0});}
   catch(e){setErr((e as Error).message||'That didn’t save. Try again.');}finally{setBusy(false);}}
  const next=()=>{if(step+1>=total)submit();else{setStep(step+1);window.scrollTo({top:0});}};
+ // Skipping a Proactive Help screen leaves it unanswered (even if Bear had filled it in from what she said before).
+ const skip=()=>{const id=q?.id.startsWith('p_')?q.id:undefined;if(id)setA(x=>({...x,[id]:null}));if(step+1>=total)submit(id);else{setStep(step+1);window.scrollTo({top:0});}};
  function choose(k:string){if(!q)return;if(q.multi){const cur=(a[q.id] as string[]|undefined)||[];setA({...a,[q.id]:cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]});return;}
   setA({...a,[q.id]:k});setTimeout(()=>{if(step+1>=total)submit();else{setStep(s=>s+1);window.scrollTo({top:0});}},180);}
  async function finish(style:string|null,then:'start'|'edit'){setBusy(true);setErr(null);
@@ -58,7 +77,7 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   {step>=0&&step<total&&<div className="ob-top">
    <button type="button" className="ob-back" onClick={()=>step>0?setStep(step-1):mode==='onboarding'?setStep(-1):router.back()} aria-label="Back">‹ Back</button>
    <div className="ob-dots" aria-label={`Question ${step+1} of ${total}`}>{Array.from({length:total},(_,i)=><i key={i} className={i<=step?'on':''}/>)}</div>
-   <button type="button" className="ob-skip" disabled={busy} onClick={next}>Skip</button>
+   <button type="button" className="ob-skip" disabled={busy} onClick={skip}>Skip</button>
   </div>}
   {step===-1&&<section className="ob-intro">
    <Art file="ob-welcome" className="ob-art ob-hero"/>

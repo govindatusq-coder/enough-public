@@ -5,6 +5,7 @@ import {CalendarConnect} from '@/components/bear/calendar-connect';
 import {DeleteMyData} from '@/components/bear/delete-my-data';
 import {FamilyDetails} from '@/components/bear/family-details';
 import {CoverageSettings} from '@/components/bear/coverage-settings';
+import {ProactiveSettings} from '@/components/bear/proactive-settings';
 import {StudySettings} from '@/components/bear/study-settings';
 import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
@@ -96,6 +97,7 @@ export default function Me(){
     <p className="small" style={{marginTop:10}}><Link href="/bear/me/places">My places</Link> <span className="muted">· shops and pick-up points for location reminders</span></p>
     {!native&&perm==='granted'&&push?.available&&!push.subscriptions&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Set up push on this device</Button></div>}
    </div></section>
+   <ProactiveSettings onSaid={setToast}/>
    <section className="section"><p className="eyebrow">Reading photos and documents</p><div className="card"><p className="small">{data.aiAvailable?'Photos, screenshots and PDFs of anything (bills, school notes, appointments, forms, messages) are read by the AI service on Bear\u2019s server. Nothing you give Bear is used to train anything, and nothing is paid without you.':'The AI service is not connected, so pictures and PDFs are off. Typed, pasted and spoken things still work.'}</p>{data.aiAvailable&&<div className="btn-row" style={{marginTop:10}}><Button className="sm" variant="ghost" disabled={aiTest==='running'} onClick={runAiTest}>{aiTest==='running'?'Testing…':'Test photo reading'}</Button></div>}{aiResult&&<p className="small" role="status" style={{marginTop:10,wordBreak:'break-word'}}>{aiResult}</p>}</div></section>
    <CoverageSettings/>
    <StudySettings/>

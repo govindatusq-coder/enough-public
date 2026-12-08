@@ -1,0 +1,108 @@
+// Bear Systems: the hidden intelligence layer. 144 numbered systems (001–144) that Bear quietly matches what she drops against,
+// so it can offer one useful thing at the right moment and build a system up a little at a time. They are never shown as a
+// catalogue and never created as lists in bulk: a system only becomes something she can see when she says yes to it.
+//
+// A system is not an obligation. Its kind says how it behaves:
+//  collection     things worth keeping (gift ideas, books to read): kept, never turned into to-dos
+//  replenishment  things that run out (staples, pet food): remembered so a shop can be pre-filled, never a to-do on its own
+//  routine        a rhythm (weekly reset, Sunday preparation): a short checklist used when the time comes
+//  anticipation   a date or season coming (birthdays, renewals, school holidays): prepared ahead of time
+//  responsibility a role that needs keeping track of (car servicing, school forms, waiting on others)
+
+export type SystemKind='collection'|'replenishment'|'routine'|'anticipation'|'responsibility';
+
+// Onboarding screen 1: what she'd like help with.
+export const CATEGORIES=[
+ {key:'meals',label:'Meals & lunchboxes'},{key:'groceries',label:'Groceries & supplies'},{key:'celebrations',label:'Birthdays & celebrations'},
+ {key:'school',label:'Children & school'},{key:'home',label:'Home & cleaning'},{key:'health',label:'Health & appointments'},
+ {key:'bills',label:'Bills & renewals'},{key:'planning',label:'Weekly planning'},{key:'cars',label:'Cars & maintenance'},
+ {key:'travel',label:'Travel & holidays'},{key:'sharing',label:'Sharing the load'},{key:'me',label:'Time for myself'},
+] as const;
+export type CategoryKey=typeof CATEGORIES[number]['key'];
+// Onboarding screen 2: who's at home.
+export const HOUSEHOLD=[
+ {key:'solo',label:'Just me'},{key:'partner',label:'Partner'},{key:'baby',label:'Baby or toddler'},{key:'preschool',label:'Preschool children'},
+ {key:'primary',label:'Primary school children'},{key:'teen',label:'Teenagers'},{key:'adult_kids',label:'Adult children'},
+ {key:'carer',label:'Other caring responsibilities'},{key:'pets',label:'Pets'},
+] as const;
+export type HouseholdKey=typeof HOUSEHOLD[number]['key'];
+// Onboarding screen 3: her usual week.
+export const WEEKS=[
+ {key:'mon_fri',label:'Monday–Friday'},{key:'part_time',label:'Part-time'},{key:'shifts',label:'Shift work'},
+ {key:'flexible',label:'Flexible or irregular'},{key:'varies',label:'Every week is different'},
+] as const;
+export type WeekKey=typeof WEEKS[number]['key'];
+// Onboarding screen 4: when help is welcome.
+export const WINDOWS=[
+ {key:'morning',label:'Morning'},{key:'lunch',label:'Lunchtime'},{key:'afternoon',label:'Afternoon'},{key:'evening',label:'Evening'},{key:'weekend',label:'Weekend'},
+] as const;
+export type WindowKey=typeof WINDOWS[number]['key'];
+
+// Who a system is for. A system that needs children is never offered to someone who told Bear there are none.
+export type Need='children'|'school'|'young'|'pets'|'partner'|'carer'|'work';
+
+export type GroupKey='food'|'family'|'planning'|'children'|'travel'|'home'|'money'|'health'|'work'|'shared'|'life';
+
+// When a system becomes relevant. Each is a plain description Bear's rules use (Phase 2 acts on them; Phase 1 records them).
+export interface Triggers{time?:string;day?:string;year?:string;location?:string;event?:string;behaviour?:string}
+
+// What saying yes does: keep items on the system; file the task that prompted it into the system's list; or make the chosen
+// items a short checklist (to-dos) for this occasion, while remembering them for next time.
+export type SystemUse='keep'|'file'|'checklist';
+
+// The one question that adds the most, asked in the building sheet (and only there).
+export interface Question{id:string;text:string;kind:'date'|'yesno'|'text'|'choice';options?:string[];fact?:string}
+
+// What an author writes for one system. Anything left out comes from the group's defaults (see groups.ts).
+export interface SystemSeed{
+ id:string;name:string;kind:SystemKind;cats:CategoryKey[];needs?:Need[];
+ purpose:string;            // what it is for
+ removes:string;            // the thinking it takes off her
+ examples:string[];         // things she might drop that point to it
+ words:string[];            // matching phrases, lower case; "!" first = strong (counts double); "*" last = any ending
+ items:string[];            // default template items (offered, never assumed)
+ ask:Question[];            // clarifying questions, most valuable first
+ offer:string;              // the suggestion line ("Would you like me to remember your usual groceries?")
+ build:string;              // the button ("Build my staples list")
+ title:string;              // what it's called once built ("Your usual groceries"); {person} for one person's
+ save?:string;              // the sheet's save button ("Save my staples")
+ person?:boolean;           // kept per person (Emma's gift ideas)
+ use?:SystemUse;
+ connects:string[];         // related system ids
+ contexts?:string[];        // list catalogue contexts (lists/catalogue.json `ctx`) that mean the same kind of thing
+ domain?:string;            // adaptive/attributes.ts domain
+ pack?:'school'|'bills'|'car'|'home'|'family'|'health';  // Coverage Pack it belongs to, if any
+ minimum?:string[];personalise?:string[];triggers?:Triggers;safe?:string[];prohibited?:string[];prep?:string;
+ can?:string[];notify?:string[];suppress?:string[];learns?:string[];
+}
+export interface GroupDefaults{
+ key:GroupKey;name:string;domain:string;pack?:SystemSeed['pack'];contexts:string[];
+ minimum:string[];personalise:string[];triggers:Triggers;safe:string[];prohibited:string[];prep:string;can:string[];
+ notify:string[];suppress:string[];learns:string[];
+}
+// A system with every field filled in (its own, else its group's).
+export interface BearSystem extends Required<Omit<SystemSeed,'pack'|'needs'|'save'>>{
+ group:GroupKey;key:string;needs:Need[];pack:SystemSeed['pack']|null;save:string;
+}
+
+// ---------- What Bear keeps (on her profile; private to her) ----------
+// How sure Bear is of something. Only "confirmed" and "observed" are ever acted on; "inferred" is only ever asked about;
+// "default" is a template suggestion she hasn't chosen.
+export type Level='confirmed'|'observed'|'inferred'|'default';
+export type Source='answer'|'said'|'task'|'template';
+// Proactive Help: on/off and the four onboarding answers (each null until answered; skipping leaves it null).
+export interface ProactivePrefs{
+ on:boolean;categories?:CategoryKey[]|null;household?:HouseholdKey[]|null;week?:WeekKey|null;windows?:WindowKey[]|null;
+ answeredAt?:string|null;
+ streak?:number;pausedUntil?:string|null;today?:{date:string;n:number}|null;   // suggestion pacing
+}
+export interface KeptItem{text:string;level:Level;source:Source;at:string}
+// A system she said yes to. Keyed by system id, or "id:person" for one person's (013:emma).
+export interface SystemInstance{
+ id:string;person:string|null;title:string;listId:string|null;place?:string|null;
+ items:KeptItem[];answers:Record<string,{value:string;level:Level;source:Source;at:string}>;
+ from:string[];createdAt:string;updatedAt:string;
+}
+export interface SystemHint{shown:number;dismissed:number;accepted:number;last:string|null;until:string|null}
+// Something Bear knows about her life (Emma's birthday, swimming on Tuesdays), with where it came from.
+export interface Fact{subject:string|null;key:string;value:string;level:Level;source:Source;system:string|null;at:string}

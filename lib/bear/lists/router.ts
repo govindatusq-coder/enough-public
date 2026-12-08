@@ -38,7 +38,7 @@ const GROCERY=new Set(('milk eggs egg bread butter cheese yoghurt yogurt cream s
  'peanut nuts almonds sauce ketchup mayo mayonnaise oil vinegar salt pepper spices cumin paprika stock tins tinned soup wraps rolls tortillas '+
  'loaf sourdough muffins bagels pizza icecream frozen nappies wipes toothpaste shampoo soap detergent dishwashing toilet tissues '+
  'paper towels foil glad bin bags cat dog food biscuits kibble formula baby lunchbox fruit veg vegetables meat bread').split(/\s+/));
-const groceryHits=(m:string)=>tokensOf(m).some(w=>GROCERY.has(w)||GROCERY.has(w.replace(/s$/,'')));
+export const groceryHits=(m:string)=>tokensOf(m).some(w=>GROCERY.has(w)||GROCERY.has(w.replace(/s$/,'')));
 const tokensOf=(m:string)=>m.toLowerCase().replace(/[’']s\b/g,'').split(/[^a-z]+/).filter(Boolean);
 type CatType={id:string;ctx:string;title:string;m:string[]};
 const TYPES=(catalogue as {types:CatType[]}).types;

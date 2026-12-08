@@ -1457,3 +1457,26 @@
 .bear .when-time{display:block;padding:8px 18px 12px 60px;border-bottom:1px solid var(--line);}
 .bear .when-time input{font-size:18px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#FBF8F4;color:var(--ink);min-width:140px;}
 @media (prefers-reduced-motion:reduce){.bear .when-menu,.bear .when-sheet{animation:none;}.bear .when-switch,.bear .when-switch span{transition:none;}}
+/* Proactive Help: one quiet suggestion under a Drop Bear result, and the sheet that builds a system. */
+.bear .sys-hint{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.55);border:1px dashed var(--line);}
+.bear .sys-hint-label{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.01em;}
+.bear .sys-hint-line{margin-top:2px;font-size:15px;color:var(--ink-2);}
+.bear .sys-hint-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:15px;}
+.bear .sys-hint-actions .link-btn{font-size:15px;}
+.bear .sys-hint-done{margin-top:12px;font-size:15px;color:var(--ink-2);}
+.bear .sys-sheet{display:grid;gap:10px;padding-bottom:8px;}
+.bear .sys-sheet-h{font-size:20px;font-weight:700;color:var(--navy);}
+.bear .sys-sheet-sub{font-size:15px;font-weight:600;margin-top:4px;}
+.bear .sys-ticks{display:grid;gap:2px;list-style:none;padding:0;margin:0;}
+.bear .sys-ticks label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:16px;}
+.bear .sys-ticks input{width:20px;height:20px;accent-color:var(--navy);}
+.bear .sys-add{display:flex;gap:8px;}
+.bear .sys-q{display:grid;gap:8px;margin-top:4px;}
+.bear .sys-q label{font-weight:600;font-size:15px;}
+.bear .sys-choices{display:flex;flex-wrap:wrap;gap:8px;}
+.bear .chip[aria-checked="true"]{background:var(--navy);color:#fff;border-color:var(--navy);}
+.bear .sys-sheet-actions{display:grid;gap:8px;margin-top:6px;}
+.bear .pro-systems{display:grid;gap:12px;list-style:none;padding:0;margin:8px 0 0;}
+.bear .pro-systems li{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);}
+.bear .pro-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.bear .pro-items button{font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;}
