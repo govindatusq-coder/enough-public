@@ -1,12 +1,13 @@
-import {DM_Sans,Newsreader} from "next/font/google";
+import localFont from "next/font/local";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./experience.css";
 import "./moves.css";
 import "./idea-images.css";
 
-const sans=DM_Sans({subsets:['latin'],display:'swap',variable:'--font-dm-sans'});
-const editorial=Newsreader({subsets:['latin'],style:['normal','italic'],display:'swap',variable:'--font-newsreader'});
+// DM Sans and Newsreader (Latin), kept in the app rather than fetched from Google Fonts at build time.
+const sans=localFont({src:[{path:'./fonts/dm-sans-latin-variable.woff2',weight:'100 1000',style:'normal'}],display:'swap',variable:'--font-dm-sans'});
+const editorial=localFont({src:[{path:'./fonts/newsreader-latin-variable.woff2',weight:'200 800',style:'normal'},{path:'./fonts/newsreader-latin-italic-variable.woff2',weight:'200 800',style:'italic'}],display:'swap',variable:'--font-newsreader',adjustFontFallback:'Times New Roman'});
 
 export const metadata: Metadata = {
   title: "ENOUGH — Movement that gives back",

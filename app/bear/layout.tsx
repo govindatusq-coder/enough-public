@@ -1,11 +1,13 @@
 import type {Metadata,Viewport} from 'next';
-import {Archivo_Black,Caveat,Inter} from 'next/font/google';
+import localFont from 'next/font/local';
 import './bear.css';
 import {BearRuntime} from '@/components/bear/runtime';
 
-const display=Archivo_Black({weight:'400',subsets:['latin'],display:'swap',variable:'--font-archivo'});
-const ui=Inter({subsets:['latin'],display:'swap',variable:'--font-inter'});
-const hand=Caveat({weight:['500','600'],subsets:['latin'],display:'swap',variable:'--font-caveat'});
+// Archivo Black, Inter and Caveat (Latin), kept in the app rather than fetched from Google Fonts at build time, so a build
+// never fails because Google answered oddly.
+const display=localFont({src:[{path:'./fonts/archivo-black-latin-400.woff2',weight:'400',style:'normal'}],display:'swap',variable:'--font-archivo'});
+const ui=localFont({src:[{path:'./fonts/inter-latin-variable.woff2',weight:'100 900',style:'normal'}],display:'swap',variable:'--font-inter'});
+const hand=localFont({src:[{path:'./fonts/caveat-latin-variable.woff2',weight:'400 700',style:'normal'}],display:'swap',variable:'--font-caveat'});
 
 export const metadata:Metadata={
  title:'Load Bear — Your mental load is ours to bear.',
