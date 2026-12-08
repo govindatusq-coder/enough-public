@@ -132,6 +132,9 @@ export interface Opportunity{
  // A few words from her first (who's still on the Christmas list): each becomes `item` with {x} filled in, once she says yes.
  capture?:{label:string;placeholder:string;item:string}|null;
  person?:string|null;                // whose it is (Emma’s camp), when the system is per person
+ requested?:boolean;                 // she asked for this (gift ideas by tomorrow): not an unsolicited notification
 }
-export type OppAction='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less';
+// Something she asked Bear to get ready ("find a few ideas for each"), and the day it will be ready.
+export interface PrepRequest{id:string;kind:'gifts';systemId:string;names:string[];at:string;ready:string}
+export type OppAction='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less'|'prepare';
 export type OppState='offered'|'opened'|'accepted'|'done'|'later'|'irrelevant'|'ignored';

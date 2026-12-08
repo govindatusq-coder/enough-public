@@ -7,7 +7,7 @@ import {useSearchParams} from 'next/navigation';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {BuildSheet,type SheetData} from './system-hint';
 
-type Action='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less';
+type Action='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less'|'prepare';
 interface Help{id:string;systemId:string;title:string;body:string;prepared:{kind:string;heading:string;items:string[];note?:string|null}|null;actions:Action[];
  task:{title:string;due:string}|null;capture:{label:string;placeholder:string;item:string}|null;state:string|null}
 const THANKS:Partial<Record<Action,string>>={done:'Good. Bear won’t ask about that again.',later:'No problem. Not today.',irrelevant:'Got it. Bear won’t bring that up.',
@@ -27,17 +27,22 @@ function Ready(){
 function ReadyCard({h,open}:{h:Help;open:boolean}){
  const [shown,setShown]=useState(open&&!!h.prepared);const [note,setNote]=useState<string|null>(null);const [busy,setBusy]=useState(false);
  const [asking,setAsking]=useState(false);const [names,setNames]=useState('');const [sheet,setSheet]=useState<SheetData|null>(null);const [err,setErr]=useState<string|null>(null);
- const [tuned,setTuned]=useState(false);
+ const [tuned,setTuned]=useState(false);const [offerPrep,setOfferPrep]=useState(false);
  async function act(action:Action,items?:string[]){setBusy(true);setErr(null);
-  try{const r=await apiSend<{sheet:string|null;created:number;saved:number}>('/api/bear/proactive/help',{id:h.id,action,...(items?{items}:{})});
+  try{const r=await apiSend<{sheet:string|null;created:number;saved:number;prepared:string|null}>('/api/bear/proactive/help',{id:h.id,action,...(items?{items}:{})});
    if(action==='show'){setShown(true);return;}
+   if(action==='prepare'){setOfferPrep(false);setNote('Bear will have a few ideas for each ready tomorrow afternoon, in Bear Helps.');return;}
    if(action==='more'||action==='less'){setTuned(true);setNote(THANKS[action]!);return;}
    if(action==='sort'){
     if(r.sheet){setSheet((await apiGet<{sheet:SheetData}>(`/api/bear/systems?system=${r.sheet}`)).sheet);return;}
+    if(h.capture&&r.saved)setOfferPrep(true);
     setNote(h.task?`On your list: ${h.task.title}.`:r.created?`Added ${r.created===1?'1 thing':`${r.created} things`} to your list.`:r.saved?`Done. ${r.saved===1?'1 thing is':`${r.saved} things are`} ready in Bear Brain.`:'Done.');return;}
    setNote(THANKS[action]||'Done.');}
   catch(e){setErr((e as Error).message||'That didn’t work. Try again.');}finally{setBusy(false);}}
- if(note&&!tuned)return <div className="ready-card glass"><p className="ready-title">{h.title}</p><p className="sys-hint-done" role="status">{note}</p></div>;
+ if(note&&!tuned)return <div className="ready-card glass"><p className="ready-title">{h.title}</p><p className="sys-hint-done" role="status">{note}</p>
+  {offerPrep&&<div className="sys-hint-actions ready-actions"><button type="button" className="btn ghost sm" disabled={busy} onClick={()=>act('prepare')}>Find a few ideas for each</button>
+   <button type="button" className="link-btn faint" disabled={busy} onClick={()=>setOfferPrep(false)}>No thanks</button></div>}
+  {err&&<p className="note coral small" role="alert">{err}</p>}</div>;
  const has=(a:Action)=>h.actions.includes(a);
  return <div className={`ready-card glass${open?' focus':''}`} id={`help-${h.id}`}>
   <p className="ready-title">{h.title}</p><p className="ready-body small">{h.body}</p>

@@ -10,6 +10,7 @@ import {addDays,daysBetween,todayISO,zonedDateTime} from '../domain/dates.ts';
 import {fill,systemById} from './catalogue.ts';
 import {matchTitles} from './match.ts';
 import {armOf} from './insights.ts';
+import {giftIdeas} from './gifts.ts';
 import type {Engagement,Fact,Knowledge,OppState,Opportunity,Prepared,WindowKey} from './types.ts';
 
 const DAY=86400e3;
@@ -139,6 +140,15 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
   if(daysBetween(d,due)===21&&!c.open.some(t=>/service/i.test(t.title)))
    o({id:`date-service-${due}`,systemId:'072',cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','morning','lunch','evening','weekend'],
     title:`The car service is due around ${nice(due)}.`,body:`Worked out from the last one (${nice(last.value)}). Want it on your list?`,prepared:null,outcome:'offer',value:0.65,task:{title:'Book the car service',due},actions:['sort','done','later','irrelevant']});}
+ // Asked for: gift ideas she requested ("find a few ideas for each"), ready the next day, for up to a week. Only ever because she
+ // asked; the ideas are common starting points for who each person is to her, and say so.
+ for(const r of c.p.prepRequests||[]){if(r.kind!=='gifts'||d<r.ready||(daysBetween(r.ready,d)??9)>6)continue;
+  const g=giftIdeas(r.names,c.p);
+  o({id:`gifts-ready-${r.id}`,systemId:r.systemId,cycle:'event',knowledge:'personal',date:d,slots:['afternoon','evening','lunch','morning','weekend'],requested:true,
+   title:'Gift ideas are ready.',body:`A few ideas each for ${r.names.length>3?`${r.names.slice(0,3).join(', ')} and ${r.names.length-3} more`:r.names.join(', ').replace(/, ([^,]*)$/,' and $1')}, as you asked.`,
+   prepared:{kind:'gifts',heading:'Gift ideas',items:g.map(x=>`${x.name.charAt(0).toUpperCase()+x.name.slice(1)}: ${x.ideas.join('; ')}`),note:'Common starting points for each person, not researched products or prices. Tell Bear more about someone for better ideas next time.'},
+   outcome:'deliver',value:0.9,actions:['show','done','later']});
+ }
  // Event: something dated on her list (Bear's calendar) that a checklist system knows how to prepare for, a set time before:
  // "Camp is Fri 12 Dec. Want the camp list ready to tick through?" Matched by Bear's own rules, never guessed by a model.
  for(const t of c.open){const due=t.dueAt?.slice(0,10);if(!due||due<c.today)continue;
@@ -246,7 +256,8 @@ export function decide(i:OppInput,days=7):Decided[]{
  for(let k=0;k<days;k++){const d=addDays(c.today,k);if(k===0&&hard)continue;
   const cands=candidatesOn(i,d).filter(o=>!allowed(p,o,i.now)&&!used.has(familyOf(o.id))&&(!pace.preparedOnly||!!o.prepared)).sort((a,b)=>value(b)-value(a));
   const gapOk=!lastDay||(daysBetween(lastDay,d)??0)>=pace.gap;
-  const weekly=pace.gap<=4?cands.find(o=>o.systemId==='025'):undefined;   // the weekly plan she picked has its own place
+  // What she asked for, and the weekly plan she picked, have their own place (they aren't unsolicited).
+  const weekly=cands.find(o=>o.requested)||(pace.gap<=4?cands.find(o=>o.systemId==='025'):undefined);
   const pick=(gapOk?cands:weekly?[weekly]:[]).find(o=>slotFor(o,c.windows,d));if(!pick)continue;   // the best that suits a window she chose
   const slot=slotFor(pick,c.windows,d)!;
   const at=zonedDateTime(d,WINDOW_MINUTE[slot]+(arm==='later'?60:0),c.tz);if(Date.parse(at)<=now)continue;

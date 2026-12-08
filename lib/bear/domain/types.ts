@@ -143,6 +143,7 @@ export interface Profile extends Owned{
  systemHints?:Record<string,import('../systems/types.ts').SystemHint>;
  facts?:import('../systems/types.ts').Fact[];
  // Proactive Help opportunities she has seen or answered (id → state), so nothing is offered twice and ignored ones slow Bear down.
+ prepRequests?:import('../systems/types.ts').PrepRequest[];
  oppHistory?:Record<string,{n?:number;state:import('../systems/types.ts').OppState;at:string}>;
 }
 

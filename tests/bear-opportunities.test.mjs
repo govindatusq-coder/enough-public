@@ -212,3 +212,19 @@ test('an hour into her window for the "later" arm only when the experiment is on
  const plan=decide({profile:{...p,userId:id},tasks:[],now:at('2026-12-07'),env:{BEAR_EXPERIMENTS:'help_window'}},1);assert.equal(local(plan[0].at),'Mon 4:30 pm');
  assert.equal(local(decide({profile:{...p,userId:id},tasks:[],now:at('2026-12-07'),env:{}},1)[0].at),'Mon 3:30 pm');
 });
+
+test('Thursday gift ideas (spec section 19): only because she asked on Wednesday, ready the next day, honest about what they are', async()=>{
+ const s=await sarah();await saveProfile(s,{people:[{role:'child',name:'Emma'}]});
+ for(const d of DAYS.slice(0,2))await morning(s,d);
+ const wed=(await morning(s,'2026-12-09'))[0];assert.equal(wed.title,'Any Christmas gifts still to sort?');
+ await answerHelp(s,{id:idOf(wed),action:'sort',items:['Mum, Emma and the teacher']},at('2026-12-09','16:00'));
+ const r=await answerHelp(s,{id:idOf(wed),action:'prepare'},at('2026-12-09','16:01'));assert.equal(r.prepared,'2026-12-10');
+ const thu=(await morning(s,'2026-12-10')).filter(m=>local(m.at).startsWith('Thu'));
+ assert.equal(thu.length,1,'she asked: it comes the next day, even straight after Wednesday');assert.equal(thu[0].title,'Gift ideas are ready.');
+ assert.equal(thu[0].body,'A few ideas each for Mum, Emma and the teacher, as you asked.');
+ const h=(await readyHelp(s,idOf(thu[0]),at('2026-12-10','15:35'))).items[0];
+ assert.match(h.prepared.items[0],/^Mum: A framed family photo/);assert.match(h.prepared.items[1],/^Emma: A book series to start/,'Emma is her child (from her family)');
+ assert.match(h.prepared.items[2],/^The teacher: A card the kids write themselves/);
+ assert.match(h.prepared.note,/not researched products or prices/);
+ const fri=(await morning(s,'2026-12-11')).filter(m=>local(m.at).startsWith('Fri'));assert.equal(fri.length,0,'and the usual pacing after that');
+});

@@ -81,14 +81,28 @@ Every system reads the same record. Examples:
 - **First experiment, `help_window`.** "control" sends at the start of her chosen window; "later" sends an hour in.
 - **Off by default.** This matches the existing rule in `lib/bear/adaptive/flags.ts` that people aren't enrolled without being asked. Nobody is in any experiment unless the team sets `BEAR_EXPERIMENTS=help_window`. Production stays on control until then. Turning it on is a product decision for you.
 
+## 5. Gift ideas she asks for (spec section 19, Thursday)
+
+This covers the Thursday step of the first-week scenario. On Wednesday she answers "Any Christmas gifts still to sort?" with the people still on her list. The card then offers **Find a few ideas for each**.
+
+If she taps it:
+- Bear makes a note of the request, and Thursday afternoon brings "Gift ideas are ready. A few ideas each for Mum, Emma and the teacher, as you asked."
+- This is the one time Bear may send on the day after another notification, because she asked for it.
+
+How the ideas work (`lib/bear/systems/gifts.ts`):
+- **No AI and no paid calls.** They are common starting points chosen by who each person is to her: teacher, Mum, Dad, grandparent, partner, a child (from the family she told Bear about) or anyone else.
+- **Labelled honestly:** "Common starting points for each person, not researched products or prices."
+- **Nothing without a request.** If she didn't ask, Thursday stays silent, as before.
+
 ## Verified
 
-- `npm test`: 1003 pass, 2 skipped, 0 fail. `tests/bear-opportunities.test.mjs` now has 13 tests. The 5 new ones cover:
+- `npm test`: 1004 pass, 2 skipped, 0 fail. `tests/bear-opportunities.test.mjs` now has 14 tests. Six are new in this phase:
   - **Event moments:** camp a week before and a trip four days before, with the list ready; the dentist gets no list; only on the right day; only the ticked items become tasks; not offered again once set up; nothing for kinds of help she didn't ask for.
   - **Engagement states:** all six worked out from her history; dormant means once a fortnight and prepared-only; "a couple a week" sets a 4-day gap; "none" sends nothing, but Bear Helps still has it.
   - **One record:** a fact is shown with its source, used by a second system, corrected (the old date stops being used) and forgotten. Paused help shows up and can be brought back.
   - **Experiments:** control unless switched on, both arms used, stable per person; the funnel's rates and breakdowns.
   - **The "later" arm:** moves the notification an hour into the window only when the experiment is on.
+  - **Thursday gift ideas:** sent only because she asked on Wednesday, ready the next day, honestly labelled, and normal pacing resumes afterwards.
 - `npm run lint`, `npx tsc --noEmit`, `npm run build`: clean.
 - Real browser (`scripts/test-bear-proactive-browser.mjs`): 8 of 8 steps pass. The new step shows "What Bear has learned" ("When is Emma’s birthday: 14 March 2027 · You told Bear") and saves "A couple of times a week".
 
@@ -97,4 +111,4 @@ Every system reads the same record. Examples:
 - **Reading her Outlook or Google calendar.** The connection is write-only, so reading events would need new permission scopes and her consent. Event moments use her dated items instead.
 - **New location triggers.** These are deliberately left out, per the spec's proximity rule. The existing place reminders already cover shops.
 - **Turning experiments on.** This is left to you, as described above.
-- **AI-prepared gift research.** Still not built. Bear doesn't claim it.
+- **Researched gift ideas** (specific products, prices, stock). These would need AI and a paid service, which needs your approval. For now, Bear offers honest starting points and says that's what they are.

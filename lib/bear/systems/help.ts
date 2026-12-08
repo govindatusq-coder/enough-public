@@ -3,7 +3,8 @@
 // kind of help), "Remember for next time" (keep it), and silence (weak evidence only, see settle()). Nothing becomes a task
 // unless she says yes to one.
 import type {Profile} from '../domain/types.ts';
-import {todayISO} from '../domain/dates.ts';
+import {addDays,todayISO} from '../domain/dates.ts';
+import {newId} from '../store/store.ts';
 import type {BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {sortOne} from '../services/sorter.ts';
@@ -42,7 +43,7 @@ export async function answerHelp(store:BearStore,input:{id:string;action:OppActi
  if(!o)throw Object.assign(new Error('That help isn’t available any more.'),{status:404});
  const at=now.toISOString();const tz=profile.lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);
  const hist:NonNullable<Profile['oppHistory']>={};let bump:((h:SystemHint)=>Partial<SystemHint>)|null=null;
- let sheet:string|null=null;let created=0;let saved=0;
+ let sheet:string|null=null;let created=0;let saved=0;let prepared:string|null=null;
  const add=async(title:string,due:string|null,listId:string|null)=>{await createOne(store,{...sortOne(title,today),...(due?{deadline:due}:{})},null,today,created++,listId,now);};
  switch(input.action){
   case 'show':hist[o.id]={state:'opened',at};break;
@@ -58,6 +59,14 @@ export async function answerHelp(store:BearStore,input:{id:string;action:OppActi
    else if(o.prepared?.kind==='checklist'&&picked.length){await saveSystem(store,{systemId:o.systemId,person:o.person||null,items:picked.map(text=>({text,source:'added'}))},now);saved=picked.length;}
    else sheet=o.systemId;   // a question first (who's on the Christmas list…): the usual build sheet
    break;}
+  // "Yes, find a few ideas for each": ready tomorrow, for the people she just listed (or still has open).
+  case 'prepare':{if(!o.capture)throw Object.assign(new Error('Nothing to prepare here.'),{status:400});
+   const fromList=tasks.filter(t=>/^Gift for /.test(t.title)).map(t=>t.title.replace(/^Gift for /,''));
+   const names=[...new Set([...(input.items||[]).flatMap(x=>x.split(/,| and /)).map(x=>x.trim().slice(0,40)).filter(Boolean),...fromList])].slice(0,15);
+   if(!names.length)throw Object.assign(new Error('Who would you like ideas for?'),{status:400});
+   const p0=await ensureProfile(store);const req={id:newId(),kind:'gifts' as const,systemId:o.systemId,names,at,ready:addDays(today,1)};
+   await store.update('profiles',p0.id,{prepRequests:[...(p0.prepRequests||[]).filter(r=>Date.parse(r.at)>now.getTime()-30*DAY),req]});
+   hist[o.id]={state:'accepted',at};prepared=req.ready;break;}
   case 'done':hist[o.id]={state:'done',at};break;
   case 'later':hist[o.id]={state:'later',at};break;
   // The moment doesn't apply to her: a seasonal one waits until next year, anything else six months.
@@ -73,5 +82,5 @@ export async function answerHelp(store:BearStore,input:{id:string;action:OppActi
  const cur:SystemHint={shown:0,dismissed:0,accepted:0,last:null,until:null,...p.systemHints?.[o.systemId]};
  await store.update('profiles',p.id,{oppHistory:{...(p.oppHistory||{}),...hist},...(bump?{systemHints:{...(p.systemHints||{}),[o.systemId]:{...cur,...bump(cur)}}}:{})});
  await track(store,`help_${input.action}`,{system:o.systemId,cycle:o.cycle,knowledge:o.knowledge,engagement:engagementOf(profile,now),arm:armOf('help_window',profile.userId)},now);
- return {ok:true,sheet,created,saved};
+ return {ok:true,sheet,created,saved,prepared};
 }
