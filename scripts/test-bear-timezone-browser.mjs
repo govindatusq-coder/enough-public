@@ -1,6 +1,6 @@
 // Real-browser check that Bear runs on the clock of the device she is using: a phone set to Perth plans in Perth time, a time she
 // picks in Date & Time is reminded at that time on her clock, Settings says which zone it is, and when the device's zone changes
-// while the app stays open (she flew to Auckland) Bear follows it. On the in-memory store. Run after npm run build:
+// while the app stays open (she flew to Auckland) Bear follows it, and the 7 pm she picked is 7 pm in Auckland. On the in-memory store. Run after npm run build:
 //   node scripts/test-bear-timezone-browser.mjs [screenshot dir]
 import {spawn} from 'node:child_process';import {mkdirSync} from 'node:fs';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {chromium}=createRequire(process.cwd()+'/package.json')('playwright');
@@ -45,6 +45,9 @@ try{
   assert.equal(await p.evaluate(()=>Intl.DateTimeFormat().resolvedOptions().timeZone),'Pacific/Auckland');
   await p.goto(base+'/bear/home');await p.waitForSelector('#dump-text');await delay(500);
   assert.equal(await zone(),'Pacific/Auckland');
+  const it=(await api('/api/bear/week',null,'GET')).items.find(x=>x.title.includes('dentist'));
+  const r=(await api(`/api/bear/tasks/${it.taskId}/remind`,null,'GET')).reminder;
+  assert.equal(local(r.at,'Pacific/Auckland'),`${it.due} 19:00`,'the 7 pm she picked is 7 pm on her new clock');
   await p.goto(base+'/bear/me');await p.waitForSelector('text=Reminder times');
   assert.match(await p.textContent('main'),/Reminder times: Auckland time \(NZDT\), the same as this device\./);
   await p.locator('text=Reminder times').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/2-settings-auckland.png`});

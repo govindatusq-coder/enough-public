@@ -1,6 +1,7 @@
 // Reminders at the right time. A time she picks is exactly when she's reminded (with or without Urgent), never moved by quiet
 // hours or dropped by Bear's two-a-day limit; a push never goes early or hours late; the iPhone always keeps its own exact-time
-// reminders (the server sends only what the phone doesn't have); and a time zone change never re-times one she picked.
+// reminders (the server sends only what the phone doesn't have); and when her device changes time zone, a time she picked stays
+// the same time on the clock.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MemoryBackend} from '../lib/bear/store/memory.ts';
@@ -60,10 +61,16 @@ test('the iPhone keeps its own exact-time reminders; the server sends it only wh
  assert.equal((await deliverOutbox({...box,phone:{at:NOW.toISOString(),ids:[]}},send,at,{apns:true})).delivered,1,'planned after its last sync: the server sends it');
 });
 
-test('a time zone change keeps the time she picked; Bear’s own is timed again', async()=>{
+test('her device changes time zone: 6 pm she picked is still 6 pm on the new clock; Bear’s own is timed again', async()=>{
  const s=await person();const mine=await drop(s,'Ring Mum',{date:'2026-12-10',time:'18:00'});const bears=await drop(s,'Renew the car rego',{date:'2026-12-12'});
- await setTimeZone(s,'Australia/Perth',NOW);
- assert.equal((await s.get('tasks',mine.id)).remind.at,mine.remind.at,'hers stays exactly as she set it');
+ assert.equal(mine.remind.at,sydney('2026-12-10T18:00:00+11:00'));
+ const r=await setTimeZone(s,'Australia/Perth',NOW);assert.equal(r.changed,true);
+ const moved=(await s.get('tasks',mine.id)).remind;
+ assert.equal(moved.at,sydney('2026-12-10T18:00:00+08:00'),'6 pm Perth time');assert.equal(moved.by,'you','still hers');
  const after=await s.get('tasks',bears.id);assert.equal(after.remind.on,true);assert.equal(after.remind.by,'bear');
- assert.ok((await planMessages(s,NOW)).some(m=>m.taskId===mine.id&&m.at===mine.remind.at),'and the phone is told the same time');
+ assert.ok((await planMessages(s,NOW)).some(m=>m.taskId===mine.id&&m.at===moved.at),'and the phone is told the new time');
+ const reminders=(await s.list('reminders',{where:[{column:'task_id',value:mine.id},{column:'status',op:'in',value:['scheduled','snoozed']}]}));
+ assert.deepEqual(reminders.map(x=>x.scheduledFor),[moved.at],'only the new one is waiting');
+ await setTimeZone(s,'Australia/Sydney',NOW);
+ assert.equal((await s.get('tasks',mine.id)).remind.at,sydney('2026-12-10T18:00:00+11:00'),'and back again: 6 pm Sydney');
 });
