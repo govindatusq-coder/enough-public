@@ -56,3 +56,30 @@ export function pageReaderFromEnv():PageReader|null{
   return {events:fetched?events:null,failed:failed||!fetched,usage:{inputTokens:input,outputTokens:output},model:served};
  };
 }
+
+// Gift ideas she asked for, searched by who each person is to her (never by name). Same switch and model as other lookups;
+// the daily allowance is kept by the caller (researchGiftRequests). At most three searches.
+export function giftSearchFromEnv():import('@/lib/bear/systems/gifts').GiftSearch|null{
+ const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off'||process.env.BEAR_GIFT_RESEARCH==='off')return null;
+ const model=process.env.BEAR_MODEL||'claude-opus-5-5';
+ return async(system,question)=>{
+  const client=new Anthropic({apiKey:key,maxRetries:1,timeout:80_000});
+  const country=/United States/.test(question)?'US':/Canada/.test(question)?'CA':/New Zealand/.test(question)?'NZ':/United Kingdom/.test(question)?'GB':'AU';
+  const tools:Anthropic.ToolUnion[]=[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country}}];
+  const messages:Anthropic.MessageParam[]=[{role:'user',content:question}];
+  const returned:{title:string;url:string}[]=[];let text='';let searches=0;let input=0,output=0;let served=model;
+  for(let turn=0;turn<3;turn++){
+   const r=await client.messages.create({model,max_tokens:4000,system,output_config:{effort:'low'},tools,messages});
+   served=r.model;input+=r.usage.input_tokens;output+=r.usage.output_tokens;
+   for(const b of r.content){
+    if(b.type==='server_tool_use'&&b.name==='web_search')searches++;
+    else if(b.type==='web_search_tool_result'&&Array.isArray(b.content))for(const p of b.content)returned.push({title:p.title.slice(0,120),url:p.url});
+    else if(b.type==='text')text+=b.text;
+   }
+   if(r.stop_reason==='pause_turn'){messages.push({role:'assistant',content:r.content});text='';continue;}
+   if(r.stop_reason==='refusal')text='';
+   break;
+  }
+  return {text,returned,usage:{inputTokens:input,outputTokens:output},searches,model:served};
+ };
+}

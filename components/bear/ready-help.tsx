@@ -8,7 +8,7 @@ import {apiGet,apiSend} from '@/lib/bear/client';
 import {BuildSheet,type SheetData} from './system-hint';
 
 type Action='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less'|'prepare';
-interface Help{id:string;systemId:string;title:string;body:string;prepared:{kind:string;heading:string;items:string[];note?:string|null}|null;actions:Action[];
+interface Help{id:string;systemId:string;title:string;body:string;prepared:{kind:string;heading:string;items:string[];note?:string|null;links?:{label:string;url:string}[]|null}|null;actions:Action[];
  task:{title:string;due:string}|null;capture:{label:string;placeholder:string;item:string}|null;state:string|null}
 const THANKS:Partial<Record<Action,string>>={done:'Good. Bear won’t ask about that again.',later:'No problem. Not today.',irrelevant:'Got it. Bear won’t bring that up.',
  remember:'Saved. Bear will offer these again on nights like this.',more:'Thanks. Bear will offer more like this.',less:'Thanks. Bear will offer less like this.'};
@@ -47,7 +47,8 @@ function ReadyCard({h,open}:{h:Help;open:boolean}){
  return <div className={`ready-card glass${open?' focus':''}`} id={`help-${h.id}`}>
   <p className="ready-title">{h.title}</p><p className="ready-body small">{h.body}</p>
   {shown&&h.prepared&&<div className="ready-prepared"><h3 className="sys-sheet-sub">{h.prepared.heading}</h3>
-   <ul className="ready-items">{h.prepared.items.map(x=><li key={x}>{x}</li>)}</ul>{h.prepared.note&&<p className="faint small">{h.prepared.note}</p>}</div>}
+   <ul className="ready-items">{h.prepared.items.map(x=><li key={x}>{x}</li>)}</ul>{!!h.prepared.links?.length&&<p className="small ready-links">Found on: {h.prepared.links.map((l,k)=><span key={l.url}>{k?' · ':''}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></span>)}</p>}
+   {h.prepared.note&&<p className="faint small">{h.prepared.note}</p>}</div>}
   {asking&&h.capture&&<form className="sys-add" onSubmit={e=>{e.preventDefault();if(names.trim())act('sort',[names.trim()]);}}>
    <label className="sr-only" htmlFor={`cap-${h.id}`}>{h.capture.label}</label>
    <input id={`cap-${h.id}`} className="qc-select" value={names} onChange={e=>setNames(e.target.value)} maxLength={200} autoFocus placeholder={h.capture.placeholder}/>

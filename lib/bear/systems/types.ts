@@ -98,6 +98,8 @@ export interface ProactivePrefs{
  // How often Proactive Help may send a notification: about once a day at most (default), a couple a week, or never (Bear Helps
  // still shows what's ready).
  notify?:'daily'|'fewer'|'none'|null;
+ // Look at her Outlook calendar (when connected) for events worth preparing for. On unless she turns it off.
+ calendar?:boolean|null;
 }
 // Where she is with Proactive Help (spec section 18), worked out from her answers, never a campaign schedule.
 export type Engagement='new'|'first'|'returning'|'established'|'low'|'dormant';
@@ -120,7 +122,9 @@ export type Cycle='daily'|'weekly'|'monthly'|'seasonal'|'event';
 // The four knowledge levels in the spec's terms: general (true of most households), contextual (the season plus what she
 // picked), personal (her own past choices), confirmed (she told Bear). Wording never claims more than its level allows.
 export type Knowledge='general'|'contextual'|'personal'|'confirmed';
-export interface Prepared{kind:'ideas'|'checklist'|'plan'|'gifts'|'dates';heading:string;items:string[];note?:string|null}
+export interface Prepared{kind:'ideas'|'checklist'|'plan'|'gifts'|'dates';heading:string;items:string[];note?:string|null;
+ // Where researched ideas came from: only pages the web search really returned.
+ links?:{label:string;url:string}[]|null}
 export interface Opportunity{
  id:string;systemId:string;cycle:Cycle;knowledge:Knowledge;date:string;   // the day it is for (her local date)
  slots:WindowKey[];                  // windows it suits, best first
@@ -135,7 +139,13 @@ export interface Opportunity{
  requested?:boolean;                 // she asked for this (gift ideas by tomorrow): not an unsolicited notification
 }
 // Something she asked Bear to get ready ("find a few ideas for each"), and the day it will be ready.
-export interface PrepRequest{id:string;kind:'gifts';systemId:string;names:string[];at:string;ready:string}
+export interface PrepRequest{id:string;kind:'gifts';systemId:string;names:string[];at:string;ready:string;
+ // Ideas found on the web, by who each person is to her (teacher, Mum, a child): names are never sent. tried = the day it was
+ // last attempted (once a day at most); absent research means the common starting points are shown instead.
+ research?:{at:string;byWho:Record<string,{idea:string;why:string;source:{title:string;url:string}|null}[]>}|null;tried?:string|null}
+// An Outlook event worth preparing for (camp, a trip, a party), read when she connected Outlook. Only events Bear's own rules
+// match to a checklist are kept, with the title and day, nothing else.
+export interface CalendarMoment{id:string;title:string;date:string}
 export type OppAction='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less'|'prepare';
 export type OppState='offered'|'opened'|'accepted'|'done'|'later'|'irrelevant'|'ignored';
 export interface OppRecord{state:OppState;at:string;n?:number;sent?:string;prev?:{state:OppState;at:string;n?:number;sent?:string}}

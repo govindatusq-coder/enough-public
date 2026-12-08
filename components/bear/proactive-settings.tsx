@@ -7,7 +7,8 @@ import {apiGet,apiSend} from '@/lib/bear/client';
 import {Button} from './ui';
 
 type Opt={key:string;label:string};
-export interface ProactiveView{prefs:{on:boolean;categories?:string[]|null;household?:string[]|null;week?:string|null;windows?:string[]|null;notify?:string|null};
+export interface ProactiveView{prefs:{on:boolean;categories?:string[]|null;household?:string[]|null;week?:string|null;windows?:string[]|null;notify?:string|null;calendar?:boolean|null};
+ outlook?:{at:string;count:number}|null;
  systems:{key:string;id:string;name:string;title:string;items:string[];answers:{question:string;value:string}[];listId:string|null}[];
  derived?:{household:string[]|null;week:string|null};options:{categories:Opt[];household:Opt[];week:Opt[];windows:Opt[];notify?:Opt[]};
  facts?:{key:string;subject:string|null;label:string;value:string;from:string;system:string|null;at:string}[];paused?:{id:string;name:string;until:string|null}[]}
@@ -30,8 +31,8 @@ export function ProactiveSettings({onSaid}:{onSaid?:(t:string)=>void}){
 // The page: on/off, the four answers (tap to change), how often, what Bear keeps, what it has learned, and what's paused.
 export function ProactivePage(){
  const [v,setV]=useState<ProactiveView|null>(null);const [busy,setBusy]=useState(false);const [note,setNote]=useState<string|null>(null);const [err,setErr]=useState<string|null>(null);
- const [d,setD]=useState<{categories:string[];household:string[];week:string|null;windows:string[];notify:string}>({categories:[],household:[],week:null,windows:[],notify:'daily'});
- useEffect(()=>{apiGet<ProactiveView>('/api/bear/proactive').then(x=>{setV(x);setD({categories:x.prefs.categories||[],household:x.prefs.household||x.derived?.household||[],week:x.prefs.week??x.derived?.week??null,windows:x.prefs.windows||[],notify:x.prefs.notify||'daily'});}).catch(e=>setErr((e as Error).message));},[]);
+ const [d,setD]=useState<{categories:string[];household:string[];week:string|null;windows:string[];notify:string;calendar:boolean}>({categories:[],household:[],week:null,windows:[],notify:'daily',calendar:true});
+ useEffect(()=>{apiGet<ProactiveView>('/api/bear/proactive').then(x=>{setV(x);setD({categories:x.prefs.categories||[],household:x.prefs.household||x.derived?.household||[],week:x.prefs.week??x.derived?.week??null,windows:x.prefs.windows||[],notify:x.prefs.notify||'daily',calendar:x.prefs.calendar!==false});}).catch(e=>setErr((e as Error).message));},[]);
  if(!v)return err?<p className="note coral" role="alert">{err}</p>:null;
  const flip=(k:'categories'|'household'|'windows',key:string)=>setD(x=>({...x,[k]:x[k].includes(key)?x[k].filter(y=>y!==key):[...x[k],key]}));
  async function save(on?:boolean){setBusy(true);setErr(null);
@@ -52,6 +53,10 @@ export function ProactivePage(){
    {v.options.notify&&<fieldset className="pro-q"><legend className="title">How often may Bear send a notification?</legend>
     <div className="chips" style={{marginTop:8}}>{v.options.notify.map(o=><button key={o.key} type="button" className="chip" aria-pressed={d.notify===o.key} onClick={()=>setD(x=>({...x,notify:o.key}))}>{o.label}</button>)}</div>
     <p className="small muted" style={{marginTop:6}}>Never in your quiet hours. Anything ready is always in Bear Helps.</p></fieldset>}
+   {v.outlook&&<fieldset className="pro-q"><legend className="title">Your Outlook calendar</legend>
+    <div className="chips" style={{marginTop:8}}><button type="button" className="chip" aria-pressed={d.calendar} onClick={()=>setD(x=>({...x,calendar:true}))}>Look for events to prepare for</button>
+     <button type="button" className="chip" aria-pressed={!d.calendar} onClick={()=>setD(x=>({...x,calendar:false}))}>Don’t look at my calendar</button></div>
+    <p className="small muted" style={{marginTop:6}}>{v.prefs.calendar===false?'Bear isn’t looking at your calendar.':`Bear looks for things like camp, trips and parties, and keeps only those (${v.outlook.count} coming up). Nothing else in your calendar is kept.`}</p></fieldset>}
    <div className="btn-row">{v.prefs.on?<><Button className="sm" disabled={busy} onClick={()=>save()}>Save</Button><Button className="sm" variant="quiet" disabled={busy} onClick={()=>save(false)}>Turn off Proactive Help</Button></>
     :<Button className="sm" disabled={busy} onClick={()=>save(true)}>Save and turn on</Button>}</div>
    {note&&<p className="small muted" role="status">{note}</p>}{err&&<p className="note coral" role="alert">{err}</p>}

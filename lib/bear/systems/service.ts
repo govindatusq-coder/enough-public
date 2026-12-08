@@ -180,7 +180,9 @@ export function proactiveView(p:Profile){
  const now=Date.now();const paused=Object.entries(p.systemHints||{}).filter(([,h])=>(h.until&&Date.parse(h.until)>now)||(h.weight||0)<=-2)
   .map(([id,h])=>({id,name:systemById(id)?.name||id,until:(h.weight||0)<=-2?null:h.until}))
   .concat(Object.entries(p.oppMuted||{}).filter(([,m])=>Date.parse(m.until)>now).map(([f,m])=>({id:`m:${f}`,name:m.label,until:m.until})));
- return {prefs:p.proactive||{on:false},systems,facts,paused,engagement:p.proactive?.on?engagementOf(p,new Date()):null,
+ // Her Outlook calendar, once Bear has read it: how many upcoming events it found worth preparing for (titles stay private).
+ const outlook=p.calendarMoments?{at:p.calendarMoments.at,count:p.calendarMoments.events.length}:null;
+ return {prefs:p.proactive||{on:false},systems,facts,paused,outlook,engagement:p.proactive?.on?engagementOf(p,new Date()):null,
   derived:{household:householdOf({...p,proactive:null}),week},options:{categories:CATEGORIES,household:HOUSEHOLD,week:WEEKS,windows:WINDOWS,
    notify:[{key:'daily',label:'About once a day at most'},{key:'fewer',label:'A couple of times a week'},{key:'none',label:'No notifications (Bear Helps only)'}]}};
 }
@@ -198,15 +200,20 @@ export async function editLearned(store:BearStore,o:{forgetFact?:{key:string;sub
  await store.update('profiles',p.id,{facts,systemHints:hints,oppMuted:muted});
  return proactiveView({...p,facts,systemHints:hints,oppMuted:muted});
 }
-export async function setProactive(store:BearStore,patch:Partial<Pick<ProactivePrefs,'on'|'categories'|'household'|'week'|'windows'|'notify'>>&{via?:'onboarding'|'settings'},now=new Date()){
+export async function setProactive(store:BearStore,patch:Partial<Pick<ProactivePrefs,'on'|'categories'|'household'|'week'|'windows'|'notify'|'calendar'>>&{via?:'onboarding'|'settings'},now=new Date()){
  const p=await ensureProfile(store);const prev=p.proactive||{on:false};
  const answered=['categories','household','week','windows'].some(k=>k in patch);
  const next:ProactivePrefs={...prev,...('on' in patch?{on:!!patch.on}:{}),
   ...('categories' in patch?{categories:patch.categories?.length?patch.categories:null}:{}),...('household' in patch?{household:patch.household?.length?patch.household:null}:{}),
   ...('week' in patch?{week:patch.week||null}:{}),...('windows' in patch?{windows:patch.windows?.length?patch.windows:null}:{}),
-  ...('notify' in patch?{notify:patch.notify||null}:{}),
+  ...('notify' in patch?{notify:patch.notify||null}:{}),...('calendar' in patch?{calendar:patch.calendar!==false}:{}),
   ...(answered?{answeredAt:now.toISOString()}:{})};
- await store.update('profiles',p.id,{proactive:next});
+ // Turning calendar reading off also drops what was kept from it.
+ // Turning it back on reads the calendar again at the next chance.
+ const calOff='calendar' in patch&&patch.calendar===false,calOn='calendar' in patch&&patch.calendar!==false&&prev.calendar===false;
+ const cal=p.calendarMoments&&(calOff||calOn)?{calendarMoments:{at:calOn?new Date(0).toISOString():p.calendarMoments.at,events:[]}}:{};
+ await store.update('profiles',p.id,{proactive:next,...cal});
+ if('calendar' in patch&&(patch.calendar!==false)!==(prev.calendar!==false))await track(store,patch.calendar===false?'calendar_read_off':'calendar_read_on',{},now);
  if('notify' in patch&&patch.notify!==prev.notify)await track(store,'notify_changed',{to:patch.notify||'daily'},now);
  if('on' in patch&&!!patch.on!==!!prev.on)await track(store,patch.on?'proactive_on':'proactive_off',{via:patch.via||'settings'},now);
  if(answered)await track(store,'onboarding_answered',{via:patch.via||'settings',categories:next.categories?.length||0,household:next.household?.length||0,week:!!next.week,windows:next.windows?.length||0,

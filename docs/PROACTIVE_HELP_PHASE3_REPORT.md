@@ -108,10 +108,10 @@ How the ideas work (`lib/bear/systems/gifts.ts`):
 
 ## Not done, and why
 
-- **Reading her Outlook or Google calendar.** The connection is write-only, so reading events would need new permission scopes and her consent. Event moments use her dated items instead.
+- **Reading her Google calendar.** Bear only connects to Outlook. (Reading Outlook is now done: see section 6.)
 - **New location triggers.** These are deliberately left out, per the spec's proximity rule. The existing place reminders already cover shops.
 - **Turning experiments on.** This is left to you, as described above.
-- **Researched gift ideas** (specific products, prices, stock). These would need AI and a paid service, which needs your approval. For now, Bear offers honest starting points and says that's what they are.
+- **Prices and stock for gift ideas.** Bear doesn't claim either; see section 6 for the researched ideas.
 
 ## Fixes after an independent review
 
@@ -132,3 +132,32 @@ Two minor fixes:
 - After "More/Less like this", a later answer now closes the card as it should.
 
 Checked: `npm test` 1009 pass, 0 fail; lint, typecheck and build are clean; the browser check passes 8 of 8; all replay gates pass.
+
+## 6. Researched gift ideas and her Outlook calendar (added after you approved both)
+
+### Researched gift ideas
+When she taps **Find a few ideas for each**, Bear now also searches the web for current ideas, in the background, before Thursday.
+- **Names never leave Bear.** The search is about who each person is to her ("her mother", "a child's school teacher", "a child in the family"), plus the occasion and her country. Two teachers means one search, not two.
+- **Only real sources.** A link is shown only if the web search actually returned that page; any other link the AI gives is dropped. If no real page backs the ideas, Bear shows the common starting points instead.
+- **No prices or stock.** Ideas that mention a price, a sale or stock are dropped. The card says: "Ideas Bear found on the web (where it could) for who each person is to you, like a teacher or Mum. Bear hasn't checked prices or stock, so look before you buy." Under the ideas it lists "Found on:" with the pages.
+- **Cost is capped.** It runs only when she asks. Each request makes one AI call with at most three searches, is tried at most once a day, and there are at most 3 a day per person. Every attempt is logged (`GiftResearch` in `ai_inferences`, with token use).
+- **Uses the existing switches.** It needs `ANTHROPIC_API_KEY`, and stops if `BEAR_WEB_LOOKUP=off` or `BEAR_GIFT_RESEARCH=off`. Without them, or if the search fails, she gets the common starting points, labelled as before.
+- Code: `lib/bear/systems/gifts.ts` (question, checks, background run) and `giftSearchFromEnv` in `lib/bear/ai/web-lookup.ts`.
+
+### Her Outlook calendar
+Outlook's existing permission (`Calendars.ReadWrite`) already allows reading, so she doesn't have to connect again or grant anything new.
+- **When:** only if Outlook is connected and Proactive Help is on. Bear reads the next 35 days at most every six hours, during ordinary use, in her time zone.
+- **What's kept:** only events Bear's own rules match to a list it can prepare (camp, a trip, a party, moving day, and the other event kinds), and only their title and day. Meetings and everything else are never stored. Private and cancelled events are skipped.
+- **How it shows:** the same as dated items on her list, with the same lead times, for example "Emma school camp: Fri 18 Dec." with "From your Outlook calendar. A list is ready to tick through: Emma's camp." If the same event is also on her list, it's offered once.
+- **She's in control.** Settings shows **Your Outlook calendar** once it has been read: "Look for events to prepare for" or "Don't look at my calendar". Turning it off deletes what was kept and stops reading; turning it back on reads it again at the next chance.
+- Code: `upcomingEvents` in `lib/bear/agent/mail.ts`, `lib/bear/systems/calendar-moments.ts`, `calendarMatches` in `lib/bear/systems/opportunities.ts`, and the run in `lib/bear/server/background.ts`.
+
+### Checked
+- `npm test`: 1014 pass, 2 skipped, 0 fail. The 5 new tests are in `tests/bear-research-calendar.test.mjs`:
+  - Real pages only; prices dropped; nothing reliable means no "researched" label.
+  - End to end: searched by role, never by name; done once; the ideas and links appear on Thursday.
+  - Honest fallback when the search is off, fails, or the daily cap is used up.
+  - Outlook reading against a stand-in Graph: matched events only; private and cancelled skipped; time-zone header sent; six-hour spacing; the camp offered a week before and the trip four days before.
+  - An event on both her list and her calendar counts once; an outage keeps the last read; turning it off deletes and stops, and turning it on reads again.
+- Lint, type check and build are clean. All replay gates pass. The browser check passes 8 of 8.
+- **Not yet seen with real accounts.** The browser check can't create a researched request or a connected Outlook account, so the new "Found on:" line and the Settings section are covered by the tests and the build only. With live keys, check both once after release.

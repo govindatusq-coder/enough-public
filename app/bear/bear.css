@@ -1488,5 +1488,6 @@
 .bear .ready-body{margin:4px 0 0}
 .bear .ready-prepared{margin-top:10px}
 .bear .ready-items{margin:6px 0 4px;padding-left:20px;list-style:disc;display:grid;gap:4px}
+.bear .ready-links{margin:4px 0;overflow-wrap:anywhere}
 .bear .ready-actions{margin-top:12px;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .bear .ready-tune{margin:10px 0 0}

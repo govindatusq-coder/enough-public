@@ -149,6 +149,8 @@ export interface Profile extends Owned{
  oppHistory?:Record<string,import('../systems/types.ts').OppRecord>;
  // Moments she said aren't relevant (one person's birthday, Christmas, one bill), by moment, until when; the label shows in Settings.
  oppMuted?:Record<string,{until:string;label:string}>;
+ // Upcoming Outlook events Bear's rules matched to a checklist, and when the calendar was last read.
+ calendarMoments?:{at:string;events:import('../systems/types.ts').CalendarMoment[]}|null;
 }
 
 // ---------- Capture ----------

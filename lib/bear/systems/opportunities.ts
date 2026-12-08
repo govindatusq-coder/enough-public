@@ -153,29 +153,51 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
  // Asked for: gift ideas she requested ("find a few ideas for each"), ready the next day, for up to a week. Only ever because she
  // asked; the ideas are common starting points for who each person is to her, and say so.
  for(const r of c.p.prepRequests||[]){if(r.kind!=='gifts'||d<r.ready||(daysBetween(r.ready,d)??9)>6)continue;
-  const g=giftIdeas(r.names,c.p);
+  const g=giftIdeas(r.names,c.p);const found=r.research?.byWho||{};const links:{label:string;url:string}[]=[];
+  const items=g.map(x=>{const name=x.name.charAt(0).toUpperCase()+x.name.slice(1);const web=found[x.who];
+   if(!web?.length)return `${name}: ${x.ideas.join('; ')}`;
+   for(const w of web)if(w.source&&!links.some(l=>l.url===w.source!.url))links.push({label:w.source.title.slice(0,60),url:w.source.url});
+   return `${name}: ${web.map(w=>w.idea).join('; ')}`;});
+  const researched=g.some(x=>found[x.who]?.length);
   o({id:`gifts-ready-${r.id}`,systemId:r.systemId,cycle:'event',knowledge:'personal',date:d,slots:['afternoon','evening','lunch','morning','weekend'],requested:true,
    title:'Gift ideas are ready.',body:`A few ideas each for ${r.names.length>3?`${r.names.slice(0,3).join(', ')} and ${r.names.length-3} more`:r.names.join(', ').replace(/, ([^,]*)$/,' and $1')}, as you asked.`,
-   prepared:{kind:'gifts',heading:'Gift ideas',items:g.map(x=>`${x.name.charAt(0).toUpperCase()+x.name.slice(1)}: ${x.ideas.join('; ')}`),note:'Common starting points for each person, not researched products or prices. Tell Bear more about someone for better ideas next time.'},
+   prepared:{kind:'gifts',heading:'Gift ideas',items,links:links.slice(0,6),
+    note:researched?'Ideas Bear found on the web (where it could) for who each person is to you, like a teacher or Mum. Bear hasn’t checked prices or stock, so look before you buy.'
+     :'Common starting points for each person, not researched products or prices. Tell Bear more about someone for better ideas next time.'},
    outcome:'deliver',value:0.9,actions:['show','done','later']});
  }
- // Event: something dated on her list (Bear's calendar) that a checklist system knows how to prepare for, a set time before:
- // "Camp is Fri 12 Dec. Want the camp list ready to tick through?" Matched by Bear's own rules, never guessed by a model.
- for(const t of c.open){const due=t.dueAt?.slice(0,10);if(!due||due<c.today)continue;
-  const m=matchTitles([t.title,t.sorted?.originalInput||''].filter(Boolean),{household:c.house.size?[...c.house] as never:null,categories:c.cats.size?[...c.cats] as never:null})[0];
-  const lead=m&&m.score>=2?EVENT_LEAD[m.system.id]:undefined;if(lead===undefined||!inWindow(daysBetween(d,due),lead))continue;
-  const s=m.system;if(c.cats.size&&!s.cats.some(x=>c.cats.has(x)))continue;   // only kinds of help she asked for
+ // Event: something dated on her list (Bear's calendar), or in her Outlook calendar when she connected it, that a checklist
+ // system knows how to prepare for, a set time before: "Camp is Fri 12 Dec. Want the camp list ready to tick through?"
+ // Matched by Bear's own rules, never guessed by a model. An Outlook event that is also on her list counts once.
+ const dated=c.open.filter(t=>t.dueAt).map(t=>({id:t.id,texts:[t.title,t.sorted?.originalInput||''].filter(Boolean),title:t.title,due:t.dueAt!.slice(0,10),outlook:false}));
+ if(c.p.proactive?.calendar!==false)for(const e of c.p.calendarMoments?.events||[])
+  if(!dated.some(x=>x.due===e.date&&norm(x.title)===norm(e.title)))dated.push({id:`cal-${e.id}`,texts:[e.title],title:e.title,due:e.date,outlook:true});
+ for(const t of dated){const due=t.due;if(due<c.today)continue;
+  const m=eventMatch(t.texts,c);const lead=m?EVENT_LEAD[m.system.id]:undefined;if(!m||lead===undefined||!inWindow(daysBetween(d,due),lead))continue;
+  const s=m.system;
   const inst=c.p.systems?.[m.person?`${s.id}:${norm(m.person).replace(/ /g,'-')}`:s.id];
   if(inst&&Date.parse(inst.updatedAt)>Date.parse(`${d}T00:00:00Z`)-30*DAY)continue;   // she set it up for this one already
   if(out.some(o=>o.systemId===s.id))continue;                                         // one per kind of event a day
   const heading=fill(s.title,{person:m.person});
   o({id:`event-${s.id}-${t.id}`,systemId:s.id,cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','evening','weekend','morning','lunch'],person:m.person,
-   title:`${t.title.replace(/[.!]+$/,'')}: ${nice(due)}.`,body:`A list is ready to tick through: ${heading}.`,
+   title:`${t.title.replace(/[.!]+$/,'')}: ${nice(due)}.`,body:`${t.outlook?'From your Outlook calendar. ':''}A list is ready to tick through: ${heading}.`,
    prepared:{kind:'checklist',heading,items:(inst?.items.map(x=>x.text)||[]).concat(s.items).filter((x,k,a)=>a.findIndex(y=>norm(y)===norm(x))===k).slice(0,12),
     note:inst?'Your list from last time, plus the usual things.':'The usual things. Tick what applies; nothing is added until you say so.'},
    outcome:'deliver',value:0.7,actions:['show','sort','done','later','irrelevant']});
  }
  return out;
+}
+// The checklist system an event is for, by Bear's rules, and only a kind of help she asked for.
+function eventMatch(texts:string[],c:Ctx){
+ const m=matchTitles(texts,{household:c.house.size?[...c.house] as never:null,categories:c.cats.size?[...c.cats] as never:null})[0];
+ if(!m||m.score<2||EVENT_LEAD[m.system.id]===undefined)return null;
+ if(c.cats.size&&!m.system.cats.some(x=>c.cats.has(x)))return null;
+ return m;
+}
+// Which Outlook events are worth keeping: only those Bear's rules match to a checklist it can prepare (camp, a trip, a party),
+// from today on. Everything else in her calendar is left where it is and never stored.
+export function calendarMatches(events:{id:string;title:string;date:string}[],i:OppInput){
+ const c=ctxOf(i);return events.filter(e=>ISO.test(e.date)&&e.date>=c.today&&!!eventMatch([e.title],c)).slice(0,30);
 }
 // How far ahead each kind of event is worth preparing for (days).
 const EVENT_LEAD:Record<string,number>={'125':7,'048':14,'051':4,'052':3,'053':14,'054':2,'056':1,'060':1,'061':5,'062':3,'022':5,'107':7,'139':28,'141':3,'100':1};
