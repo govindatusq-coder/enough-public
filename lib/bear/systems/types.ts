@@ -103,6 +103,29 @@ export interface SystemInstance{
  items:KeptItem[];answers:Record<string,{value:string;level:Level;source:Source;at:string}>;
  from:string[];createdAt:string;updatedAt:string;
 }
-export interface SystemHint{shown:number;dismissed:number;accepted:number;last:string|null;until:string|null}
+export interface SystemHint{shown:number;dismissed:number;accepted:number;last:string|null;until:string|null;weight?:number}
 // Something Bear knows about her life (Emma's birthday, swimming on Tuesdays), with where it came from.
 export interface Fact{subject:string|null;key:string;value:string;level:Level;source:Source;system:string|null;at:string}
+
+// ---------- Phase 2: opportunities (candidate moments to help; never an automatic schedule) ----------
+// What Bear can do with a candidate: prepare it silently, offer to help, deliver something prepared, ask one essential
+// question, wait for a better moment, or say nothing.
+export type Outcome='prepare'|'offer'|'deliver'|'clarify'|'defer'|'suppress';
+export type Cycle='daily'|'weekly'|'monthly'|'seasonal'|'event';
+// The four knowledge levels in the spec's terms: general (true of most households), contextual (the season plus what she
+// picked), personal (her own past choices), confirmed (she told Bear). Wording never claims more than its level allows.
+export type Knowledge='general'|'contextual'|'personal'|'confirmed';
+export interface Prepared{kind:'ideas'|'checklist'|'plan'|'gifts'|'dates';heading:string;items:string[];note?:string|null}
+export interface Opportunity{
+ id:string;systemId:string;cycle:Cycle;knowledge:Knowledge;date:string;   // the day it is for (her local date)
+ slots:WindowKey[];                  // windows it suits, best first
+ title:string;body:string;           // notification wording (prepared > offer > reminder)
+ prepared:Prepared|null;             // what is actually ready (never claimed when it isn't)
+ outcome:Outcome;value:number;       // how much thinking it removes, 0–1
+ actions:OppAction[];
+ task?:{title:string;due:string}|null;   // the to-do it can become, only if she says yes
+ // A few words from her first (who's still on the Christmas list): each becomes `item` with {x} filled in, once she says yes.
+ capture?:{label:string;placeholder:string;item:string}|null;
+}
+export type OppAction='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less';
+export type OppState='offered'|'opened'|'accepted'|'done'|'later'|'irrelevant'|'ignored';

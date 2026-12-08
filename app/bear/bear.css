@@ -1480,3 +1480,13 @@
 .bear .pro-systems li{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);}
 .bear .pro-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .bear .pro-items button{font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;}
+/* Proactive Help in Bear Helps: "Ready for you" */
+.bear .ready-list{display:grid;gap:10px}
+.bear .ready-card{padding:14px 16px;border-radius:16px}
+.bear .ready-card.focus{outline:2px solid var(--teal);outline-offset:0}
+.bear .ready-title{font-weight:650;margin:0}
+.bear .ready-body{margin:4px 0 0}
+.bear .ready-prepared{margin-top:10px}
+.bear .ready-items{margin:6px 0 4px;padding-left:20px;list-style:disc;display:grid;gap:4px}
+.bear .ready-actions{margin-top:12px;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bear .ready-tune{margin:10px 0 0}

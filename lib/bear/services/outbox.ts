@@ -62,7 +62,7 @@ export async function buildOutbox(store:BearStore,previous:Outbox|null,now=new D
 // A reminder sent later than this after its time would arrive at a moment that makes no sense, so it isn't sent by push (it is
 // still on Home and in the app).
 const LATE_LIMIT=12*3600e3;
-const isNote=(id:string)=>/^(remind|brief|today|chase)-/.test(id);
+const isNote=(id:string)=>/^(remind|brief|today|chase|help)-/.test(id);
 const inQuiet=(p:Profile,now:Date)=>{const m=localParts(now,p.lifeRhythm.timezone||'Australia/Sydney').minuteOfDay;const q=p.notification;return q.quietStartMinute===q.quietEndMinute?false:q.quietStartMinute>q.quietEndMinute?m>=q.quietStartMinute||m<q.quietEndMinute:m>=q.quietStartMinute&&m<q.quietEndMinute;};
 // Run by the scheduled job for one person. Same decision as the app itself (quiet hours, hard days, deadlines), one
 // reminder per task, never the same reminder twice, a failed send is retried next run, dead push addresses are dropped.
@@ -110,7 +110,7 @@ export async function deliverOutbox(box:Outbox,send:PushSender,now=new Date(),op
    }
    let ok=false,anyFail=false;
    for(const s of phones){if(gone.has(s.endpoint))continue;
-    let r:'sent'|'gone'|'failed';try{r=await send(s,{title:m.title,body:m.body,url:m.url,tag:m.id,taskId:m.taskId,category:m.category,thread:m.kind==='brief'||m.kind==='today'?'bear':'reminders'});}catch{r='failed';}
+    let r:'sent'|'gone'|'failed';try{r=await send(s,{title:m.title,body:m.body,url:m.url,tag:m.id,taskId:m.taskId,category:m.category,thread:m.kind==='brief'||m.kind==='today'||m.kind==='help'?'bear':'reminders'});}catch{r='failed';}
     if(r==='sent')ok=true;else if(r==='gone')gone.add(s.endpoint);else anyFail=true;}
    changed=true;
    if(ok){delivered++;todayCount++;sent[m.id]={for:m.at,at:now.toISOString(),...(m.taskId?{task:m.taskId}:{})};apns={okAt:now.toISOString(),fails:0};}

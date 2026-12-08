@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {apiGet} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
 import {ErrorCard,Skeleton} from '@/components/bear/ui';
+import {ReadyHelp} from '@/components/bear/ready-help';
 const kindLabel:Record<string,string>={email:'Email drafted',message:'Message drafted',followup:'Follow-up drafted',call:'Call notes',bill:'Bill details',form:'Form prepared',steps:'Small steps'};
 interface Item{id:string;title:string;kind:string;readiness:string;savedAt:string|null;dueAt:string|null}
 export default function Helps(){
@@ -19,6 +20,7 @@ export default function Helps(){
  return <main id="main" className="bear-screen"><SmartBack fallback={{href:'/bear/brain',label:'Bear Brain'}}/>
   <h1>Bear Helps</h1>
   <p className="small muted" style={{marginTop:6}}>Bear gets the work ready: drafts, call notes, small steps. You check it and decide. Bear never sends, pays or submits anything for you.</p>
+  <ReadyHelp/>
   {started.length>0&&<section className="section"><p className="eyebrow teal">Pick up where you left off</p><ul className="b-list glass">{started.map(row)}</ul></section>}
   <section className="section">{rest.length?<ul className="b-list glass">{rest.map(row)}</ul>:<p className="faint">{started.length?'':'Nothing here yet. Things like emails, calls, follow-ups and bills show up here once you unload them.'}</p>}</section>
  </main>;

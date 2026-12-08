@@ -1,7 +1,8 @@
 // Real-browser check of Proactive Help (Bear Systems, Phase 1): the four onboarding taps are saved; dropping groceries shows one
 // quiet suggestion and the sheet builds "Your usual groceries" from what she said, a common item she ticks and one answer; a gift
 // idea is saved to Emma’s gift ideas with her birthday; a routine question is answered right under the result; and Settings shows
-// Proactive Help and what Bear keeps; and someone who already said who's at home and how she works isn't asked again. On the in-memory store. Run after npm run build:
+// Proactive Help and what Bear keeps; someone who already said who's at home and how she works isn't asked again; and Bear Helps
+// shows what's ready (Phase 2), opened straight from a notification's link. On the in-memory store. Run after npm run build:
 //   node scripts/test-bear-proactive-browser.mjs [screenshot dir]
 import {spawn} from 'node:child_process';import {mkdirSync} from 'node:fs';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {chromium}=createRequire(process.cwd()+'/package.json')('playwright');
@@ -81,6 +82,18 @@ try{
   await p.waitForSelector('.ob-done');
   const v=await api('/api/bear/proactive',null,'GET');
   assert.deepEqual(v.prefs.household,['partner','pets']);assert.equal(v.prefs.week,'mon_fri');assert.deepEqual(v.prefs.windows,['morning']);
+ });
+ await step('Bear Helps: "Ready for you" shows prepared dinner ideas, honestly worded, and remembers them on request',async()=>{
+  // Every day is a working day for "Every week is different", so this holds whatever day it runs.
+  await api('/api/bear/proactive',{categories:['meals'],week:'varies',windows:['afternoon']},'PUT');
+  const r=await api('/api/bear/proactive/help',null,'GET');const id=r.items.find(x=>x.systemId==='004')?.id;assert.ok(id,'dinner is ready');
+  await p.goto(base+'/bear/helps?help='+encodeURIComponent(id));await p.waitForSelector('.ready-card.focus');
+  const t=await p.textContent('.ready-card.focus');assert.match(t,/Dinner sorted\?.*three easy dinner ideas/);
+  assert.match(t,/Three easy dinner ideas/,'a notification opens the ideas straight away');assert.equal(await p.locator('.ready-card.focus .ready-items li').count(),3);
+  await p.screenshot({path:`${out}/6-ready-for-you.png`});
+  await p.click('.ready-card.focus >> text=Remember for next time');await p.waitForSelector('.ready-card .sys-hint-done');
+  assert.match(await p.textContent('.ready-card .sys-hint-done'),/Saved\. Bear will offer these again/);
+  const v=await api('/api/bear/proactive',null,'GET');assert.ok(v.systems.some(x=>x.id==='004'&&x.items.length===3),'kept as her easy dinners');
  });
 }finally{await b.close();server.kill();}
 process.exit(failed?1:0);

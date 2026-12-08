@@ -8,7 +8,7 @@ import {Sheet} from './ui';
 
 export interface SystemSuggestion{systemId:string;name:string;line:string;build:string;mode:'build'|'ask';person:string|null;activity:string|null;day:string|null;place:string|null;taskIds:string[];built:boolean}
 interface Question{id:string;text:string;kind:'date'|'yesno'|'text'|'choice';options?:string[]}
-interface SheetData{systemId:string;name:string;title:string;intro:string;captured:string[];suggested:string[];question:Question|null;save:string;use:'keep'|'file'|'checklist';person:string|null;place:string|null}
+export interface SheetData{systemId:string;name:string;title:string;intro:string;captured:string[];suggested:string[];question:Question|null;save:string;use:'keep'|'file'|'checklist';person:string|null;place:string|null}
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 
 export function SystemHint({s}:{s:SystemSuggestion}){
@@ -41,7 +41,7 @@ export function SystemHint({s}:{s:SystemSuggestion}){
  </div>;
 }
 
-function BuildSheet({data,s,onClose,onLater,onSaved}:{data:SheetData;s:SystemSuggestion;onClose:()=>void;onLater:()=>void;onSaved:(note:string)=>void}){
+export function BuildSheet({data,s,onClose,onLater,onSaved}:{data:SheetData;s?:SystemSuggestion|null;onClose:()=>void;onLater:()=>void;onSaved:(note:string)=>void}){
  const [kept,setKept]=useState<string[]>(data.captured);const [extra,setExtra]=useState<string[]>([]);const [picked,setPicked]=useState<string[]>([]);
  const [adding,setAdding]=useState(false);const [add,setAdd]=useState('');const [ans,setAns]=useState('');const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);
  const toggle=(list:string[],set:(v:string[])=>void,x:string)=>set(list.includes(x)?list.filter(y=>y!==x):[...list,x]);
@@ -49,7 +49,7 @@ function BuildSheet({data,s,onClose,onLater,onSaved}:{data:SheetData;s:SystemSug
  function addOne(){const t=add.trim();if(!t)return;if(![...data.captured,...extra].some(x=>x.toLowerCase()===t.toLowerCase())){setExtra([...extra,t]);setKept([...kept,t]);}setAdd('');}
  async function save(){setBusy(true);setErr(null);
   try{const items=[...kept.filter(x=>data.captured.includes(x)).map(text=>({text,source:'captured'})),...picked.map(text=>({text,source:'template'})),...kept.filter(x=>extra.includes(x)).map(text=>({text,source:'added'}))];
-   await apiSend('/api/bear/systems',{action:'save',systemId:data.systemId,person:data.person,place:data.place,items:filing?items.filter(i=>i.source!=='captured'):items,taskIds:s.taskIds,answer:ans.trim()&&data.question?{id:data.question.id,value:ans.trim()}:null});
+   await apiSend('/api/bear/systems',{action:'save',systemId:data.systemId,person:data.person,place:data.place,items:filing?items.filter(i=>i.source!=='captured'):items,taskIds:s?.taskIds||[],answer:ans.trim()&&data.question?{id:data.question.id,value:ans.trim()}:null});
    onSaved(filing?`Saved to ${data.title}.`:data.use==='checklist'?`${data.title} is ready in Bear Brain.`:`Saved. Bear will remember ${data.title.charAt(0).toLowerCase()+data.title.slice(1)}.`);}
   catch(e){setErr((e as Error).message||'That didn’t save. Try again.');setBusy(false);}}
  const q=data.question;

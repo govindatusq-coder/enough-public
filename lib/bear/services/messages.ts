@@ -14,9 +14,10 @@ import {ensureProfile} from './profile.ts';
 import {afterDueAt} from './checkin.ts';
 import {isSensitive} from '../places/errands.ts';
 import {nudgeAbout} from '../domain/nudge.ts';
+import {decide,settle} from '../systems/opportunities.ts';
 
 const TZ='Australia/Sydney';
-export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase';
+export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase'|'help';
 export interface Message{id:string;kind:MessageKind;taskId:string|null;at:string;title:string;body:string;url:string;
  // BEAR_REMIND gives the notification its Done ✓ / Snooze / Move the date buttons.
  category:'BEAR_REMIND'|null;essential:boolean;
@@ -30,7 +31,7 @@ const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Sat
 
 // ---------- the limits ----------
 const inQuiet=(q:{startMinute:number;endMinute:number},m:number)=>q.startMinute===q.endMinute?false:q.startMinute>q.endMinute?m>=q.startMinute||m<q.endMinute:m>=q.startMinute&&m<q.endMinute;
-const RANK:Record<MessageKind,number>={remind:2,today:1,brief:1,checkin:3,chase:4};
+const RANK:Record<MessageKind,number>={remind:2,today:1,brief:1,checkin:3,chase:4,help:5};
 export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:number;endMinute:number};now:Date;cap?:number;comms?:string|null}):Message[]{
  const cap=o.cap??DAILY_CAP;if(o.comms==='only_when_open')return [];
  const moved:Message[]=[];
@@ -142,6 +143,12 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
     body:sens(t)?'Still waiting to hear back about something on your list? Bear can draft a quick nudge.':who?`${first(who)} hasn’t replied ${short(nudgeAbout(t.title),48)}. Want Bear to draft a quick nudge?`:`Still waiting to hear back ${short(nudgeAbout(t.title),48)}? Bear can draft a quick nudge.`,
     url:`/bear/brain/${encodeURIComponent(t.id)}?chase=1`});break;}
  }
+ // Proactive Help (when she turned it on): at most one a day, not two days running, in a window she chose, of something Bear has
+ // ready or a question worth asking. It opens that help in Bear Helps. On a Sunday it brings her week, the weekly note gives way.
+ if(profile.proactive?.on)for(const o of decide({profile,tasks,now},Math.min(7,horizon+1))){
+  out.push({id:`help-${o.id}`,kind:'help',taskId:null,at:o.at!,category:null,essential:false,title:o.title,body:o.body,url:`/bear/helps?help=${encodeURIComponent(o.id)}`});
+  if(o.systemId==='025'){const i=out.findIndex(m=>m.id===`brief-${o.date}`);if(i>=0)out.splice(i,1);}
+ }
  return fitMessages(out.filter(m=>todayISO(tz,new Date(m.at))<=end),{tz,quiet,now,comms:profile.temporal?.comms??null});
 }
 
@@ -155,9 +162,20 @@ export async function recentDone(store:BearStore,now:Date):Promise<Done[]>{
  return out;
 }
 export async function planMessages(store:BearStore,now=new Date()):Promise<Message[]>{
- const profile=await ensureProfile(store);
+ let profile=await ensureProfile(store);
  const tasks=await store.list('tasks',{where:[{column:'status',value:'open'}]});
- return buildMessages({tasks,profile,now,done:await recentDone(store,now).catch(()=>[])});
+ if(profile.proactive?.on){const settled=settle(profile,now);if(settled)profile=await store.update('profiles',profile.id,{oppHistory:settled});}
+ const ms=buildMessages({tasks,profile,now,done:await recentDone(store,now).catch(()=>[])});
+ // Proactive Help remembers what it has lined up, so tomorrow's plan knows today's went (and stays quiet). A plan that changed
+ // before its time is replaced, never counted.
+ if(profile.proactive?.on||profile.oppHistory){
+  const prev=profile.oppHistory||{};const next:NonNullable<Profile['oppHistory']>={};
+  for(const [id,x] of Object.entries(prev))if(!(x.state==='offered'&&Date.parse(x.at)>now.getTime()))next[id]=x;
+  // Planned only if allowed, so a re-offer replaces an old answer (keeping count of times it went unanswered).
+  for(const m of ms)if(m.kind==='help'){const id=m.id.slice(5);const was=prev[id];next[id]={state:'offered',at:m.at,...(was?.state==='ignored'||was?.n?{n:was.n||1}:{})};}
+  if(JSON.stringify(next)!==JSON.stringify(prev))await store.update('profiles',profile.id,{oppHistory:next});
+ }
+ return ms;
 }
 // The week, as the weekly note opens it: what's due in the next seven days (with what Bear has ready), and what she got done.
 export async function weekView(store:BearStore,now=new Date()){

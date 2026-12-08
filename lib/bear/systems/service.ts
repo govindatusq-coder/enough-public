@@ -21,7 +21,7 @@ const MAX_LISTS=40;
 const NO_PERSON_OK=new Set(['013','019','037','088','131']);
 const norm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 export const instanceKey=(id:string,person:string|null)=>person?`${id}:${norm(person).replace(/ /g,'-')}`:id;
-const track=(store:BearStore,event:string,detail:Record<string,unknown>={},now=new Date())=>recordBehaviour(store,'proactive',{event,...detail},now).catch(()=>null);
+export const track=(store:BearStore,event:string,detail:Record<string,unknown>={},now=new Date())=>recordBehaviour(store,'proactive',{event,...detail},now).catch(()=>null);
 
 // ---------- what Bear knows about her household (her own answers first, then what she told Bear elsewhere) ----------
 export function householdOf(p:Profile):HouseholdKey[]|null{
@@ -108,7 +108,7 @@ const titleFor=(s:BearSystem,person:string|null,place:string|null)=>{const t=fil
 export interface SaveInput{systemId:string;person?:string|null;activity?:string|null;place?:string|null;items?:{text:string;source:'captured'|'template'|'added'}[];taskIds?:string[];answer?:{id:string;value:string}|null}
 function upsertFact(facts:Fact[],f:Fact){return [...facts.filter(x=>!(x.key===f.key&&(x.subject||null)===(f.subject||null))),f].slice(-300);}
 // Find her list by title, or start it (her ordinary Bear Brain list). Same title, same list: saving twice never makes two.
-async function ensureList(store:BearStore,p:Profile,title:string,icon:string):Promise<string|null>{
+export async function ensureList(store:BearStore,p:Profile,title:string,icon:string):Promise<string|null>{
  const lists=listsOf(p);const same=lists.find(l=>norm(l.title)===norm(title));if(same)return same.id;
  if(lists.length>=MAX_LISTS)return null;
  const id=newId();await store.update('profiles',p.id,{lists:[...lists,{id,title:title.slice(0,40),icon,order:(lists.length?Math.max(...lists.map(l=>l.order)):0)+1}]});return id;
