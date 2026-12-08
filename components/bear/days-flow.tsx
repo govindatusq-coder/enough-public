@@ -38,7 +38,7 @@ const guessCountry=()=>{try{const r=(navigator.language||'').split('-')[1]?.toUp
 export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
  const router=useRouter();
  // -2: the three-screen "How Bear works" (first time only); -1: the welcome; 0+: one question per screen.
- const [step,setStep]=useState(mode==='onboarding'?-1:0);const [a,setA]=useState<Answers>({});const [name,setName]=useState('');const [hadName,setHadName]=useState(false);
+ const [step,setStep]=useState(mode==='onboarding'?-1:0);const [pro,setPro]=useState<Q[]>(PRO);const [a,setA]=useState<Answers>({});const [name,setName]=useState('');const [hadName,setHadName]=useState(false);
  const [view,setView]=useState<View|null>(null);const [pick,setPick]=useState<string|null>(null);const [choosing,setChoosing]=useState(false);
  const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);
  useEffect(()=>{apiGet<{profile:{name:string;tourSeenAt?:string|null;temporal?:{answers:Answers}|null;country?:string|null};user?:{name?:string|null}}>('/api/bear/profile').then(({profile,user})=>{const n=profile.name?.trim()||user?.name?.trim()||'';setName(n);setHadName(!!n);
@@ -48,11 +48,13 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   setA({...(profile.temporal?.answers||{}),country:profile.temporal?.answers?.country??profile.country??guessCountry()});}).catch(e=>{if((e as {status?:number}).status===401)router.replace('/bear/signin');});},[router,mode]);
  // Onboarding adds two "about you" screens after the questions: her work, and who she looks after (with names).
  // Then the four Proactive Help taps.
- const EXTRA=mode==='onboarding'?2+PRO.length:0;const total=QUESTIONS.length+EXTRA;const PRO_AT=QUESTIONS.length+2;
- const q=step>=0&&step<QUESTIONS.length?QUESTIONS[step]:mode==='onboarding'&&step>=PRO_AT&&step<total?PRO[step-PRO_AT]:null;
- // Who's at home and her usual week start from what she already told Bear (the "people" and "work" screens); a tap confirms.
+ const EXTRA=mode==='onboarding'?2+pro.length:0;const total=QUESTIONS.length+EXTRA;const PRO_AT=QUESTIONS.length+2;
+ const q=step>=0&&step<QUESTIONS.length?QUESTIONS[step]:mode==='onboarding'&&step>=PRO_AT&&step<total?pro[step-PRO_AT]:null;
  useEffect(()=>{if(mode!=='onboarding'||step!==PRO_AT)return;
-  apiGet<{derived?:{household:string[]|null;week:string|null}}>('/api/bear/proactive').then(r=>setA(x=>({...x,...(x.p_household===undefined&&r.derived?.household?{p_household:r.derived.household}:{}),...(x.p_week===undefined&&r.derived?.week?{p_week:r.derived.week}:{})}))).catch(()=>null);},[mode,step,PRO_AT]);
+  // Already answered on the "people" and "work" screens: those two taps aren't asked again (the answers she gave are used).
+  apiGet<{derived?:{household:string[]|null;week:string|null}}>('/api/bear/proactive').then(r=>{const h=r.derived?.household,w=r.derived?.week;
+   setA(x=>({...x,...(x.p_household===undefined&&h?{p_household:h}:{}),...(x.p_week===undefined&&w?{p_week:w}:{})}));
+   setPro(PRO.filter(x=>!(x.id==='p_household'&&h)&&!(x.id==='p_week'&&w)));}).catch(()=>null);},[mode,step,PRO_AT]);
  async function submit(skipped?:Q['id']){setBusy(true);setErr(null);
   try{const answers=Object.fromEntries(Object.entries(a).filter(([k,v])=>v!==undefined&&!k.startsWith('p_')));
    // Proactive Help is on for anyone who came through onboarding; anything skipped stays unanswered.

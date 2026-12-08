@@ -16,7 +16,7 @@ Phases 2 and 3 (acting on time, day, season and event triggers; notifications; l
 - **Building a system.** The light sheet shows what she already said, common items she can tick, and one question. It saves
   into her ordinary lists without duplicating anything. Collections and staples are never turned into to-dos.
 - **Verified:** 10 new unit tests (990 of 992 pass overall, 2 skipped as before), lint, typecheck, the replay release gates, a
-  production build, and a 5-step real-browser check. **Not done:** a test on a real phone, and a production release (that
+  production build, and a 6-step real-browser check. **Not done:** a test on a real phone, and a production release (that
   waits for "merge it").
 
 ## 2. The catalogue and how it was reconciled
@@ -98,12 +98,12 @@ All fields are optional on the profile. If they are absent, Proactive Help is of
 - **Order.** The four screens follow the existing questions and the two "about you" screens. They use the same screen styles
   and each one is skippable.
 - **Answers.** Categories, household and help windows are multi-select; the usual week is a single choice.
-- **Prefilled from earlier answers.** "Who's at home" and "usual week" start from what she already said on the "people" and
-  "work" screens, so one tap confirms them. If she skips a screen, its answer is left unanswered, even when Bear prefilled it.
+- **Not asked twice.** If she already answered on the "people" or "work" screens, the "Who's at home" and "usual week" screens
+  are skipped and those answers are used. If she skips a screen, its answer is left unanswered.
 - **On by default for new users.** Anyone who finishes onboarding gets Proactive Help switched on, and the answers are saved
   through `/api/bear/proactive`.
-- **Length.** This adds four screens to onboarding, which is now 13 screens in all. That is the main cost of following the spec
-  here; see section 16.
+- **Length.** Up to four screens are added, which makes onboarding 11 to 13 screens: 11 when she has already answered the
+  "people" and "work" screens, 13 when she skipped them.
 
 ## 7. Settings and existing users
 
@@ -228,12 +228,13 @@ There is no dashboard for these yet.
     made once, and a routine answer is kept and not asked again.
 - **Full suite:** 990 pass, 0 fail, 2 skipped (as before). Lint and typecheck are clean. The replay release gates pass. The
   production build succeeds, and the phone bundle is unchanged.
-- **Real browser** (`scripts/test-bear-proactive-browser.mjs`), all 5 steps pass:
+- **Real browser** (`scripts/test-bear-proactive-browser.mjs`), all 6 steps pass:
   1. the onboarding taps are saved;
   2. the groceries suggestion appears, the sheet opens, Butter is ticked, Saturday is answered and the staples are saved;
   3. the gift idea goes to Emma's gift ideas with her birthday;
   4. the swimming question is answered in place;
-  5. Settings shows "on · keeping 3 things", the Proactive Help page lists them, and an item can be removed.
+  5. Settings shows "on · keeping 3 things", the Proactive Help page lists them, and an item can be removed;
+  6. someone who already answered the work and people screens sees only two of the four taps, and her earlier answers are used.
 
 ## 16. Limitations, and Phases 2–3
 
@@ -244,7 +245,6 @@ There is no dashboard for these yet.
 - **Matching is phrase-based,** so unusual wording can be missed. It is tuned to suggest too rarely rather than too often.
   Ten examples that would have needed noisy phrases were reworded instead (for example "invite Jack" became "sleepover at
   Jack's", and "in case" became "in case something happens to me").
-- **Onboarding is now longer** (13 screens). If you'd like it shorter, the household and week screens could be skipped
-  automatically whenever the earlier screens already answer them.
+- **Onboarding is longer.** It gains two to four screens; the household and week screens are skipped when already answered.
 - **Not tested on a real iPhone.** The checks ran in a mobile-sized Chromium.
 - **Not released.** Production waits for you to say "merge it".

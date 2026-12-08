@@ -1,7 +1,7 @@
 // Real-browser check of Proactive Help (Bear Systems, Phase 1): the four onboarding taps are saved; dropping groceries shows one
 // quiet suggestion and the sheet builds "Your usual groceries" from what she said, a common item she ticks and one answer; a gift
 // idea is saved to Emma’s gift ideas with her birthday; a routine question is answered right under the result; and Settings shows
-// Proactive Help and what Bear keeps. On the in-memory store. Run after npm run build:
+// Proactive Help and what Bear keeps; and someone who already said who's at home and how she works isn't asked again. On the in-memory store. Run after npm run build:
 //   node scripts/test-bear-proactive-browser.mjs [screenshot dir]
 import {spawn} from 'node:child_process';import {mkdirSync} from 'node:fs';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {chromium}=createRequire(process.cwd()+'/package.json')('playwright');
@@ -69,6 +69,18 @@ try{
   const t=await p.textContent('main');assert.match(t,/Your usual groceries/);assert.match(t,/Emma’s gift ideas/);assert.match(t,/Which day do you usually shop\? Saturday/);
   await p.screenshot({path:`${out}/5-proactive-page.png`,fullPage:true});
   await p.click('[aria-label="Take Butter out"]');await p.waitForFunction(()=>!document.querySelector('[aria-label="Take Butter out"]'));
+ });
+ await step('Already told Bear about work and home: onboarding skips those two taps and uses her answers',async()=>{
+  await api('/api/bear/profile',{loadMap:{domains:{},workPattern:{type:'full_time'},household:{shape:['partner'],pets:true}}},'PUT');
+  await p.goto(base+'/bear/onboarding');await p.click('text=Let’s start');
+  for(let i=0;i<9;i++){await p.click('.ob-skip');await delay(150);}
+  await p.waitForSelector('h1:has-text("What would you like Bear to help with?")');
+  assert.equal(await p.locator('.ob-dots i').count(),11,'two screens fewer');
+  await p.click('.ob-opt:has-text("Weekly planning")');await p.click('.ob-go');
+  await p.waitForSelector('h1:has-text("When is help most welcome?")');await p.click('.ob-opt:has-text("Morning")');await p.click('.ob-go');
+  await p.waitForSelector('.ob-done');
+  const v=await api('/api/bear/proactive',null,'GET');
+  assert.deepEqual(v.prefs.household,['partner','pets']);assert.equal(v.prefs.week,'mon_fri');assert.deepEqual(v.prefs.windows,['morning']);
  });
 }finally{await b.close();server.kill();}
 process.exit(failed?1:0);
