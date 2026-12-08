@@ -7,8 +7,10 @@
 // and only what she confirmed (Emma's birthday) is planned around. Nothing claims work that hasn't been done.
 import type {Profile,Task} from '../domain/types.ts';
 import {addDays,daysBetween,todayISO,zonedDateTime} from '../domain/dates.ts';
-import {systemById} from './catalogue.ts';
-import type {Fact,Knowledge,OppState,Opportunity,Prepared,WindowKey} from './types.ts';
+import {fill,systemById} from './catalogue.ts';
+import {matchTitles} from './match.ts';
+import {armOf} from './insights.ts';
+import type {Engagement,Fact,Knowledge,OppState,Opportunity,Prepared,WindowKey} from './types.ts';
 
 const DAY=86400e3;
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -34,7 +36,7 @@ export function regionalDates(country:string|null|undefined,year:number):{key:st
 }
 
 // ---------- what Bear knows ----------
-export interface OppInput{profile:Profile;tasks:Task[];now:Date}
+export interface OppInput{profile:Profile;tasks:Task[];now:Date;env?:Record<string,string|undefined>}
 interface Ctx{tz:string;today:string;cats:Set<string>;house:Set<string>;week:string|null;windows:WindowKey[];country:string|null;facts:Fact[];p:Profile;open:Task[]}
 function ctxOf(i:OppInput):Ctx{
  const p=i.profile;const tz=p.lifeRhythm?.timezone||'Australia/Sydney';const pro=p.proactive||{on:false};
@@ -137,8 +139,26 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
   if(daysBetween(d,due)===21&&!c.open.some(t=>/service/i.test(t.title)))
    o({id:`date-service-${due}`,systemId:'072',cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','morning','lunch','evening','weekend'],
     title:`The car service is due around ${nice(due)}.`,body:`Worked out from the last one (${nice(last.value)}). Want it on your list?`,prepared:null,outcome:'offer',value:0.65,task:{title:'Book the car service',due},actions:['sort','done','later','irrelevant']});}
+ // Event: something dated on her list (Bear's calendar) that a checklist system knows how to prepare for, a set time before:
+ // "Camp is Fri 12 Dec. Want the camp list ready to tick through?" Matched by Bear's own rules, never guessed by a model.
+ for(const t of c.open){const due=t.dueAt?.slice(0,10);if(!due||due<c.today)continue;
+  const m=matchTitles([t.title,t.sorted?.originalInput||''].filter(Boolean),{household:c.house.size?[...c.house] as never:null,categories:c.cats.size?[...c.cats] as never:null})[0];
+  const lead=m&&m.score>=2?EVENT_LEAD[m.system.id]:undefined;if(lead===undefined||daysBetween(d,due)!==lead)continue;
+  const s=m.system;if(c.cats.size&&!s.cats.some(x=>c.cats.has(x)))continue;   // only kinds of help she asked for
+  const inst=c.p.systems?.[m.person?`${s.id}:${norm(m.person).replace(/ /g,'-')}`:s.id];
+  if(inst&&Date.parse(inst.updatedAt)>Date.parse(`${d}T00:00:00Z`)-30*DAY)continue;   // she set it up for this one already
+  if(out.some(o=>o.systemId===s.id))continue;                                         // one per kind of event a day
+  const heading=fill(s.title,{person:m.person});
+  o({id:`event-${s.id}-${t.id}`,systemId:s.id,cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','evening','weekend','morning','lunch'],person:m.person,
+   title:`${t.title.replace(/[.!]+$/,'')}: ${nice(due)}.`,body:`A list is ready to tick through: ${heading}.`,
+   prepared:{kind:'checklist',heading,items:(inst?.items.map(x=>x.text)||[]).concat(s.items).filter((x,k,a)=>a.findIndex(y=>norm(y)===norm(x))===k).slice(0,12),
+    note:inst?'Your list from last time, plus the usual things.':'The usual things. Tick what applies; nothing is added until you say so.'},
+   outcome:'deliver',value:0.7,actions:['show','sort','done','later','irrelevant']});
+ }
  return out;
 }
+// How far ahead each kind of event is worth preparing for (days).
+const EVENT_LEAD:Record<string,number>={'125':7,'048':14,'051':4,'052':3,'053':14,'054':2,'056':1,'060':1,'061':5,'062':3,'022':5,'107':7,'139':28,'141':3,'100':1};
 // The week ahead from what's real: what's due, confirmed birthdays and activities, her shop day, and easy dinners on busy nights.
 function weekPlan(c:Ctx,sunday:string):string[]{
  const from=addDays(sunday,1),to=addDays(sunday,7);const out:string[]=[];
@@ -157,7 +177,7 @@ function weekPlan(c:Ctx,sunday:string):string[]{
 }
 
 // ---------- deciding ----------
-export interface Decided extends Opportunity{at:string|null;why:string}
+export interface Decided extends Opportunity{at:string|null;why:string;engagement?:Engagement;arm?:string}
 // Same moment, another day or year: dinner-2026-12-07 and dinner-2026-12-09 are both "dinner".
 export const familyOf=(id:string)=>id.replace(/-\d{4}(-\d{2}-\d{2})?$/,'');
 // What she's done with what Bear offered, up to now (a planned notification that hasn't gone yet isn't history).
@@ -182,13 +202,29 @@ export function settle(p:Profile,now:Date):Profile['oppHistory']|null{
  for(const [id,x] of Object.entries(h))if(x.state==='offered'&&now.getTime()-Date.parse(x.at)>2*DAY){h[id]={state:'ignored',at:x.at,n:(x.n||0)+1};changed=true;}
  return changed?h:null;
 }
-// How hard Bear should hold back, from how she has responded lately (an ignored notification is weak evidence, never a dislike).
-export function pacing(p:Profile,now:Date){
+// Where she is (spec section 18), from what she has actually done with Bear's help: just set up, had help once, coming back,
+// established (keeps saying yes to more than one kind of help), not engaging lately, or gone quiet. Never a day-by-day script.
+export function engagementOf(p:Profile,now:Date):Engagement{
  const hist=pastOf(p,now).filter(x=>x.state!=='offered').sort((a,b)=>b.at.localeCompare(a.at));
+ const yes=hist.filter(x=>x.state==='accepted'||x.state==='opened'||x.state==='done');
+ const built=Object.values(p.systems||{});const t=now.getTime();
  let ignored=0;for(const x of hist){if(x.state==='ignored')ignored+=x.n||1;else break;}
- if(ignored>=4&&now.getTime()-Date.parse(hist[0].at)<9*DAY)return {gap:99,why:'four ignored in a row: resting a week'};
- if(ignored>=2)return {gap:3,why:'two ignored in a row: every few days at most'};
- return {gap:2,why:''};   // never two days running (the weekly plan she picked aside)
+ const lastYes=Math.max(0,...yes.map(x=>Date.parse(x.at)),...built.map(s=>Date.parse(s.updatedAt)));
+ if(ignored>=4&&(!lastYes||t-lastYes>21*DAY))return 'dormant';
+ if(ignored>=2)return 'low';
+ const kinds=new Set([...yes.filter(x=>t-Date.parse(x.at)<60*DAY).map(x=>familyOf(x.id)),...built.map(s=>s.id)]);
+ if(kinds.size>=3)return 'established';
+ if(yes.length+built.length===0)return p.proactive?.answeredAt&&t-Date.parse(p.proactive.answeredAt)<14*DAY?'new':'returning';
+ if(yes.length+built.length===1)return 'first';
+ return 'returning';
+}
+// How hard Bear should hold back, from where she is and what she chose (an ignored notification is weak evidence, never a dislike).
+export function pacing(p:Profile,now:Date){
+ const e=engagementOf(p,now);const fewer=p.proactive?.notify==='fewer';
+ if(p.proactive?.notify==='none')return {gap:999,why:'no notifications: Bear Helps only',e};
+ if(e==='dormant')return {gap:14,why:'gone quiet: once a fortnight at most, and only something ready',e,preparedOnly:true};
+ if(e==='low')return {gap:fewer?5:3,why:'two ignored in a row: every few days at most',e};
+ return {gap:fewer?4:2,why:fewer?'a couple a week':'',e};   // never two days running (the weekly plan she picked aside)
 }
 // Which window on day d, from the ones she chose (none chosen: weekday afternoons, weekend mornings).
 export function slotFor(o:Opportunity,windows:WindowKey[],d:string):WindowKey|null{
@@ -201,20 +237,20 @@ export function slotFor(o:Opportunity,windows:WindowKey[],d:string):WindowKey|nu
 // chose, the most useful first (prepared help ahead of an offer); never on a day she said was wiped out; never because she
 // hasn't opened the app. What she hasn't answered makes Bear quieter, not louder.
 export function decide(i:OppInput,days=7):Decided[]{
- const c=ctxOf(i);const p=i.profile;if(!p.proactive?.on)return [];const now=i.now.getTime();
- const pace=pacing(p,i.now);const past=pastOf(p,i.now);const out:Decided[]=[];
+ const c=ctxOf(i);const p=i.profile;if(!p.proactive?.on||p.proactive.notify==='none')return [];const now=i.now.getTime();
+ const pace=pacing(p,i.now);const past=pastOf(p,i.now);const out:Decided[]=[];const arm=armOf('help_window',p.userId,i.env);
  const lastSent=past.map(x=>x.at).sort().pop();let lastDay:string|null=lastSent?todayISO(c.tz,new Date(lastSent)):null;
  const used=new Set(past.filter(x=>now-Date.parse(x.at)<5*DAY).map(x=>familyOf(x.id)));   // nothing offered in the last five days again
  const hard=(p.dayMode==='wiped'||p.dayMode==='chaos')&&!!p.dayModeSetAt&&todayISO(c.tz,new Date(p.dayModeSetAt))===c.today;
  const value=(o:Opportunity)=>o.value+(o.prepared?0.1:0)+0.1*(p.systemHints?.[o.systemId]?.weight||0);
  for(let k=0;k<days;k++){const d=addDays(c.today,k);if(k===0&&hard)continue;
-  const cands=candidatesOn(i,d).filter(o=>!allowed(p,o,i.now)&&!used.has(familyOf(o.id))).sort((a,b)=>value(b)-value(a));
+  const cands=candidatesOn(i,d).filter(o=>!allowed(p,o,i.now)&&!used.has(familyOf(o.id))&&(!pace.preparedOnly||!!o.prepared)).sort((a,b)=>value(b)-value(a));
   const gapOk=!lastDay||(daysBetween(lastDay,d)??0)>=pace.gap;
-  const weekly=pace.gap<99?cands.find(o=>o.systemId==='025'):undefined;   // the weekly plan she picked has its own place
+  const weekly=pace.gap<=4?cands.find(o=>o.systemId==='025'):undefined;   // the weekly plan she picked has its own place
   const pick=(gapOk?cands:weekly?[weekly]:[]).find(o=>slotFor(o,c.windows,d));if(!pick)continue;   // the best that suits a window she chose
   const slot=slotFor(pick,c.windows,d)!;
-  const at=zonedDateTime(d,WINDOW_MINUTE[slot],c.tz);if(Date.parse(at)<=now)continue;
-  out.push({...pick,at,why:pace.why||`best of ${cands.length} for ${d}`});lastDay=d;used.add(familyOf(pick.id));
+  const at=zonedDateTime(d,WINDOW_MINUTE[slot]+(arm==='later'?60:0),c.tz);if(Date.parse(at)<=now)continue;
+  out.push({...pick,at,why:pace.why||`best of ${cands.length} for ${d}`,engagement:pace.e,arm});lastDay=d;used.add(familyOf(pick.id));
  }
  return out;
 }

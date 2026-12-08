@@ -72,7 +72,7 @@ export const CHILDREN:SystemSeed[]=[
 
 export const TRAVEL:SystemSeed[]=[
  {id:'051',name:'Master Travel List',kind:'routine',cats:['travel'],purpose:'A packing list that gets better every trip.',removes:'Rewriting a packing list and forgetting the same thing again.',
-  examples:['pack for Melbourne','packing list','pack for the trip'],words:['!pack for','!packing list','packing','pack the','suitcase','luggage'],
+  examples:['pack for Melbourne','packing list','pack for the trip'],words:['!pack for','!packing list','packing','pack the','suitcase','luggage','!fly to','!flight to','!trip to','!holiday to','!holiday in','!flying to'],
   items:['Clothes for each day','Pyjamas','Toiletries','Medicines','Phone charger','Wallet and cards','ID','Sunglasses','Jacket','Snacks for the trip'],
   ask:[q('when','When do you leave?','date',undefined,'trip_date')],
   offer:'Want me to prepare your packing list?',build:'Prepare my packing list',title:'Packing list',save:'Make my packing list',use:'checklist',connects:['054','059','058','053'],contexts:['Packing and being away']},

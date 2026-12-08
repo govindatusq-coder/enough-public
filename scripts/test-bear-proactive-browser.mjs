@@ -2,7 +2,8 @@
 // quiet suggestion and the sheet builds "Your usual groceries" from what she said, a common item she ticks and one answer; a gift
 // idea is saved to Emma’s gift ideas with her birthday; a routine question is answered right under the result; and Settings shows
 // Proactive Help and what Bear keeps; someone who already said who's at home and how she works isn't asked again; and Bear Helps
-// shows what's ready (Phase 2), opened straight from a notification's link. On the in-memory store. Run after npm run build:
+// shows what's ready (Phase 2), opened straight from a notification's link; and Settings shows what Bear has
+// learned and how often it may notify (Phase 3). On the in-memory store. Run after npm run build:
 //   node scripts/test-bear-proactive-browser.mjs [screenshot dir]
 import {spawn} from 'node:child_process';import {mkdirSync} from 'node:fs';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {chromium}=createRequire(process.cwd()+'/package.json')('playwright');
@@ -94,6 +95,13 @@ try{
   await p.click('.ready-card.focus >> text=Remember for next time');await p.waitForSelector('.ready-card .sys-hint-done');
   assert.match(await p.textContent('.ready-card .sys-hint-done'),/Saved\. Bear will offer these again/);
   const v=await api('/api/bear/proactive',null,'GET');assert.ok(v.systems.some(x=>x.id==='004'&&x.items.length===3),'kept as her easy dinners');
+ });
+ await step('Settings (Phase 3): what Bear has learned, with where it came from, and how often it may send a notification',async()=>{
+  await p.goto(base+'/bear/me/proactive');await p.waitForSelector('text=What Bear has learned');
+  const t=await p.textContent('main');assert.match(t,/When is Emma’s birthday: 14 March 2027/);assert.match(t,/You told Bear/);
+  await p.click('.chip:has-text("A couple of times a week")');await p.click('button:has-text("Save")');await p.waitForSelector('text=Saved.');
+  assert.equal((await api('/api/bear/proactive',null,'GET')).prefs.notify,'fewer');
+  await p.locator('text=What Bear has learned').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/7-learned.png`});
  });
 }finally{await b.close();server.kill();}
 process.exit(failed?1:0);

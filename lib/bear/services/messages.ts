@@ -15,6 +15,7 @@ import {afterDueAt} from './checkin.ts';
 import {isSensitive} from '../places/errands.ts';
 import {nudgeAbout} from '../domain/nudge.ts';
 import {decide,settle} from '../systems/opportunities.ts';
+import {recordBehaviour} from './behaviour.ts';
 
 const TZ='Australia/Sydney';
 export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase'|'help';
@@ -22,7 +23,9 @@ export interface Message{id:string;kind:MessageKind;taskId:string|null;at:string
  // BEAR_REMIND gives the notification its Done ✓ / Snooze / Move the date buttons.
  category:'BEAR_REMIND'|null;essential:boolean;
  // A time she chose herself: sent exactly then, whatever Bear's limits say.
- own?:boolean}
+ own?:boolean;
+ // Proactive Help: which help it is about (for counting what helps; never shown).
+ help?:{systemId:string;cycle:string;knowledge:string;engagement:string|null;arm:string|null}}
 export interface BriefPrefs{on:boolean;weekday:number;minute:number;today:boolean;todayMinute:number}
 export const BRIEF_DEFAULT:BriefPrefs={on:true,weekday:0,minute:19*60,today:true,todayMinute:7*60+45};
 export const DAILY_CAP=2;
@@ -146,7 +149,8 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
  // Proactive Help (when she turned it on): at most one a day, not two days running, in a window she chose, of something Bear has
  // ready or a question worth asking. It opens that help in Bear Helps. On a Sunday it brings her week, the weekly note gives way.
  if(profile.proactive?.on)for(const o of decide({profile,tasks,now},Math.min(7,horizon+1))){
-  out.push({id:`help-${o.id}`,kind:'help',taskId:null,at:o.at!,category:null,essential:false,title:o.title,body:o.body,url:`/bear/helps?help=${encodeURIComponent(o.id)}`});
+  out.push({id:`help-${o.id}`,kind:'help',taskId:null,at:o.at!,category:null,essential:false,title:o.title,body:o.body,url:`/bear/helps?help=${encodeURIComponent(o.id)}`,
+   help:{systemId:o.systemId,cycle:o.cycle,knowledge:o.knowledge,engagement:o.engagement||null,arm:o.arm||null}});
   if(o.systemId==='025'){const i=out.findIndex(m=>m.id===`brief-${o.date}`);if(i>=0)out.splice(i,1);}
  }
  return fitMessages(out.filter(m=>todayISO(tz,new Date(m.at))<=end),{tz,quiet,now,comms:profile.temporal?.comms??null});
@@ -172,7 +176,8 @@ export async function planMessages(store:BearStore,now=new Date()):Promise<Messa
   const prev=profile.oppHistory||{};const next:NonNullable<Profile['oppHistory']>={};
   for(const [id,x] of Object.entries(prev))if(!(x.state==='offered'&&Date.parse(x.at)>now.getTime()))next[id]=x;
   // Planned only if allowed, so a re-offer replaces an old answer (keeping count of times it went unanswered).
-  for(const m of ms)if(m.kind==='help'){const id=m.id.slice(5);const was=prev[id];next[id]={state:'offered',at:m.at,...(was?.state==='ignored'||was?.n?{n:was.n||1}:{})};}
+  for(const m of ms)if(m.kind==='help'){const id=m.id.slice(5);const was=prev[id];next[id]={state:'offered',at:m.at,...(was?.state==='ignored'||was?.n?{n:was.n||1}:{})};
+   if(!(was?.state==='offered'&&was.at===m.at))await recordBehaviour(store,'proactive',{event:'help_planned',...m.help},now).catch(()=>null);}
   if(JSON.stringify(next)!==JSON.stringify(prev))await store.update('profiles',profile.id,{oppHistory:next});
  }
  return ms;

@@ -13,6 +13,7 @@ const schema=z.object({
  household:z.array(z.enum(keys(HOUSEHOLD))).max(9).nullable().optional(),
  week:z.enum(keys(WEEKS)).nullable().optional(),
  windows:z.array(z.enum(keys(WINDOWS))).max(5).nullable().optional(),
+ notify:z.enum(['daily','fewer','none']).nullable().optional(),
  via:z.enum(['onboarding','settings']).optional(),
 }).strict();
 export const GET=(req:Request)=>withBear(req,async({store})=>json(proactiveView(await ensureProfile(store))));

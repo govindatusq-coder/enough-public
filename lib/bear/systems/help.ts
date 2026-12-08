@@ -8,7 +8,8 @@ import type {BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {sortOne} from '../services/sorter.ts';
 import {createOne} from '../board/service.ts';
-import {findOpportunity,readyNow,settle} from './opportunities.ts';
+import {engagementOf,findOpportunity,readyNow,settle} from './opportunities.ts';
+import {armOf} from './insights.ts';
 import {ensureList,saveSystem,track} from './service.ts';
 import type {OppAction,Opportunity,SystemHint} from './types.ts';
 
@@ -29,7 +30,7 @@ export async function readyHelp(store:BearStore,focusId:string|null,now=new Date
  const ready=readyNow(i);const focus=focusId?findOpportunity(i,focusId):null;
  if(focus&&profile.oppHistory?.[focus.id]?.state==='offered'){
   await store.update('profiles',profile.id,{oppHistory:{...profile.oppHistory,[focus.id]:{state:'opened',at:now.toISOString()}}});
-  await track(store,'help_opened',{system:focus.systemId,cycle:focus.cycle},now);
+  await track(store,'help_opened',{system:focus.systemId,cycle:focus.cycle,knowledge:focus.knowledge,engagement:engagementOf(profile,now),arm:armOf('help_window',profile.userId)},now);
  }
  const list=focus?[focus,...ready.filter(o=>o.id!==focus.id)]:ready;
  return {on:!!profile.proactive?.on,items:list.slice(0,3).map(o=>view(o,profile)),focus:focus?.id||null};
@@ -54,7 +55,7 @@ export async function answerHelp(store:BearStore,input:{id:string;action:OppActi
    else if(o.systemId==='002'&&picked.length){
     const listId=await ensureList(store,await ensureProfile(store),'Groceries','🛒');
     for(const x of picked)if(!tasks.some(t=>t.listId===listId&&norm(t.title)===norm(x)))await add(x,null,listId);}
-   else if(o.prepared?.kind==='checklist'&&picked.length){await saveSystem(store,{systemId:o.systemId,items:picked.map(text=>({text,source:'added'}))},now);saved=picked.length;}
+   else if(o.prepared?.kind==='checklist'&&picked.length){await saveSystem(store,{systemId:o.systemId,person:o.person||null,items:picked.map(text=>({text,source:'added'}))},now);saved=picked.length;}
    else sheet=o.systemId;   // a question first (who's on the Christmas list…): the usual build sheet
    break;}
   case 'done':hist[o.id]={state:'done',at};break;
@@ -71,6 +72,6 @@ export async function answerHelp(store:BearStore,input:{id:string;action:OppActi
  const p=await ensureProfile(store);   // saveSystem may have changed it
  const cur:SystemHint={shown:0,dismissed:0,accepted:0,last:null,until:null,...p.systemHints?.[o.systemId]};
  await store.update('profiles',p.id,{oppHistory:{...(p.oppHistory||{}),...hist},...(bump?{systemHints:{...(p.systemHints||{}),[o.systemId]:{...cur,...bump(cur)}}}:{})});
- await track(store,`help_${input.action}`,{system:o.systemId,cycle:o.cycle,knowledge:o.knowledge},now);
+ await track(store,`help_${input.action}`,{system:o.systemId,cycle:o.cycle,knowledge:o.knowledge,engagement:engagementOf(profile,now),arm:armOf('help_window',profile.userId)},now);
  return {ok:true,sheet,created,saved};
 }

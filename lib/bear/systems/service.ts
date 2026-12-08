@@ -2,7 +2,7 @@
 // system she said yes to (idempotent, into her ordinary lists where it has one), and her Proactive Help settings.
 // Deterministic throughout: no AI call is made here.
 import type {Profile} from '../domain/types.ts';
-import {todayISO} from '../domain/dates.ts';
+import {formatAU,todayISO} from '../domain/dates.ts';
 import {newId,type BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
@@ -10,6 +10,7 @@ import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
 import {createOne} from '../board/service.ts';
 import {fill,systemById} from './catalogue.ts';
+import {engagementOf} from './opportunities.ts';
 import {matchTitles,personIn,scoreText,type MatchContext} from './match.ts';
 import {CATEGORIES,HOUSEHOLD,WEEKS,WINDOWS,type BearSystem,type Fact,type HouseholdKey,type KeptItem,type ProactivePrefs,type Question,type SystemHint,type SystemInstance} from './types.ts';
 
@@ -170,16 +171,40 @@ export function proactiveView(p:Profile){
   answers:Object.entries(i.answers).map(([q,a])=>({question:fill(systemById(i.id)?.ask.find(x=>x.id===q)?.text||q,{person:i.person}),value:a.value})),listId:i.listId}));
  // What she already told Bear elsewhere (the "people" and "work" screens), to start the two questions from.
  const work=p.loadMap?.workPattern?.type;const week=work==='full_time'?'mon_fri':work==='part_time'?'part_time':work==='shift'?'shifts':null;
- return {prefs:p.proactive||{on:false},systems,derived:{household:householdOf({...p,proactive:null}),week},options:{categories:CATEGORIES,household:HOUSEHOLD,week:WEEKS,windows:WINDOWS}};
+ // One record of what Bear has learned, shared by every system (Emma's birthday serves gift ideas, the birthday reminder and the
+ // week ahead), each with where it came from and when, so she can see it and correct it.
+ const facts=(p.facts||[]).map(f=>{const q=f.system?systemById(f.system)?.ask.find(x=>x.fact===f.key):null;
+  return {key:f.key,subject:f.subject,label:q?fill(q.text,{person:f.subject,activity:f.subject,day:null}).replace(/\?$/,''):f.key.replace(/_/g,' '),value:/^\d{4}-\d{2}-\d{2}$/.test(f.value)?formatAU(f.value):f.value,raw:f.value,
+   level:f.level,from:f.level==='confirmed'?'You told Bear':f.level==='observed'?'From what you added':'Bear’s guess',system:f.system?systemById(f.system)?.name||null:null,at:f.at};});
+ // Kinds of help she paused ("Not relevant", "Less like this", or dismissed), with when they come back.
+ const now=Date.now();const paused=Object.entries(p.systemHints||{}).filter(([,h])=>(h.until&&Date.parse(h.until)>now)||(h.weight||0)<=-2)
+  .map(([id,h])=>({id,name:systemById(id)?.name||id,until:(h.weight||0)<=-2?null:h.until}));
+ return {prefs:p.proactive||{on:false},systems,facts,paused,engagement:p.proactive?.on?engagementOf(p,new Date()):null,
+  derived:{household:householdOf({...p,proactive:null}),week},options:{categories:CATEGORIES,household:HOUSEHOLD,week:WEEKS,windows:WINDOWS,
+   notify:[{key:'daily',label:'About once a day at most'},{key:'fewer',label:'A couple of times a week'},{key:'none',label:'No notifications (Bear Helps only)'}]}};
 }
-export async function setProactive(store:BearStore,patch:Partial<Pick<ProactivePrefs,'on'|'categories'|'household'|'week'|'windows'>>&{via?:'onboarding'|'settings'},now=new Date()){
+// Settings: forget something Bear learned (or correct it), or bring back a kind of help she paused.
+export async function editLearned(store:BearStore,o:{forgetFact?:{key:string;subject:string|null};correct?:{key:string;subject:string|null;value:string};resume?:string},now=new Date()){
+ const p=await ensureProfile(store);const at=now.toISOString();
+ const same=(f:Fact,k:{key:string;subject:string|null})=>f.key===k.key&&(f.subject||null)===(k.subject||null);
+ let facts=p.facts||[];const hints={...(p.systemHints||{})};
+ if(o.forgetFact){facts=facts.filter(f=>!same(f,o.forgetFact!));await track(store,'fact_forgotten',{key:o.forgetFact.key},now);}
+ if(o.correct){const old=facts.find(f=>same(f,o.correct!));if(old){facts=[...facts.filter(f=>!same(f,o.correct!)),{...old,value:o.correct.value.trim().slice(0,80),level:'confirmed',source:'answer',at}];
+  await track(store,'fact_corrected',{key:o.correct.key,was:old.level},now);}}
+ if(o.resume&&hints[o.resume]){hints[o.resume]={...hints[o.resume],until:null,weight:0};await track(store,'help_resumed',{system:o.resume},now);}
+ await store.update('profiles',p.id,{facts,systemHints:hints});
+ return proactiveView({...p,facts,systemHints:hints});
+}
+export async function setProactive(store:BearStore,patch:Partial<Pick<ProactivePrefs,'on'|'categories'|'household'|'week'|'windows'|'notify'>>&{via?:'onboarding'|'settings'},now=new Date()){
  const p=await ensureProfile(store);const prev=p.proactive||{on:false};
  const answered=['categories','household','week','windows'].some(k=>k in patch);
  const next:ProactivePrefs={...prev,...('on' in patch?{on:!!patch.on}:{}),
   ...('categories' in patch?{categories:patch.categories?.length?patch.categories:null}:{}),...('household' in patch?{household:patch.household?.length?patch.household:null}:{}),
   ...('week' in patch?{week:patch.week||null}:{}),...('windows' in patch?{windows:patch.windows?.length?patch.windows:null}:{}),
+  ...('notify' in patch?{notify:patch.notify||null}:{}),
   ...(answered?{answeredAt:now.toISOString()}:{})};
  await store.update('profiles',p.id,{proactive:next});
+ if('notify' in patch&&patch.notify!==prev.notify)await track(store,'notify_changed',{to:patch.notify||'daily'},now);
  if('on' in patch&&!!patch.on!==!!prev.on)await track(store,patch.on?'proactive_on':'proactive_off',{via:patch.via||'settings'},now);
  if(answered)await track(store,'onboarding_answered',{via:patch.via||'settings',categories:next.categories?.length||0,household:next.household?.length||0,week:!!next.week,windows:next.windows?.length||0,
   skipped:['categories','household','week','windows'].filter(k=>!(next as unknown as Record<string,unknown>)[k])},now);

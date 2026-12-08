@@ -141,3 +141,74 @@ test('unanswered for two days counts as ignored; "Less like this" twice stops th
  p=await ensureProfile(s);assert.equal(p.systemHints['004'].weight,-2);
  assert.equal(decide({profile:p,tasks:[],now:at('2026-12-14')},14).filter(o=>o.systemId==='004').length,0,'no more dinner ideas');
 });
+
+// ---------- Phase 3 ----------
+import {engagementOf,pacing} from '../lib/bear/systems/opportunities.ts';
+import {armOf,helpFunnel} from '../lib/bear/systems/insights.ts';
+import {editLearned,proactiveView} from '../lib/bear/systems/service.ts';
+
+const add=(s,o)=>s.insert('tasks',stamp(s.userId,{projectId:'p',kind:'task',title:'A task',status:'open',dueAt:null,dueTime:null,estimatedMinutes:10,cognitiveEffort:'low',forPerson:null,isDemo:false,listId:null,...o}));
+
+test('events on her list: camp a week before, a trip four days before, with the list ready; one tap makes it, never twice', async()=>{
+ const s=await sarah({categories:['school','travel']});const now=at('2026-12-08');
+ await add(s,{title:'Emma’s school camp',dueAt:'2026-12-18'});await add(s,{title:'Fly to Bali',dueAt:'2026-12-15'});await add(s,{title:'Dentist',dueAt:'2026-12-11'});
+ const i={profile:await ensureProfile(s),tasks:await s.list('tasks'),now};
+ const ev=candidatesOn(i,'2026-12-11').filter(o=>o.cycle==='event');
+ assert.deepEqual(ev.map(o=>o.title),['Emma’s school camp: Fri 18 Dec.','Fly to Bali: Tue 15 Dec.'],'the dentist needs no list');
+ assert.equal(ev[0].person,'Emma');assert.equal(ev[0].prepared.heading,'Emma’s camp');assert.ok(ev[0].prepared.items.includes('Sleeping bag'));
+ assert.ok(!candidatesOn(i,'2026-12-10').some(o=>o.cycle==='event'),'only on its day');
+ const r=await answerHelp(s,{id:ev[0].id,action:'sort',items:['Sleeping bag','Torch']},at('2026-12-11','16:00'));assert.equal(r.saved,2);
+ assert.deepEqual((await s.list('tasks')).filter(t=>t.listId).map(t=>t.title).sort(),['Sleeping bag','Torch'],'only what she ticked');
+ const again={profile:await ensureProfile(s),tasks:await s.list('tasks'),now:at('2026-12-11','17:00')};
+ assert.ok(!candidatesOn(again,'2026-12-11').some(o=>o.systemId==='125'),'set up for this camp: not offered again');
+ const other=await sarah({categories:['meals']});await add(other,{title:'Emma’s school camp',dueAt:'2026-12-18'});
+ assert.ok(!candidatesOn({profile:await ensureProfile(other),tasks:await other.list('tasks'),now},'2026-12-11').some(o=>o.cycle==='event'),'only kinds of help she asked for');
+});
+
+test('engagement states come from what she did, and shape pacing; "fewer" and "none" are hers to choose', async()=>{
+ const now=at('2026-12-20');const base={proactive:{on:true,answeredAt:at('2026-12-15').toISOString()},systems:{}};
+ assert.equal(engagementOf(base,now),'new');
+ assert.equal(engagementOf({...base,oppHistory:{'dinner-2026-12-16':{state:'accepted',at:at('2026-12-16').toISOString()}}},now),'first');
+ const yes=k=>({state:'accepted',at:at(`2026-12-1${k}`).toISOString()});
+ assert.equal(engagementOf({...base,oppHistory:{'dinner-2026-12-16':yes(6),'christmas-2026':yes(7),'shop-2026-12-19':yes(9)}},now),'established');
+ const ign=(d,n=1)=>({state:'ignored',at:at(d).toISOString(),n});
+ assert.equal(engagementOf({...base,oppHistory:{a:ign('2026-12-16'),b:ign('2026-12-18')}},now),'low');
+ const gone={...base,proactive:{on:true,answeredAt:at('2026-10-01').toISOString()},oppHistory:{a:ign('2026-11-20',2),b:ign('2026-11-25'),c:ign('2026-11-28')}};
+ assert.equal(engagementOf(gone,now),'dormant');const pg=pacing(gone,now);assert.equal(pg.gap,14);assert.equal(pg.preparedOnly,true,'only something ready, and rarely');
+ assert.equal(pacing({...base,proactive:{...base.proactive,notify:'fewer'}},now).gap,4);
+ const none=await sarah();await setProactive(none,{notify:'none'},at('2026-12-06'));
+ assert.equal(helps(await planMessages(none,at('2026-12-07'))).length,0,'"No notifications": none');
+ assert.ok((await readyHelp(none,null,at('2026-12-07','16:00'))).items.length>0,'still ready in Bear Helps');
+});
+
+test('what Bear learned is one record: shown with where it came from, forgotten or corrected by her; paused help comes back', async()=>{
+ const s=await sarah({categories:['celebrations']});const now=at('2026-12-08');
+ await saveSystem(s,{systemId:'013',person:'Emma',items:[{text:'A bike',source:'added'}],answer:{id:'birthday',value:'2027-01-02'}},now);
+ let v=proactiveView(await ensureProfile(s));const f=v.facts.find(x=>x.key==='birthday');
+ assert.equal(f.label,'When is Emma’s birthday');assert.equal(f.value,'2 January 2027');assert.equal(f.from,'You told Bear');
+ // The same fact serves another system: the birthday moment three weeks out.
+ assert.ok(candidatesOn({profile:await ensureProfile(s),tasks:[],now},'2026-12-12').some(o=>o.systemId==='014'),'used by the birthday moment too');
+ v=await editLearned(s,{correct:{key:'birthday',subject:'Emma',value:'2027-01-09'}},now);assert.equal(v.facts.find(x=>x.key==='birthday').raw,'2027-01-09');
+ assert.ok(!candidatesOn({profile:await ensureProfile(s),tasks:[],now},'2026-12-12').some(o=>o.systemId==='014'),'corrected: the old date is gone');
+ v=await editLearned(s,{forgetFact:{key:'birthday',subject:'Emma'}},now);assert.equal(v.facts.length,0);
+ const c=helps(await planMessages(s,at('2026-12-08')))[0];await answerHelp(s,{id:idOf(c),action:'irrelevant'},at('2026-12-08','16:00'));
+ v=proactiveView(await ensureProfile(s));assert.deepEqual(v.paused.map(x=>x.id),['015']);
+ v=await editLearned(s,{resume:'015'},now);assert.equal(v.paused.length,0,'brought back');
+});
+
+test('experiments: nobody enrolled unless switched on; arms are stable per person; the funnel counts help and annoyance', ()=>{
+ assert.equal(armOf('help_window','u1',{}),'control');
+ const env={BEAR_EXPERIMENTS:'help_window'};const arms=new Set(Array.from({length:40},(_,k)=>armOf('help_window',`user-${k}`,env)));
+ assert.deepEqual([...arms].sort(),['control','later'],'both arms used');assert.equal(armOf('help_window','user-7',env),armOf('help_window','user-7',env),'stable');
+ const ev=(event,d={})=>({type:'proactive',detail:{event,system:'004',knowledge:'general',...d}});
+ const f=helpFunnel([ev('help_planned'),ev('help_planned'),ev('help_planned',{knowledge:'confirmed',system:'014'}),ev('help_opened'),ev('help_remember'),ev('help_less'),{type:'capture',detail:{}}]);
+ assert.equal(f.planned,3);assert.equal(f.opened,1);assert.equal(f.helpRate,0.33);assert.equal(f.annoyRate,0.33);
+ assert.deepEqual(f.by['knowledge:general'],{planned:2,helped:1,annoyed:1});
+});
+
+test('an hour into her window for the "later" arm only when the experiment is on', async()=>{
+ const s=await sarah();const p=await ensureProfile(s);
+ const id=[...Array(200).keys()].map(k=>`u${k}`).find(u=>armOf('help_window',u,{BEAR_EXPERIMENTS:'help_window'})==='later');
+ const plan=decide({profile:{...p,userId:id},tasks:[],now:at('2026-12-07'),env:{BEAR_EXPERIMENTS:'help_window'}},1);assert.equal(local(plan[0].at),'Mon 4:30 pm');
+ assert.equal(local(decide({profile:{...p,userId:id},tasks:[],now:at('2026-12-07'),env:{}},1)[0].at),'Mon 3:30 pm');
+});

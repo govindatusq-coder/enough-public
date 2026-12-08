@@ -140,7 +140,7 @@ export const LIFE:SystemSeed[]=[
   ask:[q('updated','When was your will last updated?','date',undefined,'will_updated')],
   offer:'Want to keep your legal documents on track?',build:'Track legal documents',title:'Legal documents',save:'Save',connects:['084','144']},
  {id:'139',name:'Moving House',kind:'anticipation',cats:['home'],purpose:'Every move job in order, from boxes to change of address.',removes:'Holding a move in her head.',
-  examples:['moving house','change of address','removalists'],words:['!moving house','!change of address','!removalist*','!new house','!moving out','lease ends','bond'],
+  examples:['moving house','change of address','removalists'],words:['!moving house','!change of address','!removalist*','!new house','!moving out','!moving day','!move house','lease ends','bond'],
   items:['Removalists','Boxes','Change of address','Utilities connected','School or childcare','Bond and cleaning'],
   ask:[q('date','When is moving day?','date',undefined,'move_date')],
   offer:'Want a moving checklist?',build:'Make my moving checklist',title:'Moving house',save:'Make my checklist',use:'checklist',connects:['142','134'],contexts:['Renting and moving']},

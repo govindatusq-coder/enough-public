@@ -95,7 +95,12 @@ export interface ProactivePrefs{
  on:boolean;categories?:CategoryKey[]|null;household?:HouseholdKey[]|null;week?:WeekKey|null;windows?:WindowKey[]|null;
  answeredAt?:string|null;
  streak?:number;pausedUntil?:string|null;today?:{date:string;n:number}|null;   // suggestion pacing
+ // How often Proactive Help may send a notification: about once a day at most (default), a couple a week, or never (Bear Helps
+ // still shows what's ready).
+ notify?:'daily'|'fewer'|'none'|null;
 }
+// Where she is with Proactive Help (spec section 18), worked out from her answers, never a campaign schedule.
+export type Engagement='new'|'first'|'returning'|'established'|'low'|'dormant';
 export interface KeptItem{text:string;level:Level;source:Source;at:string}
 // A system she said yes to. Keyed by system id, or "id:person" for one person's (013:emma).
 export interface SystemInstance{
@@ -126,6 +131,7 @@ export interface Opportunity{
  task?:{title:string;due:string}|null;   // the to-do it can become, only if she says yes
  // A few words from her first (who's still on the Christmas list): each becomes `item` with {x} filled in, once she says yes.
  capture?:{label:string;placeholder:string;item:string}|null;
+ person?:string|null;                // whose it is (Emma’s camp), when the system is per person
 }
 export type OppAction='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less';
 export type OppState='offered'|'opened'|'accepted'|'done'|'later'|'irrelevant'|'ignored';
