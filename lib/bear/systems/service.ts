@@ -178,7 +178,8 @@ export function proactiveView(p:Profile){
    level:f.level,from:f.level==='confirmed'?'You told Bear':f.level==='observed'?'From what you added':'Bear’s guess',system:f.system?systemById(f.system)?.name||null:null,at:f.at};});
  // Kinds of help she paused ("Not relevant", "Less like this", or dismissed), with when they come back.
  const now=Date.now();const paused=Object.entries(p.systemHints||{}).filter(([,h])=>(h.until&&Date.parse(h.until)>now)||(h.weight||0)<=-2)
-  .map(([id,h])=>({id,name:systemById(id)?.name||id,until:(h.weight||0)<=-2?null:h.until}));
+  .map(([id,h])=>({id,name:systemById(id)?.name||id,until:(h.weight||0)<=-2?null:h.until}))
+  .concat(Object.entries(p.oppMuted||{}).filter(([,m])=>Date.parse(m.until)>now).map(([f,m])=>({id:`m:${f}`,name:m.label,until:m.until})));
  return {prefs:p.proactive||{on:false},systems,facts,paused,engagement:p.proactive?.on?engagementOf(p,new Date()):null,
   derived:{household:householdOf({...p,proactive:null}),week},options:{categories:CATEGORIES,household:HOUSEHOLD,week:WEEKS,windows:WINDOWS,
    notify:[{key:'daily',label:'About once a day at most'},{key:'fewer',label:'A couple of times a week'},{key:'none',label:'No notifications (Bear Helps only)'}]}};
@@ -191,9 +192,11 @@ export async function editLearned(store:BearStore,o:{forgetFact?:{key:string;sub
  if(o.forgetFact){facts=facts.filter(f=>!same(f,o.forgetFact!));await track(store,'fact_forgotten',{key:o.forgetFact.key},now);}
  if(o.correct){const old=facts.find(f=>same(f,o.correct!));if(old){facts=[...facts.filter(f=>!same(f,o.correct!)),{...old,value:o.correct.value.trim().slice(0,80),level:'confirmed',source:'answer',at}];
   await track(store,'fact_corrected',{key:o.correct.key,was:old.level},now);}}
- if(o.resume&&hints[o.resume]){hints[o.resume]={...hints[o.resume],until:null,weight:0};await track(store,'help_resumed',{system:o.resume},now);}
- await store.update('profiles',p.id,{facts,systemHints:hints});
- return proactiveView({...p,facts,systemHints:hints});
+ const muted={...(p.oppMuted||{})};
+ if(o.resume?.startsWith('m:')){delete muted[o.resume.slice(2)];await track(store,'help_resumed',{moment:o.resume.slice(2)},now);}
+ else if(o.resume&&hints[o.resume]){hints[o.resume]={...hints[o.resume],until:null,weight:0};await track(store,'help_resumed',{system:o.resume},now);}
+ await store.update('profiles',p.id,{facts,systemHints:hints,oppMuted:muted});
+ return proactiveView({...p,facts,systemHints:hints,oppMuted:muted});
 }
 export async function setProactive(store:BearStore,patch:Partial<Pick<ProactivePrefs,'on'|'categories'|'household'|'week'|'windows'|'notify'>>&{via?:'onboarding'|'settings'},now=new Date()){
  const p=await ensureProfile(store);const prev=p.proactive||{on:false};

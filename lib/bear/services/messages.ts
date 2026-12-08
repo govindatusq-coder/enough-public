@@ -9,6 +9,7 @@
 // (her time, Urgent, an early reminder) is hers: it goes at exactly that time, never moved, never dropped by a limit.
 import type {BearStore} from '../store/store.ts';
 import type {Profile,Task} from '../domain/types.ts';
+import type {OppRecord} from '../systems/types.ts';
 import {addDays,daysBetween,formatAU,localParts,todayISO,zonedDateTime} from '../domain/dates.ts';
 import {ensureProfile} from './profile.ts';
 import {afterDueAt} from './checkin.ts';
@@ -25,7 +26,7 @@ export interface Message{id:string;kind:MessageKind;taskId:string|null;at:string
  // A time she chose herself: sent exactly then, whatever Bear's limits say.
  own?:boolean;
  // Proactive Help: which help it is about (for counting what helps; never shown).
- help?:{systemId:string;cycle:string;knowledge:string;engagement:string|null;arm:string|null}}
+ help?:{oppId:string;systemId:string;cycle:string;knowledge:string;engagement:string|null;arm:string|null}}
 export interface BriefPrefs{on:boolean;weekday:number;minute:number;today:boolean;todayMinute:number}
 export const BRIEF_DEFAULT:BriefPrefs={on:true,weekday:0,minute:19*60,today:true,todayMinute:7*60+45};
 export const DAILY_CAP=2;
@@ -149,8 +150,8 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
  // Proactive Help (when she turned it on): at most one a day, not two days running, in a window she chose, of something Bear has
  // ready or a question worth asking. It opens that help in Bear Helps. On a Sunday it brings her week, the weekly note gives way.
  if(profile.proactive?.on)for(const o of decide({profile,tasks,now},Math.min(7,horizon+1))){
-  out.push({id:`help-${o.id}`,kind:'help',taskId:null,at:o.at!,category:null,essential:false,title:o.title,body:o.body,url:`/bear/helps?help=${encodeURIComponent(o.id)}`,
-   help:{systemId:o.systemId,cycle:o.cycle,knowledge:o.knowledge,engagement:o.engagement||null,arm:o.arm||null}});
+  out.push({id:`help-${o.id}~${o.date}`,kind:'help',taskId:null,at:o.at!,category:null,essential:false,title:o.title,body:o.body,url:`/bear/helps?help=${encodeURIComponent(o.id)}`,
+   help:{oppId:o.id,systemId:o.systemId,cycle:o.cycle,knowledge:o.knowledge,engagement:o.engagement||null,arm:o.arm||null}});
   if(o.systemId==='025'){const i=out.findIndex(m=>m.id===`brief-${o.date}`);if(i>=0)out.splice(i,1);}
  }
  return fitMessages(out.filter(m=>todayISO(tz,new Date(m.at))<=end),{tz,quiet,now,comms:profile.temporal?.comms??null});
@@ -171,14 +172,20 @@ export async function planMessages(store:BearStore,now=new Date()):Promise<Messa
  if(profile.proactive?.on){const settled=settle(profile,now);if(settled)profile=await store.update('profiles',profile.id,{oppHistory:settled});}
  const ms=buildMessages({tasks,profile,now,done:await recentDone(store,now).catch(()=>[])});
  // Proactive Help remembers what it has lined up, so tomorrow's plan knows today's went (and stays quiet). A plan that changed
- // before its time is replaced, never counted.
+ // before its time is withdrawn, never counted, and any answer it replaced comes back. Written onto a fresh copy of her profile,
+ // touching only Bear's own planned entries, so an answer she gave meanwhile is never overwritten.
  if(profile.proactive?.on||profile.oppHistory){
-  const prev=profile.oppHistory||{};const next:NonNullable<Profile['oppHistory']>={};
-  for(const [id,x] of Object.entries(prev))if(!(x.state==='offered'&&Date.parse(x.at)>now.getTime()))next[id]=x;
-  // Planned only if allowed, so a re-offer replaces an old answer (keeping count of times it went unanswered).
-  for(const m of ms)if(m.kind==='help'){const id=m.id.slice(5);const was=prev[id];next[id]={state:'offered',at:m.at,...(was?.state==='ignored'||was?.n?{n:was.n||1}:{})};
-   if(!(was?.state==='offered'&&was.at===m.at))await recordBehaviour(store,'proactive',{event:'help_planned',...m.help},now).catch(()=>null);}
-  if(JSON.stringify(next)!==JSON.stringify(prev))await store.update('profiles',profile.id,{oppHistory:next});
+  const read=profile.oppHistory||{};const planned=new Map(ms.filter(m=>m.kind==='help'&&m.help).map(m=>[m.help!.oppId,m]));
+  const fresh=await ensureProfile(store);const h={...(fresh.oppHistory||{})};let changed=false;
+  const same=(a?:OppRecord,b?:OppRecord)=>JSON.stringify(a)===JSON.stringify(b);
+  for(const [id,x] of Object.entries(h)){if(x.state!=='offered'||Date.parse(x.at)<=now.getTime()||planned.has(id))continue;
+   if(x.prev)h[id]=x.prev;else delete h[id];changed=true;}
+  for(const [id,m] of planned){const was=h[id];if(!same(was,read[id]))continue;   // she answered while this was being worked out
+   if(was?.state==='offered'&&was.at===m.at)continue;
+   const prev=was?.state==='offered'?was.prev:was?{state:was.state,at:was.at,...(was.n?{n:was.n}:{}),...(was.sent?{sent:was.sent}:{})}:undefined;
+   h[id]={state:'offered',at:m.at,sent:m.at,...(was?.state==='ignored'||was?.n?{n:was.n||1}:{}),...(prev?{prev}:{})};changed=true;
+   await recordBehaviour(store,'proactive',{event:'help_planned',...m.help},now).catch(()=>null);}
+  if(changed)await store.update('profiles',fresh.id,{oppHistory:h});
  }
  return ms;
 }

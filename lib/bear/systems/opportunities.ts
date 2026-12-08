@@ -72,7 +72,17 @@ const DATED:Record<string,{system:string;task:(f:Fact)=>string;lead:number;line:
 // Everything that could be worth offering on day d. Relevance to what she picked is checked here; pacing and history later.
 export function candidatesOn(i:OppInput,d:string):Opportunity[]{
  const c=ctxOf(i);const out:Opportunity[]=[];const wd=wdOf(d);const md=d.slice(5);const year=+d.slice(0,4);
- const o=(x:Omit<Opportunity,'actions'>&{actions?:Opportunity['actions']})=>out.push({actions:x.prepared?['show','remember','done','later','irrelevant']:['sort','done','later','irrelevant'],...x});
+ // The answers that fit: something prepared can be shown; it can become a to-do (or a checklist) when there is one to make;
+ // ideas can be remembered for next time.
+ const o=(x:Omit<Opportunity,'actions'>&{actions?:Opportunity['actions']})=>out.push({actions:x.prepared
+  ?['show',...(x.task||x.prepared.kind==='checklist'?['sort' as const]:[]),...(x.prepared.kind==='ideas'?['remember' as const]:[]),'done','later','irrelevant']
+  :['sort','done','later','irrelevant'],...x});
+ // A dated offer is worth making from its lead day until a few days later (never on the day itself), so one busy day or a
+ // "Not today" doesn't lose it.
+ const inWindow=(until:number|null,lead:number)=>until!==null&&until<=lead&&until>=Math.max(1,lead-3);
+ // The same thing already on her list for that day: a task due then that is about it (the same kind of help, or the same words).
+ const onList=(day:string,text:string,system:string)=>c.open.some(t=>t.dueAt?.slice(0,10)===day&&(matchTitles([t.title],{})[0]?.system.id===system||
+  norm(t.title).split(' ').some(w=>w.length>3&&norm(text).split(' ').includes(w))));
  // Daily: dinner on a working afternoon (offered, never assumed unsorted). Her own saved dinners first, said as hers.
  if(c.cats.has('meals')&&workday(c,d)){
   const swim=c.facts.filter(f=>f.key==='activity_day'&&f.value===WD[wd]&&f.level==='confirmed');
@@ -123,21 +133,21 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
  for(const f of c.facts.filter(x=>x.key==='birthday'&&x.level==='confirmed'&&x.subject)){
   const next=nextOf(f.value,c.today,true);if(!next)continue;
   const notice=c.facts.find(x=>x.key==='birthday_notice'&&x.subject===f.subject)?.value;const lead=notice==='A week'?7:notice==='Two weeks'?14:21;
-  if(daysBetween(d,next)!==lead)continue;
+  const until=daysBetween(d,next);if(!inWindow(until,lead))continue;
   const ideas=Object.values(c.p.systems||{}).filter(s=>(s.id==='013'||s.id==='019')&&norm(s.person||'')===norm(f.subject!)).flatMap(s=>s.items.map(x=>x.text));
   const giftTasks=c.open.filter(t=>norm(t.title).includes(norm(f.subject!))).map(t=>t.title);const all=[...ideas,...giftTasks];
   o({id:`birthday-${norm(f.subject!).replace(/ /g,'-')}-${next.slice(0,4)}`,systemId:'014',cycle:'monthly',knowledge:'confirmed',date:d,slots:['afternoon','evening','weekend','lunch','morning'],
-   title:`${f.subject}’s birthday is ${lead===7?'in a week':`in ${lead/7} weeks`} (${nice(next)}).`,body:all.length?`You’ve saved ${all.length===1?'one gift idea':`${all.length} gift ideas`}: ${all.slice(0,2).join(', ')}.`:'Want to start some gift ideas?',
+   title:`${f.subject}’s birthday is ${until===7?'in a week':until!%7===0?`in ${until!/7} weeks`:`in ${until} days`} (${nice(next)}).`,person:f.subject,body:all.length?`You’ve saved ${all.length===1?'one gift idea':`${all.length} gift ideas`}: ${all.slice(0,2).join(', ')}.`:'Want to start some gift ideas?',
    prepared:all.length?{kind:'gifts',heading:`Ideas for ${f.subject}`,items:all}:null,outcome:all.length?'deliver':'offer',value:0.8,task:{title:`${f.subject}’s birthday present`,due:addDays(next,-3)}});
  }
  // Event: dates she gave Bear (rego, renewals, trips, forms…), a set time before; and a car service worked out from the last one.
- for(const f of c.facts){const k=DATED[f.key];if(!k||f.level!=='confirmed')continue;const next=nextOf(f.value,c.today,!!k.yearly);if(!next||daysBetween(d,next)!==k.lead)continue;
-  if(c.open.some(t=>t.dueAt?.slice(0,10)===next))continue;   // already on her list for that day
+ for(const f of c.facts){const k=DATED[f.key];if(!k||f.level!=='confirmed')continue;const next=nextOf(f.value,c.today,!!k.yearly);if(!next||!inWindow(daysBetween(d,next),k.lead))continue;
+  if(onList(next,k.task(f),k.system))continue;   // already on her list for that day
   o({id:`date-${f.key}-${norm(f.subject||'')}-${next}`,systemId:k.system,cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','morning','lunch','evening','weekend'],
    title:k.line(f,next),body:'Want it on your list with the date?',prepared:null,outcome:'offer',value:0.7,task:{title:k.task(f),due:next},actions:['sort','done','later','irrelevant']});}
  const last=c.facts.find(f=>f.key==='last_service'&&ISO.test(f.value));const every=c.facts.find(f=>f.key==='service_every')?.value;
  if(last&&(every==='Every 12 months'||every==='Every 6 months')){const due=addDays(last.value,every==='Every 6 months'?182:365);
-  if(daysBetween(d,due)===21&&!c.open.some(t=>/service/i.test(t.title)))
+  if(inWindow(daysBetween(d,due),21)&&!onList(due,'Book the car service','072')&&!c.open.some(t=>/service/i.test(t.title)))
    o({id:`date-service-${due}`,systemId:'072',cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','morning','lunch','evening','weekend'],
     title:`The car service is due around ${nice(due)}.`,body:`Worked out from the last one (${nice(last.value)}). Want it on your list?`,prepared:null,outcome:'offer',value:0.65,task:{title:'Book the car service',due},actions:['sort','done','later','irrelevant']});}
  // Asked for: gift ideas she requested ("find a few ideas for each"), ready the next day, for up to a week. Only ever because she
@@ -153,7 +163,7 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
  // "Camp is Fri 12 Dec. Want the camp list ready to tick through?" Matched by Bear's own rules, never guessed by a model.
  for(const t of c.open){const due=t.dueAt?.slice(0,10);if(!due||due<c.today)continue;
   const m=matchTitles([t.title,t.sorted?.originalInput||''].filter(Boolean),{household:c.house.size?[...c.house] as never:null,categories:c.cats.size?[...c.cats] as never:null})[0];
-  const lead=m&&m.score>=2?EVENT_LEAD[m.system.id]:undefined;if(lead===undefined||daysBetween(d,due)!==lead)continue;
+  const lead=m&&m.score>=2?EVENT_LEAD[m.system.id]:undefined;if(lead===undefined||!inWindow(daysBetween(d,due),lead))continue;
   const s=m.system;if(c.cats.size&&!s.cats.some(x=>c.cats.has(x)))continue;   // only kinds of help she asked for
   const inst=c.p.systems?.[m.person?`${s.id}:${norm(m.person).replace(/ /g,'-')}`:s.id];
   if(inst&&Date.parse(inst.updatedAt)>Date.parse(`${d}T00:00:00Z`)-30*DAY)continue;   // she set it up for this one already
@@ -197,11 +207,14 @@ export function allowed(p:Profile,o:Opportunity,now:Date,browsing=false):string|
  if(!p.proactive?.on)return 'off';
  if(p.proactive.pausedUntil&&Date.parse(p.proactive.pausedUntil)>now.getTime())return 'paused';
  const h=p.systemHints?.[o.systemId];if(h?.until&&Date.parse(h.until)>now.getTime())return 'suppressed';
+ const mute=p.oppMuted?.[familyOf(o.id)];if(mute&&Date.parse(mute.until)>now.getTime())return 'not relevant';   // this moment, not the whole kind of help
  if((h?.weight||0)<=-2)return 'less like this';
  const x=p.oppHistory?.[o.id];if(!x||Date.parse(x.at)>now.getTime())return null;
  const ago=(now.getTime()-Date.parse(x.at))/DAY;
  if(x.state==='done'||x.state==='accepted'||x.state==='irrelevant')return `already ${x.state}`;
- if(x.state==='later'&&ago<3)return 'not today';          // "Not today" is about timing, not the idea
+ // "Not today" is about timing, not the idea: a dated one is back tomorrow, while it still matters; a seasonal one in a few days.
+ const tz=p.lifeRhythm?.timezone||'Australia/Sydney';
+ if(x.state==='later'&&(o.cycle==='seasonal'||o.cycle==='weekly'?ago<3:todayISO(tz,new Date(x.at))===todayISO(tz,now)))return 'not today';
  if(x.state==='ignored'&&ago<7)return 'ignored recently'; // weak evidence: rests a week, then may come up once more
  if((x.state==='offered'||x.state==='opened')&&!browsing)return 'already offered';   // still there to look at in Bear Helps
  return null;
@@ -209,7 +222,7 @@ export function allowed(p:Profile,o:Opportunity,now:Date,browsing=false):string|
 // Unanswered for two days: ignored. Called when Bear reads her profile; nothing runs in the background to do it.
 export function settle(p:Profile,now:Date):Profile['oppHistory']|null{
  let changed=false;const h={...(p.oppHistory||{})};
- for(const [id,x] of Object.entries(h))if(x.state==='offered'&&now.getTime()-Date.parse(x.at)>2*DAY){h[id]={state:'ignored',at:x.at,n:(x.n||0)+1};changed=true;}
+ for(const [id,x] of Object.entries(h))if(x.state==='offered'&&now.getTime()-Date.parse(x.at)>2*DAY){h[id]={state:'ignored',at:x.at,n:(x.n||0)+1,...(x.sent?{sent:x.sent}:{})};changed=true;}
  return changed?h:null;
 }
 // Where she is (spec section 18), from what she has actually done with Bear's help: just set up, had help once, coming back,
@@ -249,7 +262,9 @@ export function slotFor(o:Opportunity,windows:WindowKey[],d:string):WindowKey|nu
 export function decide(i:OppInput,days=7):Decided[]{
  const c=ctxOf(i);const p=i.profile;if(!p.proactive?.on||p.proactive.notify==='none')return [];const now=i.now.getTime();
  const pace=pacing(p,i.now);const past=pastOf(p,i.now);const out:Decided[]=[];const arm=armOf('help_window',p.userId,i.env);
- const lastSent=past.map(x=>x.at).sort().pop();let lastDay:string|null=lastSent?todayISO(c.tz,new Date(lastSent)):null;
+ // The last notification (not an answer she gave while looking in Bear Helps).
+ const lastSent=past.map(x=>x.sent||(x.state==='offered'||x.state==='ignored'?x.at:'')).filter(x=>x&&Date.parse(x)<=now).sort().pop();
+ let lastDay:string|null=lastSent?todayISO(c.tz,new Date(lastSent)):null;
  const used=new Set(past.filter(x=>now-Date.parse(x.at)<5*DAY).map(x=>familyOf(x.id)));   // nothing offered in the last five days again
  const hard=(p.dayMode==='wiped'||p.dayMode==='chaos')&&!!p.dayModeSetAt&&todayISO(c.tz,new Date(p.dayModeSetAt))===c.today;
  const value=(o:Opportunity)=>o.value+(o.prepared?0.1:0)+0.1*(p.systemHints?.[o.systemId]?.weight||0);

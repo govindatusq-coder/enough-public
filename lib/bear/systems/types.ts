@@ -138,3 +138,4 @@ export interface Opportunity{
 export interface PrepRequest{id:string;kind:'gifts';systemId:string;names:string[];at:string;ready:string}
 export type OppAction='show'|'sort'|'done'|'later'|'irrelevant'|'remember'|'more'|'less'|'prepare';
 export type OppState='offered'|'opened'|'accepted'|'done'|'later'|'irrelevant'|'ignored';
+export interface OppRecord{state:OppState;at:string;n?:number;sent?:string;prev?:{state:OppState;at:string;n?:number;sent?:string}}

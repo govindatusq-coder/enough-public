@@ -20,7 +20,7 @@ const schema=z.discriminatedUnion('action',[
  z.object({action:z.literal('edit'),key:z.string().max(80),removeItem:short.optional(),forget:z.boolean().optional()}).strict(),
  // What Bear has learned: forget or correct one thing, or bring back a kind of help she paused.
  z.object({action:z.literal('learned'),forgetFact:z.object({key:z.string().max(40),subject:short.nullable()}).optional(),
-  correct:z.object({key:z.string().max(40),subject:short.nullable(),value:short.min(1)}).optional(),resume:id.optional()}).strict(),
+  correct:z.object({key:z.string().max(40),subject:short.nullable(),value:short.min(1)}).optional(),resume:z.string().regex(/^(\d{3}|m:[a-z0-9_-]{1,80})$/).optional()}).strict(),
 ]);
 export const POST=(req:Request)=>withBear(req,async({store})=>{
  const b=schema.parse(await readJson(req));

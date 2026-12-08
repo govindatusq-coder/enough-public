@@ -112,3 +112,23 @@ How the ideas work (`lib/bear/systems/gifts.ts`):
 - **New location triggers.** These are deliberately left out, per the spec's proximity rule. The existing place reminders already cover shops.
 - **Turning experiments on.** This is left to you, as described above.
 - **Researched gift ideas** (specific products, prices, stock). These would need AI and a paid service, which needs your approval. For now, Bear offers honest starting points and says that's what they are.
+
+## Fixes after an independent review
+
+A separate review of the live code found nine bugs. All are fixed, and each has a regression test (`tests/bear-opportunities.test.mjs`, tests 15–19).
+
+1. **Lost birthdays and dated offers.** A confirmed birthday, rego date or event list could be lost if something less important had been sent the day before. These offers now stay available from their lead day for up to three more days, never on the day itself.
+2. **"Not today" on a dated offer.** The offer is now back the next day. Seasonal ones still wait three days.
+3. **"Not relevant" was too broad.** It now mutes that moment only: one person's birthday, one bill, or Christmas. It no longer mutes every birthday or every bill. Muted moments appear under **Paused** with **Bring it back**. "Less like this" is still the answer about a whole kind of help.
+4. **Withdrawn re-offers.** If a re-offer is withdrawn before its time, her earlier answer is put back, and so is the count of times she didn't answer.
+5. **Repeat notifications from the server.** A re-offer of the same seasonal moment on another day is now a new notification, so the server's "already sent" list no longer swallows it.
+6. **Birthdays with saved ideas can become a to-do.** "Add it to my list" now appears. The task keeps the exact wording she said yes to.
+7. **Unrelated tasks hid dated offers.** Only a task about the same thing (the same kind of help, or the same words) now hides a dated offer. A dentist appointment that day no longer hides the rego.
+8. **Late opens.** Opening a notification after two days now counts as opened, not ignored.
+9. **A background re-plan could overwrite her answer.** The planner now writes onto a fresh copy of her profile and only touches its own planned entries, so an answer given meanwhile is never overwritten.
+
+Two minor fixes:
+- Pacing now counts notifications, not answers she gives while browsing Bear Helps.
+- After "More/Less like this", a later answer now closes the card as it should.
+
+Checked: `npm test` 1009 pass, 0 fail; lint, typecheck and build are clean; the browser check passes 8 of 8; all replay gates pass.

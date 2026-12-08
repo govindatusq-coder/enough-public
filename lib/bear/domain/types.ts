@@ -144,7 +144,11 @@ export interface Profile extends Owned{
  facts?:import('../systems/types.ts').Fact[];
  // Proactive Help opportunities she has seen or answered (id → state), so nothing is offered twice and ignored ones slow Bear down.
  prepRequests?:import('../systems/types.ts').PrepRequest[];
- oppHistory?:Record<string,{n?:number;state:import('../systems/types.ts').OppState;at:string}>;
+ // What happened to each moment Bear offered: state and when; n = times it went unanswered in a row; sent = when a notification
+ // about it went (kept when she answers); prev = her earlier answer, restored if a re-offer is withdrawn before its time.
+ oppHistory?:Record<string,import('../systems/types.ts').OppRecord>;
+ // Moments she said aren't relevant (one person's birthday, Christmas, one bill), by moment, until when; the label shows in Settings.
+ oppMuted?:Record<string,{until:string;label:string}>;
 }
 
 // ---------- Capture ----------

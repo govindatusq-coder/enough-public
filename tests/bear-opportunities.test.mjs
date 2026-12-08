@@ -25,7 +25,7 @@ const helps=ms=>ms.filter(m=>m.kind==='help');
 const DAYS=['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13'];   // Mon–Sun
 // One morning: Bear works out its plan (as when she opens Bear or her phone syncs); what goes out today is what's due today.
 async function morning(s,d){const ms=await planMessages(s,at(d));return helps(ms).filter(m=>m.at.slice(0,10)===new Date(at(d)).toISOString().slice(0,10)||local(m.at).startsWith(new Intl.DateTimeFormat('en-AU',{timeZone:TZ,weekday:'short'}).format(at(d))));}
-const idOf=m=>m.id.slice(5);
+const idOf=m=>m.help.oppId;
 
 test('first week (spec section 19): dinner Monday, Christmas Wednesday, nothing invented, a lighter week on Sunday', async()=>{
  const s=await sarah();const log={};
@@ -143,7 +143,7 @@ test('unanswered for two days counts as ignored; "Less like this" twice stops th
 });
 
 // ---------- Phase 3 ----------
-import {engagementOf,pacing} from '../lib/bear/systems/opportunities.ts';
+import {engagementOf,pacing,allowed} from '../lib/bear/systems/opportunities.ts';
 import {armOf,helpFunnel} from '../lib/bear/systems/insights.ts';
 import {editLearned,proactiveView} from '../lib/bear/systems/service.ts';
 
@@ -192,8 +192,8 @@ test('what Bear learned is one record: shown with where it came from, forgotten 
  assert.ok(!candidatesOn({profile:await ensureProfile(s),tasks:[],now},'2026-12-12').some(o=>o.systemId==='014'),'corrected: the old date is gone');
  v=await editLearned(s,{forgetFact:{key:'birthday',subject:'Emma'}},now);assert.equal(v.facts.length,0);
  const c=helps(await planMessages(s,at('2026-12-08')))[0];await answerHelp(s,{id:idOf(c),action:'irrelevant'},at('2026-12-08','16:00'));
- v=proactiveView(await ensureProfile(s));assert.deepEqual(v.paused.map(x=>x.id),['015']);
- v=await editLearned(s,{resume:'015'},now);assert.equal(v.paused.length,0,'brought back');
+ v=proactiveView(await ensureProfile(s));assert.deepEqual(v.paused.map(x=>[x.id,x.name]),[['m:christmas','Christmas']],'that moment, not all celebrations help');
+ v=await editLearned(s,{resume:'m:christmas'},now);assert.equal(v.paused.length,0,'brought back');
 });
 
 test('experiments: nobody enrolled unless switched on; arms are stable per person; the funnel counts help and annoyance', ()=>{
@@ -227,4 +227,62 @@ test('Thursday gift ideas (spec section 19): only because she asked on Wednesday
  assert.match(h.prepared.items[2],/^The teacher: A card the kids write themselves/);
  assert.match(h.prepared.note,/not researched products or prices/);
  const fri=(await morning(s,'2026-12-11')).filter(m=>local(m.at).startsWith('Fri'));assert.equal(fri.length,0,'and the usual pacing after that');
+});
+
+// ---------- regressions found in review ----------
+test('a confirmed birthday is not lost behind something sent the day before; it stays offerable for a few days', async()=>{
+ const s=await sarah({categories:['celebrations']});
+ await saveSystem(s,{systemId:'013',person:'Emma',items:[{text:'A bike',source:'added'}],answer:{id:'birthday',value:'2019-01-07'}},at('2026-12-01'));
+ const ms=helps(await planMessages(s,at('2026-12-15')));const days=ms.map(m=>[m.help.oppId,local(m.at)]);
+ assert.ok(ms.some(m=>m.help.oppId==='birthday-emma-2027'),`the birthday still goes (${JSON.stringify(days)})`);
+ const b=ms.find(m=>m.help.oppId==='birthday-emma-2027');assert.match(b.title,/^Emma’s birthday is in (3 weeks|\d+ days) \(Thu 7 Jan\)\.$/);
+});
+
+test('"Not today" on a dated offer brings it back tomorrow; a birthday with ideas can still become a to-do', async()=>{
+ const s=await sarah({categories:['celebrations']});
+ await saveSystem(s,{systemId:'013',person:'Emma',items:[{text:'A bike',source:'added'}],answer:{id:'birthday',value:'2019-01-07'}},at('2026-12-01'));
+ const i=()=>ensureProfile(s).then(profile=>({profile,tasks:[],now:at('2026-12-17','16:00')}));
+ const o=candidatesOn(await i(),'2026-12-17').find(x=>x.systemId==='014');
+ assert.ok(o.actions.includes('sort'),'Add it to my list is there');assert.ok(!o.actions.includes('remember'));
+ await answerHelp(s,{id:o.id,action:'later'},at('2026-12-17','16:00'));
+ const r=await readyHelp(s,null,at('2026-12-18','09:00'));assert.ok(r.items.some(x=>x.id===o.id),'back in Bear Helps the next day');
+ const add=await answerHelp(s,{id:o.id,action:'sort'},at('2026-12-18','09:05'));assert.equal(add.created,1);
+ assert.deepEqual((await s.list('tasks')).map(t=>[t.title,t.dueAt?.slice(0,10)]),[['Emma’s birthday present','2027-01-04']]);
+});
+
+test('"Not relevant" on one birthday or one bill leaves the others alone', async()=>{
+ const s=await sarah({categories:['celebrations']});const now=at('2026-12-17');
+ await saveProfile(s,{facts:[{subject:'Emma',key:'birthday',value:'2019-01-07',level:'confirmed',source:'answer',system:'014',at:now.toISOString()},
+  {subject:'Liam',key:'birthday',value:'2020-01-08',level:'confirmed',source:'answer',system:'014',at:now.toISOString()}]});
+ const emma=candidatesOn({profile:await ensureProfile(s),tasks:[],now},'2026-12-17').find(x=>x.id==='birthday-emma-2027');
+ await answerHelp(s,{id:emma.id,action:'irrelevant'},now);
+ const p=await ensureProfile(s);const c=candidatesOn({profile:p,tasks:[],now},'2026-12-18');
+ assert.equal(allowed(p,c.find(x=>x.id==='birthday-liam-2027'),now),null,'Liam’s still comes');
+ assert.ok(allowed(p,c.find(x=>x.id==='birthday-emma-2027'),now),'Emma’s does not');
+});
+
+test('a withdrawn re-offer puts her earlier answer back; an answer during planning is not overwritten; re-offers are new notifications', async()=>{
+ const s=await sarah({categories:['celebrations']});
+ await saveProfile(s,{oppHistory:{'christmas-2026':{state:'ignored',at:at('2026-12-01','15:30').toISOString(),n:3,sent:at('2026-12-01','15:30').toISOString()}}});
+ const m=helps(await planMessages(s,at('2026-12-09')))[0];assert.equal(m.help.oppId,'christmas-2026');assert.notEqual(m.id,'help-christmas-2026','a new id per day, so the server sends it');
+ let h=(await ensureProfile(s)).oppHistory['christmas-2026'];assert.equal(h.state,'offered');assert.equal(h.prev.state,'ignored');
+ await setProactive(s,{on:false},at('2026-12-09','09:00'));await setProactive(s,{on:true},at('2026-12-09','09:01'));
+ await saveProfile(s,{dayMode:'wiped',dayModeSetAt:at('2026-12-09','09:02').toISOString()});
+ await planMessages(s,at('2026-12-09','09:03'));h=(await ensureProfile(s)).oppHistory['christmas-2026'];
+ assert.ok(h.state==='ignored'&&h.n===3||h.state==='offered'&&h.prev?.n===3,`the old answer survives (${JSON.stringify(h)})`);
+});
+
+test('a dentist appointment does not hide the rego; opening a notification late still counts as opened; Tuesday answers in Bear Helps don’t block Wednesday', async()=>{
+ const s=await sarah({categories:['cars','celebrations']});const now=at('2026-12-08');
+ await saveProfile(s,{facts:[{subject:null,key:'rego_due',value:'2027-01-15',level:'confirmed',source:'answer',system:'135',at:now.toISOString()}]});
+ await add(s,{title:'Dentist',dueAt:'2027-01-15'});
+ assert.ok(candidatesOn({profile:await ensureProfile(s),tasks:await s.list('tasks'),now},'2026-12-25').some(o=>o.systemId==='135'),'a different thing that day');
+ await add(s,{title:'Pay the rego',dueAt:'2027-01-15'});
+ assert.ok(!candidatesOn({profile:await ensureProfile(s),tasks:await s.list('tasks'),now},'2026-12-25').some(o=>o.systemId==='135'),'the rego itself: not offered');
+ const t=await sarah({categories:['celebrations','meals']});const m=helps(await planMessages(t,at('2026-12-07')))[0];
+ const r=await readyHelp(t,idOf(m),at('2026-12-10','12:00'));assert.equal(r.focus,idOf(m));
+ assert.equal((await ensureProfile(t)).oppHistory[idOf(m)].state,'opened','opened, even after two days');
+ const u=await sarah({categories:['celebrations','meals']});
+ const tue=(await readyHelp(u,null,at('2026-12-08','12:00'))).items.find(x=>x.id==='christmas-2026');await answerHelp(u,{id:tue.id,action:'done'},at('2026-12-08','12:01'));
+ const wed=helps(await planMessages(u,at('2026-12-09'))).filter(x=>local(x.at).startsWith('Wed'));assert.equal(wed.length,1,'answering in Bear Helps is not a notification');
 });
