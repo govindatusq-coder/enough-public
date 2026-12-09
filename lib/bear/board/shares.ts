@@ -179,7 +179,13 @@ export async function syncMine(store:BearStore,backend:ShareBackend,complete:(ta
   let task=await store.get('tasks',s.senderTaskId);if(!task||task.sharedOut?.shareId!==s.id)continue;
   // Their answer is kept on her job too, so how much has been taken off her can be read without the share service.
   const answer=s.status==='revoked'?null:s.status;
-  if(answer&&task.sharedOut.status!==answer)task=await store.update('tasks',task.id,{sharedOut:{...task.sharedOut,status:answer}});
+  if(answer&&task.sharedOut.status!==answer){
+   // The first time her side sees a yes or a no to a hand-over: a relief event for a yes, and either way Bear learns how often
+   // handing on works for her. Sharing information isn't a hand-over.
+   if(s.mode!=='info'&&(answer==='accepted'||answer==='declined')&&task.sharedOut.status!=='accepted'&&task.sharedOut.status!=='done'){
+    const {recordRelief,noteHandover}=await import('../adaptive/relief.ts');
+    if(answer==='accepted')await recordRelief(store,{event:'ownership_accepted',taskId:task.id,source:'share_link',verified:'recipient_confirmed',visible:true});else await noteHandover(store,false);}
+   task=await store.update('tasks',task.id,{sharedOut:{...task.sharedOut,status:answer}});}
   if(s.status==='accepted'&&s.mode!=='info'&&task.readiness!=='waiting'&&task.status==='open'){
    await store.update('tasks',task.id,{readiness:'waiting'});
    if(s.mode==='transfer')for(const r of await store.list('reminders',{where:[{column:'task_id',value:task.id},{column:'status',op:'in',value:['scheduled','snoozed']}]}))await store.update('reminders',r.id,{status:'cancelled'});

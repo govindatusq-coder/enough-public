@@ -45,7 +45,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 |---|---|---|
 | Ten relief mechanisms | Partial → New | `relief/levels.ts` reports which mechanisms applied to each job. Automation is reported only where an integration really ran, which today is never. |
 | Six-level hierarchy with separate target, feasible and achieved levels | New | `relief/levels.ts`. Achieved is never above feasible, and feasible is never above target. Personal things ("ring Mum") stop at Prepare by design, and shopping stops at Organise. |
-| Burden assessment (12 dimensions) | Partial | 9 dimensions exist in `adaptive/relief-policy.ts`. Emotional load, consequence of failure and coordination with others are scored elsewhere (risk and consequence in the utility function; coordination is one of the 9), not as separate dimensions. |
+| Burden assessment (12 dimensions) | Extended | 12 dimensions in `adaptive/relief-policy.ts`: the original 9, plus emotional load, what's at stake if it slips, and chasing people for an answer (fourteenth package). They are Bear's reading of the job, not a measurement of her. |
 | Intervention library | Reused | Prepare / review / do / hand on / none, in the relief policy. |
 | Net relief = removed − friction − rework, with hard constraints | Reused | `utilityOf` subtracts interaction, interruption, uncertainty and coordination costs. Nothing is offered below 0.2 net. Safety and permission are hard filters in `candidatesFor`. |
 | Capability registry that never invents integrations | Reused | `engine/actions.ts` `registry()` over `coverage/capabilities.ts`. The ladder reads this registry, so "feasible" can't exceed what Bear can do. A second registry, `adaptive/capabilities.ts`, is only used in tests and disagrees on the web lookup check (noted, not changed). |
@@ -57,7 +57,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Attention (silence valid, zero questions by default, max 3) | Reused | All the new Drop Bear replies ask nothing. |
 | Separate state dimensions | Partial | The state is spread across `rre`, `agent`, `understood`, delegation/shares and the `prepared*` fields. The ladder gives one read-only view of it. No single record. |
 | Event-driven orchestration | Partial | Background work runs after each request, plus a 15-minute cron. No event bus. |
-| Learning layer | Partial | Relief events now include `responsibility_eliminated` and `context_retrieved`, ready for later learning. Nothing learns from them yet. |
+| Learning layer | Partial → Extended | Learned from: a hold-back she corrects (twelfth package), how often hand-overs get a yes, and choosing rest (fifteenth package). Prepared, context and monitoring events are recorded but not learned from. |
 | Evaluation and benchmark (0–6, proportion of feasible) | New | `scripts/relief-benchmark.mjs`, with results in `evaluation/relief/latest.md`. |
 | UI | Extended, minimally | One line in Bear Brain's task page under "Who's carrying what": "Taken off you so far: Prepared." It also says why it can't go further today. Drop Bear, My Brain Dump, My Lists, Lighten Load, Bear Brain, Share Bear and navigation are unchanged. |
 
@@ -344,6 +344,28 @@ Proactive Help's in-app suggestion already fitted the rule, so it needed no chan
 
 Tests: 1 more in `tests/bear-share-attention.test.mjs` (4 in that file).
 
+## Twelve burden dimensions (fourteenth package)
+
+The relief policy's burden model had 9 dimensions. It now has 12 (`BURDENS` in `lib/bear/adaptive/relief-policy.ts`), adding three from the spec's list that weren't scored on their own:
+- **Emotional load:** high for a hard job (a complaint, a dispute, a funeral), low for a call.
+- **What's at stake if it slips:** from the job's risk.
+- **Chasing people for an answer:** a follow-up, or waiting on a reply; lower when Bear is watching it.
+
+Preparing takes some of the emotional weight, because the words are drafted. Doing the last step ends the chasing. No intervention removes what's at stake: that's what makes a job matter, and it already protects consequential jobs in the ranking. Rankings were otherwise unchanged in the full suite and the replays.
+
+Tests: `tests/bear-burden.test.mjs` (2).
+
+## Learning from hand-overs and rest (fifteenth package)
+
+Before this, relief events were recorded for each hand-over someone accepted and each time she chose rest, but nothing used them.
+
+Now (`lib/bear/adaptive/learning.ts`, `lib/bear/adaptive/relief.ts`):
+- **How often a hand-over gets a yes.** Each yes (the ownership relief event) and each no is counted, from Share Bear texts and in-app links alike; in-app answers are counted once, when her side first sees them. After three answers, the rate is blended half and half with what she said about her help at the start. Bear then suggests handing jobs on as often as it really works for her.
+- **Choosing rest.** It counts towards Bear's "nothing right now" option, so on her harder days Bear leans that way sooner.
+- **Reset.** "Reset what Bear learned" (strategy) clears both.
+
+Tests: `tests/bear-relief-learning.test.mjs` (3).
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -383,9 +405,8 @@ These are listed so they aren't mistaken for done.
   - scoped standing permission;
   - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
-  - learning from the other relief events (only the hold-back is learned from so far).
+  - learning from the remaining relief events (prepared, context retrieved, monitoring); they are recorded but there is no clear answer from her to learn from.
 - **Partial:**
-  - the burden model has 9 of the 12 dimensions;
   - recurrence beyond bills is read only from jobs she ticked off in Bear, and offered only when Proactive Help is on;
 
 ### Suggested next packages, in the spec's priority order

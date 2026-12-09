@@ -8,7 +8,7 @@ import type {Task} from '../domain/types.ts';
 import {candidatesFor,chooseMoment,explain,momentKey,tieHash,type Candidate,type MomentContext,type MomentResult,type PoolItem,type Recommendation} from '../rre/decide.ts';
 import type {Attributes} from './attributes.ts';
 import {ARCHETYPES,type Archetype,type TemporalProfile,dominant} from './profile.ts';
-import {isSuppressed,strategyPreference,usualHours,type AdaptiveLearning,type StrategyId} from './learning.ts';
+import {isSuppressed,strategyPreference,usualHours,type AdaptiveLearning,type StrategyId,delegationFrom} from './learning.ts';
 import {choose,reliefNote,reliefWeights,INTERVENTION_STRATEGY,RELIEF_POLICY_VERSION,type Intervention,type PolicyContext} from './relief-policy.ts';
 
 export const STRATEGIES:{id:StrategyId;name:string;what:string}[]=[
@@ -162,7 +162,7 @@ export function reliefMoment(items:Candidate[],ctx:AdaptiveContext):AdaptiveResu
  const base=effectiveWindow(ctx.minutes,!!ctx.unsure,profile);const window=capacity==='low'?Math.max(2,Math.floor(base*.6)):capacity==='very_low'?Math.max(2,Math.floor(base*.4)):base;
  const {pool:all,considered,waiting,open}=candidatesFor(items,{...ctx,minutes:window});
  const pool=all.filter(x=>{const a=ctx.attrs.get(x.c.taskId);return !(a&&isSuppressed(ctx.learning,a)&&x.f.risk!=='high');});
- const pctx:PolicyContext={window,profile,learning:ctx.learning,delegationAccess:profile?.dims.delegationAccess??0,openBusiness:open,capacity,canPrepare:x=>ctx.canPrepare?ctx.canPrepare(x.c.taskId):x.c.plan.kind!=='gifts',
+ const pctx:PolicyContext={window,profile,learning:ctx.learning,delegationAccess:delegationFrom(profile?.dims.delegationAccess??0,ctx.learning),openBusiness:open,capacity,canPrepare:x=>ctx.canPrepare?ctx.canPrepare(x.c.taskId):x.c.plan.kind!=='gifts',
   declinedBefore:id=>ctx.tasks.get(id)?.delegation?.status==='DECLINED'};
  // Nothing feasible at all: say what would fit, exactly as Lighten Load always has (e.g. "the next thing takes about 10 minutes").
  // If something bigger could still come off her plate (Bear gets it ready, or someone else takes it), offer that instead.

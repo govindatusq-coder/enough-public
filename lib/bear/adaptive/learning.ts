@@ -14,6 +14,8 @@ export interface AdaptiveLearning{
  strategy:Partial<Record<StrategyId,{yes:number;no:number}>>;timing:number[];
  feedback:{kind:Feedback;strategy:StrategyId|null;pattern:string|null;at:string}[];
  suppressed:{pattern:string;domain:string;at:string}[];lastFeedbackAskAt:string|null;
+ /** How the people she hands jobs to have answered (yes / no), from the ownership relief events and declines. */
+ handover?:{yes:number;no:number};
 }
 export const emptyLearning=():AdaptiveLearning=>({category:[],corrections:[],strategy:{},timing:Array(24).fill(0),feedback:[],suppressed:[],lastFeedbackAskAt:null});
 const keysOf=(a:Pick<Attributes,'pattern'|'domain'|'contextTags'>)=>[`pd:${a.pattern}|${a.domain}`,`d:${a.domain}`,`p:${a.pattern}`,...a.contextTags.map(t=>`t:${t}`)];
@@ -43,6 +45,16 @@ export function learnStrategy(l:AdaptiveLearning|null|undefined,s:StrategyId,acc
  return {...x,strategy:{...x.strategy,[s]:accepted?{...cur,yes:Math.min(cur.yes+1,200)}:{...cur,no:Math.min(cur.no+1,200)}}};
 }
 // A gentle preference between -1 and 1 from what she has taken up before (needs a few choices before it counts).
+// Hand-overs: after three answers, how often a yes comes back is blended with what she said about her help at the start, so
+// Bear suggests handing jobs on as often as it actually works for her, no more and no less.
+export function learnHandover(l:AdaptiveLearning|null|undefined,accepted:boolean):AdaptiveLearning{
+ const x={...emptyLearning(),...(l||{})};const h=x.handover||{yes:0,no:0};
+ return {...x,handover:{yes:Math.min(h.yes+(accepted?1:0),999),no:Math.min(h.no+(accepted?0:1),999)}};
+}
+export function delegationFrom(base:number,l:AdaptiveLearning|null|undefined):number{
+ const h=l?.handover;if(!h||h.yes+h.no<3)return base;
+ return Math.round(((base+h.yes/(h.yes+h.no))/2)*100)/100;
+}
 export function strategyPreference(l:AdaptiveLearning|null|undefined,s:StrategyId){const c=l?.strategy?.[s];if(!c||c.yes+c.no<3)return 0;return Math.round(((c.yes-c.no)/(c.yes+c.no))*100)/100;}
 export function learnTiming(l:AdaptiveLearning|null|undefined,hour:number):AdaptiveLearning{const x={...emptyLearning(),...(l||{})};const t=[...(x.timing?.length===24?x.timing:Array(24).fill(0))];t[hour]=Math.min((t[hour]||0)+1,999);return {...x,timing:t};}
 export function learnFeedback(l:AdaptiveLearning|null|undefined,kind:Feedback,ctx:{strategy:StrategyId|null;pattern:string|null;domain:string|null},at:string):AdaptiveLearning{
@@ -58,7 +70,7 @@ export const isSuppressed=(l:AdaptiveLearning|null|undefined,a:Pick<Attributes,'
 export const mayAskFeedback=(l:AdaptiveLearning|null|undefined,now:Date)=>!l?.lastFeedbackAskAt||now.getTime()-Date.parse(l.lastFeedbackAskAt)>20*3600000;
 export function resetLearning(l:AdaptiveLearning|null|undefined,what:'category'|'strategy'|'timing'|'feedback'|'all'):AdaptiveLearning{
  const x={...emptyLearning(),...(l||{})};const e=emptyLearning();
- if(what==='all')return e;if(what==='category')return {...x,category:[],corrections:[]};if(what==='strategy')return {...x,strategy:{}};
+ if(what==='all')return e;if(what==='category')return {...x,category:[],corrections:[]};if(what==='strategy')return {...x,strategy:{},handover:{yes:0,no:0}};
  if(what==='timing')return {...x,timing:e.timing};return {...x,feedback:[],suppressed:[],lastFeedbackAskAt:null};
 }
 // The hours she most often finishes things (for Synchronise), once there is enough to go on.

@@ -5,7 +5,7 @@
 import type {BearStore} from '../store/store.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {ensureProfile} from '../services/profile.ts';
-import {learnTiming} from './learning.ts';
+import {learnHandover,learnStrategy,learnTiming} from './learning.ts';
 import {dominant,type TemporalProfile} from './profile.ts';
 
 export const RELIEF_EVENTS=['responsibility_captured','information_prepared','decision_simplified','dependency_resolved','ownership_accepted',
@@ -23,7 +23,15 @@ export async function recordRelief(store:BearStore,d:ReliefDetail,now=new Date()
   if(d.event==='responsibility_completed'){const p=await ensureProfile(store);const tz=p.lifeRhythm.timezone||'Australia/Sydney';
    const hour=Number(new Intl.DateTimeFormat('en-AU',{timeZone:tz,hour:'numeric',hourCycle:'h23'}).format(now));
    await store.update('profiles',p.id,{adaptive:learnTiming(p.adaptive,hour)});}
+ // Someone said yes to a hand-over: handing on works for her (see learnHandover).
+  if(d.event==='ownership_accepted')await noteHandover(store,true);
+  // She chose rest over pushing on: Bear's "nothing right now" is right for her more often.
+  if(d.event==='recovery_chosen'){const p=await ensureProfile(store);await store.update('profiles',p.id,{adaptive:learnStrategy(p.adaptive,'protect',true)});}
  }catch{/* recognising relief never blocks the thing itself */}
+}
+/** A hand-over was answered. Yes comes through recordRelief (ownership_accepted); a no is noted straight from where it's seen. */
+export async function noteHandover(store:BearStore,accepted:boolean){
+ try{const p=await ensureProfile(store);await store.update('profiles',p.id,{adaptive:learnHandover(p.adaptive,accepted)});}catch{/* learning never blocks */}
 }
 // The words for a genuine state change, suited to how her days work. Only ever said when the event really happened.
 export function reliefMessage(event:ReliefEvent,ctx:{profile?:TemporalProfile|null;who?:string|null;early?:boolean}={}):string{

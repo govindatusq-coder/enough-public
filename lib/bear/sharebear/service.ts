@@ -147,6 +147,7 @@ export async function syncOwner(store:BearStore,rows:DelegationRows,complete:(ta
     if(t.delegation?.id===d.id&&t.delegation.status!==d.status){
      if(d.status==='COMPLETED'&&t.status==='open'){await complete(t.id,d.recipient.name).catch(()=>null);}
      if(d.status==='ACCEPTED'){const {recordRelief}=await import('../adaptive/relief.ts');await recordRelief(store,{event:'ownership_accepted',taskId:t.id,source:'share_bear',verified:'recipient_confirmed',visible:true},now);}
+     if(d.status==='DECLINED'){const {noteHandover}=await import('../adaptive/relief.ts');await noteHandover(store,false);}
      const waiting=['PENDING_SEND','SENT','ACCEPTED'].includes(d.status);
      await store.update('tasks',t.id,{delegation:{...t.delegation,status:d.status,at:now.toISOString()},readiness:waiting?'waiting':t.readiness==='waiting'?null:t.readiness??null});
     }
