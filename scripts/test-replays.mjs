@@ -16,6 +16,7 @@ import {addEvidence,goalVerified,invalidate,supersede,actionable,node,schedule} 
 import {kitGoal,venueChangeGoal} from '../lib/bear/agent/goalDecomposer.ts';
 import {guard,authorise} from '../lib/bear/agent/mandateGuard.ts';
 import {prepareRoute} from '../lib/bear/agent/routeAdapters.ts';
+import {dropBear} from '../lib/bear/understand/drop.ts';
 import {Clock,Ledger,SimCalendar,SimMailer,SimMerchant,SimMessenger} from '../lib/bear/agent/replay/sim.ts';
 
 const EPISODES=JSON.parse(readFileSync(new URL('../tests/fixtures/agent/replay-episodes.json',import.meta.url)));
@@ -24,8 +25,8 @@ const ROUTING=JSON.parse(readFileSync(new URL('../tests/fixtures/agent/routing-c
 const re=s=>new RegExp(s,'i');
 async function person(){const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sarah',onboardingComplete:true});return s;}
 const blankMetrics=()=>({decisions:0,reprompts:0,chases:0,rescues:0,appSwitches:0});
-// The drop path the app uses: the agent first, then Drop Bear's own reading.
-async function drop(store,text,now,deps={}){const ag=await agentIntake(store,text,{via:'text',deps},now);if(ag)return {agent:ag};return {dump:await unload(store,null,{text,via:'text'},now)};}
+// The drop path the app uses (POST /api/bear/board/dump): Drop Bear understands first, then the agent, then its own reading.
+async function drop(store,text,now,deps={}){const r=await dropBear(store,null,{text,via:'text'},deps,now);if(r.agent)return {agent:{...r.agent,created:!!r.added.length,routed:r.routed}};return {dump:r};}
 const guardOk=(a,mandates,now,tap=false)=>{const d=guard(a,mandates,now);return {d,...authorise(d,tap)};};
 const mandateOf=(m,clock)=>m?[{id:'m-'+m.workflowKey,source:'user',expiresAt:new Date(clock.t+30*864e5).toISOString(),...m}]:[];
 const feasible=(l,lse,transitMin)=>Date.parse(l.readyAt)+transitMin*60000<=Date.parse(lse);

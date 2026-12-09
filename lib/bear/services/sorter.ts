@@ -109,7 +109,7 @@ export function titleFor(original:string,span:[number,number]|null):string{
   if(!/\b(?:about|regarding|re)\s*$/i.test(before)&&(!after.trim()||/^[\s,.!?]*$/.test(after)))t=before;else if(!before.trim())t=after;}
  // "Remind me when X is on" is, for the person, a thing to find out: say so, and keep the whole question.
  {const m=/^(?:please\s+)?(?:remind me|let me know|tell me|alert me|notify me)\s+(when|what (?:date|day|time)|where|if|whether)\s+(.+)$/i.exec(original.trim().replace(/[?.!\s]+$/,''));if(m)return cap(`Find out ${m[1].toLowerCase()} ${m[2]}`).slice(0,90);}
- const asked=REQUEST.test(t.trim());t=t.replace(/[?]+\s*$/,'').trim().replace(REQUEST,'');if(asked)t=imperative(t);t=t.replace(FILLER,'').replace(/\s+(?:is|are|was|were)\s+(?:now\s+)?(?:due|overdue|coming up|on|urgent)\s*$/i,'').replace(/[\s,]+(?:some ?time|some ?day|eventually|at some point|when(?:ever)? i (?:can|get (?:a )?(?:chance|time))|asap|urgently|no rush)\s*$/i,'').replace(/\s+(?:is|are)\s*$/i,'').replace(/[\s,;:.!\-–]+$/,'').replace(/^[\s,;:.\-–]+/,'').trim();
+ const asked=REQUEST.test(t.trim());t=t.replace(/[?]+\s*$/,'').trim().replace(REQUEST,'');if(asked)t=imperative(t);t=t.replace(FILLER,'').replace(/\s+(?:is|are|was|were)\s+(?:now\s+)?(?:due|overdue|coming up|on|urgent)\s*$/i,'').replace(/[\s,]+(?:some ?time|some ?day|eventually|at some point|when(?:ever)? i (?:can|get (?:a )?(?:chance|time))|asap|urgently|no rush)\s*$/i,'').replace(/\s+(?:is|are)\s*$/i,'').replace(/\s+(?:is\s+|are\s+)?due\s*$/i,'').replace(/[\s,;:.!\-–]+$/,'').replace(/^[\s,;:.\-–]+/,'').trim();
  if(!t)t=original.trim();
  if(VERB_LED.test(t))return cap(t).slice(0,90);
  const low=t.toLowerCase();

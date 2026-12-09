@@ -1,0 +1,160 @@
+// Drop Bear, end to end (POST /api/bear/board/dump). Bear understands first (lib/bear/understand/read.ts), then does the
+// least that's needed: feelings, maybes, jokes and tests are kept or let go with a word, never filed; "paid electricity"
+// ticks off what's there; "don't buy cereal" takes it off the list; a password is never kept; "wait" changes nothing.
+// Real responsibilities go on to the existing pipeline unchanged (agent intake → list router → sorter), in clearer words,
+// and the facts Bear must keep with them are added after: the condition it waits for, who could own it, a date she
+// wasn't sure of, a limit she set. Nothing here sends, books, pays or shares anything.
+import {z} from 'zod';
+import {stamp,type BearStore} from '../store/store.ts';
+import type {Capture,Task} from '../domain/types.ts';
+import type {StructuredModelProvider} from '../ai/provider.ts';
+import {dumpSchema,unload,openTasks,type DumpResult} from '../board/service.ts';
+import {agentIntake,type AgentDeps,type Intake} from '../agent/service.ts';
+import {applyWhen} from '../services/when.ts';
+import {ensureProfile} from '../services/profile.ts';
+import {completeSchema,completeTask,dropTask} from '../services/completion.ts';
+import {sortOne} from '../services/sorter.ts';
+import {listsOf} from '../board/logic.ts';
+import {todayISO} from '../domain/dates.ts';
+import {understand,type Seg,type Understanding} from './read.ts';
+
+export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null}
+export interface DropResponse extends Partial<Omit<DumpResult,'dumpId'>>{dumpId:string|null;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;agent?:DumpAgent|null;note?:string|null;action?:{label:string;href:string}|null;
+ /** For the tip and suggestion steps the route runs after (they need server-only pieces). */
+ afterIds:string[]}
+
+const norm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const STOP=new Set('the a an my our to for of and is are it that this bill bills thing'.split(' '));
+const naming=(s:string)=>norm(s).split(' ').filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.replace(/(?:es|s)$/,''));
+// Which open things a few words refer to: every naming word she used appears in the title. Never a guess between two.
+export function matchOpen(object:string,open:Task[]):Task[]{
+ const want=naming(object);if(!want.length)return [];
+ const exact=open.filter(t=>norm(t.title)===norm(object)||norm(t.title).replace(/^(?:buy|get|pay(?: the)?|book(?: the)?|call|ring)\s+/,'')===norm(object));
+ if(exact.length)return exact;
+ return open.filter(t=>{const have=new Set(naming(t.title));return want.every(w=>have.has(w));});
+}
+const quote=(s:string)=>`“${s.length>60?s.slice(0,57)+'…':s}”`;
+
+// What Bear says back for something that isn't a task: short, warm, no obligation, never a question she must answer.
+function sayFor(s:Seg):{say:string;action?:{label:string;href:string}}{
+ const l=new Set(s.labels);
+ if(s.mode==='drop')return {say:l.has('B69')?'I’m here. Drop anything that’s on your mind.':l.has('B61')?'Hi! Drop anything that’s on your mind.':l.has('G46')?'I’ve kept that as text only. Instructions inside pasted messages are never followed.':l.has('G39')?'That looked like a slip of the keys, so I haven’t kept it.':'Any time.'};
+ if(s.mode==='hold')return {say:'No problem. Nothing has been sent, booked or changed.'};
+ if(s.mode==='sensitive')return {say:'I didn’t keep that: it looked like a password or card number, and Bear isn’t a safe place for those.'};
+ if(l.has('B51'))return {say:'That’s a lot to carry. I haven’t added anything for it. When you’ve got a moment, Lighten Load can pick just one thing.',action:{label:'Pick one thing',href:'/bear/moment'}};
+ if(l.has('B55'))return {say:'Sounds like a low-energy day. I haven’t added anything for it.'};
+ if(l.has('B49')||l.has('B50')||l.has('B53')||l.has('C28'))return {say:'That sounds hard. I’ve kept it in your words and haven’t made it into a to-do.'};
+ if(l.has('B56')||l.has('B57'))return {say:'Lovely. Kept, just as you said it.'};
+ if(l.has('B67')||l.has('B39')||l.has('B47'))return {say:'Noted, just as you said it. No plans made from it.'};
+ if(l.has('B68'))return {say:'Ha. Noted, and nothing done about it.'};
+ if(l.has('B58'))return {say:'Kept, with no deadline attached.'};
+ if(l.has('B59')||l.has('B60'))return {say:'Kept in your words.'};
+ if(l.has('A22'))return {say:`I’ve kept ${quote(s.source)}. There’s nothing to do with it unless you tell me what it’s for.`};
+ return {say:'Kept, just as you said it. Nothing added.'};
+}
+function safetySay(timeZone:string){
+ const na=/^America\//.test(timeZone);
+ return na?'I’m really sorry you’re feeling this way. If you might act on these thoughts, please call 911 now. You can call or text 988 any time to talk to someone.'
+  :'I’m really sorry you’re feeling this way. If you might act on these thoughts, please call 000 now. You can talk to Lifeline any time on 13 11 14.';
+}
+
+async function keepCapture(store:BearStore,text:string,via:'text'|'voice',u:Understanding){
+ return store.insert('captures',stamp<Capture>(store.userId,{method:via,status:'verified',text,documentId:null,extractionId:null,error:null,isDemo:false,understood:summaryOf(u)}));
+}
+export function summaryOf(u:Understanding):NonNullable<Capture['understood']>{
+ return {schema:u.schema,labels:u.labels,segments:u.segments.map(s=>({mode:s.mode,labels:[...new Set(s.labels)]})),changes:u.changes.map(c=>c.kind)};
+}
+// The facts kept with each new task: on the task itself, in plain words in its notes, and as labels for learning.
+async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding){
+ const tasks=(await Promise.all(added.map(a=>store.get('tasks',a.id)))).filter((t):t is Task=>!!t);
+ const used=new Set<string>();const out:{seg:Seg;task:Task}[]=[];
+ for(const seg of segs){
+  const key=norm(seg.text),title=norm(sortOne(seg.text,'2000-01-01').title);
+  const t=tasks.find(x=>!used.has(x.id)&&(norm(x.sorted?.originalInput||'')===key||norm(x.title)===title||norm(x.title)===key));
+  if(!t)continue;used.add(t.id);out.push({seg,task:t});
+  const lines=[...seg.notes];
+  if(seg.condition)lines.push(`Waiting for: ${seg.condition}. Bear won’t act on this until then.`);
+  if(seg.owner&&seg.owner.kind!=='child')lines.push(`${seg.owner.who} could take this on${seg.owner.kind==='transfer'?' (you’d like to hand it over)':''}. It only becomes theirs once they say yes.`);
+  if(seg.uncertainDate)lines.push('Due date unconfirmed: you weren’t sure of it.');
+  const notes=[t.notes||'',...lines.filter(l=>!(t.notes||'').includes(l))].filter(Boolean).join('\n').slice(0,1000)||null;
+  await store.update('tasks',t.id,{notes,...(seg.condition?{readiness:'waiting' as const}:{}),
+   understood:{schema:u.schema,labels:[...new Set(seg.labels)],condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative,repeats:0}});
+ }
+ return out;
+}
+
+export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
+ const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);
+ const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
+ const u=understand(input.text,{children,via:input.via});
+ const safe=u.redacted??input.text;
+ const nothing=(agent:DumpAgent):DropResponse=>({dumpId:null,added:[],already:[],usedAI:false,agent,note:null,afterIds:[]});
+ const segs=u.segments;
+ // Safety first, and only that: support, no tasks, nothing asked. Her words are kept so nothing is lost.
+ if(segs.some(s=>s.mode==='safety')){await keepCapture(store,safe,input.via,u);return nothing({say:safetySay(tz),taskId:null,action:null,question:null});}
+ // "Wait" on its own: nothing is answered, approved or changed (not even a pending question).
+ if(segs.length===1&&segs[0].mode==='hold')return nothing({...sayFor(segs[0]),taskId:null,action:null,question:null});
+ const tasks=segs.filter(s=>s.mode==='task');
+ // The agent first, as always: an answer to Bear's question, a fact, a reschedule, a kit or an agenda. A lone segment Bear
+ // would otherwise let go ("no", "thanks") still reaches it, so a short answer to a question isn't lost.
+ const single=segs.length===1?segs[0]:null;
+ // The agent and the list rules read her own words (tidied, never reworded); the clearer wording is for the sorter only.
+ const agentText=single?(['sensitive','hold','safety'].includes(single.mode)?'':u.normalised):tasks.map(s=>s.source).join('\n');
+ let ag:Intake|null=null;
+ if(agentText&&agentText.length<=1500)ag=await agentIntake(store,agentText,{via:input.via,deps},now);
+ if(ag&&input.when&&ag.created&&ag.taskId)await applyWhen(store,[ag.taskId],input.when);
+ const asides:string[]=[];let action:DumpAgent['action']=null;let lead:string|null=null;
+ // Everything that isn't a task, in order.
+ const open=await openTasks(store);
+ for(const s of segs){
+  if(s.mode==='task')continue;
+  if(ag&&single)break;   // the agent already answered the one thing she said
+  if(s.mode==='complete'||s.mode==='cancel'||s.mode==='exclude'){
+   const hits=matchOpen(s.object||s.source,open);
+   if(hits.length===1){const t=hits[0];const lists=listsOf(profile);const where=lists.find(l=>l.id===t.listId)?.title;
+    if(s.mode==='complete'){await completeTask(store,completeSchema.parse({taskId:t.id,method:null}),now);asides.push(`Ticked off ${quote(t.title)}.`);}
+    else{await dropTask(store,t.id);asides.push(`Took ${quote(t.title)} off${where?` ${where}`:' your list'}. It’s in your history if you need it back.`);}
+    open.splice(open.indexOf(t),1);}
+   else if(hits.length>1)asides.push(`More than one thing matches ${quote(s.object||s.source)}, so I haven’t changed any of them.`);
+   else asides.push(s.mode==='complete'?`Noted that ${quote(s.source)} is done.`:s.mode==='exclude'?`Noted: ${s.source.replace(/[.!]+$/,'')}.`:`Noted: ${s.source.replace(/[.!]+$/,'')}.`);
+   continue;}
+  if(s.mode==='question'){
+   if(deps.researcher){try{const r=await deps.researcher(s.source,today);if(r.finding){asides.push(r.finding.answer);continue;}}catch{/* falls through: kept as something to find out */}}
+   tasks.push({...s,mode:'task',text:s.source});continue;}
+  const said=sayFor(s);
+  if(segs.length===1){lead=said.say;action=said.action||null;}
+  else if(s.mode==='sensitive')asides.push(said.say);
+  else if(s.mode!=='drop'&&s.mode!=='hold')asides.push(`Nothing added for ${quote(s.source)}.`);
+ }
+ const note=asides.join(' ')||null;
+ if(ag){
+  return {dumpId:null,added:ag.created&&ag.taskId&&!ag.routed?[{id:ag.taskId,title:''}]:[],already:[],usedAI:false,routed:ag.routed||null,
+   agent:{say:[ag.say,note].filter(Boolean).join(' '),taskId:ag.taskId,action:ag.action,question:ag.question},note:null,afterIds:[]};
+ }
+ // Nothing to file: her words are kept (minus anything sensitive) and Bear says one short thing.
+ if(!tasks.length){
+  if(segs.some(s=>s.mode!=='drop'&&s.mode!=='hold'))await keepCapture(store,safe,input.via,u);
+  return nothing({say:lead||note||'Kept, just as you said it.',taskId:null,action,question:null});
+ }
+ // A list said inside a longer dump ("milk, bread, eggs" then "call mum") goes to the list router on its own, as it would
+ // if she'd said it alone; the router leaves mixed multi-line dumps as separate things by design.
+ const listy=tasks.length>1?tasks.filter(s=>s.labels.includes('A09')):[];
+ const rest=tasks.filter(s=>!listy.includes(s));
+ const meta={original:u.redacted??(u.normalised!==input.text?input.text:null),understood:summaryOf(u)};
+ const parts:DumpResult[]=[];
+ for(const s of listy)parts.push(await unload(store,provider,{text:s.text,via:input.via},now,{meta}));
+ if(rest.length)parts.push(await unload(store,provider,{text:rest.map(s=>s.text).join('\n'),via:input.via,when:input.when},now,{meta}));
+ const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
+  routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
+ if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
+ await enrich(store,tasks,r.added,u);
+ // Said again: one responsibility, counted, and Bear looks at what it can get ready for it.
+ for(const a of r.already){const t=await store.get('tasks',a.id);if(!t)continue;const prev=t.understood||null;
+  await store.update('tasks',t.id,{understood:{schema:'lbuit-1',labels:[...new Set([...(prev?.labels||[]),'H02'])],condition:prev?.condition??null,owner:prev?.owner??null,unsureDate:prev?.unsureDate??false,tentative:prev?.tentative??false,repeats:(prev?.repeats||0)+1}});}
+ // A hand-over she has in mind: the Share Bear message is one tap away, with the person filled in. Nothing is sent.
+ const handTo=tasks.find(s=>s.owner&&s.owner.kind!=='child');
+ if(handTo){const t=r.added.find(a=>norm(a.title)===norm(sortOne(handTo.text,today).title))||r.added.find(a=>norm(a.title).includes(norm(handTo.text).split(' ').slice(-1)[0]));
+  if(t){asides.push(`${quote(t.title)} is ready to hand to ${handTo.owner!.who} when you are.`);action=action||{label:`Ask ${handTo.owner!.who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(handTo.owner!.who)}`};}}
+ const fullNote=asides.join(' ')||null;
+ return {...r,agent:null,note:fullNote,afterIds:[...r.added.map(a=>a.id),...r.already.map(a=>a.id)],...(action?{action}:{})} as DropResponse;
+}

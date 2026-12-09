@@ -163,7 +163,10 @@ export interface Capture extends Owned{method:CaptureMethod;status:CaptureStatus
  // made if the phone knew (a photo's date). Neither time is ever used as the date of an event in it.
  source?:{via:'share_sheet';app:string|null;url:string|null;sharedAt:string;originalAt:string|null;kind:'text'|'url'|'image'|'pdf'}|null;
  // Where Drop Bear put it: lists it started, tasks it filed into lists, and things waiting for her to pick a list. Undo reads this.
- routing?:{created:string[];taskIds:string[];pending:string[];undone?:boolean}|null}
+ routing?:{created:string[];taskIds:string[];pending:string[];undone?:boolean}|null;
+ // Drop Bear's understanding (lib/bear/understand): her words before Bear tidied them (minus anything sensitive), and the
+ // labels it read them with. Never shown to her; used for evaluation, learning and audits.
+ original?:string|null;understood?:{schema:'lbuit-1';labels:string[];segments:{mode:string;labels:string[]}[];changes:string[]}|null}
 export interface SourceDocument extends Owned{captureId:Id;objectKey:string;mime:string;bytes:number;originalName:string;isDemo:boolean}
 
 // ---------- Extraction ----------
@@ -267,6 +270,9 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  agent?:import('../agent/state.ts').AgentState|null;
  // Readiness the person (or a share) set: waiting on someone, or needs something first. Everything else is worked out.
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
+ // How Drop Bear understood what she said (lib/bear/understand): what it waits for, who could own it (never assumed accepted),
+ // a date she wasn't sure of, a "probably", how often she has said it. Labels are the taxonomy's ids, never shown.
+ understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'}|null;unsureDate:boolean;tentative:boolean;repeats?:number}|null;
  // A parcel or order waiting to be picked up: actionable (and worth a location prompt) only once it's confirmed ready.
  collection?:import('../places/errands.ts').Collection|null;
  // Reminders are her choice, and only for something with a deadline. When on, Bear picks the time from what it depends on and

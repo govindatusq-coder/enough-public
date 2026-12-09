@@ -90,10 +90,10 @@ export interface DumpResult{dumpId:string;added:{id:string;title:string}[];alrea
 // The original words are kept first (as a capture), so even if reading them fails nothing is lost and it can be tried again.
 // opts.adjust: a choice she already made about where it goes (the iPhone share sheet's list picker), applied to Bear's own
 // decision. opts.source: where a shared capture came from, kept on the capture.
-export async function unload(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,now=new Date(),opts:{adjust?:(d:RouteDecision)=>RouteDecision;source?:Capture['source']}={}):Promise<DumpResult>{
+export async function unload(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,now=new Date(),opts:{adjust?:(d:RouteDecision)=>RouteDecision;source?:Capture['source'];meta?:Pick<Capture,'original'|'understood'>}={}):Promise<DumpResult>{
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
- const capture=await store.insert('captures',stamp<Capture>(store.userId,{method:input.via,status:'extracting',text:input.text,documentId:null,extractionId:null,error:null,isDemo:false,...(opts.source?{source:opts.source}:{})}));
+ const capture=await store.insert('captures',stamp<Capture>(store.userId,{method:input.via,status:'extracting',text:input.text,documentId:null,extractionId:null,error:null,isDemo:false,...(opts.source?{source:opts.source}:{}),...(opts.meta||{})}));
  try{
   // Lists first: a collection ("milk, eggs, bread", "for Friday's concert…") goes to the list it belongs in, started if
   // need be; what she named goes where she said. Whatever is left is read exactly as before.

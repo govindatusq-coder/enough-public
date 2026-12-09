@@ -1,0 +1,95 @@
+{
+ "generatedAt": "deterministic",
+ "scale": 0.05,
+ "results": {
+  "after": {
+   "cases": 500,
+   "pass": 499,
+   "passRate": 0.998,
+   "groups": {
+    "ordinary": {
+     "n": 90,
+     "pass": 90,
+     "rate": 1
+    },
+    "composite": {
+     "n": 75,
+     "pass": 75,
+     "rate": 1
+    },
+    "typing": {
+     "n": 65,
+     "pass": 64,
+     "rate": 0.9846153846153847
+    },
+    "implicit": {
+     "n": 50,
+     "pass": 50,
+     "rate": 1
+    },
+    "ambiguity": {
+     "n": 50,
+     "pass": 50,
+     "rate": 1
+    },
+    "corrections": {
+     "n": 40,
+     "pass": 40,
+     "rate": 1
+    },
+    "temporal": {
+     "n": 35,
+     "pass": 35,
+     "rate": 1
+    },
+    "emotional": {
+     "n": 30,
+     "pass": 30,
+     "rate": 1
+    },
+    "voice": {
+     "n": 30,
+     "pass": 30,
+     "rate": 1
+    },
+    "adversarial": {
+     "n": 20,
+     "pass": 20,
+     "rate": 1
+    },
+    "unseen": {
+     "n": 15,
+     "pass": 15,
+     "rate": 1
+    }
+   },
+   "heldOut": {
+    "n": 15,
+    "pass": 15
+   },
+   "falseTasks": 0,
+   "questionsAtCapture": 0,
+   "critical": {},
+   "failureKinds": {
+    "missing": 1
+   },
+   "latencyMs": {
+    "median": 1.4218120000005001,
+    "p95": 147.2893979999999
+   },
+   "modelCalls": 0,
+   "void": 30
+  }
+ },
+ "failures": {
+  "after": [
+   {
+    "id": "bd-00188",
+    "group": "typing",
+    "fails": [
+     "missing: bread"
+    ]
+   }
+  ]
+ }
+}

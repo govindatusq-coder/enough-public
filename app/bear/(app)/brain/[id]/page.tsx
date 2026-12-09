@@ -45,6 +45,9 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  useEffect(()=>{if(check!=='done'||!d)return;const open=d.taskStatus!=='done'&&d.status!=='completed';queueMicrotask(()=>{if(open)void tickOff();else setCheck('ticked');});},[check,d,tickOff]);
  const [agentOn,setAgentOn]=useState(false);const [pkg,setPkg]=useState<string|null>(null);
  const sb=useShareBear();const [asking,setAsking]=useState<{preset:{name:string;phone:string}|null}|null>(null);
+ // From Drop Bear's "Ask Tom": Share Bear opens with the person filled in. Nothing is sent until she sends it.
+ useEffect(()=>{const q=new URLSearchParams(window.location.search);const who=(q.get('share')||'').trim().slice(0,40);if(!who)return;
+  queueMicrotask(()=>setAsking({preset:{name:who,phone:''}}));q.delete('share');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));},[]);
  // When Share Bear news has just updated this task (an answer, a "done"), show the task as it is now.
  const sbStatus=sb.state?.requests.find(r=>r.taskId===id)?.status;useEffect(()=>{if(sbStatus&&d?.delegation&&d.delegation.status!==sbStatus)load();},[sbStatus]);// eslint-disable-line react-hooks/exhaustive-deps
  async function act(key:string,path:string,body:unknown,after?:string){setBusy(key);setErr(null);const was=d?.taskStatus==='done'||d?.status==='completed';
