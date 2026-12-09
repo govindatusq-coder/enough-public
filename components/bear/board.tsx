@@ -18,7 +18,9 @@ export type Say=(text:string,undo?:()=>void)=>void;
 type Rec={start():void;stop():void;abort():void;onresult:((e:{resultIndex:number;results:ArrayLike<{isFinal:boolean;0:{transcript:string}}>})=>void)|null;onend:(()=>void)|null;onerror:((e:{error:string})=>void)|null;continuous:boolean;interimResults:boolean;lang:string};
 const DRAFT_KEY='bear-dump-draft';
 // What the agent said back, when it took the capture: one line, one next action, or one question.
-export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null}
+export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
+ /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
+ heading?:string|null}
 export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
  const fileRef=useRef<HTMLInputElement>(null);
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [failed,setFailed]=useState<string|null>(null);

@@ -20,7 +20,9 @@ import {understand,type Seg,type Understanding} from './read.ts';
 import {doneHistory,alreadyDone,pastContext,type Done} from './history.ts';
 import {recordRelief} from '../adaptive/relief.ts';
 
-export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null}
+export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
+ /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
+ heading?:string|null}
 export interface DropResponse extends Partial<Omit<DumpResult,'dumpId'>>{dumpId:string|null;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;agent?:DumpAgent|null;note?:string|null;action?:{label:string;href:string}|null;
  /** For the tip and suggestion steps the route runs after (they need server-only pieces). */
  afterIds:string[]}
@@ -97,9 +99,9 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const nothing=(agent:DumpAgent):DropResponse=>({dumpId:null,added:[],already:[],usedAI:false,agent,note:null,afterIds:[]});
  const segs=u.segments;
  // Safety first, and only that: support, no tasks, nothing asked. Her words are kept so nothing is lost.
- if(segs.some(s=>s.mode==='safety')){await keepCapture(store,safe,input.via,u);return nothing({say:safetySay(tz),taskId:null,action:null,question:null});}
+ if(segs.some(s=>s.mode==='safety')){await keepCapture(store,safe,input.via,u);return nothing({say:safetySay(tz),taskId:null,action:null,question:null,heading:null});}
  // "Wait" on its own: nothing is answered, approved or changed (not even a pending question).
- if(segs.length===1&&segs[0].mode==='hold')return nothing({...sayFor(segs[0]),taskId:null,action:null,question:null});
+ if(segs.length===1&&segs[0].mode==='hold')return nothing({...sayFor(segs[0]),taskId:null,action:null,question:null,heading:null});
  let tasks=segs.filter(s=>s.mode==='task');
  // Already done: a one-off she ticked off in the last three weeks isn't added again (she can say "another …").
  const asides:string[]=[];
@@ -120,7 +122,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  let ag:Intake|null=null;
  if(agentText&&agentText.length<=1500)ag=await agentIntake(store,agentText,{via:input.via,deps},now);
  if(ag&&input.when&&ag.created&&ag.taskId)await applyWhen(store,[ag.taskId],input.when);
- let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;
+ let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;let changed=false;
  // Everything that isn't a task, in order.
  const open=await openTasks(store);
  for(const s of segs){
@@ -132,13 +134,14 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
    if(hits.length===1){const t=hits[0];const line=`Still not received as of ${fmt(now.toISOString())}.`;
     await store.update('tasks',t.id,{notes:[t.notes||'',line].filter(Boolean).join('\n').slice(0,1000),
      understood:{schema:'lbuit-1',labels:[...new Set([...(t.understood?.labels||[]),'H07'])],condition:t.understood?.condition??null,owner:t.understood?.owner??null,unsureDate:t.understood?.unsureDate??false,tentative:t.understood?.tentative??false,repeats:(t.understood?.repeats||0)+1}});
-    asides.push(`That’s already on your list as ${quote(t.title)}. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready.`);
+    changed=true;asides.push(`That’s already on your list as ${quote(t.title)}. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready.`);
     action=action||{label:'Chase it',href:`/bear/brain/${t.id}`};continue;}
    if(hits.length>1){asides.push(`More than one thing matches ${quote(s.object||s.source)}, so I haven’t changed any of them.`);continue;}
    tasks.push({...s,mode:'task'});continue;}
   if(s.mode==='complete'||s.mode==='cancel'||s.mode==='exclude'){
    const hits=matchOpen(s.object||s.source,open);
    if(hits.length===1){const t=hits[0];const lists=listsOf(profile);const where=lists.find(l=>l.id===t.listId)?.title;
+    changed=true;
     if(s.mode==='complete'){await completeTask(store,completeSchema.parse({taskId:t.id,method:null}),now);asides.push(`Ticked off ${quote(t.title)}.`);}
     else{await dropTask(store,t.id);asides.push(`Took ${quote(t.title)} off${where?` ${where}`:' your list'}. It’s in your history if you need it back.`);}
     open.splice(open.indexOf(t),1);}
@@ -162,7 +165,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  // Nothing to file: her words are kept (minus anything sensitive) and Bear says one short thing.
  if(!tasks.length){
   if(segs.some(s=>s.mode!=='drop'&&s.mode!=='hold'))await keepCapture(store,safe,input.via,u);
-  return nothing({say:lead||note||'Kept, just as you said it.',taskId:null,action,question:null});
+  return nothing({say:lead||note||'Kept, just as you said it.',taskId:null,action,question:null,heading:changed?'Done':null});
  }
  // A list said inside a longer dump ("milk, bread, eggs" then "call mum") goes to the list router on its own, as it would
  // if she'd said it alone; the router leaves mixed multi-line dumps as separate things by design.

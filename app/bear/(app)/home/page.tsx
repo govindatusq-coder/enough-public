@@ -101,7 +101,7 @@ export default function DropBear(){
    onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
   </div>
   {ack&&<section className="v2-ack v2-result" role="status" aria-live="polite">
-   <h2 className="v2-result-title">Done</h2>
+   {ack.agent?.heading!==null&&<h2 className="v2-result-title">{ack.agent?.heading||'Done'}</h2>}
    {ack.routed&&<RoutedNote routed={ack.routed}/>}
    {ack.text&&<p>{ack.text}</p>}
    {ack.note&&<p className="small">{ack.note}</p>}

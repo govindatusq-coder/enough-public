@@ -63,3 +63,15 @@ test('the ladder: a hand-over is never counted before a yes, and nothing above f
  assert.ok(a.limits.some(l=>l.action==='book_appointment'));assert.deepEqual(a.remaining,['Ring the mechanic']);
  assert.deepEqual(assessRelief(null,{eliminated:true}).achieved,6);
 });
+
+test('the reply card says “Done” only when Bear made or changed something',async()=>{
+ const {person}=await import('../scripts/relief-benchmark.mjs');
+ const {dropBear}=await import('../lib/bear/understand/drop.ts');
+ const {addOne}=await import('../lib/bear/board/service.ts');
+ const s=await person();const drop=t=>dropBear(s,null,{text:t,via:'text'},{},NOW);
+ assert.equal((await drop('I’m so tired of being the one who has to remember everything')).agent.heading,null);
+ assert.equal((await drop('wait')).agent.heading,null);
+ assert.equal((await drop('I don’t want to be here anymore')).agent.heading,null);
+ await addOne(s,{title:'Pay the electricity bill'},NOW);
+ assert.equal((await drop('paid the electricity bill')).agent.heading,'Done');
+});
