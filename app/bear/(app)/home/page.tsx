@@ -46,16 +46,19 @@ export default function DropBear(){
  const router=useRouter();const online=useOnline();
  const [name,setName]=useState<string|null>(null);const [hour,setHour]=useState(9);const [error,setError]=useState<string|null>(null);
  const [notices,setNotices]=useState<{id:string;text:string;taskId?:string;delegationId?:string}[]>([]);const [due,setDue]=useState<Due[]>([]);const delivered=useRef(new Set<string>());
+ type Notice={id:string;text:string;taskId?:string;delegationId?:string};const [later,setLater]=useState<{due:Due[];notices:Notice[]}>({due:[],notices:[]});const [showLater,setShowLater]=useState(false);
  const [ack,setAck]=useState<Ack|null>(null);const [allShown,setAllShown]=useState(false);const [typing,setTyping]=useState(false);const [count,setCount]=useState(1);
  const fresh=()=>{setAck(null);setAllShown(false);window.scrollTo({top:0,behavior:'smooth'});};const [filesBusy,setFilesBusy]=useState(false);const [giving,setGiving]=useState(false);
  const working=filesBusy?'photo':typing?'text':null;
  const [toast,setToast]=useState<string|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const load=useCallback(()=>Promise.race([apiGet<{onboarding?:boolean;board?:{name:string};notices?:{id:string;text:string;taskId?:string;delegationId?:string}[];due?:Due[]}>('/api/bear/board'),new Promise<never>((_,no)=>setTimeout(()=>no(new Error('Bear is taking too long to answer. Check your connection and try again.')),20000))]).then(r=>{
-  if(r.onboarding){router.replace('/bear/onboarding');return;}setName(r.board?.name||'');setNotices(r.notices||[]);setDue(r.due||[]);setError(null);
+ const load=useCallback(()=>Promise.race([apiGet<{onboarding?:boolean;board?:{name:string};notices?:{id:string;text:string;taskId?:string;delegationId?:string}[];due?:Due[];later?:{due:Due[];notices:Notice[]}}>('/api/bear/board'),new Promise<never>((_,no)=>setTimeout(()=>no(new Error('Bear is taking too long to answer. Check your connection and try again.')),20000))]).then(r=>{
+  if(r.onboarding){router.replace('/bear/onboarding');return;}setName(r.board?.name||'');setNotices(r.notices||[]);setDue(r.due||[]);setLater(r.later||{due:[],notices:[]});setError(null);
   for(const d of r.due||[]){if(delivered.current.has(d.reminderId))continue;delivered.current.add(d.reminderId);const href=d.billId?`/bear/bills/${d.billId}?reminder=${d.reminderId}`:`/bear/brain/${d.taskId}`;
    apiSend('/api/bear/reminders/delivered',{reminderId:d.reminderId,via:'in_app'}).catch(()=>{});showLocalReminder(d.reminderId,d.message,href).then(ok=>{if(ok)apiSend('/api/bear/reminders/delivered',{reminderId:d.reminderId,via:'local'}).catch(()=>{});}).catch(()=>{});}
  }).catch(e=>{const err=e as {status?:number;message:string};if(err.status===401)router.replace('/bear/signin');else setError(err.message);}),[router]);
  useEffect(()=>{queueMicrotask(()=>setHour(new Date().getHours()));load();},[load]);
+ const dueNote=(d:Due)=><Link key={d.reminderId} href={d.billId?`/bear/bills/${d.billId}?reminder=${d.reminderId}`:`/bear/brain/${d.taskId}`} className="note teal" role="status" style={{display:'block',marginTop:12}}>🔔 {d.message}</Link>;
+ const noticeNote=(n:Notice)=><p key={n.id} className="note teal" role="status" style={{marginTop:12}}>{n.text} {n.delegationId||n.taskId?<Link href={`/bear/brain/${n.taskId}`} className="link-btn" onClick={()=>{if(n.delegationId)apiSend(`/api/bear/share-bear/${n.delegationId}`,{action:'seen'}).catch(()=>{});}}>See</Link>:<Link href="/bear/shared" className="link-btn" onClick={()=>apiSend('/api/bear/shares/seen',{}).catch(()=>{})}>See</Link>}</p>;
  const say:Say=useCallback(text=>{if(timer.current)clearTimeout(timer.current);setToast(text);timer.current=setTimeout(()=>setToast(null),4000);},[]);
  // Photos and PDFs go to Bear's reader (five at a time), which turns them into responsibilities the same way. Everything Bear
  // filed is listed back, so the person can see at a glance that nothing on the page was missed.
@@ -117,8 +120,12 @@ export default function DropBear(){
     <Link href="/bear/brain" className="btn ghost wide">See it in Bear Brain</Link>
    </div>
   </section>}
-  {due.map(d=><Link key={d.reminderId} href={d.billId?`/bear/bills/${d.billId}?reminder=${d.reminderId}`:`/bear/brain/${d.taskId}`} className="note teal" role="status" style={{display:'block',marginTop:12}}>🔔 {d.message}</Link>)}
-  {notices.map(n=><p key={n.id} className="note teal" role="status" style={{marginTop:12}}>{n.text} {n.delegationId||n.taskId?<Link href={`/bear/brain/${n.taskId}`} className="link-btn" onClick={()=>apiSend(`/api/bear/share-bear/${n.delegationId}`,{action:'seen'}).catch(()=>{})}>See</Link>:<Link href="/bear/shared" className="link-btn" onClick={()=>apiSend('/api/bear/shares/seen',{}).catch(()=>{})}>See</Link>}</p>)}
+  {due.map(dueNote)}
+  {notices.map(noticeNote)}
+  {/* What waits behind the few at the top (lib/bear/attention/arbiter.ts): there when she wants it, never dropped. */}
+  {later.due.length+later.notices.length>0&&(showLater?<>{later.due.map(dueNote)}{later.notices.map(noticeNote)}</>:
+   <button type="button" className="link-btn" style={{marginTop:10}} onClick={()=>{setShowLater(true);for(const d of later.due)apiSend('/api/bear/reminders/delivered',{reminderId:d.reminderId,via:'in_app'}).catch(()=>{});}}>
+    {later.due.length+later.notices.length} more {later.due.length+later.notices.length===1?'thing':'things'} from Bear</button>)}
   {toast&&<div className="undo-toast glass-strong" role="status"><span>{toast}</span></div>}
  </main>;
 }

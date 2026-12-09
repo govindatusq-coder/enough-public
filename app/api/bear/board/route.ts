@@ -4,7 +4,9 @@ import {noticeFor,syncMine} from '@/lib/bear/board/shares';
 import {sharesForRequest} from '@/lib/bear/server/robot-shares';
 import {completeTask} from '@/lib/bear/services/completion';
 import {pushToSender} from '@/lib/bear/server/share-push';
-import {ensureProfile} from '@/lib/bear/services/profile';
+import {activeDayMode,ensureProfile} from '@/lib/bear/services/profile';
+import {todayISO} from '@/lib/bear/domain/dates';
+import {homeAttention,type AttentionKind} from '@/lib/bear/attention/arbiter';
 import {forgetExpired} from '@/lib/bear/memory/context';
 import {dueReminders} from '@/lib/bear/services/reminders';
 import {delegationRows} from '@/lib/bear/server/sharebear-rows';
@@ -17,16 +19,21 @@ export const GET=(req:Request)=>withBear(req,async({store,user,aiAvailable})=>{
  let profile=await ensureProfile(store);try{profile=await forgetExpired(store,profile,new Date());}catch{/* forgetting can wait until next time */}
  if(!profile.name&&user.name)profile=await store.update('profiles',profile.id,{name:user.name});
  if(!profile.onboardingComplete)return json({onboarding:true});
- let notices:{id:string;text:string;taskId?:string;delegationId?:string}[]=[];let sharing=true;
+ type Notice={id:string;text:string;taskId?:string;delegationId?:string;kind:AttentionKind;essential:boolean};
+ let notices:Notice[]=[];let sharing=true;
  // Share news is a nice-to-have: it never holds the board up for more than a few seconds.
  const withinSeconds=<T,>(p:Promise<T>,ms:number)=>Promise.race([p,new Promise<never>((_,no)=>setTimeout(()=>no(new Error('slow')),ms))]);
- try{const {sent}=await withinSeconds((async()=>syncMine(store,await sharesForRequest(store),id=>completeTask(store,{taskId:id,method:'shared',evidence:'user'} as never),s=>pushToSender(s)))(),4000);notices=sent.filter(s=>!s.senderSeen).map(s=>({id:s.id,text:noticeFor(s)||''})).filter(n=>n.text);}catch{sharing=false;}
+ try{const {sent}=await withinSeconds((async()=>syncMine(store,await sharesForRequest(store),id=>completeTask(store,{taskId:id,method:'shared',evidence:'user'} as never),s=>pushToSender(s)))(),4000);notices=sent.filter(s=>!s.senderSeen).map(s=>({id:s.id,text:noticeFor(s)||'',kind:'reply' as const,essential:false})).filter(n=>n.text);}catch{sharing=false;}
  // Share Bear by text: what the people she asked said, kept in step with her tasks (also never holds the board up).
- try{const rows=await delegationRows();if(rows){const list=await withinSeconds(syncOwner(store,rows,id=>completeTask(store,{taskId:id,method:'shared',evidence:'user'} as never)),4000);notices=[...noticesFor(list).map(n=>({id:n.id,text:`🐻 ${n.title} ${n.body}`,taskId:n.taskId,delegationId:n.delegationId})),...notices];}}catch{/* her board still loads */}
+ try{const rows=await delegationRows();if(rows){const list=await withinSeconds(syncOwner(store,rows,id=>completeTask(store,{taskId:id,method:'shared',evidence:'user'} as never)),4000);notices=[...noticesFor(list).map(n=>({id:n.id,text:`🐻 ${n.title} ${n.body}`,taskId:n.taskId,delegationId:n.delegationId,kind:(n.type==='DEADLINE_AT_RISK'?'escalate':'reply') as AttentionKind,essential:n.type==='DEADLINE_AT_RISK'})),...notices];}}catch{/* her board still loads */}
  // Bear's watchers: reconcile anything uncertain first, then replies and escalations that are due. Never holds the board up.
- try{const w=await withinSeconds((async()=>runWatchers(store,new Date(),{mailer:(await agentDeps(store)).mailer}))(),4000);notices=[...w.notices.map(n=>({id:`watch-${n.taskId}-${n.kind}`,text:`🐻 ${n.text}`,taskId:n.taskId})),...notices];}catch{/* checked again next time */}
+ try{const w=await withinSeconds((async()=>runWatchers(store,new Date(),{mailer:(await agentDeps(store)).mailer}))(),4000);notices=[...w.notices.map(n=>({id:`watch-${n.taskId}-${n.kind}`,text:`🐻 ${n.text}`,taskId:n.taskId,kind:(n.kind==='reconcile_send'?'reconcile':n.kind==='escalate'?'escalate':'waiting') as AttentionKind,essential:n.kind!=='await_reply'})),...notices];}catch{/* checked again next time */}
  // Reminders that are due now (the ones she asked for, or a date coming up): shown at the top and as a phone notification.
- let due:{reminderId:string;taskId:string;billId:string|null;message:string}[]=[];
- try{const now=new Date().toISOString();due=(await dueReminders(store)).filter(d=>d.reminder.scheduledFor<=now&&d.reminder.status==='scheduled').slice(0,3).map(d=>({reminderId:d.reminder.id,taskId:d.reminder.taskId,billId:d.billId,message:d.decision.message||d.taskTitle}));}catch{/* reminders never stop the board loading */}
- return json({board:await boardView(store),notices,sharing,aiAvailable,due});
+ let due:{reminderId:string;taskId:string;billId:string|null;message:string;essential:boolean}[]=[];
+ try{const now=new Date().toISOString();due=(await dueReminders(store)).filter(d=>d.reminder.scheduledFor<=now&&d.reminder.status==='scheduled').map(d=>({reminderId:d.reminder.id,taskId:d.reminder.taskId,billId:d.billId,message:d.decision.message||d.taskTitle,essential:d.decision.essential}));}catch{/* reminders never stop the board loading */}
+ // One rule for what goes at the top (lib/bear/attention/arbiter.ts): one thing per job, most important first, three at once,
+ // and on a hard day only what matters today. The rest waits behind "more", never dropped.
+ const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',new Date());const mode=activeDayMode(profile,today);
+ const top=homeAttention(due,notices,{hardDay:mode==='chaos'||mode==='wiped'});
+ return json({board:await boardView(store),notices:top.notices,sharing,aiAvailable,due:top.due,later:top.later});
 });

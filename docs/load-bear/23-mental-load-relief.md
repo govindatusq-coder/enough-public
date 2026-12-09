@@ -36,7 +36,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Execution | Reused (honest) / Blocked: integration | `engine/execution.ts` (hash-bound approvals, idempotency, `unknown_outcome`, audit), `engine/actions.ts` registry | The only external action is the Outlook calendar, behind `BEAR_CALENDAR_ENABLED`, and not configured. There is no booking, payment, sending or form submission. |
 | Ownership | Partial → Extended | `board/shares.ts` (info / action / transfer, accepted only on a yes), Share Bear SMS (`sharebear/core.ts`); **new:** reading "take over X" as a whole-job hand-over | There is no recurring or standing ownership record. The two share systems differ. The recipient's reminders aren't set up on acceptance. |
 | Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | Watches cover agent-carried tasks only. Notices from the cron watcher aren't pushed. **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
-| Attention | Reused | `services/notification-decision.ts`, `fitMessages` (2 a day), comms budget (3), agent `MAX_QUESTIONS=3` | Separate caps with no single arbiter. |
+| Attention | Reused | `services/notification-decision.ts`, `fitMessages` (2 a day), comms budget (3), agent `MAX_QUESTIONS=3` | Separate caps with no single arbiter. **Since fixed:** one rule in `lib/bear/attention/arbiter.ts` (see the fifth package). |
 | Learning and evaluation | Partial → Extended | List, area, strategy and timing learning; `relief.ts` events; Eval200; replays; **new:** relief benchmark and two relief events | No per-person "relief achieved" view. `reliefSummary` isn't used by any route. |
 
 ### Spec elements
@@ -185,6 +185,39 @@ Rollback: `BEAR_CONTEXT_EXPIRY=off` stops removal, with no data change. Revertin
 
 Tests: `tests/bear-context-memory.test.mjs` (8). The browser check covers the page and Forget.
 
+## One rule for her attention (fifth package)
+
+Before this, each place Bear can interrupt her had its own limit:
+- iPhone notifications: two a day, plus a third for something due within a day;
+- browser notifications: three a day, plus any number due within a day;
+- the top of Drop Bear: up to three due reminders, plus every watcher notice, Share Bear reply and shared-job update, with no limit and no merging when several were about the same job.
+
+`lib/bear/attention/arbiter.ts` now holds one rule, used by all three:
+- **A time she chose herself always goes**, and never uses up Bear's allowance.
+- **One thing per job.** If a reminder and a "no reply yet" notice are about the same job, only the more important one is shown.
+- **Most important first:**
+  1. something that could go wrong without her (a message that may not have gone, time running short on a reply);
+  2. what's due within a day;
+  3. the weekly and today notes she set a time for;
+  4. other reminders;
+  5. what people said back;
+  6. Bear's own check-ins and ideas.
+- **A small allowance.** On the phone (iPhone and browser alike): two a day, a third only for something due within a day. At the top of Drop Bear: three at once.
+- **A hard day** (she said chaos or wiped out): only what matters today is put in front of her at the top of Drop Bear.
+
+Nothing is thrown away. On the phone, what's held back still shows in the app, as before. At the top of Drop Bear, the rest waits behind one quiet link, "2 more things from Bear", which shows them when tapped.
+
+What changed for her:
+- In the browser, the third optional notification of a day no longer goes, and urgent ones are capped at three a day (matching the iPhone).
+- The top of Drop Bear never shows more than three notes.
+
+Tests: `tests/bear-attention.test.mjs` (5). The existing message and push tests pass unchanged. The browser check covers the "more" link. It feeds the page a board response with extra waiting items, because real reminders only come due on the real clock; the sorting itself is unit-tested.
+
+Not covered by the rule yet:
+- the push a sharer gets when someone answers them (it's from a person and respects their quiet hours);
+- Share Bear's text messages to other people;
+- Proactive Help's in-app suggestions, which keep their own cap of 3 a day.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -225,7 +258,7 @@ These are listed so they aren't mistaken for done.
   - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
   - pushing the cron watcher's notices;
-  - a global attention arbiter;
+  - share pushes and Proactive Help's in-app suggestions under the attention rule (the phone and the top of Drop Bear are covered);
   - expiry and an item-by-item view for the usual-provider list in the load map;
   - learning from the new relief events.
 - **Partial:**
@@ -238,7 +271,7 @@ These are listed so they aren't mistaken for done.
 1. ~~Prepare on drop for rules-only kinds~~ (done; see above).
 2. ~~One prepared-material record with freshness~~ (done; a read-only view over the five stores, not one store).
 3. ~~A context store with expiry and a view and delete page~~ (done; one view and expiry over the existing stores).
-4. A single attention arbiter.
+4. ~~A single attention arbiter~~ (done for the phone and the top of Drop Bear).
 5. Monitoring contracts for RRE waits, with the cron watcher's notices pushed.
 6. Standing ownership (a hand-over that covers future jobs of the same kind) once Dan has said yes.
 

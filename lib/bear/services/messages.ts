@@ -17,6 +17,7 @@ import {isSensitive} from '../places/errands.ts';
 import {nudgeAbout} from '../domain/nudge.ts';
 import {decide,settle} from '../systems/opportunities.ts';
 import {recordBehaviour} from './behaviour.ts';
+import {ATTENTION,arbitrateDay,type AttentionKind} from '../attention/arbiter.ts';
 
 const TZ='Australia/Sydney';
 export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase'|'help';
@@ -29,13 +30,14 @@ export interface Message{id:string;kind:MessageKind;taskId:string|null;at:string
  help?:{oppId:string;systemId:string;cycle:string;knowledge:string;engagement:string|null;arm:string|null}}
 export interface BriefPrefs{on:boolean;weekday:number;minute:number;today:boolean;todayMinute:number}
 export const BRIEF_DEFAULT:BriefPrefs={on:true,weekday:0,minute:19*60,today:true,todayMinute:7*60+45};
-export const DAILY_CAP=2;
+export const DAILY_CAP=ATTENTION.pushPerDay;
 export const briefOf=(p:Pick<Profile,'brief'>):BriefPrefs=>({...BRIEF_DEFAULT,...(p.brief||{})});
 const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 // ---------- the limits ----------
 const inQuiet=(q:{startMinute:number;endMinute:number},m:number)=>q.startMinute===q.endMinute?false:q.startMinute>q.endMinute?m>=q.startMinute||m<q.endMinute:m>=q.startMinute&&m<q.endMinute;
-const RANK:Record<MessageKind,number>={remind:2,today:1,brief:1,checkin:3,chase:4,help:5};
+const KIND:Record<MessageKind,AttentionKind>={remind:'due',today:'brief',brief:'brief',checkin:'checkin',chase:'chase',help:'help'};
+const attentionKind=(m:Message):AttentionKind=>m.own?'own':KIND[m.kind];
 export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:number;endMinute:number};now:Date;cap?:number;comms?:string|null}):Message[]{
  const cap=o.cap??DAILY_CAP;if(o.comms==='only_when_open')return [];
  const moved:Message[]=[];
@@ -49,16 +51,12 @@ export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:numb
   moved.push({...m,at:new Date(at).toISOString()});
  }
  const byDay=new Map<string,Message[]>();for(const m of moved){const d=todayISO(o.tz,new Date(m.at));(byDay.get(d)||byDay.set(d,[]).get(d)!).push(m);}
+ // The same rule as everywhere Bear can interrupt her (lib/bear/attention/arbiter.ts): hers always; one per job; two of Bear's a
+ // day, a third only for something due within a day; one a day if she chose a daily check-in.
  const out:Message[]=[];
  for(const list of byDay.values()){
-  const sorted=[...list].sort((a,b)=>(a.essential===b.essential?0:a.essential?-1:1)||RANK[a.kind]-RANK[b.kind]||a.at.localeCompare(b.at));
-  // Two a day; something due within a day may be a third (never a fourth), never at the cost of the other two.
-  const tasks=new Set<string>();let n=0,optional=0;const daily=o.comms==='daily_checkin';const urgent=!daily&&sorted.some(m=>m.essential);
-  // Hers first, and they don't use up Bear's two.
-  for(const m of sorted.filter(x=>x.own)){out.push(m);if(m.taskId)tasks.add(m.taskId);}
-  for(const m of sorted){if(m.own||(m.taskId&&tasks.has(m.taskId)))continue;
-   if(daily?n>=1:m.essential?n>=cap+1:optional>=cap||n>=cap+(urgent?1:0))continue;
-   out.push(m);n++;if(!m.essential)optional++;if(m.taskId)tasks.add(m.taskId);}
+  const cands=[...list].sort((a,b)=>a.at.localeCompare(b.at)).map(m=>({id:m.id,kind:attentionKind(m),taskId:m.taskId,essential:m.essential,m}));
+  for(const c of arbitrateDay(cands,{cap,onlyOne:o.comms==='daily_checkin'}).show)out.push(c.m);
  }
  return out.sort((a,b)=>a.at.localeCompare(b.at));
 }
