@@ -1,5 +1,6 @@
 // RRE part 6: storage. One record per responsibility (the task), with Bear's plan kept on it. Drop Bear creates them,
 // Lighten Load asks the engine for one action, Bear Brain shows them all. All three read the same records.
+import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
 import {addDays,todayISO,zonedDateTime} from '../domain/dates.ts';
@@ -271,6 +272,8 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   waitingFor:t.agent?.waitingFor&&t.agent.waitingFor!=='a reply'?t.agent.waitingFor:null,signOff:(ctx.profile.name||'').split(/\s+/)[0]||null,
   // Who is carrying each part (noticing, finding options, deciding, doing, keeping track), and the latest useful moment to act.
   carrying:(()=>{const a=attributesOf(t,plan,{status});return {labour:a.labour,latestUsefulActionAt:a.latestUsefulActionAt,humanMinutes:a.humanMinutes,executionMode:a.executionMode};})(),
+  // What Bear is watching for while it waits (a delivery or reply), and what it will suggest if it doesn't come.
+  watch:(()=>{const c=waitContract({...t,rre:plan},ctx.today);return c?{state:c.state,line:watchLine(c,dayLabel),now:waitText(c,dayLabel)}:null;})(),
   // How much of it Bear has taken off her on the relief ladder, and honestly why it can't go further today.
   relief:(()=>{const r=assessRelief({...t,rre:plan},{kind:plan.kind});return {achieved:r.achieved,feasible:r.feasible,target:r.target,label:LEVEL_NAMES[r.achieved],feasibleLabel:LEVEL_NAMES[r.feasible],limit:r.limits[0]?.reason||null,remaining:r.remaining};})()};
 }

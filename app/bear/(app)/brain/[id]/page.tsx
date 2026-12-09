@@ -115,6 +115,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {d.carrying.latestUsefulActionAt&&d.dueAt&&d.carrying.latestUsefulActionAt<d.dueAt&&<p className="tiny" style={{marginBottom:6}}>Best started by {fmt(d.carrying.latestUsefulActionAt)}, to allow time before {fmt(d.dueAt)}.</p>}
    <ul className="carry-list">{([['anticipation','Noticing it'],['identification','Working out the options'],['decision','Deciding'],['execution','Doing it'],['monitoring','Keeping track']] as const).map(([k,l])=>{const w=d.carrying.labour[k];
     return <li key={k}><span>{l}</span><b className={`cw-${w}`}>{w==='bear'?'Bear':w==='you'?'You':w==='someone_else'?'Someone else':w==='done'?'Done':'Not needed'}</b></li>;})}</ul>
+   {d.watch&&<p className="tiny" style={{marginTop:8}}>{d.watch.now||d.watch.line}</p>}
    {d.relief&&<p className="tiny" style={{marginTop:8}}>Taken off you so far: <b>{d.relief.label}</b>.{d.relief.achieved<d.relief.feasible?` Bear can take it as far as ${d.relief.feasibleLabel.toLowerCase()}.`:''}{d.relief.feasible<d.relief.target&&d.relief.limit?` ${d.relief.limit}`:''}</p>}</section>}
 
   {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{arrived==='ready'&&!done?`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`:'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>

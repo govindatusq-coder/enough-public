@@ -18,9 +18,10 @@ import {nudgeAbout} from '../domain/nudge.ts';
 import {decide,settle} from '../systems/opportunities.ts';
 import {recordBehaviour} from './behaviour.ts';
 import {ATTENTION,arbitrateDay,type AttentionKind} from '../attention/arbiter.ts';
+import {waitContract,warnOn} from '../rre/monitor.ts';
 
 const TZ='Australia/Sydney';
-export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase'|'help';
+export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase'|'watch'|'help';
 export interface Message{id:string;kind:MessageKind;taskId:string|null;at:string;title:string;body:string;url:string;
  // BEAR_REMIND gives the notification its Done ✓ / Snooze / Move the date buttons.
  category:'BEAR_REMIND'|null;essential:boolean;
@@ -36,7 +37,7 @@ const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Sat
 
 // ---------- the limits ----------
 const inQuiet=(q:{startMinute:number;endMinute:number},m:number)=>q.startMinute===q.endMinute?false:q.startMinute>q.endMinute?m>=q.startMinute||m<q.endMinute:m>=q.startMinute&&m<q.endMinute;
-const KIND:Record<MessageKind,AttentionKind>={remind:'due',today:'brief',brief:'brief',checkin:'checkin',chase:'chase',help:'help'};
+const KIND:Record<MessageKind,AttentionKind>={remind:'due',today:'brief',brief:'brief',checkin:'checkin',chase:'chase',watch:'escalate',help:'help'};
 const attentionKind=(m:Message):AttentionKind=>m.own?'own':KIND[m.kind];
 export function fitMessages(cands:Message[],o:{tz:string;quiet:{startMinute:number;endMinute:number};now:Date;cap?:number;comms?:string|null}):Message[]{
  const cap=o.cap??DAILY_CAP;if(o.comms==='only_when_open')return [];
@@ -144,6 +145,23 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
     title:who?`No reply from ${first(who)} yet`:'Still waiting?',
     body:sens(t)?'Still waiting to hear back about something on your list? Bear can draft a quick nudge.':who?`${first(who)} hasn’t replied ${short(nudgeAbout(t.title),48)}. Want Bear to draft a quick nudge?`:`Still waiting to hear back ${short(nudgeAbout(t.title),48)}? Bear can draft a quick nudge.`,
     url:`/bear/brain/${encodeURIComponent(t.id)}?chase=1`});break;}
+ }
+ // Waiting on something with a date to protect (lib/bear/rre/monitor.ts): the day before the last safe day to switch, Bear
+ // warns, worked out ahead so the phone has it without her opening the app. For a reply Bear's agent is waiting on, the same
+ // warning two days before her boundary. Each is withdrawn by itself once the wait is over (the plan is rebuilt each time).
+ for(const t of open){
+  const c=waitContract(t,today);const day=c?warnOn(c):null;
+  if(c&&day&&day>=today&&day<=end){const at=zonedDateTime(day,10*60,tz);
+   if(Date.parse(at)>now.getTime())out.push({id:`watch-${t.id}-${day}`,kind:'watch',taskId:t.id,at,category:null,essential:!!c.outcomeBy,
+    title:sens(t)?'Something you’re waiting on':c.kind==='delivery'?'Has it arrived?':'Still no reply?',
+    body:sens(t)?'Something on your list may need another way. Open Bear to see.':c.fallback?`If “${short(nameOf(t),40)}” hasn’t ${c.kind==='delivery'?'come':'been answered'} by ${fmtDay(c.fallback.actBy)}, you can still ${c.fallback.label.charAt(0).toLowerCase()+c.fallback.label.slice(1)} in time for ${fmtDay(c.outcomeBy!)}.`
+     :`“${short(nameOf(t),40)}” is still waiting${c.outcomeBy?` and ${fmtDay(c.outcomeBy)} is close`:''}. A quick chase?`,
+    url:`/bear/brain/${encodeURIComponent(t.id)}`});continue;}
+  const s=t.agent;const boundary=s?.milestone==='waiting_person'?s.facts?.boundary?.value?.slice(0,10):null;
+  if(s&&boundary&&!s.slot){const d=addDays(boundary,-2);const at=zonedDateTime(d,10*60,tz);
+   if(d<=end&&Date.parse(at)>now.getTime())out.push({id:`watch-${t.id}-${d}`,kind:'watch',taskId:t.id,at,category:null,essential:true,
+    title:`No reply from ${first(s.waitingFor)} yet`,body:sens(t)?'Time is getting short on something you’re waiting to hear about.':`Time is getting short ${short(nudgeAbout(t.title),48)}. A quick nudge or another way?`,
+    url:`/bear/brain/${encodeURIComponent(t.id)}?chase=1`});}
  }
  // Proactive Help (when she turned it on): at most one a day, not two days running, in a window she chose, of something Bear has
  // ready or a question worth asking. It opens that help in Bear Helps. On a Sunday it brings her week, the weekly note gives way.

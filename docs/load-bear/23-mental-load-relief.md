@@ -218,6 +218,39 @@ Not covered by the rule yet:
 - Share Bear's text messages to other people;
 - Proactive Help's in-app suggestions, which keep their own cap of 3 a day.
 
+## Watching what she's waiting on (sixth package)
+
+Before this, a job waiting on a delivery or a reply had a single "Bear checks back" reminder on the expected day. After that day the job quietly showed as "Ready" again. Nothing warned her before it was too late to switch to another way. For replies Bear's agent was waiting on, the "time is getting short" warning only showed when she opened the app.
+
+`lib/bear/rre/monitor.ts` now gives each waiting job a contract (`waitContract`):
+- what it's waiting on (a delivery or a reply);
+- when it's expected;
+- the date to protect (the job's due date);
+- the other way (the next feasible pathway, such as buying it locally) and the last day it still gets the job done. This always leaves at least a day's margin, so "buy it locally" is never planned for the morning it's needed.
+
+From the contract:
+
+| State | When | What she sees |
+|---|---|---|
+| Watching | Before the expected day | On the job's page: "Bear is watching for this: expected by Sat 12 Dec. If it hasn't come by Thu 17 Dec, the other way is to buy it locally, still in time for Fri 18 Dec." |
+| Overdue | Past the expected day, still time | At the top of Drop Bear: "… was expected by Sat 12 Dec and it hasn't arrived. Has it come?" |
+| At risk | The last safe day is today or tomorrow | A warning with the other way: "To still have it by Fri 18 Dec, buy it locally by Thu 17 Dec." |
+| Late | Past the last safe day | Says plainly it may miss its date, and offers another way or a new date. |
+
+**On her phone.** The day before the last safe day, at 10 am, a "Has it arrived?" notification. It's planned ahead with her other messages, so it reaches her without the app being opened. It counts as protecting a date, so the attention rule doesn't crowd it out. It disappears by itself once the thing arrives.
+
+For a reply Bear's agent is waiting on, the same warning goes two days before her boundary ("No reply from Gavin yet").
+
+**At the top of Drop Bear**, the notes go through the attention rule, so a waiting job shows once (the warning, not also the check-back reminder).
+
+Nothing is chased, bought or sent: Bear says what's possible and she decides.
+
+Tests: `tests/bear-wait-monitor.test.mjs` (5). The browser check covers the job page's line.
+
+Not done:
+- Notices the background job finds about Bear's agent work (for example "did your message go?") are still shown only in the app. The planned phone warnings above cover the time-sensitive cases.
+- Waits on jobs in Share Bear (texts to other people) keep their own follow-ups.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -257,7 +290,7 @@ These are listed so they aren't mistaken for done.
   - scoped standing permission;
   - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
-  - pushing the cron watcher's notices;
+  - pushing the background job's newly found agent notices (time-sensitive waits are now planned for the phone ahead of time);
   - share pushes and Proactive Help's in-app suggestions under the attention rule (the phone and the top of Drop Bear are covered);
   - expiry and an item-by-item view for the usual-provider list in the load map;
   - learning from the new relief events.
@@ -272,7 +305,7 @@ These are listed so they aren't mistaken for done.
 2. ~~One prepared-material record with freshness~~ (done; a read-only view over the five stores, not one store).
 3. ~~A context store with expiry and a view and delete page~~ (done; one view and expiry over the existing stores).
 4. ~~A single attention arbiter~~ (done for the phone and the top of Drop Bear).
-5. Monitoring contracts for RRE waits, with the cron watcher's notices pushed.
+5. ~~Monitoring contracts for RRE waits~~ (done; warnings are planned for the phone ahead of time rather than pushed by the background job).
 6. Standing ownership (a hand-over that covers future jobs of the same kind) once Dan has said yes.
 
 ## Safety, privacy and rollback

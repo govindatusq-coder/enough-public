@@ -6,6 +6,7 @@ import {completeTask} from '@/lib/bear/services/completion';
 import {pushToSender} from '@/lib/bear/server/share-push';
 import {activeDayMode,ensureProfile} from '@/lib/bear/services/profile';
 import {todayISO} from '@/lib/bear/domain/dates';
+import {dayLabel,waitNotices} from '@/lib/bear/rre/monitor';
 import {homeAttention,type AttentionKind} from '@/lib/bear/attention/arbiter';
 import {forgetExpired} from '@/lib/bear/memory/context';
 import {dueReminders} from '@/lib/bear/services/reminders';
@@ -28,6 +29,8 @@ export const GET=(req:Request)=>withBear(req,async({store,user,aiAvailable})=>{
  try{const rows=await delegationRows();if(rows){const list=await withinSeconds(syncOwner(store,rows,id=>completeTask(store,{taskId:id,method:'shared',evidence:'user'} as never)),4000);notices=[...noticesFor(list).map(n=>({id:n.id,text:`🐻 ${n.title} ${n.body}`,taskId:n.taskId,delegationId:n.delegationId,kind:(n.type==='DEADLINE_AT_RISK'?'escalate':'reply') as AttentionKind,essential:n.type==='DEADLINE_AT_RISK'})),...notices];}}catch{/* her board still loads */}
  // Bear's watchers: reconcile anything uncertain first, then replies and escalations that are due. Never holds the board up.
  try{const w=await withinSeconds((async()=>runWatchers(store,new Date(),{mailer:(await agentDeps(store)).mailer}))(),4000);notices=[...w.notices.map(n=>({id:`watch-${n.taskId}-${n.kind}`,text:`🐻 ${n.text}`,taskId:n.taskId,kind:(n.kind==='reconcile_send'?'reconcile':n.kind==='escalate'?'escalate':'waiting') as AttentionKind,essential:n.kind!=='await_reply'})),...notices];}catch{/* checked again next time */}
+ // Jobs waiting on a delivery or reply (lib/bear/rre/monitor.ts): a note once it's late, a warning before the last safe day.
+ try{const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',new Date());notices=[...notices,...waitNotices(await store.list('tasks',{where:[{column:'status',value:'open'}]}),today,dayLabel)];}catch{/* checked again next time */}
  // Reminders that are due now (the ones she asked for, or a date coming up): shown at the top and as a phone notification.
  let due:{reminderId:string;taskId:string;billId:string|null;message:string;essential:boolean}[]=[];
  try{const now=new Date().toISOString();due=(await dueReminders(store)).filter(d=>d.reminder.scheduledFor<=now&&d.reminder.status==='scheduled').map(d=>({reminderId:d.reminder.id,taskId:d.reminder.taskId,billId:d.billId,message:d.decision.message||d.taskTitle,essential:d.decision.essential}));}catch{/* reminders never stop the board loading */}

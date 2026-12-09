@@ -62,7 +62,7 @@ export async function buildOutbox(store:BearStore,previous:Outbox|null,now=new D
 // A reminder sent later than this after its time would arrive at a moment that makes no sense, so it isn't sent by push (it is
 // still on Home and in the app).
 const LATE_LIMIT=12*3600e3;
-const isNote=(id:string)=>/^(remind|brief|today|chase|help)-/.test(id);
+const isNote=(id:string)=>/^(remind|brief|today|chase|watch|help)-/.test(id);
 const inQuiet=(p:Profile,now:Date)=>{const m=localParts(now,p.lifeRhythm.timezone||'Australia/Sydney').minuteOfDay;const q=p.notification;return q.quietStartMinute===q.quietEndMinute?false:q.quietStartMinute>q.quietEndMinute?m>=q.quietStartMinute||m<q.quietEndMinute:m>=q.quietStartMinute&&m<q.quietEndMinute;};
 // Run by the scheduled job for one person. Same decision as the app itself (quiet hours, hard days, deadlines), one
 // reminder per task, never the same reminder twice, a failed send is retried next run, dead push addresses are dropped.
