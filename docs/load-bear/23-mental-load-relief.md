@@ -308,6 +308,18 @@ Now:
 
 Tests: `tests/bear-provider-memory.test.mjs` (4).
 
+## Replies from people under the same rule (eleventh package)
+
+Before this, when someone answered her share ("Dan accepted responsibility for …"), the push went straight to her phone whatever else Bear had sent that day. It also didn't count towards Bear's two a day, so a busy day could still stack up.
+
+Now (`mayPushNow` in `lib/bear/attention/arbiter.ts`, `pushesOn` in `lib/bear/services/outbox.ts`):
+- **A reply goes to her phone only while she has had fewer than two phone notifications today.** Today's count is what the server sent, what her iPhone scheduled itself and has already shown, and replies already pushed. Otherwise the reply waits in the app (the top of Drop Bear and the Shared screen), and the person who answered is told "Sam will see it next time they open Load Bear". Quiet hours and her notification switch still apply first.
+- **A reply that was pushed counts towards the two.** Each one is logged (who it went to, which share and when, never what was said; kept two days). The delivery job counts these, so Bear's own reminders that day hold back for them.
+
+Tests: `tests/bear-share-attention.test.mjs` (3).
+
+Not covered: her iPhone's own schedule is set ahead when it syncs, so a reply that arrives later in the day doesn't take back a reminder the phone already has lined up.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -348,7 +360,7 @@ These are listed so they aren't mistaken for done.
   - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
   - pushing the background job's newly found agent notices (time-sensitive waits are now planned for the phone ahead of time);
-  - share pushes and Proactive Help's in-app suggestions under the attention rule (the phone and the top of Drop Bear are covered);
+  - Proactive Help's in-app suggestions under the attention rule (Bear Helps is a page she opens, so it isn't counted as an interruption);
   - learning from the new relief events.
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;

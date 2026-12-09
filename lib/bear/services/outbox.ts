@@ -63,6 +63,21 @@ export async function buildOutbox(store:BearStore,previous:Outbox|null,now=new D
 // still on Home and in the app).
 const LATE_LIMIT=12*3600e3;
 const isNote=(id:string)=>/^(remind|brief|today|chase|watch|help)-/.test(id);
+/** Phone notifications she has had today: sent by the server, scheduled by her iPhone itself (already due), and others sent
+ *  outside the outbox (share replies). Her own chosen times count too, as they do in deliverOutbox. */
+export function pushesOn(box:Pick<Outbox,'sent'|'planned'|'phone'|'profile'>,now:Date,extra:{id:string;at:string}[]=[]):number{
+ const tz=(box.profile as Profile|undefined)?.lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);const on=(at:string)=>todayISO(tz,new Date(at))===today&&Date.parse(at)<=now.getTime();
+ const seen=new Set<string>();let n=0;
+ for(const [id,s] of Object.entries(box.sent||{}))if(on(s.at)){seen.add(id);n++;}
+ const phoneHas=new Set(box.phone?.ids||[]);
+ for(const m of box.planned||[])if(!seen.has(m.id)&&phoneHas.has(m.id)&&on(m.at)){seen.add(m.id);n++;}
+ for(const x of extra)if(!seen.has(x.id)&&on(x.at)){seen.add(x.id);n++;}
+ return n;
+}
+/** The outbox with share replies already pushed today counted as sent, so the day's limit includes them. */
+export function withSharePushes<B extends Pick<Outbox,'sent'>>(box:B,extra:{id:string;at:string}[]):B{
+ return extra.length?{...box,sent:{...Object.fromEntries(extra.map(x=>[x.id,{for:x.at,at:x.at}])),...box.sent}}:box;
+}
 const inQuiet=(p:Profile,now:Date)=>{const m=localParts(now,p.lifeRhythm.timezone||'Australia/Sydney').minuteOfDay;const q=p.notification;return q.quietStartMinute===q.quietEndMinute?false:q.quietStartMinute>q.quietEndMinute?m>=q.quietStartMinute||m<q.quietEndMinute:m>=q.quietStartMinute&&m<q.quietEndMinute;};
 // Run by the scheduled job for one person. Same decision as the app itself (quiet hours, hard days, deadlines), one
 // reminder per task, never the same reminder twice, a failed send is retried next run, dead push addresses are dropped.

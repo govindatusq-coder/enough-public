@@ -1,5 +1,5 @@
 // One rule for what is worth her attention, used by every place Bear can interrupt her: the phone (iPhone and browser
-// notifications) and the top of Drop Bear. Before this, each had its own limit (two a day on the iPhone, three plus any
+// notifications, including pushes when someone answers her share) and the top of Drop Bear. Before this, each had its own limit (two a day on the iPhone, three plus any
 // number of urgent ones in the browser, and no limit at all on Home), so one busy day could stack up from every side.
 //
 // The rule, everywhere:
@@ -61,6 +61,13 @@ export function arbitrateDays<T extends Candidate&{at:string}>(cands:T[],tz:stri
  const byDay=new Map<string,T[]>();for(const c of cands){const d=todayISO(tz,new Date(c.at));(byDay.get(d)||byDay.set(d,[]).get(d)!).push(c);}
  const keep=new Set<T>();for(const list of byDay.values())for(const c of arbitrateDay(list,o).show)keep.add(c);
  return cands.filter(c=>keep.has(c));
+}
+
+/** Something arriving now, outside Bear's plan (someone answering her share): may it go to her phone, given how many phone
+ *  notifications she has already had today? Hers always; something urgent up to the urgent allowance; anything else up to two. */
+export function mayPushNow(c:Pick<Candidate,'kind'|'essential'>,sentToday:number,o:{cap?:number}={}):boolean{
+ const cap=o.cap??ATTENTION.pushPerDay;
+ return c.kind==='own'||sentToday<(c.essential?cap+ATTENTION.urgentExtra:cap);
 }
 
 /** The top of Drop Bear from its two sources: reminders that are due and notices (watchers, Share Bear, shared jobs). */

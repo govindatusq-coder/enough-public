@@ -34,6 +34,18 @@ export async function claimWindow(windowKey:string):Promise<'claimed'|'taken'|'u
  const {error}=await r.db.from(TABLE).insert({id:uuidFor(r.secret,'lock:'+windowKey),user_id:r.userId,endpoint:'lock:'+windowKey,body:{at:new Date().toISOString()}});
  if(!error){await r.db.from(TABLE).delete().eq('user_id',r.userId).like('endpoint','lock:%').lt('created_at',new Date(Date.now()-48*3600000).toISOString());return 'claimed';}
  return error.code==='23505'?'taken':'unavailable';}
+// Share replies pushed outside the outbox (someone answered her share), one row each, so Bear's own phone notifications count
+// them and they count Bear's. Kept two days. Holds only who, which share and when: never what was said.
+export async function logSharePush(senderId:string,shareId:string,at:string){const r=await robot();if(!r)return false;
+ const {error}=await r.db.from(TABLE).insert({id:uuidFor(r.secret,`pushlog:${shareId}:${at}`),user_id:r.userId,endpoint:`pushlog:${senderId}:${shareId}`,body:{senderId,shareId,at}});
+ await r.db.from(TABLE).delete().eq('user_id',r.userId).like('endpoint','pushlog:%').lt('created_at',new Date(Date.now()-48*3600000).toISOString());
+ return !error;}
+/** Share pushes since a time, by the person they went to: `share-<id>` entries ready to count with the outbox's own. */
+export async function sharePushLog(since:Date,senderId?:string):Promise<Map<string,{id:string;at:string}[]>>{const out=new Map<string,{id:string;at:string}[]>();const r=await robot();if(!r)return out;
+ const {data,error}=await r.db.from(TABLE).select('body').eq('user_id',r.userId).like('endpoint',senderId?`pushlog:${senderId}:%`:'pushlog:%').gte('created_at',since.toISOString()).limit(5000);
+ if(error)return out;
+ for(const {body} of data||[]){const b=body as {senderId:string;shareId:string;at:string};if(!b?.senderId)continue;(out.get(b.senderId)||out.set(b.senderId,[]).get(b.senderId)!).push({id:`share-${b.shareId}`,at:b.at});}
+ return out;}
 // Whether the delivery job has been running lately (each run leaves a window lock). If it stops (a paused schedule), the iPhone
 // goes back to scheduling her notifications itself.
 export async function deliveryRunning(withinMs=2*3600000):Promise<boolean>{const r=await robot();if(!r)return false;

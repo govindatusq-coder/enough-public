@@ -4,8 +4,8 @@ import {json} from '@/lib/bear/server/context';
 import {apnsReady,pushConfig,sendPush} from '@/lib/bear/server/push';
 import {SupabaseStore} from '@/lib/bear/store/supabase';
 import {deliverForUser} from '@/lib/bear/services/delivery';
-import {deliverOutbox} from '@/lib/bear/services/outbox';
-import {allOutboxes,claimWindow,robotState,saveOutbox} from '@/lib/bear/server/outbox-robot';
+import {deliverOutbox,withSharePushes} from '@/lib/bear/services/outbox';
+import {allOutboxes,claimWindow,robotState,saveOutbox,sharePushLog} from '@/lib/bear/server/outbox-robot';
 export const dynamic='force-dynamic';
 export const maxDuration=120;
 // Scheduled delivery of due reminders by Web Push. Secured by BEAR_CRON_SECRET and requires
@@ -47,7 +47,10 @@ async function outboxRun(){
  if(claim==='unavailable')return json({delivered:0,skipped:robotState()==='ready'?'outbox_lock_failed':'outbox_'+robotState()});
  const boxes=await allOutboxes();if(!boxes)return json({delivered:0,skipped:'outbox_unreadable'},503);
  let delivered=0,failed=0,usersFailed=0;
- for(const box of boxes){
+ // Share replies pushed today count towards each person's two a day (see lib/bear/attention/arbiter.ts).
+ const shares=await sharePushLog(new Date(now.getTime()-26*3600e3)).catch(()=>new Map<string,{id:string;at:string}[]>());
+ for(const box0 of boxes){
+  const box=withSharePushes(box0,shares.get(box0.userId)||[]);
   try{const r=await deliverOutbox(box,sendPush,now,{apns:apnsReady()});delivered+=r.delivered;failed+=r.failed;if(r.changed)await saveOutbox(r.box);}
   catch{usersFailed++;}   // one person's problem never stops everyone else's reminders
  }
