@@ -394,6 +394,18 @@ Run `node --experimental-strip-types scripts/relief-benchmark.mjs`; results go t
 
 This benchmark is small and hand-written by the same person who wrote the rules, so it shows behaviour, not real-world accuracy. The honest real-world number for Drop Bear reading is still the blind set in `evaluation/beardump/blind.md`.
 
+## Standing permission and one state record (sixteenth package)
+
+**Standing permission** (`lib/bear/engine/standing.ts`). Off unless `BEAR_STANDING_PERMISSION=on`. She can tell Bear "you can do this kind of thing without asking me each time" for her own account:
+- Only reversible actions inside her own accounts. Today that means adding all-day events to her Outlook calendar, which itself needs `BEAR_CALENDAR_ENABLED` and her connection. Money, forms, bookings and messages to other people can never be covered.
+- It can be narrowed to one kind of job (for example school events). It lasts 1 to 90 days, and she can withdraw it at any time. Asking again for the same scope replaces the old one. Ended ones are kept for 30 days so she can see what lapsed.
+- It is checked again in the execution layer, which is still the only path out. A no she gave to that exact action wins. Category C is refused even if a caller passes a permission. Each use is written to the log as an approval marked with the permission's id, so it is always clear why something ran.
+- API: `GET/POST/DELETE /api/bear/standing`. There is no screen yet, so nobody can turn it on by accident.
+
+**One state record per responsibility** (`lib/bear/services/responsibility-state.ts`, `GET /api/bear/tasks/[id]/state`). It puts side by side everything Bear holds about one job: the engine's state and log count, the resolution plan, the agent card, how Drop Bear understood it, a hand-over and its answer, prepared material (the five stores), the relief level with what is still hers, and any standing permission covering it. It is read-only: it never builds a plan, starts an agent or writes, and a part not made yet shows as empty. The stores themselves stay separate, each with its own owner, so this is a view and not a new store or an event bus.
+
+Tests: `tests/bear-standing-permission.test.mjs` (4), `tests/bear-responsibility-state.test.mjs` (2).
+
 ## What is still missing
 
 These are listed so they aren't mistaken for done.
@@ -401,10 +413,8 @@ These are listed so they aren't mistaken for done.
 - **Blocked: integration.** Booking, payment, sending email or SMS for her, submitting forms, and checking outside that something happened. Level 5 is not feasible for any job today, and the ladder says so.
 - **Blocked: permission.** The Outlook calendar (`BEAR_CALENDAR_ENABLED` plus owner configuration, then the person connects), inbound email, and Outlook decisions.
 - **Not implemented:**
-  - standing ownership that Dan agrees to once for all future jobs (today she marks the kind as his, and he says yes to each);
-  - scoped standing permission;
-  - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
-  - an event bus;
+  - standing ownership that Dan agrees to once for all future jobs (today she marks the kind as his, and he says yes to each). This is left out on purpose: a share that arrives already accepted would loosen how cross-person sharing is protected (a share only reaches someone through a link they open, and they answer each one);
+  - an event bus (the state record above is a read-only view; there is no change she would notice from the plumbing);
   - learning from the remaining relief events (prepared, context retrieved, monitoring); they are recorded but there is no clear answer from her to learn from.
 - **Partial:**
   - recurrence beyond bills is read only from jobs she ticked off in Bear, and offered only when Proactive Help is on;
@@ -417,10 +427,12 @@ These are listed so they aren't mistaken for done.
 4. ~~A single attention arbiter~~ (done for the phone and the top of Drop Bear).
 5. ~~Monitoring contracts for RRE waits~~ (done; warnings are planned for the phone ahead of time rather than pushed by the background job).
 6. ~~Standing ownership once Dan has said yes~~ (done on her side; he still says yes to each job).
+7. ~~Scoped standing permission~~ (done for her own Outlook calendar, off by default).
+8. ~~One state record per responsibility~~ (done as a read-only view).
 
 ## Safety, privacy and rollback
 
-- **Nothing outward.** No new route, flag or outward action. Elimination and context read only her own done jobs. Nothing goes to another person or service.
+- **Nothing outward by default.** The standing permission is off unless switched on, covers only her own calendar, and every use is logged; everything else adds no outward action. Elimination and context read only her own done jobs. Nothing goes to another person or service.
 - **Elimination is reversible in words.** Saying "another …" adds it.
 - **Names come only from her.** Provider names come only from her own past job titles and notes. Partner names come only from her profile.
 - **Rollback.** Revert the commit. There is no data migration. The only new stored data is extra lines in a task's notes and two relief event kinds in `behaviour_events`.

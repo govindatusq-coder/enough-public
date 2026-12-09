@@ -18,6 +18,8 @@ export const flags={
  executionLayer:()=>process.env.BEAR_EXECUTION_ENABLED==='on',
  // Outlook calendar (connect an account, add events with approval). OFF unless switched on; it also needs its settings.
  calendarIntegration:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CALENDAR_ENABLED==='on',
+ // Standing permission for the person's own calendar (lib/bear/engine/standing.ts reads the same switch). OFF unless switched on.
+ standingPermission:(env:Record<string,string|undefined>=process.env)=>env.BEAR_STANDING_PERMISSION==='on',
  // Mental Load Relief: when she drops something Bear can get ready with rules alone (call notes, a draft, a checklist), it
  // does so straight away instead of waiting for "Give it to Bear". Nothing is sent. Off with BEAR_PREPARE_ON_DROP=off.
  prepareOnDrop:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PREPARE_ON_DROP!=='off',

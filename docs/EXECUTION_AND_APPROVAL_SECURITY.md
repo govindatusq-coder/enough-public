@@ -10,6 +10,7 @@ AI proposes. Code decides. `lib/bear/engine/execution.ts` is the only path to an
 6. **Safe internal actions** (draft, plan, reminder, organise) never leave Bear and need no approval.
 7. **Prompt injection.** Source text is data. It cannot grant approval, change a recipient or trigger an action.
 8. **Logs hold keys and kinds only.** No recipients, amounts, subjects or message text.
+9. **Standing permission** (`lib/bear/engine/standing.ts`; off unless `BEAR_STANDING_PERMISSION=on`). The person may pre-approve one reversible action kind in their own account (today only all-day Outlook events), optionally for one kind of job, for 1 to 90 days, withdrawable. It is re-checked here. It never covers category C (money, forms, legal, third parties) or any action not on its allow-list, never overrides a decline or revoke of the exact action, and is logged as an approval carrying the permission's id. Idempotency, verification and the hard log dependency apply unchanged.
 
 ## Capability status
 | Action | Status |

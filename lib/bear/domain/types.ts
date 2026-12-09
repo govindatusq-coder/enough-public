@@ -133,6 +133,8 @@ export interface Profile extends Owned{
  standing?:import('../board/standing.ts').Standing[];
  // When she last saved them: they're forgotten a year later (lib/bear/memory/context.ts).
  formFactsAt?:ISODateTime|null;
+ // Standing permissions she gave Bear for her own accounts (lib/bear/engine/standing.ts): one action kind, time-limited, revocable. Off unless switched on.
+ standingPermissions?:import('../engine/standing.ts').StandingPermission[];
  /** Jobs Drop Bear just held back as already done (two weeks), and ones she showed come round more often (a year). */
  eliminationHeld?:{key:string;at:ISODateTime}[];
  eliminationOff?:{key:string;title:string;at:ISODateTime}[];

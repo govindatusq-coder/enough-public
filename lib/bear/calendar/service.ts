@@ -1,6 +1,7 @@
 import type {BearStore} from '../store/store.ts';
 import {executeAction,requestApproval,decideApproval,type ActionRequest,type ExecAdapter} from '../engine/execution.ts';
 import {eventForTask} from '../engine/calendar-event.ts';
+import {standingFor,type StandingPermission} from '../engine/standing.ts';
 import {isConnected,loadTokens,saveTokens,scopesOf} from './accounts.ts';
 import {SCOPES,type CalendarConfig} from './config.ts';
 import {exchangeCode,GraphCalendarAdapter,refreshTokens,type Fetch} from './graph.ts';
@@ -39,6 +40,12 @@ export async function requestCalendarAdd(store:BearStore,taskId:string,d:Deps):P
  const r=calendarRequestFor(task);
  if('unsupported' in r)return r.unsupported==='timed'?{status:'timed_not_supported',message:'This one has a time, so I can’t add it for you yet. Use Add to calendar and your calendar will set the time.'}:{status:'no_event'};
  if(!(await isConnected(store)))return {status:'needs_connection'};
+ // A standing permission she gave for this kind of event: add it now, recorded as covered by that permission.
+ const profile=(await store.list('profiles',{limit:1}))[0];const pattern=task.load?.nodes.find(n=>n.id===task.load!.primaryId)?.pattern||null;
+ const standing=standingFor(profile?.standingPermissions,'create_calendar_event',pattern,d.now||new Date(),d.env);
+ if(standing){const out=await run(store,r,d,standing);
+  if(out.status==='done'||out.status==='accepted')return {...out,message:`${out.message} You said I could add these without asking.`};
+  if(out.status!=='needs_approval')return out;}
  await requestApproval(store,r.request,d.now);return {status:'needs_approval',summary:r.summary};
 }
 export async function approveCalendarAdd(store:BearStore,taskId:string,d:Deps):Promise<CalendarResult>{
@@ -48,8 +55,11 @@ export async function approveCalendarAdd(store:BearStore,taskId:string,d:Deps):P
  const g=await decideApproval(store,r.request,'grant',d.now);
  // Not asked for these exact details (they changed since): ask again, never act.
  if(!g.ok&&g.reason!=='already_decided')return {status:'needs_approval',summary:r.summary};
+ return run(store,r,d,null);
+}
+async function run(store:BearStore,r:{request:ActionRequest;summary:{title:string;when:string;where:string}},d:Deps,standing:StandingPermission|null):Promise<CalendarResult>{
  const adapter:ExecAdapter=new GraphCalendarAdapter(d.cfg,tokenGetter(store,d),d.f);
- const out=await executeAction(store,r.request,{adapter,env:d.env,grants:{connected:['calendar'],withdrawn:[]},now:d.now});
+ const out=await executeAction(store,r.request,{adapter,env:d.env,grants:{connected:['calendar'],withdrawn:[]},now:d.now,standing});
  switch(out.status){
   case 'done':return {status:'done',message:'Added to your Outlook calendar. I checked it’s there.'};
   case 'accepted':return {status:'accepted',message:'Sent to your Outlook calendar. I couldn’t check it yet.'};

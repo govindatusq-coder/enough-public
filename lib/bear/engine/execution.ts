@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {stamp,type BearStore} from '../store/store.ts';
 import {capability,performAction,type ActionCapability,type ActionOutcome,type ActionType,type IntegrationAdapter,type IntegrationGrants,type IntegrationResult} from './actions.ts';
 import {approvalStatus,executionStatus} from './execution-summary.ts';
+import {standingFor,type StandingPermission} from './standing.ts';
 import type {ResponsibilityEvent} from './types.ts';
 
 // The execution layer. AI proposes; this layer decides whether an action may run. Rules:
@@ -59,7 +60,9 @@ export type ExecOutcome=ActionOutcome
  |{status:'retry_not_safe';userMessage:string}
  |{status:'cannot_record';userMessage:string};
 // capabilityOf is a seam for tests only: production never passes it and always uses the capability truth table.
-export interface ExecOptions{capabilityOf?:(t:ActionType)=>ActionCapability;adapter?:ExecAdapter|null;env?:Record<string,string|undefined>;grants?:IntegrationGrants;now?:Date;timeoutMs?:number}
+// standing: a standing permission the CALLER found for this action's scope (see standing.ts). It is re-checked here:
+// switched on, still active, an allowed action type, never category C, and never over a "no" to this exact action.
+export interface ExecOptions{capabilityOf?:(t:ActionType)=>ActionCapability;adapter?:ExecAdapter|null;env?:Record<string,string|undefined>;grants?:IntegrationGrants;now?:Date;timeoutMs?:number;standing?:StandingPermission|null}
 const withTimeout=<T>(p:Promise<T>,ms:number)=>Promise.race([p,new Promise<never>((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 
 export async function executeAction(store:BearStore,r:ActionRequest,o:ExecOptions={}):Promise<ExecOutcome>{
@@ -69,7 +72,14 @@ export async function executeAction(store:BearStore,r:ActionRequest,o:ExecOption
  if(!cap.available)return performAction(r.actionType,r.details,{env:o.env,grants:o.grants});   // says exactly what's missing and the manual handoff
  const key=idempotencyKey(r);let events:ResponsibilityEvent[];
  try{events=await log(store,r.responsibilityId);}catch{return {status:'cannot_record',userMessage:'I couldn’t record that safely, so I haven’t done it.'};}
- const approval=approvalStatus(events,key,now);
+ let approval=approvalStatus(events,key,now);
+ if(approval!=='granted'&&approval!=='declined'&&approval!=='revoked'&&o.standing&&cap.category!=='C'&&standingFor([o.standing],r.actionType,o.standing.pattern,now,o.env)){
+  // Recorded like any approval, marked as coming from the standing permission, so the log shows why it ran.
+  try{await record(store,r.responsibilityId,'approval_requested','system',{key,actionType:r.actionType,detailsHash:detailsHash(r.details),expiresAt:o.standing.expiresAt,standingId:o.standing.id},now);
+   await record(store,r.responsibilityId,'approval_granted','system',{key,detailsHash:detailsHash(r.details),standingId:o.standing.id},now);}
+  catch{return {status:'cannot_record',userMessage:'I couldn’t record that safely, so I haven’t done it.'};}
+  approval='granted';
+ }
  if(approval!=='granted')return {status:'needs_approval',userMessage:approval==='expired'?'That approval has run out. Want me to go ahead?':approval==='declined'||approval==='revoked'?'You said not to, so I haven’t.':'Want me to go ahead?'};
  const x=executionStatus(events,key);
  if(x.status==='confirmed'||x.status==='accepted'){return {status:'already_done',userMessage:'That’s already done. I haven’t repeated it.',reference:null};}
