@@ -18,7 +18,8 @@ export type Mode=
  |'sensitive'   // a password or card number: not kept anywhere
  |'safety'      // words about not wanting to be here: support first, nothing filed
  |'question'    // she asked something about the world: Bear can look it up
- |'context';    // background for the thought before ("Mia has swimming"): kept with it
+ |'context'     // background for the thought before ("Mia has swimming"): kept with it
+ |'update';     // news about something already on her list ("still haven't got my refund"): added to it, never a second one
 
 export interface Owner{who:string;kind:'proposed'|'transfer'|'child'}
 export interface Seg{
@@ -84,6 +85,20 @@ const BROKEN=/^(?:the\s+|our\s+|my\s+)?((?:[a-z]+\s){0,2}?(?:dishwasher|washing 
 const NOT_A_NAME=/^(?:I|We|You|It|This|That|There|Bear|Still|Also|Just|Then|Maybe|Probably|Please|Really|Need|Must|Should|Someone|Somebody|Everyone|Nobody|Who|What|When|Where|Why|How|Can|Could|Will|Today|Tomorrow|Tonight|Next|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Don|Do)$/;
 const OWNER=/^(?:surely\s+)?([A-Z][a-z]+)\s+(?:can|could|should|will|needs? to|has to|is going to|['’]ll|is gonna|can just|(?:is|['’]s) (?:handling|doing|taking care of|sorting|organising|organizing|covering)(?=\s+the\b)|said (?:he|she|they)['’]?(?:d| would| will|['’]ll))\s+((?:organise|organize|do|sort(?: out)?|handle|take care of|book|arrange|look after|pick up|drop off|pay|call|ring|cook|make|plan|take|get|buy|order|clean|fix|email|text)\b.*)$/i;
 const HELD_BY=/^([A-Z][a-z]+)(?:\s+is|['’]s)\s+(?:handling|doing|taking care of|sorting(?: out)?|organising|organizing|covering|looking after)\s+(the\s+.+)$/;
+// E15: handing over a whole job, not one task ("I want my partner to take over school lunches"). Never "transferred" until
+// the other person says yes; until then it stays hers, with the hand-over ready.
+const PARTNER_WORDS='my (?:partner|husband|wife|hubby|other half|fianc[eé]e?|boyfriend|girlfriend)';
+const TRANSFER=new RegExp(String.raw`^(?:(?:i\s+(?:want|would like|['’]d like|need)|can|could|get|have|let|time for)\s+)?(${PARTNER_WORDS}|[A-Z][a-z]+)\s+(?:to\s+)?(?:(?:should|can|could|needs? to|has to|is going to|will|['’]ll)\s+)?(?:take over|take on|be in charge of|be responsible for|own|start doing|start handling)\s+(?:all\s+)?(?:the\s+)?(.+?)(?:\s+(?:from now on|permanently|going forward|for good|full stop|every week|each week|from here on))?$`,'i');
+// H07: news about something already in hand, usually a wait that hasn't ended ("still haven't got my refund").
+const WAITY=/\b(?:refund|reply|response|answer|parcel|package|delivery|order|payment|results?|invoice|quote|bond|money|reimbursement|rebate|claim|call ?back|letter|card|confirmation|receipt|replacement|tracking|approval|cheque|deposit)s?\b/i;
+const STILL_WAITING=/^(?:i\s+|we\s+)?(?:still\s+)?(?:haven['’]?t|have not|hasn['’]?t|has not|didn['’]?t|never)\s+(?:got|gotten|received|had|heard back (?:from|about)|heard (?:from|about)|seen)\s+(?:my|the|our|a|an|any|that)?\s*(.+?)(?:\s+(?:yet|back|still))?[.!]*$/i;
+const STILL_NOT_COME=/^(?:the|my|our)?\s*(.+?)\s+(?:still\s+)?(?:hasn['’]?t|has not|still hasn['’]?t|never|still not|not)\s+(?:come(?: through| back| in)?|arrived|turned up|shown up|landed|been (?:paid|processed|refunded|sent))(?:\s+(?:yet|through))?[.!]*$/i;
+// B52 + E01: the weight of being the one who remembers. Kept, never a task; Bear answers with what it is holding.
+const MENTAL_LOAD=/\b(?:the (?:only )?one who (?:has to |always |ever )?(?:remembers?|thinks? (?:of|about)|keeps? track|organises?|organizes?|does (?:it all|everything))|(?:remember|remembering|keep track of|keeping track of|think of|thinking of|hold(?:ing)?|carry(?:ing)?) (?:everything|it all)|mental load|(?:it(?:['’]s| is)|everything(?:['’]s| is)) all in my head|nobody else (?:remembers|thinks|notices)|no one else (?:remembers|thinks|notices)|always (?:me|on me) (?:who|to))\b/i;
+const LOAD_FEELING=/\b(?:tired|sick|fed up|over it|exhausted|hate|why (?:am|do|is) i|always|only one|nobody|no one|mental load|all in my head|so much)\b/i;
+// "…and I'm exhausted" at the end of a list of jobs: the feeling is kept apart, never part of a task's title.
+const FEELING_TAIL=/^(.+?)(?:,\s*|\s+)(?:and|but|plus|&)\s+(i(?:['’]m| am)\s+(?:so\s+|really\s+|completely\s+|just\s+|absolutely\s+|totally\s+)?(?:exhausted|tired|knackered|wrecked|shattered|drained|overwhelmed|stressed(?: out)?|over it|frazzled|burnt? out|fried|spent|running on empty))[.!]*$/i;
+export function splitFeeling(line:string):string[]{const m=FEELING_TAIL.exec(line);return m&&m[1].trim().split(/\s+/).length>=2?[m[1].trim(),m[2].trim()]:[line];}
 const NOT_AGAIN=/\b(?:i(?:['’]m| am) not doing (?:it|that|this) (?:again|this time)|not me this time|i did it last (?:time|year)|his turn|her turn|their turn|i(?:['’]m| am) done with (?:it|that))\b/i;
 const FACT_CONTEXT=/^(?:[A-Z][a-z]+|she|he|they|we)\s+(?:has|have|is at|is on|goes to|is doing)\s+(?:swimming|soccer|netball|footy|ballet|piano|training|practice|school|daycare|kinder|work|a party|tutoring|music|dance|gymnastics|scouts|guides)\b[^]*$|^(?:because|cos|cause|since|as)\b/i;
 const PRONOUN_ONLY=/^(?:i(?:['’]m| am) not doing (?:it|that|this)|i (?:did|do) (?:it|that) last time|it(?:['’]s| is) (?:his|her|their) turn)\b/i;
@@ -101,7 +116,7 @@ function objectOf(s:string){return clean(s.split(/\s*[,;]\s+|\s+(?:because|cos|c
 function blank(source:string,mode:Mode,labels:string[]):Seg{return {source,text:source,mode,labels,condition:null,owner:null,uncertainDate:false,tentative:false,notes:[],object:null};}
 
 // One thought → its labels and how Bear handles it.
-export function readSegment(source:string,opts:{children?:string[];via?:'text'|'voice'}={}):Seg{
+export function readSegment(source:string,opts:{children?:string[];partner?:string|null;via?:'text'|'voice'}={}):Seg{
  const s=clean(source);const low=s.toLowerCase();
  const form=formOf(s);
  // Empty, whitespace, keyboard mash, a test.
@@ -125,6 +140,7 @@ export function readSegment(source:string,opts:{children?:string[];via?:'text'|'
  if(NUMBER_ONLY.test(s))return blank(s,'note',['A22','F01']);
  if(HUMOUR.test(s))return blank(s,'note',[form,'B68','K04','S15']);
  // Feelings: fatigue first (it names what she's too tired for, which is not a task), then venting, worry, overwhelm.
+ if(MENTAL_LOAD.test(s)&&LOAD_FEELING.test(s)&&!/\b(?:remind me|need to remember to|don['’]?t forget)\b/i.test(s))return blank(s,'note',[form,'B52','E01','C01','C28','S15']);
  if(FATIGUE.test(s)&&!/\b(?:remind|need to|have to|book|order)\b/i.test(s))return blank(s,'note',[form,'B55','C28','S15']);
  if(VENT.test(s)&&!(ACTION_RE.test(s)&&NEEDS.test(s)))return blank(s,'note',[form,has(/\btoo much|million|so much|can['’]?t (?:cope|keep up)|drowning/i,s)?'B51':has(/haven['’]?t (?:called|seen|rung)/i,s)?'B53':'B49',has(/^why\b/i,s)?'K02':'C28','S15']);
  if(FEELING.test(s)&&!(ACTION_RE.test(s.replace(/^(?:i(?:['’]m| am)\s+)?(?:so\s+)?\w+\s*/i,''))&&NEEDS.test(s)))return blank(s,'note',[form,/worried|anxious/i.test(s)?'B50':/overwhelm|stressed/i.test(s)?'B51':/guilty/i.test(s)?'B53':/exhausted|tired|knackered|wrecked|shattered|drained|burnt/i.test(s)?'B55':'B49','C28']);
@@ -167,6 +183,20 @@ export function readSegment(source:string,opts:{children?:string[];via?:'text'|'
  // A limit, not a task: "don't buy cereal".
  const ex=EXCLUDE.exec(s);
  if(ex&&!/\b(?:until|till|before|after|unless)\b/i.test(s)){const seg=blank(s,'exclude',[form,'B11','M22','S01']);seg.object=objectOf(ex[2]);return seg;}
+ // News about a wait that hasn't ended: added to the matching thing on her list (drop.ts), or a chase if there's none.
+ const wait=STILL_WAITING.exec(s)||STILL_NOT_COME.exec(s);
+ if(wait&&!/\b(?:need to|have to|must|by|before|tomorrow|today)\b/i.test(s)){const thing=objectOf(wait[1]).replace(/^(?:back\s+)?(?:from|about)\s+/i,'');
+  if(thing&&thing.split(/\s+/).length<=6&&(WAITY.test(thing)||/\b(?:received|heard)\b/i.test(s))){const seg=blank(s,'update',[form,'H07','I08','C22']);seg.object=thing;
+   seg.text=WAITY.test(thing)?`Chase the ${lowerLead(thing)}`:`Follow up the ${lowerLead(thing)}`;seg.notes.push(`Still not received as of when you said so: “${s}”`);return seg;}}
+ // Handing over a whole job: hers until they say yes.
+ const tr=TRANSFER.exec(s);
+ if(tr&&!NOT_A_NAME.test(tr[1])&&!(opts.children||[]).some(c=>c.toLowerCase()===tr[1].toLowerCase())){
+  const partnerWord=new RegExp(`^${PARTNER_WORDS}$`,'i').test(tr[1]);const who=partnerWord?(opts.partner||'your partner'):tr[1];
+  const job=clean(tr[2].replace(/^(?:doing|handling|organising|organizing|sorting(?: out)?)\s+/i,''));
+  if(job&&job.split(/\s+/).length<=8){const seg=blank(s,'task',[form,'E15','E07','C17','B04']);seg.owner={who,kind:'transfer'};
+   const j=job.replace(/^(?:the|my|our)\s+/i,'');seg.text=`Hand ${/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(j)?j:lowerLead(j)} over to ${partnerWord&&!opts.partner?'my partner':who}`;
+   seg.notes.push(`This is the whole job, not one task: noticing when it’s needed, doing it and following it through. It stays yours until ${who==='your partner'?'they say':`${who} says`} yes.`);
+   return seg;}}
  // From here on it's a responsibility. Labels describe it; wording is made clearer where Bear can.
  const seg=blank(s,'task',[form]);let text=s;
  if(/^still\s+(?:need|have|got)\b/i.test(text))seg.labels.push('H03');
@@ -269,7 +299,7 @@ function attachContext(segs:Seg[]):Seg[]{
  return out;
 }
 
-export function understand(input:string,opts:{children?:string[];via?:'text'|'voice'}={}):Understanding{
+export function understand(input:string,opts:{children?:string[];partner?:string|null;via?:'text'|'voice'}={}):Understanding{
  const original=input;
  const n=normalise(input);
  const entryLabels:string[]=[];
@@ -281,7 +311,7 @@ export function understand(input:string,opts:{children?:string[];via?:'text'|'vo
  // A pasted email or notice is read as it always was (school notices, bills): only guards and sensitive lines apply.
  const pasted=entryLabels.includes('A20')||input.length>600;
  const lines=pasted?[n.text]:n.text.split('\n').map(l=>l.trim()).filter(Boolean);
- let segs=lines.map(l=>readSegment(l,opts));
+ let segs=lines.flatMap(l=>pasted?[l]:splitFeeling(l)).map(l=>readSegment(l,opts));
  // A pasted document: instructions inside it never run, and anything that looks like a password stays out; the rest is read
  // by the usual pipeline (which handles notices) unchanged.
  if(pasted){

@@ -127,8 +127,8 @@ export function pathwaysFor(u:Understood,ctx:{title:string;today:string;minutesG
     steps:[step('ideas','Prepare a gift shortlist','bear','prepare',1),step('review','Review Christmas gift shortlist','you','decide',5,{context:'any'}),step('buy','Buy the gifts you picked','you','act',20,{context:'online'}),step('wrap','Wrap and label them','you','act',20,{context:'home'}),step('done','All gifts ready','you','confirm',1)]})];
   case 'appointment':return [
    P({id:'phone',method:'phone',label:'Ring to book',description:'Call during opening hours to book a time.',userMinutes:[5,10],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['Their number','Opening hours'],leadDays:0,bearLevel:1,feasibility:'feasible',confidence:0.6,
-    evidence:[rule('Most clinics answer the phone on weekdays, about 9 to 5.')],
-    steps:[step('notes','Prepare call notes and find the number','bear','prepare',1),step('call',cap(clean(ctx.title)),'you','act',8,{context:'phone'}),step('booked','Booked (add the time to Bear’s calendar)','you','confirm',1)]}),
+    evidence:[rule('Most places take bookings by phone on weekdays, about 9 to 5.')],
+    steps:[step('notes','Prepare call notes','bear','prepare',1),step('call',cap(clean(ctx.title)),'you','act',8,{context:'phone'}),step('booked','Booked (add the time to Bear’s calendar)','you','confirm',1)]}),
    P({id:'online',method:'online',label:'Book online',description:'Some practices take bookings online, any time of day.',userMinutes:[3,5],elapsedDays:null,cost:null,reliability:'medium',disruption:'low',needs:['An online booking page'],leadDays:0,bearLevel:1,
     evidence:[rule('Not every practice has online booking; Bear can’t check this for you yet.')],
     steps:[step('find','Find their booking page','bear','prepare',1),step('book','Book online','you','act',4,{context:'online'}),step('booked','Booked (add the time to Bear’s calendar)','you','confirm',1)]})];

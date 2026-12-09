@@ -9,7 +9,9 @@ import {learnTiming} from './learning.ts';
 import {dominant,type TemporalProfile} from './profile.ts';
 
 export const RELIEF_EVENTS=['responsibility_captured','information_prepared','decision_simplified','dependency_resolved','ownership_accepted',
- 'responsibility_completed','monitoring_established','progress_preserved','recovery_chosen'] as const;
+ 'responsibility_completed','monitoring_established','progress_preserved','recovery_chosen',
+ // Mental Load Relief: a duplicate of something already done was not added; what last time was came back by itself.
+ 'responsibility_eliminated','context_retrieved'] as const;
 export type ReliefEvent=typeof RELIEF_EVENTS[number];
 export type Verification='user_confirmed'|'recipient_confirmed'|'system_record'|'unverified';
 export interface ReliefDetail{event:ReliefEvent;taskId:string|null;source:string;verified:Verification;visible:boolean;count?:number}

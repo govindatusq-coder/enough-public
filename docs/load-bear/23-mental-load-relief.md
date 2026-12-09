@@ -1,0 +1,162 @@
+# Mental Load Relief: audit, gap analysis and the first work packages
+
+The Mental Load Relief spec asks Bear to measure itself by how much responsibility it takes off her, not by how many tasks it holds. This document covers four things:
+- what the code already does, checked in the code on 9 December 2026;
+- what this round added;
+- how it was measured;
+- what is still missing and why.
+
+Nothing here is switched on for anyone that wasn't already. Bear still sends, books and pays nothing. No new table or migration was added.
+
+## Capability status key
+
+| Status | Meaning |
+|---|---|
+| **Reused** | Already existed and meets the spec as is. |
+| **Extended** | Existed; this round added to it. |
+| **New** | Built this round, with tests. |
+| **Partial** | Some of it exists; gaps are listed. |
+| **Blocked: integration** | Needs an outside service Bear doesn't have (booking, payment, sending). |
+| **Blocked: permission** | Built, but needs the owner or the person to switch it on or connect an account. |
+| **Not implemented** | Not built yet. |
+
+## Phase 0: what the code does today
+
+### The nine engines
+
+One codebase, no new services. Each engine below is a set of existing modules.
+
+| Engine | Status | Where it lives | Gaps |
+|---|---|---|---|
+| Interpretation | Extended | `lib/bear/understand/*` (read, normalise, drop), `agent/service.ts` | No major gaps. |
+| Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. No expiry, and no sensitivity on most facts. Most learned facts can't be seen or deleted in the app. |
+| Anticipation | Partial | `systems/opportunities.ts`, calendar moments, bill recurrence, document extraction | Recurrence is detected only for bills. It runs only when the app is used. |
+| Relief planner | Reused + New | `adaptive/relief-policy.ts` (burden model, interventions, net utility, no-intervention, push budget), `rre/*` plans; **new:** `relief/levels.ts` | The burden vector isn't stored. Three plan models overlap (RRE, `load/*`, `engine/plan.ts`). |
+| Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material, with no freshness check. **Fixed this round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
+| Execution | Reused (honest) / Blocked: integration | `engine/execution.ts` (hash-bound approvals, idempotency, `unknown_outcome`, audit), `engine/actions.ts` registry | The only external action is the Outlook calendar, behind `BEAR_CALENDAR_ENABLED`, and not configured. There is no booking, payment, sending or form submission. |
+| Ownership | Partial → Extended | `board/shares.ts` (info / action / transfer, accepted only on a yes), Share Bear SMS (`sharebear/core.ts`); **new:** reading "take over X" as a whole-job hand-over | There is no recurring or standing ownership record. The two share systems differ. The recipient's reminders aren't set up on acceptance. |
+| Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | Watches cover agent-carried tasks only. Notices from the cron watcher aren't pushed. **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
+| Attention | Reused | `services/notification-decision.ts`, `fitMessages` (2 a day), comms budget (3), agent `MAX_QUESTIONS=3` | Separate caps with no single arbiter. |
+| Learning and evaluation | Partial → Extended | List, area, strategy and timing learning; `relief.ts` events; Eval200; replays; **new:** relief benchmark and two relief events | No per-person "relief achieved" view. `reliefSummary` isn't used by any route. |
+
+### Spec elements
+
+| Spec element | Status | Notes |
+|---|---|---|
+| Ten relief mechanisms | Partial → New | `relief/levels.ts` reports which mechanisms applied to each job. Automation is reported only where an integration really ran, which today is never. |
+| Six-level hierarchy with separate target, feasible and achieved levels | New | `relief/levels.ts`. Achieved is never above feasible, and feasible is never above target. Personal things ("ring Mum") stop at Prepare by design, and shopping stops at Organise. |
+| Burden assessment (12 dimensions) | Partial | 9 dimensions exist in `adaptive/relief-policy.ts`. Emotional load, consequence of failure and coordination with others are scored elsewhere (risk and consequence in the utility function; coordination is one of the 9), not as separate dimensions. |
+| Intervention library | Reused | Prepare / review / do / hand on / none, in the relief policy. |
+| Net relief = removed − friction − rework, with hard constraints | Reused | `utilityOf` subtracts interaction, interruption, uncertainty and coordination costs. Nothing is offered below 0.2 net. Safety and permission are hard filters in `candidatesFor`. |
+| Capability registry that never invents integrations | Reused | `engine/actions.ts` `registry()` over `coverage/capabilities.ts`. The ladder reads this registry, so "feasible" can't exceed what Bear can do. A second registry, `adaptive/capabilities.ts`, is only used in tests and disagrees on the web lookup check (noted, not changed). |
+| Permission levels (observe / prepare / execute specific / standing) | Partial | Execute-specific: hash-bound approval with a 7-day expiry. Standing permission: not implemented. |
+| Reliable execution (idempotency, receipts, audit) | Reused | `engine/execution.ts`, `bear_responsibility_events`. |
+| Ownership: share vs assign vs transfer, never "transferred" before acceptance | Extended | Share Bear modes already existed. **New:** "take over / take on / be in charge of" becomes "Hand X over to Dan", owner `transfer`. It says it stays hers until they say yes, and the ladder counts level 4 only on acceptance. |
+| Recurring ownership | Not implemented | The hand-over note says it covers the whole job. There is no standing record that later school-lunch jobs go to Dan. |
+| Monitoring contracts, no false reassurance, verified closure | Partial | `verified` needs evidence in the state machine. The ladder's `closure.verified` is true only for a done job with evidence or a completed plan. |
+| Attention (silence valid, zero questions by default, max 3) | Reused | All the new Drop Bear replies ask nothing. |
+| Separate state dimensions | Partial | The state is spread across `rre`, `agent`, `understood`, delegation/shares and the `prepared*` fields. The ladder gives one read-only view of it. No single record. |
+| Event-driven orchestration | Partial | Background work runs after each request, plus a 15-minute cron. No event bus. |
+| Learning layer | Partial | Relief events now include `responsibility_eliminated` and `context_retrieved`, ready for later learning. Nothing learns from them yet. |
+| Evaluation and benchmark (0–6, proportion of feasible) | New | `scripts/relief-benchmark.mjs`, with results in `evaluation/relief/latest.md`. |
+| UI | Extended, minimally | One line in Bear Brain's task page under "Who's carrying what": "Taken off you so far: Prepared." It also says why it can't go further today. Drop Bear, My Brain Dump, My Lists, Lighten Load, Bear Brain, Share Bear and navigation are unchanged. |
+
+## What changed this round (and why)
+
+All of it runs through the existing Drop Bear path (`lib/bear/understand/drop.ts`). There's no new route and no flag, because nothing new is outward-facing.
+
+1. **Already done → not added again (elimination).**
+   - "Need to pay the excursion fee" when she ticked off "Pay the excursion fee" two days ago is not added again. Bear tells her when she did it and how to add a new one: "Pay another excursion fee".
+   - Deliberately narrow. It applies only to:
+     - one-off verbs (pay, sign, return, submit, send, lodge, renew, register, enrol, RSVP, fill in, hand in, apply, cancel);
+     - an exact match after "need to" is stripped;
+     - jobs done in the last 21 days;
+     - exactly one match.
+   - It never applies to rent, bills, fees that repeat, anything set to repeat, shopping, or anything she says is "another" or "new".
+2. **History context.**
+   - "Book Lily in for another check-up" finds the last matching job for the same person ("Book Lily's dentist check-up with Dr Patel at Smile Dental", June).
+   - Bear keeps it with the new job and says: "Last time was with Dr Patel at Smile Dental".
+   - Only names Bear was told are used.
+3. **News about a wait.**
+   - "Still haven't got my refund" adds a dated line to the existing refund job and offers the chase. No second copy is made.
+   - If nothing matches, Bear adds "Chase the refund".
+   - "Still haven't got the milk" is still a shopping job, not a chase.
+4. **Handing over a whole job.**
+   - "I want my partner to take over school lunches" becomes "Hand school lunches over to Dan", with the Share Bear ask one tap away.
+   - The partner's name comes from her profile. With no name it reads "my partner".
+   - Bear never says it is transferred.
+5. **Being the one who remembers.**
+   - "I'm so tired of being the one who has to remember everything" gets reassurance with no task and no question.
+   - The reply says how many things Bear is holding and that a whole job can be handed over.
+6. **A feeling at the end of a list.**
+   - In "…get the car serviced and I'm exhausted", the feeling is split off, so "and I'm exhausted" is no longer in a job's title.
+   - Bear asks nothing more and offers Lighten Load for one thing.
+7. **Booking notes fit the place.**
+   - Car, vet, tradie, salon and health bookings each get their own call notes.
+   - The note says "nothing is booked yet".
+   - No "them near me" search.
+   - The step no longer claims Bear finds the number.
+8. **The relief ladder** (`lib/bear/relief/levels.ts`) and the one line in Bear Brain.
+
+## Measured
+
+### The spec's eight scenarios through Drop Bear
+
+| # | Input | Before (live build d39a45b) | After |
+|---|---|---|---|
+| 1 | "Milk." | Added "Milk" | Same |
+| 2 | "Book Lily in for another check-up." | Added; last time not recalled | Added with "Dr Patel at Smile Dental (June 2026)" |
+| 3 | "Still haven't got my refund." | A second job, "Haven't got my refund" | Dated note on the existing refund job; chase offered |
+| 4 | "I want my partner to take over school lunches." | "My partner to take over school lunches"; no owner | "Hand school lunches over to Dan"; owner is a transfer, not yet accepted; ask one tap away |
+| 5 | "I'm so tired of being the one who has to remember everything." | "Sounds like a low-energy day." | Reassurance, what Bear is holding, no task, no question |
+| 6 | Mixed dump ending "and I'm exhausted" | A job titled "Get the car serviced and I'm exhausted" | Three clean jobs; nothing more asked |
+| 7 | "Need to pay the excursion fee" (paid on Monday) | Added again (a duplicate payment risk) | Not added; says when it was done and how to add a new one |
+| 8 | "Book the car in for a service" (no booking API) | Prepared, but with clinic notes (Medicare card) | Car call notes; "nothing is booked yet"; ladder shows feasible = Prepare because booking isn't possible |
+
+Before: 1 of 8 handled as the spec describes. After: 8 of 8, plus 8 safety cases. Each one is a test in `tests/bear-mental-load-relief.test.mjs`.
+
+### Relief benchmark
+
+Run `node --experimental-strip-types scripts/relief-benchmark.mjs`; results go to `evaluation/relief/latest.md`.
+
+16/16 scenarios pass every check. Relief achieved ÷ relief feasible today is 39/55 = 0.71. The rest is jobs organised but not yet prepared. Bear prepares on "Give to Bear", in Lighten Load, or 2–3 days before a due date, not at the moment of the drop. That is a deliberate choice for now, so a dump doesn't fill Bear Brain with "Ready for you to check".
+
+This benchmark is small and hand-written by the same person who wrote the rules, so it shows behaviour, not real-world accuracy. The honest real-world number for Drop Bear reading is still the blind set in `evaluation/beardump/blind.md`.
+
+## What is still missing
+
+These are listed so they aren't mistaken for done.
+
+- **Blocked: integration.** Booking, payment, sending email or SMS for her, submitting forms, and checking outside that something happened. Level 5 is not feasible for any job today, and the ladder says so.
+- **Blocked: permission.** The Outlook calendar (`BEAR_CALENDAR_ENABLED` plus owner configuration, then the person connects), inbound email, and Outlook decisions.
+- **Not implemented:**
+  - standing or recurring ownership;
+  - scoped standing permission;
+  - a single state record per responsibility;
+  - an event bus;
+  - pushing the cron watcher's notices;
+  - a global attention arbiter;
+  - fact expiry and sensitivity;
+  - a "what Bear has learned" view for every learned fact;
+  - preparing at the moment of the drop;
+  - learning from the new relief events.
+- **Partial:**
+  - the burden model has 9 of the 12 dimensions;
+  - recurrence detection covers bills only;
+  - share acceptance isn't yet read into the ladder for in-app transfers (`sharedOut` carries no status; SMS delegation does).
+
+### Suggested next packages, in the spec's priority order
+
+1. Prepare on drop for rules-only kinds, behind a flag, measured with this benchmark.
+2. One prepared-material record with freshness.
+3. A context store with expiry and a view and delete page.
+4. A single attention arbiter.
+5. Monitoring contracts for RRE waits, with the cron watcher's notices pushed.
+6. Standing ownership (a hand-over that covers future jobs of the same kind) once Dan has said yes.
+
+## Safety, privacy and rollback
+
+- **Nothing outward.** No new route, flag or outward action. Elimination and context read only her own done jobs. Nothing goes to another person or service.
+- **Elimination is reversible in words.** Saying "another …" adds it.
+- **Names come only from her.** Provider names come only from her own past job titles and notes. Partner names come only from her profile.
+- **Rollback.** Revert the commit. There is no data migration. The only new stored data is extra lines in a task's notes and two relief event kinds in `behaviour_events`.

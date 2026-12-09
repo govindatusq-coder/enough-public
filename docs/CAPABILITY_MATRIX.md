@@ -24,3 +24,5 @@
 | Enterprise API, household, study | Built | Flags (all off) | `local` tests | Not shown to parents |
 | Health check | `/api/bear/health` (secret-protected, counts only) | `BEAR_CRON_SECRET` | Built; `local` only | — |
 | Cost cap | 60 captures per person per day | None | Code only; not unit-tested (route-level) | — |
+| Relief ladder (target / feasible / achieved, 0–6) | `lib/bear/relief/levels.ts`, read from the action registry | None | `tests/bear-mental-load-relief.test.mjs`, `scripts/relief-benchmark.mjs` | One line in Bear Brain's task page |
+| Already-done check and history context in Drop Bear | `lib/bear/understand/history.ts` | None | Same | Drop Bear's reply |

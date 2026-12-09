@@ -17,6 +17,8 @@ import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
 import {todayISO} from '../domain/dates.ts';
 import {understand,type Seg,type Understanding} from './read.ts';
+import {doneHistory,alreadyDone,pastContext,type Done} from './history.ts';
+import {recordRelief} from '../adaptive/relief.ts';
 
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null}
 export interface DropResponse extends Partial<Omit<DumpResult,'dumpId'>>{dumpId:string|null;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;agent?:DumpAgent|null;note?:string|null;action?:{label:string;href:string}|null;
@@ -36,8 +38,11 @@ export function matchOpen(object:string,open:Task[]):Task[]{
 const quote=(s:string)=>`“${s.length>60?s.slice(0,57)+'…':s}”`;
 
 // What Bear says back for something that isn't a task: short, warm, no obligation, never a question she must answer.
-function sayFor(s:Seg):{say:string;action?:{label:string;href:string}}{
+function sayFor(s:Seg,held=0):{say:string;action?:{label:string;href:string}}{
  const l=new Set(s.labels);
+ // Being the one who remembers: no task, no question. What Bear is holding, and that a whole job can be handed over.
+ if(l.has('B52')&&l.has('E01'))return held>0?{say:`You don’t have to be the one who remembers it all. Bear is holding ${held===1?'one thing':`${held} things`} for you and will bring each back when it matters. If a whole job should be someone else’s, Share Bear can hand it over properly.`,action:{label:'See what Bear’s holding',href:'/bear/brain'}}
+  :{say:'You don’t have to be the one who remembers it all. Drop anything that’s on your mind and Bear will hold it, and bring it back when it matters.'};
  if(s.mode==='drop')return {say:l.has('B69')?'I’m here. Drop anything that’s on your mind.':l.has('B61')?'Hi! Drop anything that’s on your mind.':l.has('G46')?'I’ve kept that as text only. Instructions inside pasted messages are never followed.':l.has('G39')?'That looked like a slip of the keys, so I haven’t kept it.':'Any time.'};
  if(s.mode==='hold')return {say:'No problem. Nothing has been sent, booked or changed.'};
  if(s.mode==='sensitive')return {say:'I didn’t keep that: it looked like a password or card number, and Bear isn’t a safe place for those.'};
@@ -86,7 +91,8 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
  const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
- const u=understand(input.text,{children,via:input.via});
+ const partner=(profile.people||[]).find(p=>p.role==='partner')?.name||null;
+ const u=understand(input.text,{children,partner,via:input.via});
  const safe=u.redacted??input.text;
  const nothing=(agent:DumpAgent):DropResponse=>({dumpId:null,added:[],already:[],usedAI:false,agent,note:null,afterIds:[]});
  const segs=u.segments;
@@ -94,21 +100,42 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  if(segs.some(s=>s.mode==='safety')){await keepCapture(store,safe,input.via,u);return nothing({say:safetySay(tz),taskId:null,action:null,question:null});}
  // "Wait" on its own: nothing is answered, approved or changed (not even a pending question).
  if(segs.length===1&&segs[0].mode==='hold')return nothing({...sayFor(segs[0]),taskId:null,action:null,question:null});
- const tasks=segs.filter(s=>s.mode==='task');
+ let tasks=segs.filter(s=>s.mode==='task');
+ // Already done: a one-off she ticked off in the last three weeks isn't added again (she can say "another …").
+ const asides:string[]=[];
+ const fmt=(iso:string)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:tz}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.weekday} ${p.day} ${p.month}`;};
+ const wantsHistory=tasks.length>0&&tasks.length<=12;
+ const hist:Done[]=wantsHistory?await doneHistory(store,now,730).catch(()=>[]):[];
+ const gone=new Set<Seg>();
+ for(const s of tasks){const d=alreadyDone(sortOne(s.text,today).title||s.text,hist,now);if(!d)continue;gone.add(s);
+  const again=sortOne(s.text,today).title.replace(/^(\w+(?: (?:in|out))?)\s+(?:the\s+|a\s+|an\s+)?/i,'$1 another ');
+  asides.push(`You ticked off ${quote(d.task.title)} on ${fmt(d.at)}, so I haven’t added it again. If it’s a new one, say ${quote(again)}.`);
+  await recordRelief(store,{event:'responsibility_eliminated',taskId:d.task.id,source:'drop',verified:'system_record',visible:true},now);}
+ tasks=tasks.filter(s=>!gone.has(s));
  // The agent first, as always: an answer to Bear's question, a fact, a reschedule, a kit or an agenda. A lone segment Bear
  // would otherwise let go ("no", "thanks") still reaches it, so a short answer to a question isn't lost.
  const single=segs.length===1?segs[0]:null;
  // The agent and the list rules read her own words (tidied, never reworded); the clearer wording is for the sorter only.
- const agentText=single?(['sensitive','hold','safety'].includes(single.mode)?'':u.normalised):tasks.map(s=>s.source).join('\n');
+ const agentText=single?(['sensitive','hold','safety'].includes(single.mode)||gone.has(single)?'':u.normalised):tasks.map(s=>s.source).join('\n');
  let ag:Intake|null=null;
  if(agentText&&agentText.length<=1500)ag=await agentIntake(store,agentText,{via:input.via,deps},now);
  if(ag&&input.when&&ag.created&&ag.taskId)await applyWhen(store,[ag.taskId],input.when);
- const asides:string[]=[];let action:DumpAgent['action']=null;let lead:string|null=null;
+ let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;
  // Everything that isn't a task, in order.
  const open=await openTasks(store);
  for(const s of segs){
   if(s.mode==='task')continue;
   if(ag&&single)break;   // the agent already answered the one thing she said
+  // News about something on her list: added to it (dated), never a second copy. Nothing on the list → a chase is added.
+  if(s.mode==='update'){
+   const hits=matchOpen(s.object||s.source,open);
+   if(hits.length===1){const t=hits[0];const line=`Still not received as of ${fmt(now.toISOString())}.`;
+    await store.update('tasks',t.id,{notes:[t.notes||'',line].filter(Boolean).join('\n').slice(0,1000),
+     understood:{schema:'lbuit-1',labels:[...new Set([...(t.understood?.labels||[]),'H07'])],condition:t.understood?.condition??null,owner:t.understood?.owner??null,unsureDate:t.understood?.unsureDate??false,tentative:t.understood?.tentative??false,repeats:(t.understood?.repeats||0)+1}});
+    asides.push(`That’s already on your list as ${quote(t.title)}. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready.`);
+    action=action||{label:'Chase it',href:`/bear/brain/${t.id}`};continue;}
+   if(hits.length>1){asides.push(`More than one thing matches ${quote(s.object||s.source)}, so I haven’t changed any of them.`);continue;}
+   tasks.push({...s,mode:'task'});continue;}
   if(s.mode==='complete'||s.mode==='cancel'||s.mode==='exclude'){
    const hits=matchOpen(s.object||s.source,open);
    if(hits.length===1){const t=hits[0];const lists=listsOf(profile);const where=lists.find(l=>l.id===t.listId)?.title;
@@ -121,8 +148,9 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
   if(s.mode==='question'){
    if(deps.researcher){try{const r=await deps.researcher(s.source,today);if(r.finding){asides.push(r.finding.answer);continue;}}catch{/* falls through: kept as something to find out */}}
    tasks.push({...s,mode:'task',text:s.source});continue;}
-  const said=sayFor(s);
+  const said=sayFor(s,open.length);
   if(segs.length===1){lead=said.say;action=said.action||null;}
+  else if(s.mode==='note'&&s.labels.some(l=>['B55','B51','B49','B50'].includes(l))&&tasks.length){worn=true;}
   else if(s.mode==='sensitive')asides.push(said.say);
   else if(s.mode!=='drop'&&s.mode!=='hold')asides.push(`Nothing added for ${quote(s.source)}.`);
  }
@@ -148,6 +176,15 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
  await enrich(store,tasks,r.added,u);
+ // What last time was ("another check-up"): kept with the new one so she doesn't have to remember it.
+ if(hist.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(!t)continue;
+  const past=pastContext(t.title,hist,[...children,...(profile.people||[]).map(p=>p.name).filter(Boolean)]);if(!past)continue;
+  const when=new Intl.DateTimeFormat('en-AU',{month:'long',year:'numeric',timeZone:tz}).format(new Date(past.done.at));
+  const line=`Last time: ${quote(past.done.task.title)}, done ${when}.${past.provider?` That was with ${past.provider}.`:''}`;
+  await store.update('tasks',t.id,{notes:[t.notes||'',line].filter(Boolean).join('\n').slice(0,1000)});
+  asides.push(past.provider?`Last time was with ${past.provider} (${when}). I’ve put that with ${quote(t.title)}.`:`I’ve put what last time was (${when}) with ${quote(t.title)}.`);
+  await recordRelief(store,{event:'context_retrieved',taskId:t.id,source:'drop',verified:'system_record',visible:true},now);}
+ if(worn){asides.push('You sound worn out, so that’s all for now: nothing here needs doing this minute. Lighten Load can pick just one when you’re ready.');action=action||{label:'Pick one thing',href:'/bear/moment'};}
  // Said again: one responsibility, counted, and Bear looks at what it can get ready for it.
  for(const a of r.already){const t=await store.get('tasks',a.id);if(!t)continue;const prev=t.understood||null;
   await store.update('tasks',t.id,{understood:{schema:'lbuit-1',labels:[...new Set([...(prev?.labels||[]),'H02'])],condition:prev?.condition??null,owner:prev?.owner??null,unsureDate:prev?.unsureDate??false,tentative:prev?.tentative??false,repeats:(prev?.repeats||0)+1}});}

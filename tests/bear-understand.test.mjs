@@ -85,7 +85,7 @@ test('acceptance: the whole sentence, closed straight away',async()=>{
  const open=await openTasks(s);const t=open.map(x=>x.title);
  assert.ok(t.some(x=>/school shoes/i.test(x)));assert.ok(open.find(x=>/rego/i.test(x.title))?.understood?.unsureDate);assert.ok(t.some(x=>/call mum/i.test(x)));
  assert.equal(open.find(x=>/camp/i.test(x.title))?.understood?.owner?.who,'Tom');assert.ok(!t.some(x=>/exhausted/i.test(x)),'fatigue is not a task');
- assert.match(r.note,/Nothing added for “I’m exhausted”/);assert.ok(!r.agent?.question);
+ assert.match(r.note,/You sound worn out/);assert.doesNotMatch(r.note,/exhausted”/);assert.ok(!r.agent?.question);
 });
 
 test('guards: completion ticks off what is there; "don\'t buy" takes it off the list; "forget" drops; none creates a task',async()=>{

@@ -35,6 +35,6 @@ export const LABELS:Map<string,{dimension:string;name:string}>=new Map(DIMENSION
 
 // Internal response modes (never displayed). How read.ts's Mode maps onto them is in RESPONSE_OF.
 export const RESPONSE_MODES:Record<string,string>={R00:'No action required',R01:'Silent capture',R02:'Silent normalisation',R03:'Automatic organisation',R04:'Suggested organisation',R05:'Context retrieval',R06:'Tentative inference',R07:'Background research',R08:'Action preparation',R09:'Internal execution',R10:'Authorised external execution',R11:'Monitoring',R12:'Optional micro-question',R13:'Required clarification',R14:'Approval',R15:'Reconciliation',R16:'Emotional acknowledgement',R17:'Deferred resolution',R18:'Safety intervention',R19:'Privacy protection',R20:'Learning from corrections'};
-export const RESPONSE_OF:Record<string,string[]>={task:['R01','R03','R04','R08','R17'],note:['R01','R16'],drop:['R00'],complete:['R15','R09'],cancel:['R15','R09'],exclude:['R15','R01'],hold:['R00'],sensitive:['R19'],safety:['R18','R16'],question:['R05','R07'],context:['R01','R05']};
+export const RESPONSE_OF:Record<string,string[]>={task:['R01','R03','R04','R08','R17'],note:['R01','R16'],drop:['R00'],complete:['R15','R09'],cancel:['R15','R09'],exclude:['R15','R01'],hold:['R00'],sensitive:['R19'],safety:['R18','R16'],question:['R05','R07'],context:['R01','R05'],update:['R05','R11']};
 // The semantic failures that weigh most in evaluation (a reversed "don't" or an unasked payment outweighs a wrong list).
 export const CRITICAL=new Set(['S01','S02','S04','S05','S06','S12','S13']);

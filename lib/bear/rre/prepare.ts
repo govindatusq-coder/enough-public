@@ -60,15 +60,27 @@ const FORM_NEEDS:[RegExp,string][]=[
  [/\b(passport|birth certificate|visa|documents?)\b/i,'current document numbers and expiry dates, ID, and photos if needed'],
  [/\b(school|permission|excursion|newsletter|slip|class)/i,'the child’s name and class, the date of the event, and a parent’s signature'],
 ];
-// Booking by phone: who to ring, what to ask, what to have ready.
+// Booking by phone: who to ring, what to ask, what to have ready, for the kind of place it is (a car service is not a clinic).
+const BOOKERS:{re:RegExp;who:string;search:string;ask:string;ready:string;hours:string}[]=[
+ {re:/\b(vet|pet|dog|cat|puppy|kitten)s?\b/i,who:'the vet',search:'vet near me',ask:'the next time that fits, how long it takes, the cost, and anything to bring',ready:'your pet’s name and vaccination record',hours:'Most vets answer weekdays, about 8 to 6.'},
+ {re:/\b(car|ute|van|vehicle|tyres?|rego inspection|pink slip|roadworthy|mechanic|logbook)\b/i,who:'the mechanic',search:'car service near me',ask:'the next time that fits, how long they’ll need the car, the cost, and whether there’s a loan car or a lift',ready:'the rego number, the make and model, roughly how many kilometres, and anything that’s been playing up',hours:'Most workshops answer weekdays, about 8 to 5.'},
+ {re:/\b(plumber|electrician|sparky|handyman|builder|gardener|cleaner|pest|locksmith|tradie|roofer|painter)\b/i,who:'the tradie',search:'',ask:'when they can come, roughly what it will cost, and whether there’s a call-out fee',ready:'your address, what’s wrong, and photos if you have them',hours:'Most tradies answer early, from about 7.'},
+ {re:/\b(hair|haircut|barber|nails?|brows?|lashes|massage|facial)\b/i,who:'the salon',search:'',ask:'the next time that fits, how long it takes and the cost',ready:'what you’d like done',hours:'Most salons answer during opening hours, often Tuesday to Saturday.'},
+ {re:/\b(dent\w*|optom\w*|eyes?|gp|doctor|physio|paediatric\w*|pediatric\w*|check-?ups?|vaccinat\w*|immunis\w*|blood test|specialist|clinic|chemist|pharmac\w*|psycholog\w*|counsell\w*)\b/i,who:'',search:'',ask:'the next time that fits, how long it takes, the cost, and anything to bring',ready:'your Medicare or health fund card, and the names and dates of birth of anyone being booked',hours:'Most clinics answer weekdays, about 9 to 5.'},
+];
 function bookingNotes(p:Plan,task:Task,at:string):Prepared{
- const t=task.title;const vet=/\b(vet|pet|dog|cat)/i.test(t);const when=whenOf(p,task);
- const who=vet?'the vet':/dent/i.test(t)?'the dentist':/optom|eye/i.test(t)?'the optometrist':/\b(gp|doctor|primary care|paediatric|pediatric|checkup)/i.test(t)?'the GP or clinic':'them';
+ const t=task.title;const when=whenOf(p,task);
+ const b=BOOKERS.find(x=>x.re.test(t));
+ const health=b&&!b.who?/dent/i.test(t)?'the dentist':/optom|eye/i.test(t)?'the optometrist':/physio/i.test(t)?'the physio':'the GP or clinic':null;
+ const who=health||b?.who||'them';
  const lines=[`Ring ${who} to book: ${t}`,'Check first: whether one is already booked, and the times that suit you',
-  'Ask: the next time that fits, how long it takes, the cost, and anything to bring',
-  `Have ready: ${vet?'your pet’s name and vaccination record':'your Medicare or health fund card, and the names and dates of birth of anyone being booked'}`,
+  `Ask: ${b?.ask||'the next time that fits, how long it takes, the cost, and anything to bring'}`,
+  `Have ready: ${b?.ready||'your name and phone number, and the times that suit you'}`,
   when?`Book by: ${when}`:''].filter(Boolean);
- return {kind:'call',title:'Booking call notes',at,lines,links:[{label:'Find their number',url:`https://www.google.com/search?q=${enc(vet?'vet near me':who.replace(/^the /,'')+' near me')}`}],note:'Bear can’t make calls. Most clinics answer weekdays, about 9 to 5. Add the time to Bear’s calendar once it’s booked.'};
+ // Only a search Bear can phrase honestly: never "them near me".
+ const q=b?.search||(who!=='them'?`${who.replace(/^the /,'')} near me`:'');
+ return {kind:'call',title:'Booking call notes',at,lines,links:q?[{label:'Find their number',url:`https://www.google.com/search?q=${enc(q)}`}]:[],
+  note:`Bear can’t make calls or book for you, so nothing is booked yet. ${b?.hours||'Most places answer weekdays, about 9 to 5.'} Add the time to Bear’s calendar once it’s booked.`};
 }
 function formChecklist(p:Plan,task:Task,at:string):Prepared{
  const t=`${task.title} ${task.sorted?.originalInput||''}`;const needs=FORM_NEEDS.find(([r])=>r.test(t))?.[1]||'your name, address and contact details, any reference number, and payment if there’s a fee';

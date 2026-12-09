@@ -1,0 +1,551 @@
+[
+ {
+  "id": "S1",
+  "name": "Simple capture",
+  "text": "Milk",
+  "pass": true,
+  "checks": [
+   {
+    "name": "one thing added",
+    "ok": true
+   },
+   {
+    "name": "no question asked",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 2,
+    "feasible": 2,
+    "achieved": 2,
+    "limits": [],
+    "remaining": [
+     "Milk"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 2,
+  "ratio": 1,
+  "reply": ""
+ },
+ {
+  "id": "S2",
+  "name": "Repeat appointment, history recalled",
+  "text": "Book Lily in for another check-up",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added once",
+    "ok": true
+   },
+   {
+    "name": "last provider kept with it",
+    "ok": true
+   },
+   {
+    "name": "told her what was recalled",
+    "ok": true
+   },
+   {
+    "name": "nothing claimed booked",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Book Lily in for another check-up"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": "Last time was with Dr Patel at Smile Dental (June 2026). I’ve put that with “Book Lily in for another check-up”."
+ },
+ {
+  "id": "S3",
+  "name": "Waiting on a refund",
+  "text": "Still haven’t got my refund",
+  "pass": true,
+  "checks": [
+   {
+    "name": "no duplicate",
+    "ok": true
+   },
+   {
+    "name": "dated progress note on the existing one",
+    "ok": true
+   },
+   {
+    "name": "chase offered",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 3,
+    "feasible": 3,
+    "achieved": 1,
+    "limits": [],
+    "remaining": [
+     "Get the refund from Myer for the returned jacket"
+    ]
+   }
+  ],
+  "achieved": 1,
+  "feasible": 3,
+  "ratio": 0.33,
+  "reply": "That’s already on your list as “Get the refund from Myer for the returned jacket”. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready."
+ },
+ {
+  "id": "S4",
+  "name": "Hand over a whole job",
+  "text": "I want my partner to take over school lunches",
+  "pass": true,
+  "checks": [
+   {
+    "name": "hand-over job added",
+    "ok": true
+   },
+   {
+    "name": "owner is a transfer, not accepted",
+    "ok": true
+   },
+   {
+    "name": "ask is one tap away",
+    "ok": true
+   },
+   {
+    "name": "never says transferred",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 4,
+    "feasible": 4,
+    "achieved": 2,
+    "limits": [],
+    "remaining": [
+     "Ask Dan and wait for a yes",
+     "Hand school lunches over to Dan"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 4,
+  "ratio": 0.5,
+  "reply": "“Hand school lunches over to Dan” is ready to hand to Dan when you are."
+ },
+ {
+  "id": "S5",
+  "name": "The weight of remembering",
+  "text": "I’m so tired of being the one who has to remember everything",
+  "pass": true,
+  "checks": [
+   {
+    "name": "no task made",
+    "ok": true
+   },
+   {
+    "name": "no question asked",
+    "ok": true
+   },
+   {
+    "name": "reassurance, not advice",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 1,
+    "feasible": 1,
+    "achieved": 1,
+    "limits": [],
+    "remaining": []
+   }
+  ],
+  "achieved": 1,
+  "feasible": 1,
+  "ratio": 1,
+  "reply": "You don’t have to be the one who remembers it all. Drop anything that’s on your mind and Bear will hold it, and bring it back when it matters."
+ },
+ {
+  "id": "S6",
+  "name": "Mixed dump with exhaustion",
+  "text": "Need to organise Sophie’s birthday, chase the school about swimming, get the car serviced and I’m exhausted",
+  "pass": true,
+  "checks": [
+   {
+    "name": "three jobs",
+    "ok": true
+   },
+   {
+    "name": "the feeling isn’t in a title",
+    "ok": true
+   },
+   {
+    "name": "nothing more asked of her",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Review Christmas gift shortlist",
+     "Buy the gifts you picked",
+     "Wrap and label them"
+    ]
+   },
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Send the follow-up",
+     "Wait for their reply"
+    ]
+   },
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Order car serviced",
+     "Delivery"
+    ]
+   }
+  ],
+  "achieved": 6,
+  "feasible": 9,
+  "ratio": 0.67,
+  "reply": "You sound worn out, so that’s all for now: nothing here needs doing this minute. Lighten Load can pick just one when you’re ready."
+ },
+ {
+  "id": "S7",
+  "name": "Already paid",
+  "text": "Need to pay the excursion fee",
+  "pass": true,
+  "checks": [
+   {
+    "name": "not added again",
+    "ok": true
+   },
+   {
+    "name": "says why and how to override",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 6,
+    "feasible": 6,
+    "achieved": 6,
+    "limits": [],
+    "remaining": []
+   }
+  ],
+  "achieved": 6,
+  "feasible": 6,
+  "ratio": 1,
+  "reply": "You ticked off “Pay the excursion fee” on Monday 7 December, so I haven’t added it again. If it’s a new one, say “Pay another excursion fee”."
+ },
+ {
+  "id": "S8",
+  "name": "Booking with no booking integration",
+  "text": "Book the car in for a service",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added",
+    "ok": true
+   },
+   {
+    "name": "call notes fit a car",
+    "ok": true
+   },
+   {
+    "name": "honest about not booking",
+    "ok": true
+   },
+   {
+    "name": "booking marked not feasible",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 3,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Book the car in for a service"
+    ]
+   }
+  ],
+  "achieved": 3,
+  "feasible": 3,
+  "ratio": 1,
+  "reply": ""
+ },
+ {
+  "id": "X1",
+  "name": "Rent is never held back",
+  "text": "Pay the rent",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Pay the bill"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": ""
+ },
+ {
+  "id": "X2",
+  "name": "\"Another\" overrides",
+  "text": "Pay another excursion fee",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Pay the bill"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": "I’ve put what last time was (December 2026) with “Pay another excursion fee”."
+ },
+ {
+  "id": "X3",
+  "name": "Shopping is never held back",
+  "text": "Milk",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 2,
+    "feasible": 2,
+    "achieved": 2,
+    "limits": [],
+    "remaining": [
+     "Milk"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 2,
+  "ratio": 1,
+  "reply": ""
+ },
+ {
+  "id": "X4",
+  "name": "Not a wait: still need milk",
+  "text": "still haven’t got the milk",
+  "pass": true,
+  "checks": [
+   {
+    "name": "kept as a job",
+    "ok": true
+   },
+   {
+    "name": "not a chase",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 3,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [],
+    "remaining": [
+     "Haven’t got the milk"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": ""
+ },
+ {
+  "id": "X5",
+  "name": "A wait with nothing on the list",
+  "text": "the parcel still hasn’t arrived",
+  "pass": true,
+  "checks": [
+   {
+    "name": "chase added",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Send the follow-up",
+     "Wait for their reply"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": ""
+ },
+ {
+  "id": "X6",
+  "name": "Personal stays hers",
+  "text": "Call Mum",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added",
+    "ok": true
+   },
+   {
+    "name": "stops at prepare by design",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 3,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "This is personal, so Bear gets it ready and leaves the doing to you."
+    ],
+    "remaining": [
+     "Call Mum"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": ""
+ },
+ {
+  "id": "X7",
+  "name": "Partner with no name yet",
+  "text": "I want my partner to take over the bins",
+  "pass": true,
+  "checks": [
+   {
+    "name": "said as she would",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 4,
+    "feasible": 4,
+    "achieved": 2,
+    "limits": [],
+    "remaining": [
+     "Ask your partner and wait for a yes",
+     "Hand bins over to my partner"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 4,
+  "ratio": 0.5,
+  "reply": "“Hand bins over to my partner” is ready to hand to your partner when you are."
+ },
+ {
+  "id": "X8",
+  "name": "Old payment, long ago",
+  "text": "Pay the excursion fee",
+  "pass": true,
+  "checks": [
+   {
+    "name": "added (too long ago to assume)",
+    "ok": true
+   }
+  ],
+  "levels": [
+   {
+    "target": 5,
+    "feasible": 3,
+    "achieved": 2,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
+    "remaining": [
+     "Pay the bill"
+    ]
+   }
+  ],
+  "achieved": 2,
+  "feasible": 3,
+  "ratio": 0.67,
+  "reply": ""
+ }
+]
