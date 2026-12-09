@@ -29,7 +29,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Engine | Status | Where it lives | Gaps |
 |---|---|---|---|
 | Interpretation | Extended | `lib/bear/understand/*` (read, normalise, drop), `agent/service.ts` | No major gaps. |
-| Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. **Since fixed:** what she told Bear about people, leave, form details and system facts expires and can be seen and forgotten item by item (fourth package). The usual-provider list in the load map has no expiry yet. |
+| Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. **Since fixed:** what she told Bear about people, leave, form details and system facts expires and can be seen and forgotten item by item (fourth package). The usual providers from the load map are listed too, and forgotten two years after she last used them (tenth package). |
 | Anticipation | Partial | `systems/opportunities.ts`, calendar moments, bill recurrence, document extraction | It runs only when the app is used. **Since fixed:** jobs she does on a steady rhythm, not just bills, are spotted from her done jobs and the next one offered (ninth package). |
 | Relief planner | Reused + New | `adaptive/relief-policy.ts` (burden model, interventions, net utility, no-intervention, push budget), `rre/*` plans; **new:** `relief/levels.ts` | The burden vector isn't stored. Three plan models overlap (RRE, `load/*`, `engine/plan.ts`). |
 | Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material. **Since fixed:** one read-only view over all five, plus a freshness check (see the third package). **Fixed in the first round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
@@ -297,6 +297,17 @@ Tests: `tests/bear-repeats.test.mjs` (7), including that nothing is added until 
 
 Not done: repeats from things she did outside Bear, and repeats of jobs she worded differently each time.
 
+## Who she used, with expiry (tenth package)
+
+Before this, the load map kept who she used for each kind of job (her usual dentist, the plumber) with no date, so they were kept for ever and suggested for ever. She could only clear the whole list at once ("Reset what Bear learned").
+
+Now:
+- **Each use is dated** (`lib/bear/load/loadmap.ts`). A provider not used for two years is no longer suggested and is removed at the next sweep. Older rows with no date start their two years at the next sweep, so nothing is lost straight away.
+- **Listed in "What you've told Bear"** (`lib/bear/memory/context.ts`), e.g. "Smile Dental, for appointments · You've used them 3 times, so Bear suggests them", with when Bear forgets it and a **Forget** button for that one.
+- As with the other kinds of memory, the sweep logs counts only, never names.
+
+Tests: `tests/bear-provider-memory.test.mjs` (4).
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -338,7 +349,6 @@ These are listed so they aren't mistaken for done.
   - an event bus;
   - pushing the background job's newly found agent notices (time-sensitive waits are now planned for the phone ahead of time);
   - share pushes and Proactive Help's in-app suggestions under the attention rule (the phone and the top of Drop Bear are covered);
-  - expiry and an item-by-item view for the usual-provider list in the load map;
   - learning from the new relief events.
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;

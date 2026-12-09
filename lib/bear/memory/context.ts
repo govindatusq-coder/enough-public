@@ -7,6 +7,7 @@
 //  - her leave: until 30 days after it starts
 //  - contact details she let forms reuse: a year
 //  - what Bear learned for a system: kept while she confirmed it; a year if seen in what she added; 180 days if a guess
+//  - who she used for a kind of job (her usual dentist): two years from the last time
 //  - finished jobs, read back for "last time" details: two years (they're her own jobs; this only limits the look-back)
 import type {Profile} from '../domain/types.ts';
 import type {BearStore} from '../store/store.ts';
@@ -14,10 +15,11 @@ import {formatAU} from '../domain/dates.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {fill,systemById} from '../systems/catalogue.ts';
 import type {Fact} from '../systems/types.ts';
+import {PROVIDER_KEEP_DAYS,providerExpiry} from '../load/loadmap.ts';
 
-export const KEEP_DAYS={person:365,personCalendar:90,leaveAfter:30,form:365,factObserved:365,factGuess:180,history:730} as const;
+export const KEEP_DAYS={person:365,personCalendar:90,leaveAfter:30,form:365,factObserved:365,factGuess:180,history:730,provider:PROVIDER_KEEP_DAYS} as const;
 
-export type ContextKind='person'|'leave'|'form'|'fact';
+export type ContextKind='person'|'leave'|'form'|'fact'|'provider';
 export type Sensitivity='everyday'|'personal'|'contact';
 export interface ContextItem{id:string;kind:ContextKind;text:string;detail:string|null;source:string;at:string|null;expiresAt:string|null;sensitivity:Sensitivity}
 
@@ -26,6 +28,8 @@ const plus=(iso:string,days:number)=>{const t=Date.parse(iso);return Number.isFi
 const FORM_LABEL:Record<string,string>={parentName:'Your name, for forms',phone:'Your phone number, for forms',email:'Your email, for forms',address:'Your address, for forms'};
 const FORM_KEYS=['parentName','phone','email','address'] as const;
 const enc=encodeURIComponent;
+// What each kind of job is called in “Lily’s dentist, for appointments”.
+const FOR_KIND:Record<string,string>={APPOINTMENT:'appointments',REPAIR_PROBLEM:'repairs',BILL_PAYMENT:'bills',RENEWAL:'renewals',PURCHASE_REQUIRED:'buying things',REPLENISHMENT:'restocking',FORM_APPLICATION:'forms',SCHOOL_EVENT:'school events',INVITATION_EVENT:'invitations',WAITING_FOR_RESPONSE:'replies',UNKNOWN_LOAD:'jobs'};
 
 /** The label and value a system fact is shown with (shared with the Proactive Help settings). */
 export function describeFact(f:Fact):{label:string;value:string;from:string}{
@@ -54,12 +58,15 @@ export function contextOf(p:Profile,now:Date):ContextItem[]{
   out.push({id:`form:${key}`,kind:'form',text:`${FORM_LABEL[key]}: ${v}`,detail:null,source:'You asked Bear to remember it on a form',at:p.formFactsAt||null,expiresAt:fexp,sensitivity:key==='parentName'?'personal':'contact'});}
  for(const f of p.facts||[]){const exp=factExpiry(f);if(gone(exp,now))continue;const d=describeFact(f);
   out.push({id:`fact:${enc(f.key)}:${enc(f.subject||'')}`,kind:'fact',text:`${d.label}: ${d.value}`,detail:f.system?systemById(f.system)?.name||null:null,source:d.from,at:f.at,expiresAt:exp,sensitivity:'everyday'});}
+ for(const v of p.loadMap?.providers||[]){const exp=providerExpiry(v);if(gone(exp,now))continue;
+  out.push({id:`provider:${enc(v.pattern)}:${enc(v.name)}`,kind:'provider',text:`${v.name}, for ${FOR_KIND[v.pattern]||'jobs'}`,
+   detail:v.uses>=2?`You’ve used them ${v.uses} times, so Bear suggests them`:'You’ve used them once',source:'From jobs you finished',at:v.at||null,expiresAt:exp,sensitivity:'everyday'});}
  return out.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
 }
 
 /** The profile change that drops whatever has expired (and starts the clock on form details saved before expiry existed). */
 export function expiredPatch(p:Profile,now:Date):{patch:Partial<Profile>;dropped:Record<ContextKind,number>}|null{
- const dropped:Record<ContextKind,number>={person:0,leave:0,form:0,fact:0};const patch:Partial<Profile>={};
+ const dropped:Record<ContextKind,number>={person:0,leave:0,form:0,fact:0,provider:0};const patch:Partial<Profile>={};
  const people=p.knownPeople||[];const keep=people.filter(k=>!gone(personExpiry(k),now));
  if(keep.length!==people.length){patch.knownPeople=keep;dropped.person=people.length-keep.length;}
  if(p.leaveFrom?.date&&gone(leaveExpiry(p.leaveFrom),now)){patch.leaveFrom=null;dropped.leave=1;}
@@ -68,6 +75,10 @@ export function expiredPatch(p:Profile,now:Date):{patch:Partial<Profile>;dropped
  else if(hasForm&&gone(formExpiry(p),now)){patch.formFacts={};patch.formFactsAt=null;dropped.form=FORM_KEYS.filter(k=>p.formFacts?.[k]).length;}
  const facts=p.facts||[];const kept=facts.filter(f=>!gone(factExpiry(f),now));
  if(kept.length!==facts.length){patch.facts=kept;dropped.fact=facts.length-kept.length;}
+ // Who she used: older rows get today as their date (so they're kept two years from now); unused for two years, forgotten.
+ const provs=p.loadMap?.providers||[];
+ if(provs.length){const stamped=provs.map(v=>v.at?v:{...v,at:now.toISOString()});const left=stamped.filter(v=>!gone(providerExpiry(v),now));
+  if(left.length!==provs.length||stamped.some((v,k)=>v!==provs[k])){patch.loadMap={...p.loadMap!,providers:left};dropped.provider=provs.length-left.length;}}
  return Object.keys(patch).length?{patch,dropped}:null;
 }
 
@@ -91,6 +102,7 @@ export async function forgetContext(store:BearStore,p:Profile,id:string,now:Date
  else if(kind==='leave'&&p.leaveFrom)patch={leaveFrom:null};
  else if(kind==='form'&&(FORM_KEYS as readonly string[]).includes(da)&&p.formFacts?.[da as typeof FORM_KEYS[number]]){
   const rest={...p.formFacts};delete rest[da as typeof FORM_KEYS[number]];patch={formFacts:rest,...(FORM_KEYS.some(k=>rest[k])?{}:{formFactsAt:null})};}
+ else if(kind==='provider'&&p.loadMap?.providers){const list=p.loadMap.providers;const keep=list.filter(v=>!(v.pattern===da&&v.name===db));if(keep.length<list.length)patch={loadMap:{...p.loadMap,providers:keep}};}
  else if(kind==='fact'){const list=p.facts||[];const keep=list.filter(f=>!(f.key===da&&(f.subject||'')===db));if(keep.length<list.length)patch={facts:keep};}
  if(!patch)return {ok:false,profile:p};
  const next=await store.update('profiles',p.id,patch);

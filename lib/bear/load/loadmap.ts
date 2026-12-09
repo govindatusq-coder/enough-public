@@ -59,13 +59,13 @@ export const loadMapSchema=z.object({
  struggles:z.array(z.enum(struggleOptions.map(s=>s.key) as [string,...string[]])).max(8).optional(),
  handover:z.array(z.enum(handoverOptions.map(s=>s.key) as [string,...string[]])).max(8).optional(),
  preferences:z.object({canWait:z.enum(['leave','gentle','visible']).optional(),urgent:z.enum(['tell','persistent','help']).optional(),ignored:z.enum(['keep','ask','back_off']).optional(),reminderStyle:z.string().max(40).optional(),persistence:z.string().max(40).optional(),preferredTiming:z.string().max(40).optional(),bundling:z.string().max(40).optional(),interruptionTolerance:z.string().max(40).optional()}).strict().optional(),
- providers:z.array(z.object({pattern:z.enum(patternIds),name:z.string().max(80),uses:z.number().int().min(0)}).strict()).max(40).optional(),
+ providers:z.array(z.object({pattern:z.enum(patternIds),name:z.string().max(80),uses:z.number().int().min(0),at:z.string().max(40).optional()}).strict()).max(40).optional(),
  learned:z.object({billLeadDays:z.number().int().min(1).max(14).optional(),followUpDays:z.number().int().min(1).max(21).optional(),choices:z.record(z.string(),z.number()).optional()}).strict().optional(),
 }).strict();
 
 // ---------- Progressive learning ----------
 // Small, visible, resettable. Nothing sensitive is ever inferred.
-export function learnFromAction(map:LoadMap,ev:{pattern:PatternId;evidence:string|null;provider?:string|null}):LoadMap{
+export function learnFromAction(map:LoadMap,ev:{pattern:PatternId;evidence:string|null;provider?:string|null;at?:string}):LoadMap{
  const next:LoadMap=structuredClone(map);next.learned??={};const choices=next.learned.choices??={};
  if(ev.evidence){const k=`${ev.pattern}:${ev.evidence}`;choices[k]=(choices[k]||0)+1;}
  // Asked to wait longer, again and again: give people more time before Bear checks.
@@ -73,7 +73,7 @@ export function learnFromAction(map:LoadMap,ev:{pattern:PatternId;evidence:strin
  // Chased straight away more than once: check sooner.
  if(ev.evidence==='chased'&&(choices[`${ev.pattern}:chased`]||0)>=2)next.learned.followUpDays=Math.max(2,(next.learned.followUpDays??5)-1);
  // The same provider used again becomes the suggestion next time.
- if(ev.provider&&(ev.evidence==='contacted'||ev.evidence==='booked')){const list=next.providers??=[];const p=list.find(x=>x.pattern===ev.pattern&&x.name===ev.provider);if(p)p.uses++;else list.push({pattern:ev.pattern,name:ev.provider,uses:1});}
+ if(ev.provider&&(ev.evidence==='contacted'||ev.evidence==='booked')){const list=next.providers??=[];const p=list.find(x=>x.pattern===ev.pattern&&x.name===ev.provider);const at=ev.at||new Date().toISOString();if(p){p.uses++;p.at=at;}else list.push({pattern:ev.pattern,name:ev.provider,uses:1,at});}
  return next;
 }
 // The person keeps moving bill reminders to the same number of days before: that becomes the lead time.
@@ -83,5 +83,8 @@ export function learnBillLead(map:LoadMap,daysBefore:number):LoadMap{
  if(choices[k]>=2&&daysBefore>=1&&daysBefore<=14)next.learned.billLeadDays=daysBefore;
  return next;
 }
-export const usualProvider=(map:LoadMap|null|undefined,pattern:PatternId)=>map?.providers?.filter(p=>p.pattern===pattern&&p.uses>=2).sort((a,b)=>b.uses-a.uses)[0]?.name||null;
+// A provider not used for two years is forgotten (see lib/bear/memory/context.ts): it's no longer offered, even before the sweep.
+export const PROVIDER_KEEP_DAYS=730;
+export const providerExpiry=(p:{at?:string})=>{const t=p.at?Date.parse(p.at):NaN;return Number.isFinite(t)?new Date(t+PROVIDER_KEEP_DAYS*864e5).toISOString():null;};
+export const usualProvider=(map:LoadMap|null|undefined,pattern:PatternId,now=new Date())=>map?.providers?.filter(p=>p.pattern===pattern&&p.uses>=2&&!((providerExpiry(p)||'9')<=now.toISOString())).sort((a,b)=>b.uses-a.uses)[0]?.name||null;
 export const resetLearned=(map:LoadMap):LoadMap=>({...map,learned:{},providers:[]});

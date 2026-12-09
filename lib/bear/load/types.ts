@@ -166,6 +166,7 @@ export interface LoadMap{
  struggles?:string[];
  handover?:string[];
  preferences?:{canWait?:'leave'|'gentle'|'visible';urgent?:'tell'|'persistent'|'help';ignored?:'keep'|'ask'|'back_off';reminderStyle?:string;persistence?:string;preferredTiming?:string;bundling?:string;interruptionTolerance?:string};
- providers?:{pattern:PatternId;name:string;uses:number}[];
+ /** Who she used for each kind of job; `at` is the last time (missing on older rows until the next sweep stamps it). */
+ providers?:{pattern:PatternId;name:string;uses:number;at?:string}[];
  learned?:{billLeadDays?:number;followUpDays?:number;choices?:Record<string,number>};
 }

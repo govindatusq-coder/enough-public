@@ -57,7 +57,7 @@ export async function actOnLoad(store:BearStore,taskId:string,input:{stepId:stri
  const result=applyAction(graph,input,today,caps(),profile.loadMap);
  const node=result.graph.nodes.find(n=>n.steps.some(s=>s.id===input.stepId))||result.graph.nodes.find(n=>input.stepId.startsWith(n.id));
  const evidence=input.evidence||node?.steps.find(s=>s.id===input.stepId)?.evidence||null;
- if(node)await store.update('profiles',profile.id,{loadMap:learnFromAction(profile.loadMap||{domains:{}},{pattern:node.pattern as PatternId,evidence,provider:node.entities.provider})});
+ if(node)await store.update('profiles',profile.id,{loadMap:learnFromAction(profile.loadMap||{domains:{}},{pattern:node.pattern as PatternId,evidence,provider:node.entities.provider,at:now.toISOString()})});
  await recordBehaviour(store,'load_action',{pattern:node?.pattern,evidence},now);
  let updated=await store.update('tasks',task.id,{load:result.graph});
  let win=null;
