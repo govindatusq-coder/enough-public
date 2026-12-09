@@ -129,6 +129,8 @@ export interface Profile extends Owned{
  offerGroups?:Partial<Record<'staff'|'student'|'senior'|'parent','yes'|'no'>>;
  // Plain contact details the person chose to reuse on forms. Never a decision, signature or anything medical.
  formFacts?:{parentName?:string;phone?:string;email?:string;address?:string};
+ // When she last saved them: they're forgotten a year later (lib/bear/memory/context.ts).
+ formFactsAt?:ISODateTime|null;
  // Load Bear 2.0: Coverage Packs the person turned on, and school events Bear is watching for from their own history.
  coverage?:Partial<Record<import('../coverage/types.ts').PackId,{active:boolean;since:ISODateTime}>>;
  // Research participation: off unless the person explicitly opts in (study export is pseudonymous).
@@ -325,7 +327,7 @@ export type WealthReason='late_fee_avoided'|'early_discount_used'|'subscription_
 export interface ValueLedgerEntry extends Owned{kind:LedgerKind;reason:WealthReason|'care_task'|'protected_time';label:string;amountCents:number|null;minutes:number|null;occurredAt:ISODateTime;sourceTaskId:Id|null;sourceBillId:Id|null;defensible:boolean;isDemo:boolean;source?:'user'}
 
 // ---------- Behaviour ----------
-export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive'] as const;
+export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory'] as const;
 export type BehaviourType=typeof behaviourTypes[number];
 export interface BehaviourEvent extends Owned{type:BehaviourType;at:ISODateTime;hourLocal:number;weekday:Weekday;detail:Record<string,unknown>}
 

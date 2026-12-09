@@ -150,6 +150,41 @@ Fixes found while measuring it:
 
 Tests: `tests/bear-prepared-freshness.test.mjs` (7). The 10k and blind evals are unchanged: 9,847/10,000 and 139/160. The relief benchmark is unchanged at 46/55.
 
+## What Bear remembers, with expiry (fourth package)
+
+Before this, what she told Bear about her life was kept with no end date, and most of it couldn't be seen or removed:
+- people she named ("Gavin is my discipline lead"), sometimes with an email address;
+- the date she goes on leave;
+- contact details she let forms reuse (these could only be cleared all at once).
+
+What Bear learned for a system (birthdays and so on) could already be seen and removed under Proactive Help, but was also kept forever.
+
+`lib/bear/memory/context.ts` now gives one list over all of these (`contextOf`), each with where it came from, when, how sensitive it is, and when Bear forgets it. The facts stay where they were stored; there's no migration.
+
+How long each kind is kept, counted from when she last said or confirmed it:
+
+| What | Kept for |
+|---|---|
+| A person she named | A year (90 days if it came from her calendar) |
+| Her leave | Until 30 days after it starts |
+| Contact details for forms | A year from when she last saved them |
+| A system fact she confirmed | Until she removes it |
+| A system fact seen in what she added | A year |
+| A system fact Bear guessed | 180 days |
+| Finished jobs, read back for "last time" details | Looked back on for 2 years (the jobs themselves aren't deleted) |
+
+Expired items are:
+- never used, even before they're removed: the agent and Proactive Help read the profile through `withoutExpired`;
+- removed from storage when she opens the app, drops something, or opens the list. Her behaviour log records counts only, never names or values.
+
+Form details saved before this release had no date. Their clock starts the first time Bear sees them, rather than guessing.
+
+**The page.** Settings → What Bear has learned now has a "What you've told Bear" section. Each item shows where it came from, the date, "Bear forgets this on …" (or "Kept until you remove it"), and a Forget button that removes just that item. Route: `/api/bear/memory` (GET, DELETE one id).
+
+Rollback: `BEAR_CONTEXT_EXPIRY=off` stops removal, with no data change. Reverting the commit removes the page and the rules.
+
+Tests: `tests/bear-context-memory.test.mjs` (8). The browser check covers the page and Forget.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -191,8 +226,7 @@ These are listed so they aren't mistaken for done.
   - an event bus;
   - pushing the cron watcher's notices;
   - a global attention arbiter;
-  - fact expiry and sensitivity;
-  - a "what Bear has learned" view for every learned fact;
+  - expiry and an item-by-item view for the usual-provider list in the load map;
   - learning from the new relief events.
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;
@@ -203,7 +237,7 @@ These are listed so they aren't mistaken for done.
 
 1. ~~Prepare on drop for rules-only kinds~~ (done; see above).
 2. ~~One prepared-material record with freshness~~ (done; a read-only view over the five stores, not one store).
-3. A context store with expiry and a view and delete page.
+3. ~~A context store with expiry and a view and delete page~~ (done; one view and expiry over the existing stores).
 4. A single attention arbiter.
 5. Monitoring contracts for RRE waits, with the cron watcher's notices pushed.
 6. Standing ownership (a hand-over that covers future jobs of the same kind) once Dan has said yes.

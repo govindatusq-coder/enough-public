@@ -20,7 +20,7 @@ export function knownFor(t:Task):Known{
 const keyFor=(store:BearStore,t:Task,kind:string,now:Date)=>`${store.userId}/forms/${t.id}/${now.getTime()}-${kind}.pdf`;
 async function factsFor(store:BearStore,supplied:unknown,remember:boolean){
  const profile=await ensureProfile(store);const given=factsFrom(supplied);const merged:FormFacts={...(profile.formFacts||{}),...given};
- if(remember&&Object.keys(given).length)await saveProfile(store,{formFacts:merged});
+ if(remember&&Object.keys(given).length)await saveProfile(store,{formFacts:merged,formFactsAt:new Date().toISOString()});
  return merged;
 }
 async function finish(store:BearStore,t:Task,originalKey:string,bytes:Uint8Array,facts:FormFacts,now:Date):Promise<FormOutcome>{
@@ -49,4 +49,4 @@ export async function preparedFormFile(store:BearStore,taskId:string):Promise<{b
  const t=await store.get('tasks',taskId);if(!t?.preparedForm)return null;const f=await store.getFile(t.preparedForm.pdfKey);if(!f)return null;
  const slug=(t.title||'form').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'form';return {bytes:f.bytes,filename:`${slug}-form-prepared.pdf`};
 }
-export async function forgetFormFacts(store:BearStore){await saveProfile(store,{formFacts:{}});}
+export async function forgetFormFacts(store:BearStore){await saveProfile(store,{formFacts:{},formFactsAt:null});}

@@ -18,6 +18,7 @@ import {listsOf} from '../board/logic.ts';
 import {todayISO} from '../domain/dates.ts';
 import {understand,type Seg,type Understanding} from './read.ts';
 import {doneHistory,alreadyDone,pastContext,type Done} from './history.ts';
+import {KEEP_DAYS,forgetExpired} from '../memory/context.ts';
 import {recordRelief} from '../adaptive/relief.ts';
 
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
@@ -91,7 +92,7 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
 }
 
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
- const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);
+ const profile=await forgetExpired(store,await ensureProfile(store),now).catch(()=>ensureProfile(store));const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
  const partner=(profile.people||[]).find(p=>p.role==='partner')?.name||null;
  const u=understand(input.text,{children,partner,via:input.via});
@@ -107,7 +108,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const asides:string[]=[];
  const fmt=(iso:string)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:tz}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.weekday} ${p.day} ${p.month}`;};
  const wantsHistory=tasks.length>0&&tasks.length<=12;
- const hist:Done[]=wantsHistory?await doneHistory(store,now,730).catch(()=>[]):[];
+ const hist:Done[]=wantsHistory?await doneHistory(store,now,KEEP_DAYS.history).catch(()=>[]):[];
  const gone=new Set<Seg>();
  for(const s of tasks){const d=alreadyDone(sortOne(s.text,today).title||s.text,hist,now);if(!d)continue;gone.add(s);
   const again=sortOne(s.text,today).title.replace(/^(\w+(?: (?:in|out))?)\s+(?:the\s+|a\s+|an\s+)?/i,'$1 another ');

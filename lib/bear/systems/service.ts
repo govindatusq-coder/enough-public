@@ -5,6 +5,7 @@ import type {Profile} from '../domain/types.ts';
 import {formatAU,todayISO} from '../domain/dates.ts';
 import {newId,type BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
+import {describeFact,withoutExpired} from '../memory/context.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
@@ -173,9 +174,8 @@ export function proactiveView(p:Profile,at=new Date()){
  const work=p.loadMap?.workPattern?.type;const week=work==='full_time'?'mon_fri':work==='part_time'?'part_time':work==='shift'?'shifts':null;
  // One record of what Bear has learned, shared by every system (Emma's birthday serves gift ideas, the birthday reminder and the
  // week ahead), each with where it came from and when, so she can see it and correct it.
- const facts=(p.facts||[]).map(f=>{const q=f.system?systemById(f.system)?.ask.find(x=>x.fact===f.key):null;
-  return {key:f.key,subject:f.subject,label:q?fill(q.text,{person:f.subject,activity:f.subject,day:null}).replace(/\?$/,''):f.key.replace(/_/g,' '),value:/^\d{4}-\d{2}-\d{2}$/.test(f.value)?formatAU(f.value):f.value,raw:f.value,
-   level:f.level,from:f.level==='confirmed'?'You told Bear':f.level==='observed'?'From what you added':'Bear’s guess',system:f.system?systemById(f.system)?.name||null:null,at:f.at};});
+ const facts=withoutExpired(p,new Date()).facts?.map(f=>{const d=describeFact(f);
+  return {key:f.key,subject:f.subject,label:d.label,value:d.value,raw:f.value,level:f.level,from:d.from,system:f.system?systemById(f.system)?.name||null:null,at:f.at};})||[];
  // Kinds of help she paused ("Not relevant", "Less like this", or dismissed), with when they come back.
  const now=Date.now();const paused=Object.entries(p.systemHints||{}).filter(([,h])=>(h.until&&Date.parse(h.until)>now)||(h.weight||0)<=-2)
   .map(([id,h])=>({id,name:systemById(id)?.name||id,until:(h.weight||0)<=-2?null:h.until}))

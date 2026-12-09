@@ -7,6 +7,7 @@ import {addDays,formatAU,todayISO} from '../domain/dates.ts';
 import type {Capture,Profile,Task} from '../domain/types.ts';
 import {newId,stamp,type BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
+import {withoutExpired} from '../memory/context.ts';
 import {completeSchema,completeTask} from '../services/completion.ts';
 import {sortOne} from '../services/sorter.ts';
 import {ensureReminder} from '../services/sort-service.ts';
@@ -30,7 +31,7 @@ export interface Intake{say:string;taskId:string|null;action:{label:string;href:
 const sha=(s:string)=>createHash('sha256').update(s).digest('hex').slice(0,32);
 const first=(n:string)=>n.split(/\s+/)[0];
 const longDate=(d:string)=>`${Number(d.slice(8,10))} ${formatAU(d,'long').replace(/^\D*\d+\s+/,'').replace(/\s+\d{4}$/,'')}`;   // "21 December"
-const ctxOf=async(store:BearStore,now:Date)=>{const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';return {profile,tz,today:todayISO(tz,now)};};
+const ctxOf=async(store:BearStore,now:Date)=>{const profile=withoutExpired(await ensureProfile(store),now);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';return {profile,tz,today:todayISO(tz,now)};};
 const blank=(workflow:AgentState['workflow'],intent:AgentState['intent'],outcome:string,endpoint:string,now:Date):AgentState=>({v:1,workflow,intent,outcome,endpoint,milestone:'captured',facts:{},questions:[],unresolved:[],draft:null,handoffs:[],waitingFor:null,nextOwner:'you',slot:null,log:[{at:now.toISOString(),what:'Captured'}]});
 const note=(s:AgentState,what:string,now:Date)=>{s.log=[...s.log,{at:now.toISOString(),what}].slice(-40);};
 // Every save keeps the goal DAG, the workflow/route keys and the watches in step with what happened.

@@ -5,6 +5,7 @@ import {sharesForRequest} from '@/lib/bear/server/robot-shares';
 import {completeTask} from '@/lib/bear/services/completion';
 import {pushToSender} from '@/lib/bear/server/share-push';
 import {ensureProfile} from '@/lib/bear/services/profile';
+import {forgetExpired} from '@/lib/bear/memory/context';
 import {dueReminders} from '@/lib/bear/services/reminders';
 import {delegationRows} from '@/lib/bear/server/sharebear-rows';
 import {noticesFor,syncOwner} from '@/lib/bear/sharebear/service';
@@ -13,7 +14,8 @@ import {agentDeps} from '@/lib/bear/server/agent';
 export const dynamic='force-dynamic';
 // The Brain Dump Board: everything she has unloaded, her lists, and anything worth knowing about what she shared.
 export const GET=(req:Request)=>withBear(req,async({store,user,aiAvailable})=>{
- let profile=await ensureProfile(store);if(!profile.name&&user.name)profile=await store.update('profiles',profile.id,{name:user.name});
+ let profile=await ensureProfile(store);try{profile=await forgetExpired(store,profile,new Date());}catch{/* forgetting can wait until next time */}
+ if(!profile.name&&user.name)profile=await store.update('profiles',profile.id,{name:user.name});
  if(!profile.onboardingComplete)return json({onboarding:true});
  let notices:{id:string;text:string;taskId?:string;delegationId?:string}[]=[];let sharing=true;
  // Share news is a nice-to-have: it never holds the board up for more than a few seconds.
