@@ -10,6 +10,7 @@
 // instruction to automate everything: personal things ("ring Mum") stop at Prepare by design. Pure: no store, no AI.
 import type {Task} from '../domain/types.ts';
 import type {Kind} from '../rre/model.ts';
+import {isPrepared} from './prepared.ts';
 import {registry,type ActionType,type IntegrationGrants} from '../engine/actions.ts';
 
 export type ReliefLevel=0|1|2|3|4|5|6;
@@ -72,7 +73,7 @@ export function assessRelief(task:Task|null,ctx:ReliefContext={}):ReliefAssessme
  if(target===4&&ctx.handover==='declined'){feasible=3;limits.push({level:4,reason:'They said no, so it’s still yours.'});}
 
  // Achieved: from what has really happened.
- const prepared=!!(plan?.execution.prepared||task.preparedForm||task.agent?.draft||task.progress?.draft||task.prepared);
+ const prepared=isPrepared(task);
  const organised=!!(task.listId||task.dueAt||plan);
  const accepted=ctx.handover==='accepted'||task.delegation?.status==='ACCEPTED'||task.delegation?.status==='COMPLETED';
  const evidence=(task as {completion?:{evidence?:{verifiedAt:string|null;source:string}|null}}).completion?.evidence||null;

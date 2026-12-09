@@ -122,6 +122,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
+   {d.prepared.updated&&!d.prepared.stale&&<p className="tiny muted">Bear updated this because {d.prepared.updated.reason}.</p>}
+   {d.prepared.stale&&<p className="tiny">Worth a quick check: {d.prepared.stale.reason} since Bear made this.</p>}
   </section>}
 
   {!agentOn&&<section className="v2-card v2-sec"><h2 className="v2-h3">The plan: {d.pathway.label.toLowerCase()}</h2><p className="small muted">{d.pathway.description} About {d.pathway.minutes[0]===d.pathway.minutes[1]?d.pathway.minutes[0]:`${d.pathway.minutes[0]}–${d.pathway.minutes[1]}`} min of your time.{d.pathway.chosenBy==='you'?' You chose this.':''}</p>

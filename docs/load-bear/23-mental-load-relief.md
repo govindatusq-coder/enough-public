@@ -32,7 +32,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. No expiry, and no sensitivity on most facts. Most learned facts can't be seen or deleted in the app. |
 | Anticipation | Partial | `systems/opportunities.ts`, calendar moments, bill recurrence, document extraction | Recurrence is detected only for bills. It runs only when the app is used. |
 | Relief planner | Reused + New | `adaptive/relief-policy.ts` (burden model, interventions, net utility, no-intervention, push budget), `rre/*` plans; **new:** `relief/levels.ts` | The burden vector isn't stored. Three plan models overlap (RRE, `load/*`, `engine/plan.ts`). |
-| Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material, with no freshness check. **Fixed this round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
+| Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material. **Since fixed:** one read-only view over all five, plus a freshness check (see the third package). **Fixed in the first round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
 | Execution | Reused (honest) / Blocked: integration | `engine/execution.ts` (hash-bound approvals, idempotency, `unknown_outcome`, audit), `engine/actions.ts` registry | The only external action is the Outlook calendar, behind `BEAR_CALENDAR_ENABLED`, and not configured. There is no booking, payment, sending or form submission. |
 | Ownership | Partial → Extended | `board/shares.ts` (info / action / transfer, accepted only on a yes), Share Bear SMS (`sharebear/core.ts`); **new:** reading "take over X" as a whole-job hand-over | There is no recurring or standing ownership record. The two share systems differ. The recipient's reminders aren't set up on acceptance. |
 | Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | Watches cover agent-carried tasks only. Notices from the cron watcher aren't pushed. **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
@@ -125,6 +125,31 @@ Fixes found while measuring it:
 
 The 10k and blind evals are unchanged after these fixes: 9,847/10,000 and 139/160.
 
+## One prepared-material record with freshness (third package)
+
+Prepared material still lives in five places:
+- Bear's plan;
+- notes from a document;
+- a filled form;
+- an agent draft;
+- her own draft.
+
+`lib/bear/relief/prepared.ts` now reads all five as one list (`preparedOf`), each with its source, when it was made and whether it's out of date. The relief ladder uses it (`isPrepared`), so out-of-date material no longer counts as "Prepared". The five stores are unchanged: no data migration.
+
+Bear's plan material now records what it was made from (title, due date and chosen way). Each time the job is read, Bear checks whether that still holds:
+- **The date or wording changed, or she chose another way:** Bear redoes its rules-only notes and says so on the task page: "Bear updated this because the date changed." The activity log gets one line.
+- **More than 14 days old:** redone once, for the same reason ("it was a while ago").
+- **A gift shortlist:** never redone automatically, because that would spend AI and replace ideas she may have read. It's marked instead: "Worth a quick check: the date changed since Bear made this."
+- **The job became a different kind** (for example, a purchase reworded into a booking): the old material is set aside with a log line. If prepare on drop is on and the new kind qualifies, Bear prepares the new one.
+- **Her own draft and agent drafts she edited** are never touched.
+
+Older records with no basis are left alone, so nothing changes for jobs prepared before this release.
+
+Fixes found while measuring it:
+- "Book the ute in for new tyres" and "Book Lily in for a haircut" were read as purchases. They're now bookings. "Buy a book in the shop" is still a purchase.
+
+Tests: `tests/bear-prepared-freshness.test.mjs` (7). The 10k and blind evals are unchanged: 9,847/10,000 and 139/160. The relief benchmark is unchanged at 46/55.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -162,7 +187,7 @@ These are listed so they aren't mistaken for done.
 - **Not implemented:**
   - standing or recurring ownership;
   - scoped standing permission;
-  - a single state record per responsibility;
+  - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
   - pushing the cron watcher's notices;
   - a global attention arbiter;
@@ -177,7 +202,7 @@ These are listed so they aren't mistaken for done.
 ### Suggested next packages, in the spec's priority order
 
 1. ~~Prepare on drop for rules-only kinds~~ (done; see above).
-2. One prepared-material record with freshness.
+2. ~~One prepared-material record with freshness~~ (done; a read-only view over the five stores, not one store).
 3. A context store with expiry and a view and delete page.
 4. A single attention arbiter.
 5. Monitoring contracts for RRE waits, with the cron watcher's notices pushed.

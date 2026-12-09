@@ -37,6 +37,8 @@ export function kindOf(title:string,original:string,listId:string|null):Kind{
  if(/\b(follow[- ]?up|chase|check (?:in|on|back) with|hear back|waiting (?:on|for))\b/i.test(t))return 'followup';
  if(/\b(christmas|xmas|birthday|present|presents|gift|gifts)\b/i.test(t)&&/\b(organi[sz]e|buy|get|sort|plan|presents?|gifts?)\b/i.test(t)&&!/\b(party|cake)\b/i.test(t))return 'gifts';
  if(/\b(book|make|schedule|reschedule)\b.*\b(appointment|dentist|doctor|gp|physio\w*|podiatrist|optometrist|haircut|hairdresser|vet|service|check-?up|massage)\b/i.test(t))return 'appointment';
+ // "Book the ute in for new tyres", "book Lily in": booking someone or something in is always an appointment.
+ if(/(?<!\b(?:a|the|my|this|that|her|his|new|library)\s)\bbook\s+(?:(?:[a-z’']+\s+){1,3}in\b|in\s+(?:the|a|an|my|our)\s+)(?!\s*(?:a|the)?\s*(?:shop|store|bookshop))/i.test(t))return 'appointment';
  // "Get the car serviced", "have the tap fixed", "get my hair cut": someone else does it, so it's a booking, not a purchase.
  if(/\b(?:get|have)\s+(?:the|my|our|a|an|her|his)?\s*(?:[a-z’']+\s+){0,2}(?:serviced|fixed|repaired|tuned|detailed|cut|coloured|colored|waxed|checked|inspected|cleaned|quoted)\b/i.test(t))return 'appointment';
  if(/\b(pay|bill|invoice|rates|fine)\b/i.test(t))return 'bill';

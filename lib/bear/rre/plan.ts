@@ -5,7 +5,13 @@ import {deadlinesFor,opportunitiesFor,pathwaysFor,rankPathways,understand,type D
 
 export type ExecState='not_started'|'preparing'|'ready_for_review'|'awaiting_approval'|'approved'|'executing'|'waiting_external'|'completed'|'failed'|'cancelled';
 export type RStatus='captured'|'planning'|'ready'|'awaiting_approval'|'in_progress'|'waiting'|'completed'|'blocked';
-export interface Prepared{kind:'shopping'|'draft'|'call'|'steps'|'shortlist'|'bill'|'form'|'note';title:string;lines:string[];links:{label:string;url:string}[];draft?:{to:string;subject:string;body:string}|null;note:string;at:string}
+export interface Prepared{kind:'shopping'|'draft'|'call'|'steps'|'shortlist'|'bill'|'form'|'note';title:string;lines:string[];links:{label:string;url:string}[];draft?:{to:string;subject:string;body:string}|null;note:string;at:string;
+ /** What it was prepared from (title | due date | way chosen), so Bear can tell when it no longer fits. Absent on older records. */
+ basis?:string;
+ /** Bear refreshed it by itself, and why ("you changed the date"). */
+ updated?:{at:string;reason:string}|null;
+ /** It may no longer fit and Bear can't safely redo it (gift ideas): why, for her to check. */
+ stale?:{at:string;reason:string}|null}
 export interface Plan{v:1;rules:string;kind:Kind;outcome:string;people:string[];item:string|null;deadlineSource:'stated'|'known_date'|null;
  pathways:Pathway[];selected:string;chosenBy:'bear'|'you';opportunities:Opportunity[];deadlines:Deadlines;dependencies:Dependency[];
  stepIndex:number;execution:{state:ExecState;log:{at:string;text:string}[];prepared:Prepared|null;key:string|null};

@@ -13,7 +13,7 @@ import {acceptPlan} from '../services/reminder-planning.ts';
 import {listsOf,minutesFor,suggestList,type BearList} from '../board/logic.ts';
 import {openTasks} from '../board/service.ts';
 import type {Kind,Method} from './model.ts';
-import {advance,buildPlan,currentStep,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf,switchPathway,type Plan,type RStatus} from './plan.ts';
+import {advance,buildPlan,currentStep,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf,switchPathway,type Plan,type Prepared,type RStatus} from './plan.ts';
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
@@ -42,11 +42,22 @@ const basisOf=(t:Task)=>`${t.title}|${t.dueAt||''}|${t.listId||''}|${t.rreChoice
 // (a step done, something prepared, a delivery being waited on) is carried over, never thrown away.
 export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Promise<Plan>{
  const cur=task.rre;
- if(cur&&cur.rules===RULES_VERSION&&cur.basis===basisOf(task))return cur;
+ if(cur&&cur.rules===RULES_VERSION&&cur.basis===basisOf(task)){
+  const fresh=await freshen(store,task,cur,ctx,now);if(fresh!==cur)await store.update('tasks',task.id,{rre:fresh});return fresh;}
  const pref=purchasePreference(ctx.profile.preferences);
  let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,minutesGuess:minutesFor(task),prefer:{method:IN_PERSON.test(task.title)?'in_person':pref.method},chosen:task.rreChoice??cur?.selected??null},now);
  if(cur&&cur.kind===plan.kind&&(cur.stepIndex>0||cur.execution.prepared||cur.dismissed.length)&&plan.pathways.some(p=>p.id===cur.selected)){
-  plan={...plan,selected:cur.selected,chosenBy:cur.chosenBy,stepIndex:cur.stepIndex,execution:cur.execution,dependencies:cur.dependencies,dismissed:cur.dismissed,deadlines:{...plan.deadlines,followUp:cur.deadlines.followUp}};
+  // Notes prepared before Bear kept their basis: worked out from the plan they were carried over from.
+  const old=cur.execution.prepared,was=cur.basis?.split('|');
+  const execution=old&&!old.basis&&was&&was.length>=2?{...cur.execution,prepared:{...old,basis:`${was[0]}|${was[1]}|${cur.selected}`}}:cur.execution;
+  plan={...plan,selected:cur.selected,chosenBy:cur.chosenBy,stepIndex:cur.stepIndex,execution,dependencies:cur.dependencies,dismissed:cur.dismissed,deadlines:{...plan.deadlines,followUp:cur.deadlines.followUp}};
+  plan=await freshen(store,task,plan,ctx,now);
+ }else if(cur?.execution.prepared&&cur.kind!==plan.kind){
+  // It's become a different kind of job: what Bear had ready no longer fits. Said, never silently dropped, and redone
+  // straight away where Bear can do that from rules alone.
+  plan={...plan,execution:{...plan.execution,log:[{at:now.toISOString(),text:`Bear set aside its ${cur.execution.prepared.title.toLowerCase()}: this is now a different kind of job`}]}};
+  if(flags.prepareOnDrop()&&task.status==='open'&&PREPARE_ON_DROP.has(plan.kind)&&!(plan.kind==='call'&&PERSONAL_CALL.test(task.title))&&currentStep(plan)?.who==='bear'){
+   const done=await prepareStep(store,null,task,plan,ctx,now,{only:true});if(done)plan=handBack(done,ctx.today,now);}
  }
  plan={...plan,basis:basisOf(task)};
  await store.update('tasks',task.id,{rre:plan});
@@ -152,17 +163,44 @@ async function giftIdeas(store:BearStore,provider:StructuredModelProvider|null,f
 }
 // What Bear prepares for the current step, with the facts it needs. `only` limits it to real preparation (call notes, a
 // draft, a checklist), not a generic list of steps, so preparing early never stands in for something better later.
-async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean}={}):Promise<Plan|null>{
+// What Bear's preparation is based on: if any of these change, what it wrote may no longer fit.
+export const contentBasis=(t:Pick<Task,'title'|'dueAt'>,plan:Pick<Plan,'selected'>)=>`${t.title}|${t.dueAt||''}|${plan.selected}`;
+export const PREPARED_STALE_DAYS=14;
+/** Why prepared material no longer fits this job, in her terms, or null if it still does. Older records (no basis) are left be. */
+export function staleReason(p:Prepared,t:Pick<Task,'title'|'dueAt'>,plan:Pick<Plan,'selected'>,now:Date):string|null{
+ if(!p.basis)return null;
+ const [title,due,sel]=p.basis.split('|');
+ if(sel!==plan.selected)return 'you chose another way to do it';
+ if(due!==(t.dueAt||''))return 'the date changed';
+ if(title!==t.title)return 'you changed what it says';
+ if(p.kind!=='shortlist'&&now.getTime()-Date.parse(p.at)>PREPARED_STALE_DAYS*864e5)return 'it was a while ago';
+ return null;
+}
+async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[]):Promise<Prepared>{
  const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
  const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
  // Her whole message, when it became just this one thing: the budget or "no extra trips" she said beside it belongs to it.
  const cap=t.dumpId?await store.get('captures',t.dumpId):null;
- const open=cap?.text?opts.openTasks||await store.list('tasks',{where:[{column:'status',value:'open'}]}):[];
+ const open=cap?.text?openTasks||await store.list('tasks',{where:[{column:'status',value:'open'}]}):[];
  const said=cap?.text&&open.filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
- const prepared=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now);
+ return {...prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now),basis:contentBasis(t,plan)};
+}
+async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean}={}):Promise<Plan|null>{
+ const prepared=await makePrepared(store,provider,t,plan,ctx,now,opts.openTasks);
  if(opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
  if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
  return {...plan,execution:{...plan.execution,state:'preparing',prepared,key:`${t.id}:${plan.selected}:${plan.stepIndex}`,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${prepared.title}`}]}};
+}
+// Keeps what Bear prepared true to the job. Rules-made notes are redone quietly (her own edits live elsewhere and are never
+// touched) and say why; gift ideas, which came from AI, are kept and marked for her to check rather than redone.
+async function freshen(store:BearStore,t:Task,plan:Plan,ctx:Ctx,now:Date):Promise<Plan>{
+ const p=plan.execution.prepared;if(!p||t.status!=='open')return plan;
+ const why=staleReason(p,t,plan,now);if(!why||p.stale?.reason===why)return plan;
+ const log=(text:string)=>[...plan.execution.log,{at:now.toISOString(),text}].slice(-30);
+ if(p.kind==='shortlist')return {...plan,execution:{...plan.execution,prepared:{...p,stale:{at:now.toISOString(),reason:why}},log:log(`Bear’s ${p.title.toLowerCase()} may need a check: ${why}`)}};
+ const at=+(plan.execution.key||'').split(':').pop()!;const step=Number.isFinite(at)?at:plan.stepIndex;
+ const redone=await makePrepared(store,null,t,{...plan,stepIndex:step},ctx,now);
+ return {...plan,execution:{...plan.execution,prepared:{...redone,updated:{at:now.toISOString(),reason:why},stale:null},log:log(`Bear updated its ${p.title.toLowerCase()}: ${why}`)}};
 }
 const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now,today,'Ready for you');return {...p,execution:{...p.execution,state:'ready_for_review'}};};
 // Bear does its part of the current step (prepares), then it's her turn. Tapping twice never prepares twice.
