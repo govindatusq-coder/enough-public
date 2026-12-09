@@ -5,13 +5,14 @@ import {pushConfig} from '@/lib/bear/server/push';
 import {providerFromEnv} from '@/lib/bear/ai/provider';
 import {inboundConfig} from '@/lib/bear/server/inbound';
 import {calendarConfig} from '@/lib/bear/calendar/config';
+import {googleConfig} from '@/lib/bear/calendar/google';
 export const dynamic='force-dynamic';
 export const maxDuration=30;
 // The owner's one-glance check. Protected by BEAR_CRON_SECRET. Returns yes/no flags and COUNTS only: never a name, a document,
 // a message or anything about a family. Anything it can't check says so instead of guessing.
 export async function GET(req:Request){
  const secret=process.env.BEAR_CRON_SECRET;if(!secret||req.headers.get('authorization')!==`Bearer ${secret}`)return json({error:'Not allowed.'},401);
- const config={ai:!!providerFromEnv(),push:!!pushConfig(),serviceRoleKey:!!process.env.SUPABASE_SERVICE_ROLE_KEY,inboundEmail:inboundConfig().ready,calendar:calendarConfig().ready};
+ const config={ai:!!providerFromEnv(),push:!!pushConfig(),serviceRoleKey:!!process.env.SUPABASE_SERVICE_ROLE_KEY,inboundEmail:inboundConfig().ready,calendar:calendarConfig().ready,googleCalendar:googleConfig().ready,experiments:(process.env.BEAR_EXPERIMENTS||'').split(',').map(x=>x.trim()).filter(Boolean)};
  const out:Record<string,unknown>={build:(process.env.NEXT_PUBLIC_BEAR_BUILD||'dev').slice(0,12),config,problems:[] as string[]};const problems=out.problems as string[];
  if(!config.serviceRoleKey){problems.push('SUPABASE_SERVICE_ROLE_KEY is not set: scheduled reminders and these database checks cannot run.');out.database=null;out.reminders=null;out.ai=null;return json({ok:false,...out});}
  const admin=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false}});

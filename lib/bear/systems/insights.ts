@@ -40,3 +40,41 @@ export function helpFunnel(events:Pick<BehaviourEvent,'type'|'detail'>[]):Funnel
  f.openRate=rate(f.opened,f.planned);f.helpRate=rate(f.accepted+f.kept+f.done,f.planned);f.annoyRate=rate(f.irrelevant+f.less,f.planned);
  return f;
 }
+
+// ---------- the owner's summary across everyone (counts only) ----------
+// What the owner sees about Proactive Help as a whole: how many people use it, how often what Bear lined up was opened, helped
+// or wasn't wanted, by kind of help, and how the timing test is going. Counts and rates only: never a name, a task, a fact or
+// anything about a family. The experiment readout says plainly when there isn't enough to tell yet.
+export interface OwnerPerson{userId:string;on:boolean;notify:string;engagement:string|null;learnedTime:boolean;outlook:'on'|'off'|null}
+export interface OwnerEvent{userId:string;detail:Record<string,unknown>}
+export interface OwnerInference{ok:boolean;found:boolean;inputTokens:number;outputTokens:number}
+export const EXPERIMENT_MIN=100;
+const tally=<T extends string>(xs:T[])=>xs.reduce((a,x)=>(a[x]=(a[x]||0)+1,a),{} as Record<string,number>);
+export function ownerSummary(i:{people:OwnerPerson[];events:OwnerEvent[];gifts:OwnerInference[];names?:Record<string,string>;from:string;to:string}){
+ const on=i.people.filter(p=>p.on);
+ const funnel=helpFunnel(i.events.map(e=>({type:'proactive' as const,detail:e.detail})));
+ const ev=(name:string)=>i.events.filter(e=>e.detail.event===name);
+ const bySystem=Object.entries(funnel.by).filter(([k])=>k.startsWith('system:')).map(([k,b])=>({system:k.slice(7),name:i.names?.[k.slice(7)]||k.slice(7),...b,
+  helpRate:rate(b.helped,b.planned),annoyRate:rate(b.annoyed,b.planned)})).sort((a,b)=>b.planned-a.planned).slice(0,20);
+ // The timing test: per arm, people and notifications lined up, and what came of them.
+ const arms=EXPERIMENTS.help_window.map(arm=>{const es=i.events.filter(e=>(e.detail.arm||'control')===arm&&String(e.detail.event||'').startsWith('help_'));
+  const f=helpFunnel(es.map(e=>({type:'proactive' as const,detail:e.detail})));const helped=f.accepted+f.kept+f.done,annoyed=f.irrelevant+f.less;
+  return {arm,people:new Set(es.filter(e=>e.detail.event==='help_planned').map(e=>e.userId)).size,planned:f.planned,helped,annoyed,helpRate:rate(helped,f.planned),annoyRate:rate(annoyed,f.planned)};});
+ const [a,b]=arms;let readout:string;
+ if(!b.planned)readout='The timing test is off (or hasn’t lined anything up yet): everyone gets the usual time.';
+ else if(Math.min(a.planned,b.planned)<EXPERIMENT_MIN)readout=`Too early to tell: ${a.planned} and ${b.planned} notifications so far. Wait for at least ${EXPERIMENT_MIN} in each.`;
+ else{const p1=a.helped/a.planned,p2=b.helped/b.planned,pool=(a.helped+b.helped)/(a.planned+b.planned);
+  const z=pool>0&&pool<1?(p2-p1)/Math.sqrt(pool*(1-pool)*(1/a.planned+1/b.planned)):0;const pct=(x:number)=>`${Math.round(x*100)}%`;
+  readout=Math.abs(z)<1.96?`No clear difference yet (helped ${pct(p1)} at the usual time, ${pct(p2)} an hour later).`
+   :`An hour later ${z>0?'helps more':'helps less'}: ${pct(p2)} vs ${pct(p1)} at the usual time (a real difference, not just chance).`;}
+ return {period:{from:i.from,to:i.to},
+  people:{total:i.people.length,proactiveOn:on.length,notify:tally(on.map(p=>p.notify)),engagement:tally(on.map(p=>p.engagement||'unknown')),
+   learnedTime:on.filter(p=>p.learnedTime).length,outlookReading:on.filter(p=>p.outlook==='on').length,outlookOff:on.filter(p=>p.outlook==='off').length},
+  funnel:{planned:funnel.planned,opened:funnel.opened,accepted:funnel.accepted,kept:funnel.kept,done:funnel.done,later:funnel.later,irrelevant:funnel.irrelevant,more:funnel.more,less:funnel.less,
+   openRate:funnel.openRate,helpRate:funnel.helpRate,annoyRate:funnel.annoyRate},
+  bySystem,experiment:{name:'help_window',arms,readout},
+  gifts:{asked:ev('help_prepare').length,searched:i.gifts.length,found:i.gifts.filter(g=>g.found).length,failed:i.gifts.filter(g=>!g.ok).length,
+   tokens:{input:i.gifts.reduce((s,g)=>s+g.inputTokens,0),output:i.gifts.reduce((s,g)=>s+g.outputTokens,0)}},
+  changes:{turnedOn:ev('proactive_on').length,turnedOff:ev('proactive_off').length,notifyChanged:ev('notify_changed').length,calendarOff:ev('calendar_read_off').length,
+   factsForgotten:ev('fact_forgotten').length,factsCorrected:ev('fact_corrected').length,helpResumed:ev('help_resumed').length}};
+}

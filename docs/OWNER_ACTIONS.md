@@ -16,3 +16,5 @@ Only you can do these: they need your accounts or decisions. "App works without 
 | 10 | Test the Outlook add-in on your own account after any deploy | Your account | Confirms Give to Bear still works | Paste the email instead |
 | 11 | Say "merge it" to release to production | Your decision | Parents get this version | n/a |
 | Optional | Microsoft app registration for calendar creation | Your Microsoft tenant | Auto-create Outlook events | Parents download an .ics file instead |
+| Optional | Google Cloud app for Google Calendar (steps in `docs/CALENDAR_INTEGRATION.md`), then `BEAR_GOOGLE_CLIENT_ID` and `BEAR_GOOGLE_CLIENT_SECRET` in Vercel, and run `supabase/APPLY_PENDING.sql` | Your Google account | Proactive Help prepares for events in her Google calendar | Outlook and her own dated items still work |
+| Optional | Vercel env `BEAR_EXPERIMENTS=help_window`, then redeploy | Your decision | The timing test (half of people get suggestions an hour into their window); results at `/bear/owner` | Everyone gets the usual time |

@@ -1,7 +1,7 @@
 'use client';
 import {BriefSettings} from '@/components/bear/brief-settings';
 import {ForwardToBear} from '@/components/bear/forward-to-bear';
-import {CalendarConnect} from '@/components/bear/calendar-connect';
+import {CalendarConnect,GoogleConnect} from '@/components/bear/calendar-connect';
 import {DeleteMyData} from '@/components/bear/delete-my-data';
 import {FamilyDetails} from '@/components/bear/family-details';
 import {CoverageSettings} from '@/components/bear/coverage-settings';
@@ -103,6 +103,7 @@ export default function Me(){
    <StudySettings/>
    <ForwardToBear/>
    <CalendarConnect/>
+   <GoogleConnect/>
    <section className="section"><p className="eyebrow">Privacy</p><div className="card"><p className="small">Only you can see what you give Bear. For bills it keeps the biller, amount, dates and payment reference, never card numbers, CVVs or bank passwords. <Link href="/bear/privacy" style={{textDecoration:'underline'}}>Privacy notice</Link></p></div></section>
    <section className="section"><p className="eyebrow">App</p><div className="card"><p className="small">Version <strong>{CURRENT_BUILD}</strong>. Bear checks for a newer version each time you open it.</p>
     <div className="btn-row">{updateState==='update'?<Button className="sm" variant="coral" onClick={applyUpdate}>Update now</Button>:<Button className="sm" variant="ghost" disabled={updateState==='checking'} onClick={async()=>{setUpdateState('checking');setUpdateState(await checkForUpdate());}}>{updateState==='checking'?'Checking…':'Check for updates'}</Button>}</div>

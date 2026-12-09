@@ -8,7 +8,7 @@ import {Button} from './ui';
 
 type Opt={key:string;label:string};
 export interface ProactiveView{prefs:{on:boolean;categories?:string[]|null;household?:string[]|null;week?:string|null;windows?:string[]|null;notify?:string|null;calendar?:boolean|null};
- outlook?:{at:string;count:number}|null;
+ outlook?:{at:string;count:number}|null;bestTime?:{key:string;label:string}|null;
  systems:{key:string;id:string;name:string;title:string;items:string[];answers:{question:string;value:string}[];listId:string|null}[];
  derived?:{household:string[]|null;week:string|null};options:{categories:Opt[];household:Opt[];week:Opt[];windows:Opt[];notify?:Opt[]};
  facts?:{key:string;subject:string|null;label:string;value:string;from:string;system:string|null;at:string}[];paused?:{id:string;name:string;until:string|null}[]}
@@ -50,13 +50,14 @@ export function ProactivePage(){
    <fieldset className="pro-q"><legend className="title">What does your usual week look like?</legend>
     <div className="chips" style={{marginTop:8}}>{v.options.week.map(o=><button key={o.key} type="button" className="chip" aria-pressed={d.week===o.key} onClick={()=>setD(x=>({...x,week:x.week===o.key?null:o.key}))}>{o.label}</button>)}</div></fieldset>
    {group('When is help most welcome?','windows',v.options.windows)}
+   {v.bestTime&&<p className="small muted" style={{marginTop:-6}}>You usually answer Bear <strong>{({morning:'in the morning',lunch:'at lunchtime',afternoon:'in the afternoon',evening:'in the evening'} as Record<string,string>)[v.bestTime.key]||v.bestTime.label}</strong>, so on weekdays Bear sends then when it suits.</p>}
    {v.options.notify&&<fieldset className="pro-q"><legend className="title">How often may Bear send a notification?</legend>
     <div className="chips" style={{marginTop:8}}>{v.options.notify.map(o=><button key={o.key} type="button" className="chip" aria-pressed={d.notify===o.key} onClick={()=>setD(x=>({...x,notify:o.key}))}>{o.label}</button>)}</div>
     <p className="small muted" style={{marginTop:6}}>Never in your quiet hours. Anything ready is always in Bear Helps.</p></fieldset>}
-   {v.outlook&&<fieldset className="pro-q"><legend className="title">Your Outlook calendar</legend>
+   {v.outlook&&<fieldset className="pro-q"><legend className="title">Your calendar</legend>
     <div className="chips" style={{marginTop:8}}><button type="button" className="chip" aria-pressed={d.calendar} onClick={()=>setD(x=>({...x,calendar:true}))}>Look for events to prepare for</button>
      <button type="button" className="chip" aria-pressed={!d.calendar} onClick={()=>setD(x=>({...x,calendar:false}))}>Don’t look at my calendar</button></div>
-    <p className="small muted" style={{marginTop:6}}>{v.prefs.calendar===false?'Bear isn’t looking at your calendar.':`Bear looks for things like camp, trips and parties, and keeps only those (${v.outlook.count} coming up). Nothing else in your calendar is kept.`}</p></fieldset>}
+    <p className="small muted" style={{marginTop:6}}>{v.prefs.calendar===false?'Bear isn’t looking at your calendar.':`Bear looks at the calendar you connected (Outlook or Google) for things like camp, trips and parties, and keeps only those (${v.outlook.count} coming up). Nothing else in your calendar is kept.`}</p></fieldset>}
    <div className="btn-row">{v.prefs.on?<><Button className="sm" disabled={busy} onClick={()=>save()}>Save</Button><Button className="sm" variant="quiet" disabled={busy} onClick={()=>save(false)}>Turn off Proactive Help</Button></>
     :<Button className="sm" disabled={busy} onClick={()=>save(true)}>Save and turn on</Button>}</div>
    {note&&<p className="small muted" role="status">{note}</p>}{err&&<p className="note coral" role="alert">{err}</p>}

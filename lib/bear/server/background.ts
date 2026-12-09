@@ -10,6 +10,8 @@ import {calendarDeps} from '@/lib/bear/server/calendar';
 import {isConnected} from '@/lib/bear/calendar/accounts';
 import {tokenGetter} from '@/lib/bear/calendar/service';
 import {GraphMailer} from '@/lib/bear/agent/mail';
+import {googleConfig,googleReader,googleTokenGetter} from '@/lib/bear/calendar/google';
+import type {CalendarSource} from '@/lib/bear/systems/calendar-moments';
 // What Bear does for her in the background whenever she uses Load Bear (after the response, so nothing waits on it). Never
 // throws: a problem here must not break what she was doing.
 export async function backgroundWork(store:BearStore,provider:StructuredModelProvider|null){
@@ -18,7 +20,9 @@ export async function backgroundWork(store:BearStore,provider:StructuredModelPro
  try{await prepareAhead(store,{provider,researcher:researcherFromEnv()});}catch{/* next time */}
  // Gift ideas she asked for, looked up on the web where that's switched on (common starting points otherwise).
  try{await researchGiftRequests(store,giftSearchFromEnv());}catch{/* next time */}
- // Events in her Outlook calendar worth preparing for, when she connected it.
- try{const d=calendarDeps();if(d.cfg.ready&&await isConnected(store)){const g=new GraphMailer(d.cfg.graphBase,tokenGetter(store,d),d.f);
-  await refreshCalendarMoments(store,(now,days,tz)=>g.upcomingEvents(now,days,tz));}}catch{/* next time */}
+ // Events in her Outlook or Google calendar worth preparing for, from whichever she connected.
+ try{const sources:CalendarSource[]=[];const d=calendarDeps();
+  if(d.cfg.ready&&await isConnected(store)){const g=new GraphMailer(d.cfg.graphBase,tokenGetter(store,d),d.f);sources.push({source:'outlook',read:(now,days,tz)=>g.upcomingEvents(now,days,tz)});}
+  const gc=googleConfig();if(gc.ready&&await isConnected(store,'google'))sources.push({source:'google',read:googleReader(gc,googleTokenGetter(store,gc,fetch),fetch)});
+  if(sources.length)await refreshCalendarMoments(store,sources);}catch{/* next time */}
 }

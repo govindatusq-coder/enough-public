@@ -40,3 +40,29 @@ Approval is bound to the exact event (a changed date needs a fresh approval). Th
 - The Capacitor iPhone app embeds a web view; Microsoft sign-in inside an embedded view is unverified. Connect once in Safari or on a computer. The connection belongs to the account, so it then works everywhere.
 - Timed events, other calendars (Google), reading availability and updating or deleting events are not built.
 - A university tenant may refuse the app until an administrator approves it.
+
+# Google Calendar (read only, for Proactive Help)
+
+## What it does
+With Google Calendar connected and Proactive Help on, Bear reads her primary calendar for the next 35 days, at most every six
+hours. It keeps only events its own rules match to a list it can prepare (camp, a trip, a party, moving day…), as title and day,
+and offers them like dated items on her list ("From your Google calendar. A list is ready to tick through"). Cancelled and
+private events are skipped. Bear never writes to a Google calendar. Disconnecting asks Google to revoke access, deletes the
+stored tokens and removes anything kept from that calendar.
+
+## Owner setup (about 15 minutes, plus Google's review for more than 100 people)
+1. Run `supabase/APPLY_PENDING.sql` in the Supabase SQL editor (safe to run twice). It lets the connected-accounts table hold a
+   Google connection.
+2. Google Cloud console → create a project → **APIs & Services → Library** → enable **Google Calendar API**.
+3. **OAuth consent screen** → External → app name "Load Bear", your support email → add the scope
+   `https://www.googleapis.com/auth/calendar.events.readonly` → add yourself (and up to 100 parents) as test users.
+4. **Credentials → Create credentials → OAuth client ID** → Web application → authorised redirect URI
+   `https://enough-public-zuue.vercel.app/api/bear/google/callback`.
+5. Vercel → Settings → Environment Variables: `BEAR_GOOGLE_CLIENT_ID`, `BEAR_GOOGLE_CLIENT_SECRET` (and `BEAR_TOKEN_KEY`, already
+   set for Outlook). Redeploy. "Google Calendar" then appears in Settings.
+
+## Known limits
+- While the app is in Google's **Testing** mode, only listed test users can connect, and Google expires the sign-in after
+  7 days, so she would need to reconnect weekly. For everyone else, submit the app for verification (the calendar scope is
+  "sensitive": Google reviews the privacy page and a short video; it usually takes a few weeks).
+- Only the primary calendar is read.

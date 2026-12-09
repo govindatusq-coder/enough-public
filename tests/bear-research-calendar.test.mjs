@@ -118,3 +118,116 @@ test('Outlook calendar: an event also on her list counts once; unavailable keeps
  assert.equal(await refreshCalendarMoments(off,()=>{throw new Error('no');},at('2026-12-08')),null);
  assert.deepEqual(calendarMatches([{id:'1',title:'Emma school camp',date:'2026-12-01'}],{profile:events,tasks:[],now:at('2026-12-08')}),[],'past events are not kept');
 });
+
+// ---------- learning her best time ----------
+import {bestWindow,decide} from '../lib/bear/systems/opportunities.ts';
+test('best time: learned from when she answers on weekdays, only among her windows, only when clear; moves the notification', async()=>{
+ const s=await sarah(['meals','celebrations','planning']);await setProactive(s,{windows:['afternoon','evening','weekend']},at('2026-12-06'));
+ let p=await ensureProfile(s);const now=at('2026-12-14');
+ assert.equal(bestWindow(p,now),null,'nothing to go on yet');
+ // Sent at 3:30 pm, answered in the evening, three weekdays running (and one weekend answer that doesn't count).
+ const hist={
+  'a~2026-12-07':{state:'opened',at:'2026-12-07T09:10:00Z',sent:'2026-12-07T04:30:00Z'},   // Mon 8:10 pm Sydney
+  'b~2026-12-08':{state:'accepted',at:'2026-12-08T08:45:00Z',sent:'2026-12-08T04:30:00Z'}, // Tue 7:45 pm
+  'c~2026-12-13':{state:'done',at:'2026-12-12T23:00:00Z'},                                  // Sun morning: weekend, ignored
+ };
+ await s.update('profiles',p.id,{oppHistory:hist});p=await ensureProfile(s);
+ assert.equal(bestWindow(p,now),null,'two answers is not enough');
+ hist['d~2026-12-10']={state:'later',at:'2026-12-10T09:30:00Z',sent:'2026-12-10T04:30:00Z'};       // Thu 8:30 pm
+ hist['e~2026-12-11']={state:'ignored',at:'2026-12-11T04:30:00Z',sent:'2026-12-11T04:30:00Z',n:1}; // Fri, let go at 3:30 pm
+ await s.update('profiles',p.id,{oppHistory:hist});p=await ensureProfile(s);
+ assert.deepEqual(bestWindow(p,now),{key:'evening',answers:3});
+ assert.equal(proactiveView(p,now).bestTime.key,'evening');
+ // The weekly plan on Sunday stays at the weekend; on Monday the next suggestion goes in her evening, if it suits evenings.
+ const plan=decide({profile:p,tasks:[],now},3).filter(x=>x.date>'2026-12-14');
+ assert.ok(plan.some(x=>x.slots.includes('evening')),'something that suits evenings is planned');
+ for(const x of plan){const h=new Date(x.at).toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',hour12:true});
+  if(x.slots.includes('evening'))assert.equal(h,'7 pm',`${x.id} goes in the evening`);else assert.equal(h,'3 pm',`${x.id} doesn't suit evenings: stays in the afternoon`);}
+ // A window she didn't choose is never used, however often she answers then.
+ await setProactive(s,{windows:['afternoon','lunch']},at('2026-12-14'));
+ assert.equal(bestWindow(await ensureProfile(s),now),null,'evening is not one of her windows');
+ // Answers spread evenly: no lean.
+ await setProactive(s,{windows:['afternoon','evening']},at('2026-12-14'));
+ hist['f~2026-12-09']={state:'opened',at:'2026-12-09T05:00:00Z'};hist['g~2026-12-03']={state:'opened',at:'2026-12-03T05:00:00Z'};hist['h~2026-12-02']={state:'opened',at:'2026-12-02T05:00:00Z'};
+ await s.update('profiles',p.id,{oppHistory:hist});
+ assert.equal(bestWindow(await ensureProfile(s),now),null,'three afternoons and three evenings: no clear lead');
+});
+
+// ---------- the owner's summary ----------
+import {ownerSummary,EXPERIMENT_MIN} from '../lib/bear/systems/insights.ts';
+test('owner summary: counts and rates only, by kind of help, and an honest timing-test readout', ()=>{
+ const ev=(userId,event,o={})=>({userId,detail:{event,system:'004',cycle:'daily',knowledge:'general',engagement:'new',arm:'control',...o}});
+ const people=[{userId:'a',on:true,notify:'daily',engagement:'new',learnedTime:true,outlook:'on'},{userId:'b',on:true,notify:'fewer',engagement:'first',learnedTime:false,outlook:'off'},{userId:'c',on:false,notify:'daily',engagement:null,learnedTime:false,outlook:null}];
+ const events=[ev('a','help_planned'),ev('a','help_opened'),ev('a','help_remember'),ev('b','help_planned',{system:'015'}),ev('b','help_irrelevant',{system:'015'}),ev('b','help_prepare',{system:'015'}),ev('b','calendar_read_off')];
+ const s=ownerSummary({people,events,gifts:[{ok:true,found:true,inputTokens:1000,outputTokens:200},{ok:false,found:false,inputTokens:0,outputTokens:0}],names:{'004':'Easy dinners','015':'Christmas'},from:'f',to:'t'});
+ assert.deepEqual(s.people,{total:3,proactiveOn:2,notify:{daily:1,fewer:1},engagement:{new:1,first:1},learnedTime:1,outlookReading:1,outlookOff:1});
+ assert.equal(s.funnel.planned,2);assert.equal(s.funnel.helpRate,0.5);assert.equal(s.funnel.annoyRate,0.5);
+ assert.deepEqual(s.bySystem.map(b=>[b.name,b.planned,b.helped,b.annoyed]),[['Easy dinners',1,1,0],['Christmas',1,0,1]]);
+ assert.equal(s.gifts.asked,1);assert.equal(s.gifts.found,1);assert.equal(s.gifts.failed,1);assert.equal(s.changes.calendarOff,1);
+ assert.match(s.experiment.readout,/test is off/);
+ assert.ok(!JSON.stringify(s).includes('"a"'),'no one is identified');
+ // The timing test: too early, then no clear difference, then a real one.
+ const run=(n,h1,h2)=>{const es=[];for(let k=0;k<n;k++){es.push(ev('c'+k,'help_planned'),ev('l'+k,'help_planned',{arm:'later'}));if(k<h1)es.push(ev('c'+k,'help_sort'));if(k<h2)es.push(ev('l'+k,'help_sort',{arm:'later'}));}
+  return ownerSummary({people:[],events:es,gifts:[],from:'f',to:'t'}).experiment;};
+ assert.match(run(20,5,8).readout,/Too early to tell: 20 and 20/);
+ assert.match(run(EXPERIMENT_MIN,30,34).readout,/No clear difference yet \(helped 30% at the usual time, 34% an hour later\)/);
+ const real=run(200,40,80);assert.match(real.readout,/An hour later helps more: 40% vs 20%/);assert.equal(real.arms[1].people,200);
+});
+
+// ---------- Google Calendar (read only) ----------
+import {googleConfig,googleAuthorizeUrl,completeGoogle,googleTokenGetter,googleReader,revokeGoogle,GOOGLE_SCOPES} from '../lib/bear/calendar/google.ts';
+import {isConnected,disconnect,loadTokens} from '../lib/bear/calendar/accounts.ts';
+const KEY=Buffer.alloc(32,7).toString('base64');
+const GENV={BEAR_GOOGLE_CLIENT_ID:'cid',BEAR_GOOGLE_CLIENT_SECRET:'secret',BEAR_TOKEN_KEY:KEY,BEAR_GOOGLE_AUTH_URL:'https://g.test/auth',BEAR_GOOGLE_TOKEN_URL:'https://g.test/token',BEAR_GOOGLE_REVOKE_URL:'https://g.test/revoke',BEAR_GOOGLE_API_BASE:'https://g.test/cal/'};
+function google({scope=GOOGLE_SCOPES[0],items=[]}={}){const calls=[];let n=0;
+ const f=async(url,init={})=>{calls.push({url,init});
+  if(url==='https://g.test/token'){const b=new URLSearchParams(init.body);n++;
+   return Response.json(b.get('grant_type')==='authorization_code'?{access_token:'a1',refresh_token:'r1',expires_in:3600,scope}:{access_token:'a'+(n),expires_in:3600});}
+  if(url.startsWith('https://g.test/revoke'))return new Response('',{status:200});
+  if(url.startsWith('https://g.test/cal/calendars/primary/events'))return Response.json({items});
+  return new Response('',{status:404});};
+ return {f,calls};}
+
+test('Google: off unless set up; sign-in asks for read-only calendar with PKCE and offline access; nothing saved without calendar access', async()=>{
+ assert.equal(googleConfig({}).ready,false);assert.deepEqual(googleConfig({}).missing,['BEAR_GOOGLE_CLIENT_ID','BEAR_GOOGLE_CLIENT_SECRET','BEAR_TOKEN_KEY']);
+ const c=googleConfig(GENV);assert.equal(c.ready,true);
+ const u=new URL(googleAuthorizeUrl(c,{redirectUri:'https://app.test/api/bear/google/callback',state:'st',challenge:'ch'}));
+ assert.equal(u.searchParams.get('scope'),'https://www.googleapis.com/auth/calendar.events.readonly');
+ assert.equal(u.searchParams.get('code_challenge_method'),'S256');assert.equal(u.searchParams.get('access_type'),'offline');assert.equal(u.searchParams.get('state'),'st');
+ const s=await sarah();const denied=google({scope:'openid'});
+ await assert.rejects(completeGoogle(s,c,{code:'x',redirectUri:'r',verifier:'v'},denied.f),/scope_not_granted/);
+ assert.equal(await isConnected(s,'google'),false,'unticked on Google’s screen: nothing saved');
+ const ok=google();await completeGoogle(s,c,{code:'x',redirectUri:'r',verifier:'v'},ok.f,at('2026-12-08'));
+ assert.equal(await isConnected(s,'google'),true);assert.equal(await isConnected(s),false,'Outlook is separate');
+ const body=new URLSearchParams(ok.calls[0].init.body);assert.equal(body.get('code_verifier'),'v');assert.equal(body.get('client_secret'),'secret');
+ const row=(await s.list('connected_accounts'))[0];assert.equal(row.provider,'google');assert.ok(!JSON.stringify(row).includes('r1'),'tokens stored encrypted');
+ assert.equal((await loadTokens(s,KEY,'google')).refreshToken,'r1');
+});
+
+test('Google: reads her calendar in her time zone, refreshes the token when needed, and feeds the same moments as Outlook', async()=>{
+ const s=await sarah();const c=googleConfig(GENV);
+ const items=[{id:'e1',summary:'Holiday to Noosa',status:'confirmed',start:{date:'2026-12-20'}},{id:'e2',summary:'Work drinks',start:{dateTime:'2026-12-12T18:00:00+11:00'}},
+  {id:'e3',summary:'Emma school camp',status:'cancelled',start:{date:'2026-12-18'}},{id:'e4',summary:'Moving day',visibility:'private',start:{date:'2027-01-02'}},
+  {id:'e5',summary:'Lily’s birthday party',start:{dateTime:'2026-12-19T10:00:00+11:00'}}];
+ const g=google({items});await completeGoogle(s,c,{code:'x',redirectUri:'r',verifier:'v'},g.f,at('2026-12-01'));
+ const later=()=>at('2026-12-08');   // the token from a week ago has expired: refreshed first
+ const read=googleReader(c,googleTokenGetter(s,c,g.f,later),g.f);
+ const got=await read(at('2026-12-08'),35,'Australia/Sydney');
+ assert.deepEqual(got.map(e=>[e.id,e.date]),[['g-e1','2026-12-20'],['g-e2','2026-12-12'],['g-e5','2026-12-19']],'cancelled and private skipped');
+ const ev=g.calls.find(x=>x.url.includes('/events?'));const q=new URL(ev.url).searchParams;
+ assert.equal(q.get('timeZone'),'Australia/Sydney');assert.equal(q.get('singleEvents'),'true');assert.equal(ev.init.headers.Authorization,'Bearer a2','refreshed token used');
+ // Both calendars: Outlook and Google together, the same event once, matched events only.
+ const {g:outlook}=graph(EVENTS);
+ const n=await refreshCalendarMoments(s,[{source:'outlook',read:(a,b,c2)=>outlook.upcomingEvents(a,b,c2)},{source:'google',read}],at('2026-12-08'));
+ const kept=(await ensureProfile(s)).calendarMoments.events;
+ assert.deepEqual(kept.map(e=>e.title).sort(),['Emma school camp','Holiday to Noosa','Lily’s birthday party'],'Noosa is in both: kept once; work drinks not kept');assert.equal(n,3);
+ const party=candidatesOn({profile:await ensureProfile(s),tasks:[],now:at('2026-12-08')},'2026-12-08').find(o=>o.id==='event-048-cal-g-e5');
+ assert.ok(party,'a party, offered from Google eleven days before (two weeks ahead, within its window)');assert.match(party.body,/^From your Google calendar\./);
+ // Google down later: what came from it is kept; Outlook's is refreshed.
+ const down=async()=>'unavailable';
+ await refreshCalendarMoments(s,[{source:'outlook',read:async()=>[]},{source:'google',read:down}],at('2026-12-08','20:00'));
+ assert.deepEqual((await ensureProfile(s)).calendarMoments.events.map(e=>e.id).sort(),['g-e5'],'Google’s own kept (Noosa was stored once, from Outlook); Outlook now has nothing');
+ // Disconnect: Google is asked to revoke, and the tokens are deleted.
+ await revokeGoogle(s,c,g.f);await disconnect(s,'google');
+ assert.ok(g.calls.some(x=>x.url.startsWith('https://g.test/revoke?token=r1')));assert.equal(await isConnected(s,'google'),false);
+});

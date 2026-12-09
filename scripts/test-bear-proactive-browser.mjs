@@ -3,12 +3,14 @@
 // idea is saved to Emma’s gift ideas with her birthday; a routine question is answered right under the result; and Settings shows
 // Proactive Help and what Bear keeps; someone who already said who's at home and how she works isn't asked again; and Bear Helps
 // shows what's ready (Phase 2), opened straight from a notification's link; and Settings shows what Bear has
-// learned and how often it may notify (Phase 3). On the in-memory store. Run after npm run build:
+// learned and how often it may notify (Phase 3); Settings offers Google Calendar (read only) and the owner page asks for the
+// owner key. On the in-memory store. Run after npm run build:
 //   node scripts/test-bear-proactive-browser.mjs [screenshot dir]
 import {spawn} from 'node:child_process';import {mkdirSync} from 'node:fs';import {createRequire} from 'node:module';import assert from 'node:assert/strict';
 const {chromium}=createRequire(process.cwd()+'/package.json')('playwright');
 const out=process.argv[2]||'.bear-proactive-results',port=3098,base='http://127.0.0.1:'+port;
-const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','localhost','--port',String(port)],{env:{...process.env,BEAR_DEV_STORE:'memory',BEAR_DEV_NAME:'Sarah',NEXT_TELEMETRY_DISABLED:'1',ANTHROPIC_API_KEY:''},stdio:'ignore'});
+const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','localhost','--port',String(port)],{env:{...process.env,BEAR_DEV_STORE:'memory',BEAR_DEV_NAME:'Sarah',NEXT_TELEMETRY_DISABLED:'1',ANTHROPIC_API_KEY:'',
+ BEAR_GOOGLE_CLIENT_ID:'test-client',BEAR_GOOGLE_CLIENT_SECRET:'test-secret',BEAR_TOKEN_KEY:Buffer.alloc(32,3).toString('base64'),BEAR_CRON_SECRET:'owner-test-key',SUPABASE_SERVICE_ROLE_KEY:''},stdio:'ignore'});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 for(let i=0;i<60;i++){try{if((await fetch(base+'/bear/welcome')).ok)break;}catch{}await delay(1000);}
 mkdirSync(out,{recursive:true});
@@ -102,6 +104,22 @@ try{
   await p.click('.chip:has-text("A couple of times a week")');await p.click('button:has-text("Save")');await p.waitForSelector('text=Saved.');
   assert.equal((await api('/api/bear/proactive',null,'GET')).prefs.notify,'fewer');
   await p.locator('text=What Bear has learned').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/7-learned.png`});
+ });
+ await step('Settings: Google Calendar card, and Connect goes to Google asking only to read calendar events',async()=>{
+  await p.goto(base+'/bear/me');await p.waitForSelector('text=Connect Google Calendar');
+  const t=await p.textContent('#gcal + .card');assert.match(t,/Read only: Bear never changes your calendar/);
+  const r=await fetch(base+'/api/bear/google/connect',{redirect:'manual'});assert.equal(r.status,302);
+  const u=new URL(r.headers.get('location'));assert.equal(u.origin+u.pathname,'https://accounts.google.com/o/oauth2/v2/auth');
+  assert.equal(u.searchParams.get('scope'),'https://www.googleapis.com/auth/calendar.events.readonly');assert.equal(u.searchParams.get('client_id'),'test-client');
+  assert.match(r.headers.get('set-cookie')||'',/bear_g_oauth=.*HttpOnly/);
+  await p.locator('#gcal').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/9-google-calendar.png`});
+ });
+ await step('Owner page: asks for the owner key; a wrong key is refused, the right one reaches the summary',async()=>{
+  await p.goto(base+'/bear/owner');await p.waitForSelector('text=Owner key');
+  await p.fill('input[type=password]','wrong');await p.click('button:has-text("Show the numbers")');await p.waitForSelector('text=Not allowed.');
+  await p.fill('input[type=password]','owner-test-key');await p.click('button:has-text("Show the numbers")');
+  await p.waitForSelector('text=SUPABASE_SERVICE_ROLE_KEY is not set');   // no database here: it says so rather than showing made-up numbers
+  await p.screenshot({path:`${out}/10-owner.png`});
  });
 }finally{await b.close();server.kill();}
 process.exit(failed?1:0);

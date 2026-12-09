@@ -10,7 +10,7 @@ import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
 import {createOne} from '../board/service.ts';
 import {fill,systemById} from './catalogue.ts';
-import {engagementOf} from './opportunities.ts';
+import {bestWindow,engagementOf} from './opportunities.ts';
 import {matchTitles,personIn,scoreText,type MatchContext} from './match.ts';
 import {CATEGORIES,HOUSEHOLD,WEEKS,WINDOWS,type BearSystem,type Fact,type HouseholdKey,type KeptItem,type ProactivePrefs,type Question,type SystemHint,type SystemInstance} from './types.ts';
 
@@ -166,7 +166,7 @@ export async function declineSystem(store:BearStore,systemId:string,how:'dismiss
 }
 
 // ---------- Settings ----------
-export function proactiveView(p:Profile){
+export function proactiveView(p:Profile,at=new Date()){
  const systems=Object.entries(p.systems||{}).map(([key,i])=>({key,id:i.id,name:systemById(i.id)?.name||i.id,title:i.title,items:i.items.map(x=>x.text),
   answers:Object.entries(i.answers).map(([q,a])=>({question:fill(systemById(i.id)?.ask.find(x=>x.id===q)?.text||q,{person:i.person}),value:a.value})),listId:i.listId}));
  // What she already told Bear elsewhere (the "people" and "work" screens), to start the two questions from.
@@ -182,7 +182,9 @@ export function proactiveView(p:Profile){
   .concat(Object.entries(p.oppMuted||{}).filter(([,m])=>Date.parse(m.until)>now).map(([f,m])=>({id:`m:${f}`,name:m.label,until:m.until})));
  // Her Outlook calendar, once Bear has read it: how many upcoming events it found worth preparing for (titles stay private).
  const outlook=p.calendarMoments?{at:p.calendarMoments.at,count:p.calendarMoments.events.length}:null;
- return {prefs:p.proactive||{on:false},systems,facts,paused,outlook,engagement:p.proactive?.on?engagementOf(p,new Date()):null,
+ // The time she actually answers in, once Bear has seen enough to be fairly sure (never more than a lean).
+ const best=p.proactive?.on?bestWindow(p,at):null;const bestTime=best?{key:best.key,label:WINDOWS.find(w=>w.key===best.key)?.label||best.key}:null;
+ return {prefs:p.proactive||{on:false},systems,facts,paused,outlook,bestTime,engagement:p.proactive?.on?engagementOf(p,new Date()):null,
   derived:{household:householdOf({...p,proactive:null}),week},options:{categories:CATEGORIES,household:HOUSEHOLD,week:WEEKS,windows:WINDOWS,
    notify:[{key:'daily',label:'About once a day at most'},{key:'fewer',label:'A couple of times a week'},{key:'none',label:'No notifications (Bear Helps only)'}]}};
 }

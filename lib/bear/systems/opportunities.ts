@@ -6,7 +6,7 @@
 // asks ("Any Christmas gifts still to sort?"), her own past choices are called "you've saved before" (never "your favourite"),
 // and only what she confirmed (Emma's birthday) is planned around. Nothing claims work that hasn't been done.
 import type {Profile,Task} from '../domain/types.ts';
-import {addDays,daysBetween,todayISO,zonedDateTime} from '../domain/dates.ts';
+import {addDays,daysBetween,localParts,todayISO,zonedDateTime} from '../domain/dates.ts';
 import {fill,systemById} from './catalogue.ts';
 import {matchTitles} from './match.ts';
 import {armOf} from './insights.ts';
@@ -180,7 +180,7 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
   if(out.some(o=>o.systemId===s.id))continue;                                         // one per kind of event a day
   const heading=fill(s.title,{person:m.person});
   o({id:`event-${s.id}-${t.id}`,systemId:s.id,cycle:'event',knowledge:'confirmed',date:d,slots:['afternoon','evening','weekend','morning','lunch'],person:m.person,
-   title:`${t.title.replace(/[.!]+$/,'')}: ${nice(due)}.`,body:`${t.outlook?'From your Outlook calendar. ':''}A list is ready to tick through: ${heading}.`,
+   title:`${t.title.replace(/[.!]+$/,'')}: ${nice(due)}.`,body:`${t.outlook?`From your ${t.id.startsWith('cal-g-')?'Google':'Outlook'} calendar. `:''}A list is ready to tick through: ${heading}.`,
    prepared:{kind:'checklist',heading,items:(inst?.items.map(x=>x.text)||[]).concat(s.items).filter((x,k,a)=>a.findIndex(y=>norm(y)===norm(x))===k).slice(0,12),
     note:inst?'Your list from last time, plus the usual things.':'The usual things. Tick what applies; nothing is added until you say so.'},
    outcome:'deliver',value:0.7,actions:['show','sort','done','later','irrelevant']});
@@ -271,11 +271,32 @@ export function pacing(p:Profile,now:Date){
  if(e==='low')return {gap:fewer?5:3,why:'two ignored in a row: every few days at most',e};
  return {gap:fewer?4:2,why:fewer?'a couple a week':'',e};   // never two days running (the weekly plan she picked aside)
 }
-// Which window on day d, from the ones she chose (none chosen: weekday afternoons, weekend mornings).
-export function slotFor(o:Opportunity,windows:WindowKey[],d:string):WindowKey|null{
+// Her best time, learned from when she actually answers (opens a help, says yes, "not today", anything) on weekdays over the
+// last 60 days, a notification she let go counting a little against the window it was sent in. Only among the windows she
+// chose (all four if she chose none), only with at least three answers, and only when one window clearly leads. No model.
+const WEEKDAY_WINDOWS:WindowKey[]=['morning','lunch','afternoon','evening'];
+const windowAt=(m:number):WindowKey|null=>m>=360&&m<720?'morning':m>=720&&m<900?'lunch':m>=900&&m<1110?'afternoon':m>=1110&&m<1380?'evening':null;
+export const LEARN_MIN_ANSWERS=3;
+export function bestWindow(p:Profile,now:Date):{key:WindowKey;answers:number}|null{
+ const tz=p.lifeRhythm?.timezone||'Australia/Sydney';const chosen=((p.proactive?.windows||[]) as WindowKey[]).filter(w=>w!=='weekend');
+ const among=chosen.length?chosen:WEEKDAY_WINDOWS;if(among.length<2)return null;
+ const score:Partial<Record<WindowKey,number>>={};let answers=0;
+ const add=(iso:string|undefined,by:number)=>{if(!iso)return 0;const l=localParts(iso,tz);if(l.weekday==='sat'||l.weekday==='sun')return 0;const w=windowAt(l.minuteOfDay);
+  if(!w||!among.includes(w))return 0;score[w]=(score[w]||0)+by;return 1;};
+ for(const x of pastOf(p,now)){if(now.getTime()-Date.parse(x.at)>60*DAY)continue;
+  if(x.state==='ignored')add(x.sent,-0.5);else if(x.state!=='offered')answers+=add(x.at,1);}
+ if(answers<LEARN_MIN_ANSWERS)return null;
+ const ranked=(Object.entries(score) as [WindowKey,number][]).sort((a,b)=>b[1]-a[1]);
+ const [top,second]=ranked;if(!top||top[1]<2||(second&&top[1]-second[1]<1))return null;
+ return {key:top[0],answers};
+}
+// Which window on day d, from the ones she chose (none chosen: weekday afternoons, weekend mornings). On a weekday, the window
+// she has been answering in comes first when this kind of help suits it.
+export function slotFor(o:Opportunity,windows:WindowKey[],d:string,learned?:WindowKey|null):WindowKey|null{
  const weekend=wdOf(d)===0||wdOf(d)===6;
  const usable=(windows.length?windows:[weekend?'weekend':'afternoon'] as WindowKey[]).filter(w=>w==='weekend'?weekend:true);
  if(weekend&&usable.includes('weekend'))return 'weekend';
+ if(!weekend&&learned&&o.slots.includes(learned)&&(windows.length?windows.includes(learned):true))return learned;
  return o.slots.find(s=>usable.includes(s))||null;
 }
 // The plan for the next `days` days: at most one unsolicited notification a day and not on consecutive days, in a window she
@@ -284,6 +305,7 @@ export function slotFor(o:Opportunity,windows:WindowKey[],d:string):WindowKey|nu
 export function decide(i:OppInput,days=7):Decided[]{
  const c=ctxOf(i);const p=i.profile;if(!p.proactive?.on||p.proactive.notify==='none')return [];const now=i.now.getTime();
  const pace=pacing(p,i.now);const past=pastOf(p,i.now);const out:Decided[]=[];const arm=armOf('help_window',p.userId,i.env);
+ const learned=bestWindow(p,i.now)?.key||null;
  // The last notification (not an answer she gave while looking in Bear Helps).
  const lastSent=past.map(x=>x.sent||(x.state==='offered'||x.state==='ignored'?x.at:'')).filter(x=>x&&Date.parse(x)<=now).sort().pop();
  let lastDay:string|null=lastSent?todayISO(c.tz,new Date(lastSent)):null;
@@ -295,8 +317,8 @@ export function decide(i:OppInput,days=7):Decided[]{
   const gapOk=!lastDay||(daysBetween(lastDay,d)??0)>=pace.gap;
   // What she asked for, and the weekly plan she picked, have their own place (they aren't unsolicited).
   const weekly=cands.find(o=>o.requested)||(pace.gap<=4?cands.find(o=>o.systemId==='025'):undefined);
-  const pick=(gapOk?cands:weekly?[weekly]:[]).find(o=>slotFor(o,c.windows,d));if(!pick)continue;   // the best that suits a window she chose
-  const slot=slotFor(pick,c.windows,d)!;
+  const pick=(gapOk?cands:weekly?[weekly]:[]).find(o=>slotFor(o,c.windows,d,learned));if(!pick)continue;   // the best that suits a window she chose
+  const slot=slotFor(pick,c.windows,d,learned)!;
   const at=zonedDateTime(d,WINDOW_MINUTE[slot]+(arm==='later'?60:0),c.tz);if(Date.parse(at)<=now)continue;
   out.push({...pick,at,why:pace.why||`best of ${cands.length} for ${d}`,engagement:pace.e,arm});lastDay=d;used.add(familyOf(pick.id));
  }
