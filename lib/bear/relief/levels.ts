@@ -46,13 +46,23 @@ export interface ReliefContext{
  note?:boolean;
 }
 
+// An in-app share (Share Bear link) on her job: what the other person has said so far. An info share hands nothing over.
+// Older rows carry no answer; once accepted, her side marks the job as waiting on them, which still tells.
+function shareAnswer(task:Task):ReliefContext['handover']{
+ const s=task.sharedOut;if(!s||s.mode==='info')return undefined;
+ if(s.status==='accepted'||s.status==='done'||!s.status&&task.readiness==='waiting')return 'accepted';
+ if(s.status==='declined')return 'declined';
+ return 'asked';
+}
+
 export function assessRelief(task:Task|null,ctx:ReliefContext={}):ReliefAssessment{
  if(ctx.eliminated)return {target:6,feasible:6,achieved:6,ratio:1,mechanisms:['elimination','reassurance'],remaining:[],limits:[],closure:{criteria:'Already done or not needed',verified:true,evidence:'A matching job was already ticked off'}};
  if(!task)return {target:1,feasible:1,achieved:ctx.note?1:0,ratio:ctx.note?1:0,mechanisms:ctx.note?['offloading','reassurance']:[],remaining:[],limits:[],closure:{criteria:'Kept in her words; nothing to do',verified:!!ctx.note,evidence:null}};
  const plan=task.rre||null;const kind:Kind=ctx.kind||plan?.kind||'general';
  const env=ctx.env||{};const caps=registry(env,ctx.grants);
  const owner=task.understood?.owner;
- const wantsHandover=!!(owner&&owner.kind!=='child'||task.sharedOut||task.delegation||ctx.handover&&ctx.handover!=='none');
+ const handover=ctx.handover||shareAnswer(task);
+ const wantsHandover=!!(owner&&owner.kind!=='child'||task.sharedOut||task.delegation||handover&&handover!=='none');
  const personal=!wantsHandover&&PERSONAL.test(task.title);
  // A shopping item is relieved once it's on the list she'll see in the shop: nothing to prepare.
  const listItem=!!task.items?.length||(kind==='acquire'||kind==='general')&&task.title.trim().split(/\s+/).length<=3&&!/^(?:book|call|ring|pay|email|text|fix|organise|organize|sign|send|renew|find|ask|check)\b/i.test(task.title);
@@ -70,12 +80,12 @@ export function assessRelief(task:Task|null,ctx:ReliefContext={}):ReliefAssessme
  let feasible:ReliefLevel=target;
  if(target===5&&action){const c=caps.find(x=>x.actionType===action);
   if(!c?.available){feasible=wantsHandover?4:3;limits.push({level:5,action,reason:c?.state==='REQUIRES_CONFIGURATION'?'Bear has this built but it isn’t switched on.':c?.state==='REQUIRES_INTEGRATION'?'Bear would need you to connect an account first.':'Bear can’t do this itself yet (no booking, payment, form or calling integration).'});}}
- if(target===4&&ctx.handover==='declined'){feasible=3;limits.push({level:4,reason:'They said no, so it’s still yours.'});}
+ if(target===4&&handover==='declined'){feasible=3;limits.push({level:4,reason:'They said no, so it’s still yours.'});}
 
  // Achieved: from what has really happened.
  const prepared=isPrepared(task);
  const organised=!!(task.listId||task.dueAt||plan);
- const accepted=ctx.handover==='accepted'||task.delegation?.status==='ACCEPTED'||task.delegation?.status==='COMPLETED';
+ const accepted=handover==='accepted'||task.delegation?.status==='ACCEPTED'||task.delegation?.status==='COMPLETED';
  const evidence=(task as {completion?:{evidence?:{verifiedAt:string|null;source:string}|null}}).completion?.evidence||null;
  let achieved:ReliefLevel=1;
  if(organised)achieved=2;
@@ -95,7 +105,8 @@ export function assessRelief(task:Task|null,ctx:ReliefContext={}):ReliefAssessme
  if(task.status!=='done'){
   const steps=plan?.pathways?.find(x=>x.id===plan.selected)?.steps||[];
   const left=steps.slice(plan?.stepIndex||0).filter(s=>s.who==='you'&&s.kind!=='confirm').map(s=>s.text);
-  if(wantsHandover&&!accepted)remaining.push(owner?.who?`Ask ${owner.who} and wait for a yes`:'Hand it over and wait for a yes');
+  const who=task.sharedOut?.to||owner?.who||null;
+  if(wantsHandover&&!accepted)remaining.push(handover==='asked'&&who?`Wait for ${who} to say yes`:handover==='declined'?'It’s back with you':who?`Ask ${who} and wait for a yes`:'Hand it over and wait for a yes');
   remaining.push(...(left.length?left:[task.title]));
  }
  const verified=task.status==='done'&&(!!evidence?.verifiedAt||plan?.execution.state==='completed');

@@ -54,7 +54,8 @@ test('context: the last time is found for the same kind of thing and the same pe
 test('the ladder: a hand-over is never counted before a yes, and nothing above feasible is ever claimed',()=>{
  const base={id:'t',title:'Hand school lunches over to Dan',status:'open',listId:'l1',dueAt:null,understood:{schema:'lbuit-1',labels:[],condition:null,owner:{who:'Dan',kind:'transfer'},unsureDate:false,tentative:false}};
  const asked=assessRelief(base,{handover:'asked'});
- assert.equal(asked.target,4);assert.equal(asked.achieved,2);assert.match(asked.remaining[0],/Ask Dan/);
+ assert.equal(asked.target,4);assert.equal(asked.achieved,2);assert.match(asked.remaining[0],/Wait for Dan to say yes/);
+ assert.match(assessRelief(base).remaining[0],/Ask Dan/,'not sent yet: asking him is what’s left');
  assert.equal(assessRelief(base,{handover:'accepted'}).achieved,4);
  assert.equal(assessRelief(base,{handover:'declined'}).feasible,3);
  const booking={id:'b',title:'Book the car in for a service',status:'open',listId:'l1',dueAt:null,rre:{kind:'appointment',outcome:'The appointment is booked',pathways:[{id:'phone',steps:[{id:'call',text:'Ring the mechanic',who:'you',kind:'act'}]}],selected:'phone',stepIndex:0,execution:{state:'completed',prepared:{kind:'call'},log:[],key:null},deadlines:{}}};

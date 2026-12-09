@@ -292,7 +292,9 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  // Responsibility Resolution Engine: Bear's plan for this responsibility (outcome, ways to do it, deadlines, progress), and
  // the way she chose herself, which Bear never overrides.
  rre?:import('../rre/plan.ts').Plan|null;rreChoice?:string|null;
- sharedOut?:{shareId:Id;mode:'info'|'action'|'transfer';to:string}|null;
+ sharedOut?:{shareId:Id;mode:'info'|'action'|'transfer';to:string;
+  /** Their answer as last seen on her side (set when her board or Shared screen syncs). Missing on older rows. */
+  status?:'invited'|'accepted'|'discussing'|'declined'|'done'}|null;
  // Share Bear by text: who has been asked to help, and where that stands (the details live in the delegation record).
  delegation?:{id:Id;to:string;status:import('../sharebear/core.ts').DStatus;at:string}|null;sharedIn?:{shareId:Id;mode:'info'|'action'|'transfer';from:string}|null;
  prepared?:{actionType:string;member:string|null;work:string;blocker:string|null;confidence:number;payload:{email:{to:string|null;subject:string;body:string}|null;sms:{to:string|null;body:string}|null;calendar_hold:{title:string;start:string;end:string|null;all_day:boolean;location:string|null}|null;shopping_list:string[]|null;steps:string[]|null}}|null}

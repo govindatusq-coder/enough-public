@@ -29,14 +29,14 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Engine | Status | Where it lives | Gaps |
 |---|---|---|---|
 | Interpretation | Extended | `lib/bear/understand/*` (read, normalise, drop), `agent/service.ts` | No major gaps. |
-| Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. No expiry, and no sensitivity on most facts. Most learned facts can't be seen or deleted in the app. |
+| Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. **Since fixed:** what she told Bear about people, leave, form details and system facts expires and can be seen and forgotten item by item (fourth package). The usual-provider list in the load map has no expiry yet. |
 | Anticipation | Partial | `systems/opportunities.ts`, calendar moments, bill recurrence, document extraction | Recurrence is detected only for bills. It runs only when the app is used. |
 | Relief planner | Reused + New | `adaptive/relief-policy.ts` (burden model, interventions, net utility, no-intervention, push budget), `rre/*` plans; **new:** `relief/levels.ts` | The burden vector isn't stored. Three plan models overlap (RRE, `load/*`, `engine/plan.ts`). |
 | Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material. **Since fixed:** one read-only view over all five, plus a freshness check (see the third package). **Fixed in the first round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
 | Execution | Reused (honest) / Blocked: integration | `engine/execution.ts` (hash-bound approvals, idempotency, `unknown_outcome`, audit), `engine/actions.ts` registry | The only external action is the Outlook calendar, behind `BEAR_CALENDAR_ENABLED`, and not configured. There is no booking, payment, sending or form submission. |
-| Ownership | Partial → Extended | `board/shares.ts` (info / action / transfer, accepted only on a yes), Share Bear SMS (`sharebear/core.ts`); **new:** reading "take over X" as a whole-job hand-over | There is no recurring or standing ownership record. The two share systems differ. The recipient's reminders aren't set up on acceptance. |
-| Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | Watches cover agent-carried tasks only. Notices from the cron watcher aren't pushed. **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
-| Attention | Reused | `services/notification-decision.ts`, `fitMessages` (2 a day), comms budget (3), agent `MAX_QUESTIONS=3` | Separate caps with no single arbiter. **Since fixed:** one rule in `lib/bear/attention/arbiter.ts` (see the fifth package). |
+| Ownership | Partial → Extended | `board/shares.ts` (info / action / transfer, accepted only on a yes), Share Bear SMS (`sharebear/core.ts`); **new:** reading "take over X" as a whole-job hand-over | The two share systems differ. **Since fixed:** a standing record of what someone took on from now on (seventh package); in-app hand-overs count as handed over once they say yes, and the person who accepts a dated job gets its reminders (eighth package). |
+| Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | Notices from the cron watcher aren't pushed. **Since fixed:** RRE waits have a watch contract with the other way and the last safe day, and a warning planned for the phone (sixth package). **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
+| Attention | Reused → Extended | `services/notification-decision.ts`, `fitMessages` (2 a day), comms budget (3), agent `MAX_QUESTIONS=3` | Separate caps with no single arbiter. **Since fixed:** one rule in `lib/bear/attention/arbiter.ts` (see the fifth package). |
 | Learning and evaluation | Partial → Extended | List, area, strategy and timing learning; `relief.ts` events; Eval200; replays; **new:** relief benchmark and two relief events | No per-person "relief achieved" view. `reliefSummary` isn't used by any route. |
 
 ### Spec elements
@@ -52,8 +52,8 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Permission levels (observe / prepare / execute specific / standing) | Partial | Execute-specific: hash-bound approval with a 7-day expiry. Standing permission: not implemented. |
 | Reliable execution (idempotency, receipts, audit) | Reused | `engine/execution.ts`, `bear_responsibility_events`. |
 | Ownership: share vs assign vs transfer, never "transferred" before acceptance | Extended | Share Bear modes already existed. **New:** "take over / take on / be in charge of" becomes "Hand X over to Dan", owner `transfer`. It says it stays hers until they say yes, and the ladder counts level 4 only on acceptance. |
-| Recurring ownership | Not implemented | The hand-over note says it covers the whole job. There is no standing record that later school-lunch jobs go to Dan. |
-| Monitoring contracts, no false reassurance, verified closure | Partial | `verified` needs evidence in the state machine. The ladder's `closure.verified` is true only for a done job with evidence or a completed plan. |
+| Recurring ownership | Partial | After Dan says yes to one hand-over, she can make future ones of that kind his (`board/standing.ts`). New ones are filed as his and sent in one tap. He still says yes to each. |
+| Monitoring contracts, no false reassurance, verified closure | Partial → Extended | `verified` needs evidence in the state machine. The ladder's `closure.verified` is true only for a done job with evidence or a completed plan. |
 | Attention (silence valid, zero questions by default, max 3) | Reused | All the new Drop Bear replies ask nothing. |
 | Separate state dimensions | Partial | The state is spread across `rre`, `agent`, `understood`, delegation/shares and the `prepared*` fields. The ladder gives one read-only view of it. No single record. |
 | Event-driven orchestration | Partial | Background work runs after each request, plus a 15-minute cron. No event bus. |
@@ -272,6 +272,17 @@ Not done:
 - a standing yes on Dan's side, so future jobs could go to him without a link each time;
 - standing arrangements for Share Bear text delegation.
 
+## In-app hand-overs counted when they say yes (eighth package)
+
+Before this, the ladder ("Taken off you so far" in Bear Brain) only knew a job was handed over through Share Bear text delegation. A job she handed over with an in-app link never reached "Handed over", even after Dan said yes, because her copy of the job didn't record his answer. And when Dan accepted a job with a date, his copy got the date but no reminders, because the date was copied over after the job was made.
+
+Now:
+- **His answer is kept on her job.** When her board or Shared screen syncs, the share's status (asked, accepted, declined, done) is written onto her job (`sharedOut.status`). Older rows with no status still count once her side is waiting on him.
+- **The ladder reads it** (`lib/bear/relief/levels.ts`). Asked: what's left is "Wait for Dan to say yes". Accepted or done: Handed over (level 4). Declined: "It's back with you", and Handed over is no longer counted as reachable. Sharing information hands nothing over.
+- **His reminders.** Accepting a dated job sets up his reminder plan the same way as a dated job he added himself (`respond` in `lib/bear/board/shares.ts`).
+
+Tests: `tests/bear-share-relief.test.mjs` (6). Five of them fail on the code before this change.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -318,7 +329,6 @@ These are listed so they aren't mistaken for done.
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;
   - recurrence detection covers bills only;
-  - share acceptance isn't yet read into the ladder for in-app transfers (`sharedOut` carries no status; SMS delegation does).
 
 ### Suggested next packages, in the spec's priority order
 

@@ -149,7 +149,9 @@ export async function respond(store:BearStore,backend:ShareBackend,shareId:strin
   let recipientTaskId=s.recipientTaskId;
   if(s.mode!=='info'&&!recipientTaskId){
    const t=await addTask(s.title);
-   await store.update('tasks',t.id,{sharedIn:{shareId:s.id,mode:s.mode,from:s.senderName},dueAt:s.dueAt,notes:s.notes});recipientTaskId=t.id;
+   const mine=await store.update('tasks',t.id,{sharedIn:{shareId:s.id,mode:s.mode,from:s.senderName},dueAt:s.dueAt,notes:s.notes});recipientTaskId=t.id;
+   // Their reminders, as if they had added it with its date themselves (the job was made before the date was copied over).
+   if(s.dueAt){const {ensureReminder}=await import('../services/sort-service.ts');await ensureReminder(store,mine,new Date());}
   }
   return backend.save({...s,status:'accepted',recipientTaskId,messages,senderSeen:false});
  }
@@ -174,7 +176,10 @@ export async function syncMine(store:BearStore,backend:ShareBackend,complete:(ta
  const joined=new Set(sent.filter(s=>['accepted','done'].includes(s.status)).map(s=>s.toName.trim().toLowerCase()));
  if(joined.size){const profile=await ensureProfile(store);const hh=profile.household||[];if(hh.some(h=>joined.has(h.name.toLowerCase())&&!h.joined))await store.update('profiles',profile.id,{household:hh.map(h=>joined.has(h.name.toLowerCase())?{...h,joined:true}:h)});}
  for(const s of sent){
-  const task=await store.get('tasks',s.senderTaskId);if(!task||task.sharedOut?.shareId!==s.id)continue;
+  let task=await store.get('tasks',s.senderTaskId);if(!task||task.sharedOut?.shareId!==s.id)continue;
+  // Their answer is kept on her job too, so how much has been taken off her can be read without the share service.
+  const answer=s.status==='revoked'?null:s.status;
+  if(answer&&task.sharedOut.status!==answer)task=await store.update('tasks',task.id,{sharedOut:{...task.sharedOut,status:answer}});
   if(s.status==='accepted'&&s.mode!=='info'&&task.readiness!=='waiting'&&task.status==='open'){
    await store.update('tasks',task.id,{readiness:'waiting'});
    if(s.mode==='transfer')for(const r of await store.list('reminders',{where:[{column:'task_id',value:task.id},{column:'status',op:'in',value:['scheduled','snoozed']}]}))await store.update('reminders',r.id,{status:'cancelled'});
