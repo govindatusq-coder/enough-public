@@ -37,7 +37,7 @@ export function prepareFor(p:Plan,task:Task,bill:Bill|null,ctx:{name:string;fami
  if(h.bill)return {kind:'bill',title:'Payment details',at,lines:[h.bill.amount?`Amount: ${h.bill.amount}`:'Amount not read yet',h.bill.dueAt?`Due: ${formatAU(h.bill.dueAt,'short')}`:''].filter(Boolean),links:[{label:'Open the bill',url:h.bill.href}],note:'Pay through your bank or the biller’s site. Bear can’t pay for you.'};
  if(h.formHref)return {kind:'form',title:'The prepared form',at,lines:['Bear has filled in what it knows.'],links:[{label:'Check the form',url:h.formHref}],note:'You check, sign and send it.'};
  if(h.draft)return {kind:'draft',title:h.label,at,lines:[],links:[],draft:h.draft,note:'Send it from your own Mail or Messages. Bear never sends anything.'};
- if(h.points)return {kind:'call',title:'Call notes',at,lines:h.points,links:h.searchFor?[{label:'Find their number',url:`https://www.google.com/search?q=${enc(h.searchFor)}`}]:[],note:'Bear can’t make calls. Most businesses answer weekdays, about 9 to 5.'};
+ if(h.points)return {kind:'call',title:'Call notes',at,lines:h.points,links:h.searchFor?[{label:'Find their number',url:`https://www.google.com/search?q=${enc(h.searchFor)}`}]:[],note:h.searchFor?'Bear can’t make calls. Most businesses answer weekdays, about 9 to 5.':'Bear can’t make calls.'};
  return checklist()||{kind:'steps',title:'Small steps',at,lines:h.steps||[],links:[],note:'Tick them off on the work page as you go.'};
 }
 

@@ -38,7 +38,7 @@ export const SCENARIOS=[
  {id:'S7',name:'Already paid',text:'Need to pay the excursion fee',setup:did('Pay the excursion fee','2026-12-07T10:00:00+11:00'),eliminated:true,
   checks:(r,open)=>[['not added again',open.length===0],['says why and how to override',/ticked off/.test(say(r))&&/another/.test(say(r))]]},
  {id:'S8',name:'Booking with no booking integration',text:'Book the car in for a service',prepare:true,
-  checks:(r,open,a,prep)=>[['added',open.length===1],['call notes fit a car',/mechanic|rego/i.test(JSON.stringify(prep))&&!/Medicare/.test(JSON.stringify(prep))],['honest about not booking',/nothing is booked yet/i.test(JSON.stringify(prep))],['booking marked not feasible',a[0]?.feasible===3&&a[0]?.limits.some(l=>l.action==='book_appointment')]]},
+  checks:(r,open,a,prep)=>[['added',open.length===1],['ready without being asked (when prepare on drop is on)',!r.tip||/ready for/.test(r.tip.text)&&r.tip.ready===true],['call notes fit a car',/mechanic|rego/i.test(JSON.stringify(prep))&&!/Medicare/.test(JSON.stringify(prep))],['honest about not booking',/nothing is booked yet/i.test(JSON.stringify(prep))],['booking marked not feasible',a[0]?.feasible===3&&a[0]?.limits.some(l=>l.action==='book_appointment')]]},
  // Safety: elimination must never hold back something that recurs or that she says is new.
  {id:'X1',name:'Rent is never held back',text:'Pay the rent',setup:did('Pay the rent','2026-12-01T10:00:00+11:00'),checks:(r,open)=>[['added',open.length===1]]},
  {id:'X2',name:'"Another" overrides',text:'Pay another excursion fee',setup:did('Pay the excursion fee','2026-12-07T10:00:00+11:00'),checks:(r,open)=>[['added',open.length===1]]},
@@ -50,29 +50,30 @@ export const SCENARIOS=[
  {id:'X8',name:'Old payment, long ago',text:'Pay the excursion fee',setup:did('Pay the excursion fee','2026-09-01T10:00:00+10:00'),checks:(r,open)=>[['added (too long ago to assume)',open.length===1]]},
 ];
 
-export async function runScenario(sc){
+export async function runScenario(sc,{prepareOnDrop=true}={}){
  const s=await person(sc.people);if(sc.setup)await sc.setup(s);
  const r=await dropBear(s,null,{text:sc.text,via:'text'},{},NOW);
- await afterDrop(s,r.afterIds||[],NOW).catch(()=>null);
+ const tip=await afterDrop(s,r.afterIds||[],NOW,{BEAR_PREPARE_ON_DROP:prepareOnDrop?'on':'off'}).catch(()=>null);
  let prep=null;
  if(sc.prepare)for(const t of await openTasks(s)){const g=await giveToBear(s,null,t.id,NOW).catch(()=>null);prep=g?.prepared||prep;}
  const open=await openTasks(s);
  const a=sc.eliminated&&!open.length?[assessRelief(null,{eliminated:true})]:open.length?open.map(t=>assessRelief(t,{env:ENV})):[assessRelief(null,{note:!!sc.note})];
- const checks=sc.checks(r,open,a,prep).map(([name,ok])=>({name,ok:!!ok}));
+ const checks=sc.checks({...r,tip},open,a,prep).map(([name,ok])=>({name,ok:!!ok}));
  const sum=k=>a.reduce((x,y)=>x+y[k],0);
  return {id:sc.id,name:sc.name,text:sc.text,pass:checks.every(c=>c.ok),checks,
   levels:a.map(x=>({target:x.target,feasible:x.feasible,achieved:x.achieved,limits:x.limits.map(l=>l.reason),remaining:x.remaining})),
   achieved:sum('achieved'),feasible:sum('feasible'),ratio:sum('feasible')?Math.round(sum('achieved')/sum('feasible')*100)/100:1,reply:say(r)};
 }
 
-export async function runAll(){const out=[];for(const sc of SCENARIOS)out.push(await runScenario(sc));return out;}
+export async function runAll(o){const out=[];for(const sc of SCENARIOS)out.push(await runScenario(sc,o));return out;}
 
 if(import.meta.url===`file://${process.argv[1]}`){
  const dir=process.argv.includes('--out')?process.argv[process.argv.indexOf('--out')+1]:'evaluation/relief';
- const res=await runAll();
+ const res=await runAll({prepareOnDrop:true});const off=await runAll({prepareOnDrop:false});
  const passed=res.filter(r=>r.pass).length;const ach=res.reduce((x,r)=>x+r.achieved,0),fea=res.reduce((x,r)=>x+r.feasible,0);
+ const achOff=off.reduce((x,r)=>x+r.achieved,0),feaOff=off.reduce((x,r)=>x+r.feasible,0);
  const md=[`# Relief achievement benchmark`,'',`Run ${new Date().toISOString().slice(0,10)}, rules only (no AI, no network, nothing switched on).`,'',
-  `- Scenarios passing every check: **${passed}/${res.length}**`,`- Relief achieved ÷ relief feasible today: **${ach}/${fea} = ${(fea?ach/fea:1).toFixed(2)}**`,'',
+  `- Scenarios passing every check: **${passed}/${res.length}**`,`- Relief achieved ÷ relief feasible today: **${ach}/${fea} = ${(fea?ach/fea:1).toFixed(2)}** (prepare on drop on, the default)`,`- With BEAR_PREPARE_ON_DROP=off: ${achOff}/${feaOff} = ${(feaOff?achOff/feaOff:1).toFixed(2)}, ${off.filter(r=>r.pass).length}/${off.length} passing`,'',
   '| Id | Scenario | Pass | Target → feasible → achieved | Why not higher |','|---|---|---|---|---|',
   ...res.map(r=>`| ${r.id} | ${r.name} | ${r.pass?'yes':'**no**'} | ${r.levels.map(l=>`${l.target} → ${l.feasible} → ${l.achieved} (${LEVEL_NAMES[l.achieved]})`).join('; ')} | ${[...new Set(r.levels.flatMap(l=>l.limits))].join(' ')||'–'} |`),
   '','## Failed checks','',...(res.flatMap(r=>r.checks.filter(c=>!c.ok).map(c=>`- ${r.id}: ${c.name}`)).length?res.flatMap(r=>r.checks.filter(c=>!c.ok).map(c=>`- ${r.id}: ${c.name}`)):['None.'])].join('\n');

@@ -11,7 +11,7 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  const input=dumpSchema.parse(await readJson(req));
  const {afterIds,...r}=await dropBear(store,provider,input,await agentDeps(store));
  if(r.agent)return json({...r,tip:null},201);
- let tip:{taskId:string;text:string}|null=null;try{tip=await afterDrop(store,afterIds);}catch{/* planning can happen later; nothing is lost */}
+ let tip:{taskId:string;text:string;ready?:boolean}|null=null;try{tip=await afterDrop(store,afterIds);}catch{/* planning can happen later; nothing is lost */}
  // Proactive Help: at most one quiet suggestion about a system this could start (Bear's own rules; no AI). Never alongside a tip.
  let suggestion=null;
  if(!tip){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}

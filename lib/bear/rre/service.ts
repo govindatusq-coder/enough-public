@@ -24,6 +24,8 @@ import {recordRelief} from '../adaptive/relief.ts';
 import {isKnownList,ruleSuggestion} from '../adaptive/lists.ts';
 import {adaptiveMoment} from '../adaptive/strategy.ts';
 import {conditionFor} from '../adaptive/flags.ts';
+import {flags} from '../flags.ts';
+import {PERSONAL_CALL} from '../board/help.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {describePreference,learn,purchasePreference} from './prefs.ts';
 
@@ -148,28 +150,36 @@ async function giftIdeas(store:BearStore,provider:StructuredModelProvider|null,f
   return Object.keys(ideas).length?ideas:null;
  }catch(e){await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'GiftIdeas',provider:provider.name,model:provider.model,promptHash:'gifts-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:String((e as Error)?.message||e).slice(0,200)})).catch(()=>null);return null;}
 }
+// What Bear prepares for the current step, with the facts it needs. `only` limits it to real preparation (call notes, a
+// draft, a checklist), not a generic list of steps, so preparing early never stands in for something better later.
+async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean}={}):Promise<Plan|null>{
+ const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
+ const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
+ // Her whole message, when it became just this one thing: the budget or "no extra trips" she said beside it belongs to it.
+ const cap=t.dumpId?await store.get('captures',t.dumpId):null;
+ const open=cap?.text?opts.openTasks||await store.list('tasks',{where:[{column:'status',value:'open'}]}):[];
+ const said=cap?.text&&open.filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
+ const prepared=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now);
+ if(opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
+ if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
+ return {...plan,execution:{...plan.execution,state:'preparing',prepared,key:`${t.id}:${plan.selected}:${plan.stepIndex}`,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${prepared.title}`}]}};
+}
+const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now,today,'Ready for you');return {...p,execution:{...p.execution,state:'ready_for_review'}};};
 // Bear does its part of the current step (prepares), then it's her turn. Tapping twice never prepares twice.
 export async function giveToBear(store:BearStore,provider:StructuredModelProvider|null,taskId:string,now=new Date()){
  const t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
  const ctx=await ctxOf(store,now);let plan=await ensurePlan(store,t,ctx,now);
  const s=currentStep(plan);
  if(s&&s.who==='bear'){
-  if(!plan.execution.prepared){
-   const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
-   const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
-   // Her whole message, when it became just this one thing: the budget or "no extra trips" she said beside it belongs to it.
-   const cap=t.dumpId?await store.get('captures',t.dumpId):null;
-   const said=cap?.text&&(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
-   const prepared=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now);
-   plan={...plan,execution:{...plan.execution,state:'preparing',prepared,key:`${t.id}:${plan.selected}:${plan.stepIndex}`,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${prepared.title}`}]}};
-   if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
-  }
-  plan=advance(plan,now,ctx.today,'Ready for you');
-  plan={...plan,execution:{...plan.execution,state:'ready_for_review'}};
+  if(!plan.execution.prepared)plan=(await prepareStep(store,provider,t,plan,ctx,now))!;
+  plan=handBack(plan,ctx.today,now);
   await store.update('tasks',t.id,{rre:plan});
  }
  return detailFrom(t,plan,ctx);
 }
+// Kinds Bear can prepare well from rules alone. Gifts wait for "Give it to Bear", where ideas can be added.
+const PREPARE_ON_DROP=new Set(['appointment','call','form','bill','followup']);
+export const PREPARE_ON_DROP_MAX=5;
 
 // ---------- Her steps ----------
 export const stepSchema=z.object({action:z.enum(['done','arrived','not_arrived','replied','switch']),pathway:z.string().max(40).optional(),explicit:z.boolean().optional()}).strict();
@@ -257,14 +267,22 @@ export async function removePreference(store:BearStore,id:string){const p=await 
 export const preferenceSchema=z.object({dimension:z.enum(['purchase_method']),value:z.enum(['online','in_person'])}).strict();
 export async function setPreference(store:BearStore,input:z.infer<typeof preferenceSchema>,now=new Date()){const p=await ensureProfile(store);await store.update('profiles',p.id,{preferences:learn(p.preferences,input.dimension,input.value as Method,'explicit',now)});}
 // After Drop Bear: plans for what was just added, and the one thing worth knowing straight away (if anything).
-export async function afterDrop(store:BearStore,ids:string[],now=new Date()){
- const ctx=await ctxOf(store,now);let tip:{taskId:string;text:string}|null=null;
- for(const id of ids){const t=await store.get('tasks',id);if(!t)continue;const plan=await ensurePlan(store,t,ctx,now);
+export async function afterDrop(store:BearStore,ids:string[],now=new Date(),env:Record<string,string|undefined>=process.env){
+ const ctx=await ctxOf(store,now);let tip:{taskId:string;text:string;ready?:boolean}|null=null;
+ const early=flags.prepareOnDrop(env);let open:Task[]|undefined;const ready:{t:Task;what:string}[]=[];
+ for(const id of ids){const t=await store.get('tasks',id);if(!t)continue;let plan=await ensurePlan(store,t,ctx,now);
+  // Prepare before presenting: Bear's own first step done now, so what she opens is ready (rules only; nothing sent).
+  if(early&&ready.length<PREPARE_ON_DROP_MAX&&t.status==='open'&&PREPARE_ON_DROP.has(plan.kind)&&!(plan.kind==='call'&&PERSONAL_CALL.test(t.title))&&!plan.execution.prepared&&currentStep(plan)?.who==='bear'){
+   open??=await store.list('tasks',{where:[{column:'status',value:'open'}]});
+   const done=await prepareStep(store,null,t,plan,ctx,now,{openTasks:open,only:true});
+   if(done){plan=handBack(done,ctx.today,now);await store.update('tasks',t.id,{rre:plan});ready.push({t,what:(done.execution.prepared?.title||'').toLowerCase()});}}
   // Only something genuinely time-sensitive is worth mentioning straight away: an opportunity closing within three days.
   const soon=(u:string|null)=>!!u&&u<=addDays(ctx.today,3);
   const o=plan.opportunities.find(x=>(x.status==='available'||x.status==='expiring')&&x.avoids&&soon(x.until)&&(x.id!=='order-online'||plan.selected==='online'));
   if(o&&!tip){const what=plan.item?`${plan.people[0]?`${plan.people[0]}’s `:''}${plan.item.replace(/^(a|an|some) /,'')}`:t.title.toLowerCase();
    tip={taskId:t.id,text:o.id==='order-online'?`One thing worth knowing: ordering ${what} today could save you a shopping trip.`:`One thing worth knowing: ${o.description.charAt(0).toLowerCase()}${o.description.slice(1)}`};}}
+ // Said once, quietly: what is already waiting for her. Never a question.
+ if(!tip&&ready.length)tip={taskId:ready[0].t.id,text:ready.length===1?`I’ve already got “${ready[0].t.title}” ready for you to look at${ready[0].what?` (${ready[0].what})`:''}. Nothing has been sent or booked.`:`I’ve already got ${ready.length} of these ready for you to check. Nothing has been sent or booked.`,ready:true};
  return tip;
 }
 // After a brain dump: which of the new things Bear can get ready itself (its own step comes first on the plan). Only a count

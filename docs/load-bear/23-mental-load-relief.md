@@ -98,6 +98,33 @@ All of it runs through the existing Drop Bear path (`lib/bear/understand/drop.ts
    - The step no longer claims Bear finds the number.
 8. **The relief ladder** (`lib/bear/relief/levels.ts`) and the one line in Bear Brain.
 
+## Prepare on drop (second package)
+
+When she drops something Bear can prepare well from rules alone, Bear now prepares it straight away instead of waiting for "Give it to Bear". That covers:
+- booking call notes;
+- call notes for a business;
+- a follow-up draft;
+- a form or payment checklist.
+
+The Drop Bear reply says so once, quietly: "I've already got "Book the vet for Biscuit" ready for you to look at (booking call notes). Nothing has been sent or booked." It has a **Have a look** link. Code: `afterDrop` in `lib/bear/rre/service.ts`.
+
+What waits for "Give it to Bear":
+- **Gift shortlists.** Preparing early would lock out the AI gift ideas.
+- **Purchases.** The "where to order" sheet isn't worth announcing.
+- **Calls to family or friends.** "Call Mum" gets no business script.
+- **Generic step lists.**
+
+Limits:
+- At most 5 per drop. Rules only: no AI, no network, nothing sent.
+- On unless `BEAR_PREPARE_ON_DROP=off`, which turns it off with no data change.
+
+Fixes found while measuring it:
+- **"Get the car serviced"** was read as a purchase ("Where to order a car serviced"). It's now a booking, as are "get my hair cut" and "have the tap fixed".
+- **"Get the tap fixed"** was read as already done, and nothing was kept. It's now a job. "Tap fixed" on its own still ticks it off.
+- **Calls to family** get a short personal note instead of "Say who you are and why you're calling" and business hours.
+
+The 10k and blind evals are unchanged after these fixes: 9,847/10,000 and 139/160.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -119,7 +146,10 @@ Before: 1 of 8 handled as the spec describes. After: 8 of 8, plus 8 safety cases
 
 Run `node --experimental-strip-types scripts/relief-benchmark.mjs`; results go to `evaluation/relief/latest.md`.
 
-16/16 scenarios pass every check. Relief achieved ÷ relief feasible today is 39/55 = 0.71. The rest is jobs organised but not yet prepared. Bear prepares on "Give to Bear", in Lighten Load, or 2–3 days before a due date, not at the moment of the drop. That is a deliberate choice for now, so a dump doesn't fill Bear Brain with "Ready for you to check".
+16/16 scenarios pass every check. Relief achieved ÷ relief feasible today is 46/55 = 0.84 with prepare on drop, and 39/55 = 0.71 without it (`BEAR_PREPARE_ON_DROP=off`). What's left:
+- jobs that wait on purpose (shopping, purchases, personal calls);
+- the refund job dropped before this round;
+- hand-overs not yet accepted.
 
 This benchmark is small and hand-written by the same person who wrote the rules, so it shows behaviour, not real-world accuracy. The honest real-world number for Drop Bear reading is still the blind set in `evaluation/beardump/blind.md`.
 
@@ -138,7 +168,6 @@ These are listed so they aren't mistaken for done.
   - a global attention arbiter;
   - fact expiry and sensitivity;
   - a "what Bear has learned" view for every learned fact;
-  - preparing at the moment of the drop;
   - learning from the new relief events.
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;
@@ -147,7 +176,7 @@ These are listed so they aren't mistaken for done.
 
 ### Suggested next packages, in the spec's priority order
 
-1. Prepare on drop for rules-only kinds, behind a flag, measured with this benchmark.
+1. ~~Prepare on drop for rules-only kinds~~ (done; see above).
 2. One prepared-material record with freshness.
 3. A context store with expiry and a view and delete page.
 4. A single attention arbiter.

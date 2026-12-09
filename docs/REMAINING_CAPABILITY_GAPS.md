@@ -20,6 +20,6 @@
 - **Targets in the brief** (95% extraction, 99% approval compliance, 90% happy-path completion) are not claimed: the synthetic suites pass, real-world reliability is unmeasured.
 - **The 50% time-saving test with 10 to 20 working parents** has not been run; it needs participants (the study framework exists, off by default).
 - **Mental Load Relief (December 2026):**
-  - **Gaps:** standing or recurring ownership, scoped standing permission, a single state record per responsibility, a global attention arbiter, fact expiry and sensitivity, and preparing at the moment of the drop are not built.
+  - **Gaps:** standing or recurring ownership, scoped standing permission, a single state record per responsibility, a global attention arbiter, and fact expiry and sensitivity are not built. Preparing at the moment of the drop is built (`BEAR_PREPARE_ON_DROP`).
   - **Level 5 ("done for you"):** not feasible for any job until a booking, payment or sending integration exists.
   - **Status and measures:** see `docs/load-bear/23-mental-load-relief.md`.

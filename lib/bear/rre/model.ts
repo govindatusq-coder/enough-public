@@ -37,6 +37,8 @@ export function kindOf(title:string,original:string,listId:string|null):Kind{
  if(/\b(follow[- ]?up|chase|check (?:in|on|back) with|hear back|waiting (?:on|for))\b/i.test(t))return 'followup';
  if(/\b(christmas|xmas|birthday|present|presents|gift|gifts)\b/i.test(t)&&/\b(organi[sz]e|buy|get|sort|plan|presents?|gifts?)\b/i.test(t)&&!/\b(party|cake)\b/i.test(t))return 'gifts';
  if(/\b(book|make|schedule|reschedule)\b.*\b(appointment|dentist|doctor|gp|physio\w*|podiatrist|optometrist|haircut|hairdresser|vet|service|check-?up|massage)\b/i.test(t))return 'appointment';
+ // "Get the car serviced", "have the tap fixed", "get my hair cut": someone else does it, so it's a booking, not a purchase.
+ if(/\b(?:get|have)\s+(?:the|my|our|a|an|her|his)?\s*(?:[a-z’']+\s+){0,2}(?:serviced|fixed|repaired|tuned|detailed|cut|coloured|colored|waxed|checked|inspected|cleaned|quoted)\b/i.test(t))return 'appointment';
  if(/\b(pay|bill|invoice|rates|fine)\b/i.test(t))return 'bill';
  if(/\b(form|permission|sign|register|enrol|enroll|renew|rego|registration|apply|application|tax return|passport)\b/i.test(t))return 'form';
  if(/\b(call|ring|phone)\b/i.test(t))return 'call';

@@ -27,6 +27,8 @@ function stepsFor(t:string):string[]{
  if(/\bbook\b/i.test(t))return ['Find who to book with','Check two or three times that suit','Book it','Put it in Bear’s calendar'];
  return ['Work out the very first step','Gather what you need for it','Do that one step','Decide the next step'];
 }
+// Ringing family or a friend isn't a business call: no script, no opening hours, no number to look up.
+export const PERSONAL_CALL=/\b(?:mum|mom|mother|dad|father|nan|nana|nanna|pop|poppy|grandma|grandpa|gran|granny|sister|sis|brother|bro|aunt|aunty|auntie|uncle|cousin|friend|mate|bestie|in-laws?|mother-in-law|father-in-law)\b/i;
 export function helpFor(task:Task,bill:Bill|null,name:string):Help|null{
  const kind=helpKind(task,!!bill);if(!kind)return null;const t=task.title;const sign=name?`\n\nThanks,\n${name}`:'\n\nThanks';
  const base:Help={kind,label:'',draft:null,points:null,steps:null,searchFor:null,bill:null,formHref:null};
@@ -38,6 +40,7 @@ export function helpFor(task:Task,bill:Bill|null,name:string):Help|null{
  }
  if(kind==='call'){
   const who=strip(t,/^.*?\b(?:call|ring|phone)\b\s*(?:the|up)?\s*/i)||t;
+  if(PERSONAL_CALL.test(who))return {...base,label:'A note for the call',points:[`Who: ${cap(who)}`,'What you wanted to tell or ask them','Anything to sort out while you’re talking (a date, a lift, a visit)']};
   return {...base,label:'Talking points for the call',searchFor:`${who} phone number`,points:[`Who: ${cap(who)}`,'Say who you are and why you’re calling','Ask the one thing you need answered first','Have your calendar open in case they offer a time','Write down the name of the person you spoke to, and what was agreed']};
  }
  if(kind==='email'){

@@ -171,8 +171,8 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
   seg.text=`Check ${thing||'it'} is paid`;seg.tentative=true;seg.object=thing||null;
   seg.notes.push(`You think it’s already paid. Bear won’t pay anything; check first so it isn’t paid twice.${amt?` Amount you mentioned: ${amt.startsWith('$')?amt:`$${amt}`} (not checked).`:''}`);return seg;}
  // Done: "paid electricity", "booked the dentist", "electricity bill paid", "finally sorted".
- if((doneLead&&!/^(?:did|done|finished|sorted)\s*$/i.test(s)&&!/\b(?:need|needs|have to|must|tomorrow|next|by)\b/i.test(doneLead[2]||''))||(doneTail&&!/\b(?:need|needs|have to|must|to be)\b/i.test(s))){
-  const thing=objectOf(doneLead&&(doneLead[2].trim()||!doneTail)?doneLead[2]:doneTail![1]);
+ if((doneLead&&!/^(?:did|done|finished|sorted)\s*$/i.test(s)&&!/\b(?:need|needs|have to|must|tomorrow|next|by)\b/i.test(doneLead[2]||''))||(doneTail&&!/\b(?:need|needs|have to|must|to be)\b/i.test(s)&&!/^(?:(?:please|pls|can you|could you|must|gotta|go and|i (?:need|have|want) to)\s+)?(?:get|have|getting|having)\s/i.test(s))){
+  const thing=objectOf(doneLead&&(doneLead[2].trim()||!doneTail)?doneLead[2]:doneTail![1].replace(/^(?:got|had|finally got)\s+/i,''));
   if(thing.split(/\s+/).length<=8&&!HEDGE.test(s)){if(/cancel/i.test((doneLead||doneTail)![doneLead?1:2])){const seg=blank(s,'cancel',[form,'B12','H09']);seg.object=thing||null;return seg;}const seg=blank(s,'complete',[form,'B14','H08',/finally|sorted/i.test(s)?'K12':'C23']);seg.object=thing||null;return seg;}
  }
  // No longer needed: "forget the dentist", "never mind the cake".
