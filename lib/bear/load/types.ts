@@ -159,7 +159,7 @@ export interface LoadMap{
  domains:Partial<Record<LoadDomain,boolean>>;
  household?:{adults?:number;children?:{ageBand:'0-4'|'5-11'|'12-17'|'18+'}[];dependants?:number;pets?:boolean;shape?:string[]};
  responsibilities?:{area:string;who:'me'|'shared'|'someone_else'}[];
- workPattern?:{type?:string;schedule?:string;flexibility?:string};
+ workPattern?:{type?:string;field?:string;schedule?:string;flexibility?:string};
  caringResponsibilities?:string[];
  locationContext?:{country?:string;region?:string;localityType?:'urban'|'regional'|'rural'|'unknown'};
  cognitiveProfile?:Partial<Record<'remembering'|'deciding'|'planning'|'initiating'|'coordinating'|'monitoring'|'followingUp',number>>;

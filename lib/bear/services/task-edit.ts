@@ -5,6 +5,7 @@ import {addDays,formatWhen,localParts,todayISO,zonedDateTime} from '../domain/da
 import {formatAUD} from '../domain/money.ts';
 import {itemCost,totalCost} from '../domain/items.ts';
 import {areaKeys,type AreaKey} from '../domain/types.ts';
+import {learnArea} from '../domain/area-learning.ts';
 import type {Project,Reminder,ReminderPlan,ShoppingItem,Task,TaskDependency} from '../domain/types.ts';
 import {newId,stamp,type BearStore} from '../store/store.ts';
 import type {StructuredModelProvider} from '../ai/provider.ts';
@@ -327,6 +328,9 @@ export async function setTaskArea(store:BearStore,taskId:string,area:AreaKey){
  const task=await store.get('tasks',taskId);if(!task)throw new Error('not_found');
  const project=await store.get('projects',task.projectId);if(!project)throw new Error('not_found');
  if(project.areaKey===area)return {area};
+ // She knows better: the telling words of this task go to that area from now on ("Hendricks" → Work).
+ const profile=await ensureProfile(store);const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
+ await store.update('profiles',profile.id,{areaLearning:learnArea(profile.areaLearning,task.title,area,new Date().toISOString(),children)});
  const siblings=await store.list('tasks',{where:[{column:'project_id',value:project.id}]});
  if(siblings.length<=1){await store.update('projects',project.id,{areaKey:area});return {area};}
  const next=await store.insert('projects',stamp<Project>(store.userId,{areaKey:area,title:task.title.slice(0,120),status:'active',dueAt:task.dueAt,resourceDocumentIds:[],billId:null}));

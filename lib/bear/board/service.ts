@@ -1,4 +1,5 @@
 // Brain Dump Board: storage side. Unload, see, sort, share, do. Any step can be the last one; nothing is lost between them.
+import {refineArea} from '../domain/area-learning.ts';
 import {z} from 'zod';
 import {whenSchema} from '../services/when.ts';
 import {todayISO} from '../domain/dates.ts';
@@ -75,8 +76,11 @@ export function chunksOf(text:string):string[]{
 }
 export async function createOne(store:BearStore,s:Sorted,dumpId:string|null,today:string,rank:number,listId:string|null,now:Date):Promise<Task>{
  const profile=await ensureProfile(store);
- await ensureArea(store,s.domain);
- const project=await store.insert('projects',stamp<Project>(store.userId,{areaKey:s.domain,title:s.title,status:'active',dueAt:null,resourceDocumentIds:[],billId:null,captureId:null,priority:null,order:rank}));
+ // Her own corrections and the kind of work she does, on top of the general rules (Work vs Home).
+ const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
+ const domain=refineArea(s.original||s.title,s.domain,profile,children);
+ await ensureArea(store,domain);
+ const project=await store.insert('projects',stamp<Project>(store.userId,{areaKey:domain,title:s.title,status:'active',dueAt:null,resourceDocumentIds:[],billId:null,captureId:null,priority:null,order:rank}));
  const {graph}=understand({text:s.original,title:s.title,today,caps:caps(),loadMap:profile.loadMap,asTodo:true});
  const suggestion=listId?null:suggestList(s.title,listsOf(profile),profile.listLearning);
  const task=await store.insert('tasks',stamp<Task>(store.userId,{projectId:project.id,kind:'custom',title:s.title.slice(0,120),status:'open',dueAt:s.deadline,dueTime:s.deadline&&s.time?s.time:null,estimatedMinutes:15,cognitiveEffort:'low',forPerson:null,isDemo:false,setupBy:'bear',

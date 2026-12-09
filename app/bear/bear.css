@@ -1253,6 +1253,7 @@
 .bear .ob-dots{display:flex;gap:6px;}.bear .ob-dots i{width:8px;height:8px;border-radius:50%;background:rgba(16,42,67,.15);}.bear .ob-dots i.on{background:var(--coral);}
 .bear .ob-bear{max-width:180px;margin:6px auto 0;}
 .bear .ob-h{font-size:26px;line-height:1.2;margin:14px 0 8px;}
+.bear .ob-h2{font-size:19px;line-height:1.25;margin:18px 0 6px;text-align:center;}.bear .ob-h2 .faint{font-weight:400;font-size:15px;}
 .bear .ob-intro,.bear .ob-done{text-align:center;}
 .bear .ob-p{color:var(--ink-2);margin:0 0 14px;font-size:16px;}
 .bear .ob-explain{font-size:18px;line-height:1.45;margin:4px 0 16px;}

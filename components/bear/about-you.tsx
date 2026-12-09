@@ -2,6 +2,7 @@
 // Onboarding's "about you" screens: her work, and who she looks after (partner, children, older family, someone with support
 // needs, pets) with their names. Every question says why Bear asks, everything is optional, and it saves to the same places
 // Settings uses (the Load Map, her people, Family details), so nothing is asked twice.
+import {workFields} from '@/lib/bear/domain/area-learning';
 import {useEffect,useState} from 'react';
 import {apiGet,apiSend} from '@/lib/bear/client';
 
@@ -16,16 +17,16 @@ const GROUPS:{key:Group;label:string;name:string;placeholder:string;many:boolean
 ];
 const ROLE:Record<Group,'partner'|'child'|'parent'|'family'|'pet'>={partner:'partner',children:'child',older_family:'parent',support_needs:'family',pets:'pet'};
 type Person={role:string;name:string};type Family={name:string;relation:'child'|'partner'|'other';age:number|null;yearLevel:string|null;school:string|null;allergies:string|null;notes:string|null};
-type Profile={name:string;people?:Person[];family?:Family[];loadMap?:Record<string,unknown>&{workPattern?:{type?:string};caringResponsibilities?:string[];household?:Record<string,unknown>}};
+type Profile={name:string;people?:Person[];family?:Family[];loadMap?:Record<string,unknown>&{workPattern?:{type?:string;field?:string};caringResponsibilities?:string[];household?:Record<string,unknown>}};
 type Entry={name:string;age:string};
 const band=(age:number)=>age<=4?'0-4':age<=11?'5-11':age<=17?'12-17':'18+';
 
 export function AboutYou({step,onNext}:{step:'work'|'people';onNext:()=>void}){
- const [p,setP]=useState<Profile|null>(null);const [work,setWork]=useState<string|null>(null);const [care,setCare]=useState<Group[]>([]);
+ const [p,setP]=useState<Profile|null>(null);const [work,setWork]=useState<string|null>(null);const [field,setField]=useState<string|null>(null);const [care,setCare]=useState<Group[]>([]);
  const [names,setNames]=useState<Record<Group,Entry[]>>({partner:[{name:'',age:''}],children:[{name:'',age:''}],older_family:[{name:'',age:''}],support_needs:[{name:'',age:''}],pets:[{name:'',age:''}]});
  const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);
  // Whatever she already told Bear (here before, or in Settings) is filled in, so going back and forth never loses anything.
- useEffect(()=>{apiGet<{profile:Profile}>('/api/bear/profile').then(({profile})=>{setP(profile);setWork(profile.loadMap?.workPattern?.type||null);
+ useEffect(()=>{apiGet<{profile:Profile}>('/api/bear/profile').then(({profile})=>{setP(profile);setWork(profile.loadMap?.workPattern?.type||null);setField(profile.loadMap?.workPattern?.field||null);
   const people=(profile.people||[]).filter(x=>x.role!=='me'&&x.name);const fam=profile.family||[];
   const by=(g:Group)=>{const rows=people.filter(x=>x.role===ROLE[g]).map(x=>({name:x.name,age:String(fam.find(f=>f.name===x.name)?.age??'')}));return rows.length?rows:[{name:'',age:''}];};
   setNames({partner:by('partner'),children:by('children'),older_family:by('older_family'),support_needs:by('support_needs'),pets:by('pets')});
@@ -38,7 +39,7 @@ export function AboutYou({step,onNext}:{step:'work'|'people';onNext:()=>void}){
  async function save(next:()=>void){setBusy(true);setErr(null);
   try{
    const lm=p!.loadMap||{domains:{}};
-   if(step==='work'){await apiSend('/api/bear/profile',{loadMap:{domains:{},...lm,workPattern:{...(lm.workPattern||{}),...(work?{type:work}:{})}}},'PUT');next();return;}
+   if(step==='work'){await apiSend('/api/bear/profile',{loadMap:{domains:{},...lm,workPattern:{...(lm.workPattern||{}),...(work?{type:work}:{}),...(field&&work!=='not_working'?{field}:{})}}},'PUT');next();return;}
    const chosen=(g:Group)=>care.includes(g)?names[g].map(e=>({...e,name:e.name.trim().slice(0,40)})).filter(e=>e.name):[];
    const people:Person[]=[{role:'me',name:p!.name||''},...GROUPS.flatMap(g=>chosen(g.key).map(e=>({role:ROLE[g.key],name:e.name})))].filter(x=>x.role==='me'||x.name);
    const kids=chosen('children');const partner=chosen('partner')[0];
@@ -57,6 +58,12 @@ export function AboutYou({step,onNext}:{step:'work'|'people';onNext:()=>void}){
   <h1 className="ob-h">What does your work look like?</h1>
   <p className="ob-why"><strong>Why Bear asks:</strong> so it plans around when you’re working, and doesn’t suggest things at times you can’t do them.</p>
   <ul className="ob-options" role="radiogroup" aria-label="Your work">{WORK.map(w=><li key={w.key}><button type="button" role="radio" aria-checked={work===w.key} className={`ob-opt${work===w.key?' on':''}`} onClick={()=>setWork(work===w.key?null:w.key)}><span className="ob-tick" aria-hidden="true"/>{w.label}</button></li>)}</ul>
+  {/* Optional: the kind of work, so a teacher's "mark year 9 essays" or a tradie's "quote for the Smith reno" goes to Work. */}
+  {work!=='not_working'&&<>
+   <h2 className="ob-h2">What kind of work? <span className="faint">(optional)</span></h2>
+   <p className="ob-why"><strong>Why Bear asks:</strong> so your work things go in Work, not Home.</p>
+   <ul className="ob-options" role="radiogroup" aria-label="Kind of work">{workFields.map(w=><li key={w.key}><button type="button" role="radio" aria-checked={field===w.key} className={`ob-opt${field===w.key?' on':''}`} onClick={()=>setField(field===w.key?null:w.key)}><span className="ob-tick" aria-hidden="true"/>{w.label}</button></li>)}</ul>
+  </>}
   <button type="button" className="btn coral wide ob-go" disabled={busy} onClick={()=>save(onNext)}>{busy?'One moment…':'Next'}</button>
   {err&&<p className="note coral" role="alert">{err}</p>}
  </section>;

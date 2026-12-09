@@ -4,6 +4,8 @@ import {use,useRef,useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
+import {areaKeys,type AreaKey} from '@/lib/bear/domain/types';
+import {areaLabels} from '@/lib/bear/domain/labels';
 import {mailtoFor,smsFor} from '@/lib/bear/board/help';
 import type {BearList} from '@/lib/bear/board/logic';
 import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
@@ -23,7 +25,8 @@ const readyLabel:Record<string,string>={draft:'Review & send',bill:'Pay',call:'B
 export default function ResponsibilityPage({params}:{params:Promise<{id:string}>}){
  const {id}=use(params);
  const [d,setD]=useState<Detail|null>(null);const [lists,setLists]=useState<BearList[]>([]);const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [saved,setSaved]=useState<string|null>(null);
- const load=useCallback(()=>Promise.all([apiGet<Detail>(`/api/bear/rre/${id}`),apiGet<{lists:BearList[]}>('/api/bear/board/lists')]).then(([x,l])=>{setD(x);setLists(l.lists);setErr(null);}).catch(e=>setErr((e as Error).message)),[id]);
+ const [area,setArea]=useState<AreaKey|null>(null);
+ const load=useCallback(()=>Promise.all([apiGet<Detail>(`/api/bear/rre/${id}`),apiGet<{lists:BearList[]}>('/api/bear/board/lists'),apiGet<{area:AreaKey}>(`/api/bear/tasks/${id}/area`).catch(()=>null)]).then(([x,l,a])=>{setD(x);setLists(l.lists);if(a)setArea(a.area);setErr(null);}).catch(e=>setErr((e as Error).message)),[id]);
  useEffect(()=>{load();},[load]);
  // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
  const [check,setCheck]=useState<'done'|'ask'|'ticked'|'later'|null>(null);const ticking=useRef(false);
@@ -55,6 +58,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    // The whole task is finished (not just a step): a little confetti and the title crossed off.
    if(!was&&(next.taskStatus==='done'||next.status==='completed'))confetti(document.querySelector('.v2-detail-title'));}
   catch(e){setErr((e as Error).message);}finally{setBusy(null);}}
+ // Work, Home, Family…: her correction moves it and teaches Bear the words that gave it away.
+ async function moveArea(next:AreaKey){const was=area;setArea(next);setBusy('area');try{await apiSend(`/api/bear/tasks/${id}/area`,{area:next});setSaved(`Moved to ${areaLabels[next]}. Bear will put things like this in ${areaLabels[next]} from now on.`);}catch(e){setArea(was);setErr((e as Error).message);}finally{setBusy(null);}}
  async function classify(listId:string){setBusy('cat');try{await apiSend(`/api/bear/board/tasks/${id}/move`,{listId});await load();setSaved('Category changed. Bear will remember where you put things like this.');}catch(e){setErr((e as Error).message);}finally{setBusy(null);}}
  if(err&&!d)return <main id="main" className="bear-screen"><TopBar back={{href:'/bear/brain',label:'Bear Brain'}}/><ErrorCard message={err} retry={load}/></main>;
  if(!d)return <main id="main" className="bear-screen"><Skeleton/></main>;
@@ -141,6 +146,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   <section className="v2-card v2-sec"><h2 className="v2-h3">Category</h2>
    <label className="ce-field">{d.category?.by==='bear'?'Bear filed this here. Change it if it belongs somewhere else.':'You put this here.'}
     <select value={d.category?.id||''} disabled={busy==='cat'} onChange={e=>classify(e.target.value)}>{lists.map(l=><option key={l.id} value={l.id}>{l.icon} {l.title}</option>)}</select></label>
+   {area&&<label className="ce-field" style={{marginTop:10}}>Area: is this Work, Home, Family…?
+    <select value={area} disabled={busy==='area'} onChange={e=>moveArea(e.target.value as AreaKey)}>{areaKeys.map(k=><option key={k} value={k}>{areaLabels[k]}</option>)}</select></label>}
   </section>
 
   {d.log.length>0&&<details className="v2-card v2-sec"><summary className="v2-h3">History</summary><ul className="v2-lines">{[...d.log].reverse().map((l,i)=><li key={i} className="small">{new Date(l.at).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}: {l.text}</li>)}</ul></details>}

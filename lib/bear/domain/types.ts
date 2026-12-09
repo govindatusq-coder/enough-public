@@ -95,6 +95,8 @@ export interface Profile extends Owned{
  // the confirmation lands on what was saved. The last 100 only.
  nativeCaptures?:{id:string;at:string;state:'pending'|'done';dest:string|null;summary:string|null}[];
  listLearning?:{word:string;listId:string;n:number;at:ISODateTime}[];
+ // Her own "this is Work, not Home" corrections: the telling words of each corrected task and the area she chose (latest wins).
+ areaLearning?:{word:string;area:AreaKey;n:number;at:ISODateTime}[];
  // The list her last capture went to, so "oh, and bananas" finds it.
  lastRoute?:{listId:string;at:ISODateTime}|null;
  // People and facts she told Bear ("Gavin is my discipline lead", "I go on leave on 21 Dec"), kept privately with where each came

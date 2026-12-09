@@ -52,7 +52,7 @@ export const loadMapSchema=z.object({
  domains:z.record(z.enum(loadDomains),z.boolean()).default({}),
  household:z.object({adults:z.number().int().min(0).max(10).optional(),children:z.array(z.object({ageBand:z.enum(['0-4','5-11','12-17','18+'])}).strict()).max(10).optional(),dependants:z.number().int().min(0).max(10).optional(),pets:z.boolean().optional(),shape:z.array(z.enum(['just_me','partner','children','dependants'])).max(4).optional()}).strict().optional(),
  responsibilities:z.array(z.object({area:z.string().max(40),who:z.enum(['me','shared','someone_else'])}).strict()).max(20).optional(),
- workPattern:z.object({type:z.enum(['full_time','part_time','shift','study','not_working','other']).optional(),schedule:z.string().max(60).optional(),flexibility:z.string().max(60).optional()}).strict().optional(),
+ workPattern:z.object({type:z.enum(['full_time','part_time','shift','study','not_working','other']).optional(),field:z.enum(['office','teaching','health','trades','retail','business','other']).optional(),schedule:z.string().max(60).optional(),flexibility:z.string().max(60).optional()}).strict().optional(),
  caringResponsibilities:z.array(z.enum(['children','older_family','support_needs','pets','none'])).max(5).optional(),
  locationContext:z.object({country:z.string().max(60).optional(),region:z.string().max(60).optional(),localityType:z.enum(['urban','regional','rural','unknown']).optional()}).strict().optional(),
  cognitiveProfile:z.object({remembering:n,deciding:n,planning:n,initiating:n,coordinating:n,monitoring:n,followingUp:n}).strict().optional(),
