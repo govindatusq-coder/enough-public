@@ -17,9 +17,10 @@ import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
 import {todayISO} from '../domain/dates.ts';
 import {understand,type Seg,type Understanding} from './read.ts';
-import {doneHistory,alreadyDone,pastContext,type Done} from './history.ts';
+import {doneHistory,alreadyDone,pastContext,noteHeld,overrideOf,notHeldKeys,NOT_HELD_DAYS,type Done} from './history.ts';
 import {KEEP_DAYS,forgetExpired} from '../memory/context.ts';
 import {recordRelief} from '../adaptive/relief.ts';
+import {recordBehaviour} from '../services/behaviour.ts';
 
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
@@ -110,11 +111,20 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const wantsHistory=tasks.length>0&&tasks.length<=12;
  const hist:Done[]=wantsHistory?await doneHistory(store,now,KEEP_DAYS.history).catch(()=>[]):[];
  const gone=new Set<Seg>();
- for(const s of tasks){const d=alreadyDone(sortOne(s.text,today).title||s.text,hist,now);if(!d)continue;gone.add(s);
+ // Her answer to an earlier hold-back: "another excursion fee" soon after Bear held one back means it comes round more often.
+ let held=profile.eliminationHeld,off=profile.eliminationOff;const offKeys=notHeldKeys(off,now);let learned=0;
+ for(const s of tasks){const title=sortOne(s.text,today).title||s.text;const h=overrideOf(title,held,now);if(!h||offKeys.includes(h.key))continue;
+  const since=new Date(now.getTime()-NOT_HELD_DAYS*864e5).toISOString();
+  off=[...(off||[]).filter(n=>n.key!==h.key&&n.at>=since),{key:h.key,title:title.replace(/\b(?:another|new|second|next|again|more)\s+/i,'the ').replace(/\bthe the\b/i,'the'),at:now.toISOString()}].slice(-50);
+  held=(held||[]).filter(x=>x.key!==h.key);offKeys.push(h.key);learned++;}
+ for(const s of tasks){const d=alreadyDone(sortOne(s.text,today).title||s.text,hist,now,offKeys);if(!d)continue;gone.add(s);held=noteHeld(held,d.task.title,now);
   const again=sortOne(s.text,today).title.replace(/^(\w+(?: (?:in|out))?)\s+(?:the\s+|a\s+|an\s+)?/i,'$1 another ');
   asides.push(`You ticked off ${quote(d.task.title)} on ${fmt(d.at)}, so I haven’t added it again. If it’s a new one, say ${quote(again)}.`);
   await recordRelief(store,{event:'responsibility_eliminated',taskId:d.task.id,source:'drop',verified:'system_record',visible:true},now);}
  tasks=tasks.filter(s=>!gone.has(s));
+ if(learned||held!==profile.eliminationHeld){
+  await store.update('profiles',profile.id,{eliminationHeld:held||[],...(learned?{eliminationOff:off}:{})}).catch(()=>null);
+  if(learned)await recordBehaviour(store,'memory',{event:'elimination_overridden',count:learned},now).catch(()=>null);}
  // The agent first, as always: an answer to Bear's question, a fact, a reschedule, a kit or an agenda. A lone segment Bear
  // would otherwise let go ("no", "thanks") still reaches it, so a short answer to a question isn't lost.
  const single=segs.length===1?segs[0]:null;

@@ -8,6 +8,7 @@
 //  - contact details she let forms reuse: a year
 //  - what Bear learned for a system: kept while she confirmed it; a year if seen in what she added; 180 days if a guess
 //  - who she used for a kind of job (her usual dentist): two years from the last time
+//  - a job she showed comes round more often (she added "another" after Bear held one back): a year
 //  - finished jobs, read back for "last time" details: two years (they're her own jobs; this only limits the look-back)
 import type {Profile} from '../domain/types.ts';
 import type {BearStore} from '../store/store.ts';
@@ -17,9 +18,9 @@ import {fill,systemById} from '../systems/catalogue.ts';
 import type {Fact} from '../systems/types.ts';
 import {PROVIDER_KEEP_DAYS,providerExpiry} from '../load/loadmap.ts';
 
-export const KEEP_DAYS={person:365,personCalendar:90,leaveAfter:30,form:365,factObserved:365,factGuess:180,history:730,provider:PROVIDER_KEEP_DAYS} as const;
+export const KEEP_DAYS={person:365,personCalendar:90,leaveAfter:30,form:365,factObserved:365,factGuess:180,history:730,provider:PROVIDER_KEEP_DAYS,notHeld:365} as const;
 
-export type ContextKind='person'|'leave'|'form'|'fact'|'provider';
+export type ContextKind='person'|'leave'|'form'|'fact'|'provider'|'repeat';
 export type Sensitivity='everyday'|'personal'|'contact';
 export interface ContextItem{id:string;kind:ContextKind;text:string;detail:string|null;source:string;at:string|null;expiresAt:string|null;sensitivity:Sensitivity}
 
@@ -61,12 +62,15 @@ export function contextOf(p:Profile,now:Date):ContextItem[]{
  for(const v of p.loadMap?.providers||[]){const exp=providerExpiry(v);if(gone(exp,now))continue;
   out.push({id:`provider:${enc(v.pattern)}:${enc(v.name)}`,kind:'provider',text:`${v.name}, for ${FOR_KIND[v.pattern]||'jobs'}`,
    detail:v.uses>=2?`You’ve used them ${v.uses} times, so Bear suggests them`:'You’ve used them once',source:'From jobs you finished',at:v.at||null,expiresAt:exp,sensitivity:'everyday'});}
+ for(const n of p.eliminationOff||[]){const exp=plus(n.at,KEEP_DAYS.notHeld);if(gone(exp,now))continue;
+  out.push({id:`repeat:${enc(n.key)}`,kind:'repeat',text:`${n.title.replace(/^./,c=>c.toUpperCase())} can come round again soon`,detail:'You added another after Bear said it was done, so Bear won’t hold it back again',
+   source:'From what you added',at:n.at,expiresAt:exp,sensitivity:'everyday'});}
  return out.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
 }
 
 /** The profile change that drops whatever has expired (and starts the clock on form details saved before expiry existed). */
 export function expiredPatch(p:Profile,now:Date):{patch:Partial<Profile>;dropped:Record<ContextKind,number>}|null{
- const dropped:Record<ContextKind,number>={person:0,leave:0,form:0,fact:0,provider:0};const patch:Partial<Profile>={};
+ const dropped:Record<ContextKind,number>={person:0,leave:0,form:0,fact:0,provider:0,repeat:0};const patch:Partial<Profile>={};
  const people=p.knownPeople||[];const keep=people.filter(k=>!gone(personExpiry(k),now));
  if(keep.length!==people.length){patch.knownPeople=keep;dropped.person=people.length-keep.length;}
  if(p.leaveFrom?.date&&gone(leaveExpiry(p.leaveFrom),now)){patch.leaveFrom=null;dropped.leave=1;}
@@ -75,6 +79,8 @@ export function expiredPatch(p:Profile,now:Date):{patch:Partial<Profile>;dropped
  else if(hasForm&&gone(formExpiry(p),now)){patch.formFacts={};patch.formFactsAt=null;dropped.form=FORM_KEYS.filter(k=>p.formFacts?.[k]).length;}
  const facts=p.facts||[];const kept=facts.filter(f=>!gone(factExpiry(f),now));
  if(kept.length!==facts.length){patch.facts=kept;dropped.fact=facts.length-kept.length;}
+ const offs=p.eliminationOff||[];const offLeft=offs.filter(n=>!gone(plus(n.at,KEEP_DAYS.notHeld),now));
+ if(offLeft.length!==offs.length){patch.eliminationOff=offLeft;dropped.repeat=offs.length-offLeft.length;}
  // Who she used: older rows get today as their date (so they're kept two years from now); unused for two years, forgotten.
  const provs=p.loadMap?.providers||[];
  if(provs.length){const stamped=provs.map(v=>v.at?v:{...v,at:now.toISOString()});const left=stamped.filter(v=>!gone(providerExpiry(v),now));
@@ -103,6 +109,7 @@ export async function forgetContext(store:BearStore,p:Profile,id:string,now:Date
  else if(kind==='form'&&(FORM_KEYS as readonly string[]).includes(da)&&p.formFacts?.[da as typeof FORM_KEYS[number]]){
   const rest={...p.formFacts};delete rest[da as typeof FORM_KEYS[number]];patch={formFacts:rest,...(FORM_KEYS.some(k=>rest[k])?{}:{formFactsAt:null})};}
  else if(kind==='provider'&&p.loadMap?.providers){const list=p.loadMap.providers;const keep=list.filter(v=>!(v.pattern===da&&v.name===db));if(keep.length<list.length)patch={loadMap:{...p.loadMap,providers:keep}};}
+ else if(kind==='repeat'&&p.eliminationOff){const keep=p.eliminationOff.filter(n=>n.key!==da);if(keep.length<p.eliminationOff.length)patch={eliminationOff:keep};}
  else if(kind==='fact'){const list=p.facts||[];const keep=list.filter(f=>!(f.key===da&&(f.subject||'')===db));if(keep.length<list.length)patch={facts:keep};}
  if(!patch)return {ok:false,profile:p};
  const next=await store.update('profiles',p.id,patch);

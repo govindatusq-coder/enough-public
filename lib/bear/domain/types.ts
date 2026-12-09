@@ -133,6 +133,9 @@ export interface Profile extends Owned{
  standing?:import('../board/standing.ts').Standing[];
  // When she last saved them: they're forgotten a year later (lib/bear/memory/context.ts).
  formFactsAt?:ISODateTime|null;
+ /** Jobs Drop Bear just held back as already done (two weeks), and ones she showed come round more often (a year). */
+ eliminationHeld?:{key:string;at:ISODateTime}[];
+ eliminationOff?:{key:string;title:string;at:ISODateTime}[];
  // Load Bear 2.0: Coverage Packs the person turned on, and school events Bear is watching for from their own history.
  coverage?:Partial<Record<import('../coverage/types.ts').PackId,{active:boolean;since:ISODateTime}>>;
  // Research participation: off unless the person explicitly opts in (study export is pseudonymous).

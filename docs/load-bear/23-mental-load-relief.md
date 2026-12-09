@@ -320,6 +320,17 @@ Tests: `tests/bear-share-attention.test.mjs` (3).
 
 Not covered: her iPhone's own schedule is set ahead when it syncs, so a reply that arrives later in the day doesn't take back a reminder the phone already has lined up.
 
+## Learning from a hold-back she corrects (twelfth package)
+
+Before this, the relief events were recorded but nothing learned from them. If Bear held back "Pay the excursion fee" as already done and it really was a new one, she had to say "another excursion fee" every time it came up.
+
+Now (`lib/bear/understand/history.ts`, `lib/bear/understand/drop.ts`):
+- **Bear notes each hold-back** for two weeks.
+- **If she then adds "another" (or "new", "next", "again") of that job within those two weeks,** that job comes round more often than Bear assumed. It isn't held back again for a year.
+- **She can see and forget it.** It's listed in "What you've told Bear" as "Pay the excursion fee can come round again soon", with when Bear forgets it and a Forget button. Only a count is logged.
+
+Tests: `tests/bear-elimination-learning.test.mjs` (3). The Drop Bear evals are unchanged: 9847/10000 and 139/160 on the blind set.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -361,7 +372,7 @@ These are listed so they aren't mistaken for done.
   - an event bus;
   - pushing the background job's newly found agent notices (time-sensitive waits are now planned for the phone ahead of time);
   - Proactive Help's in-app suggestions under the attention rule (Bear Helps is a page she opens, so it isn't counted as an interruption);
-  - learning from the new relief events.
+  - learning from the other relief events (only the hold-back is learned from so far).
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;
   - recurrence beyond bills is read only from jobs she ticked off in Bear, and offered only when Proactive Help is on;

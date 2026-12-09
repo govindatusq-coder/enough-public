@@ -29,9 +29,31 @@ export const ELIMINATE_DAYS=21;
 // Things that come round every week or month are never held back, however recently the last one was done.
 const RECURRING=/\b(?:rent|mortgage|electricity|power|gas|water|phone|mobile|internet|nbn|rates|insurance|childcare|daycare|before school care|after school care|oshc|tuition|lessons?|subscription|credit card|loan|wages?|pay ?slip|super|bins?|weekly|fortnightly|monthly|termly)\b/;
 
-/** The one done task this exact one-off job matches, finished within ELIMINATE_DAYS; null when none or more than one. */
-export function alreadyDone(title:string,done:Done[],now:Date):Done|null{
- const want=plain(title);if(!ONE_OFF.test(want)||RECURRING.test(want)||/\b(?:another|again|new|second|next|more)\b/.test(want))return null;
+// Learning from her answer: Bear held a job back as already done, and within two weeks she added "another" one. That job
+// comes round more often than Bear assumed, so it isn't held back again (for a year; she can see and forget this).
+const OVERRIDE=new Set(['the','a','an','another','new','second','next','again','more']);
+/** The job without "the", "another", "new"…: "Pay another excursion fee" and "Pay the excursion fee" are the same. */
+export const heldKey=(title:string)=>plain(title).split(' ').filter(w=>w&&!OVERRIDE.has(w)).join(' ');
+export const HELD_DAYS=14,NOT_HELD_DAYS=365;
+export interface Held{key:string;at:string}
+export interface NotHeld{key:string;title:string;at:string}
+/** Remember that this job was just held back (the last 20, for two weeks), so "another …" afterwards can be read as an answer. */
+export function noteHeld(list:Held[]|undefined,title:string,now:Date):Held[]{
+ const since=new Date(now.getTime()-HELD_DAYS*864e5).toISOString();const key=heldKey(title);
+ return [...(list||[]).filter(h=>h.at>=since&&h.key!==key),{key,at:now.toISOString()}].slice(-20);
+}
+/** "Pay another excursion fee" soon after Bear held back "Pay the excursion fee": the held one it answers, or null. */
+export function overrideOf(title:string,held:Held[]|undefined,now:Date):Held|null{
+ const p=plain(title);if(!/\b(?:another|new|second|next|again|more)\b/.test(p))return null;
+ const since=new Date(now.getTime()-HELD_DAYS*864e5).toISOString();const key=heldKey(title);
+ return (held||[]).find(h=>h.key===key&&h.at>=since)||null;
+}
+export const notHeldKeys=(list:NotHeld[]|undefined,now:Date)=>{const since=new Date(now.getTime()-NOT_HELD_DAYS*864e5).toISOString();return (list||[]).filter(n=>n.at>=since).map(n=>n.key);};
+
+/** The one done task this exact one-off job matches, finished within ELIMINATE_DAYS; null when none or more than one.
+ *  Jobs she showed come round more often (`off`, from heldKey) are never held back. */
+export function alreadyDone(title:string,done:Done[],now:Date,off:string[]=[]):Done|null{
+ const want=plain(title);if(off.includes(heldKey(title)))return null;if(!ONE_OFF.test(want)||RECURRING.test(want)||/\b(?:another|again|new|second|next|more)\b/.test(want))return null;
  const since=new Date(now.getTime()-ELIMINATE_DAYS*864e5).toISOString();
  const hits=done.filter(d=>d.at>=since&&!d.task.repeat&&!d.task.items?.length&&!(d.task as {billId?:string|null}).billId&&plain(d.task.title)===want);
  return hits.length===1?hits[0]:null;
