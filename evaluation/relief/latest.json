@@ -92,18 +92,21 @@
   ],
   "levels": [
    {
-    "target": 3,
+    "target": 5,
     "feasible": 3,
-    "achieved": 1,
-    "limits": [],
+    "achieved": 3,
+    "limits": [
+     "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
+    ],
     "remaining": [
-     "Get the refund from Myer for the returned jacket"
+     "Send the follow-up",
+     "Wait for their reply"
     ]
    }
   ],
-  "achieved": 1,
+  "achieved": 3,
   "feasible": 3,
-  "ratio": 0.33,
+  "ratio": 1,
   "reply": "That’s already on your list as “Get the refund from Myer for the returned jacket”. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready."
  },
  {
@@ -417,18 +420,19 @@
   ],
   "levels": [
    {
-    "target": 3,
-    "feasible": 3,
+    "target": 2,
+    "feasible": 2,
     "achieved": 2,
     "limits": [],
     "remaining": [
-     "Haven’t got the milk"
+     "Order milk",
+     "Delivery"
     ]
    }
   ],
   "achieved": 2,
-  "feasible": 3,
-  "ratio": 0.67,
+  "feasible": 2,
+  "ratio": 1,
   "reply": ""
  },
  {

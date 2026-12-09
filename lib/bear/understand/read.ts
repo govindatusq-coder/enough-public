@@ -187,7 +187,9 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  const wait=STILL_WAITING.exec(s)||STILL_NOT_COME.exec(s);
  if(wait&&!/\b(?:need to|have to|must|by|before|tomorrow|today)\b/i.test(s)){const thing=objectOf(wait[1]).replace(/^(?:back\s+)?(?:from|about)\s+/i,'');
   if(thing&&thing.split(/\s+/).length<=6&&(WAITY.test(thing)||/\b(?:received|heard)\b/i.test(s))){const seg=blank(s,'update',[form,'H07','I08','C22']);seg.object=thing;
-   seg.text=WAITY.test(thing)?`Chase the ${lowerLead(thing)}`:`Follow up the ${lowerLead(thing)}`;seg.notes.push(`Still not received as of when you said so: “${s}”`);return seg;}}
+   seg.text=WAITY.test(thing)?`Chase the ${lowerLead(thing)}`:`Follow up the ${lowerLead(thing)}`;seg.notes.push(`Still not received as of when you said so: “${s}”`);return seg;}
+  // "Still haven't got the milk": not a wait on anyone, just something she still needs to get.
+  if(thing&&!WAITY.test(thing)&&/\b(?:haven['’]?t|have not|didn['’]?t)\s+(?:got|gotten)\b/i.test(s)&&thing.split(/\s+/).length<=4){const seg=blank(s,'task',[form,'H07']);seg.text=`Get ${lowerLead(thing)}`;return seg;}}
  // Handing over a whole job: hers until they say yes.
  const tr=TRANSFER.exec(s);
  if(tr&&!NOT_A_NAME.test(tr[1])&&!(opts.children||[]).some(c=>c.toLowerCase()===tr[1].toLowerCase())){

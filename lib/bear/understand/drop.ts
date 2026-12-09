@@ -133,7 +133,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  let ag:Intake|null=null;
  if(agentText&&agentText.length<=1500)ag=await agentIntake(store,agentText,{via:input.via,deps},now);
  if(ag&&input.when&&ag.created&&ag.taskId)await applyWhen(store,[ag.taskId],input.when);
- let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;let changed=false;
+ let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;let changed=false;const updated:string[]=[];
  // Everything that isn't a task, in order.
  const open=await openTasks(store);
  for(const s of segs){
@@ -145,7 +145,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
    if(hits.length===1){const t=hits[0];const line=`Still not received as of ${fmt(now.toISOString())}.`;
     await store.update('tasks',t.id,{notes:[t.notes||'',line].filter(Boolean).join('\n').slice(0,1000),
      understood:{schema:'lbuit-1',labels:[...new Set([...(t.understood?.labels||[]),'H07'])],condition:t.understood?.condition??null,owner:t.understood?.owner??null,unsureDate:t.understood?.unsureDate??false,tentative:t.understood?.tentative??false,repeats:(t.understood?.repeats||0)+1}});
-    changed=true;asides.push(`That’s already on your list as ${quote(t.title)}. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready.`);
+    changed=true;updated.push(t.id);asides.push(`That’s already on your list as ${quote(t.title)}. I’ve noted it still hasn’t come through. Chasing it is the next step, and Bear can get that ready.`);
     action=action||{label:'Chase it',href:`/bear/brain/${t.id}`};continue;}
    if(hits.length>1){asides.push(`More than one thing matches ${quote(s.object||s.source)}, so I haven’t changed any of them.`);continue;}
    tasks.push({...s,mode:'task'});continue;}
@@ -176,7 +176,8 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  // Nothing to file: her words are kept (minus anything sensitive) and Bear says one short thing.
  if(!tasks.length){
   if(segs.some(s=>s.mode!=='drop'&&s.mode!=='hold'))await keepCapture(store,safe,input.via,u);
-  return nothing({say:lead||note||'Kept, just as you said it.',taskId:null,action,question:null,heading:changed?'Done':null});
+  // A job she gave news about still goes to afterDrop, so Bear gets its next step (the chase) ready.
+  return {...nothing({say:lead||note||'Kept, just as you said it.',taskId:null,action,question:null,heading:changed?'Done':null}),afterIds:updated};
  }
  // A list said inside a longer dump ("milk, bread, eggs" then "call mum") goes to the list router on its own, as it would
  // if she'd said it alone; the router leaves mixed multi-line dumps as separate things by design.
@@ -207,5 +208,5 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  if(handTo){const t=r.added.find(a=>norm(a.title)===norm(sortOne(handTo.text,today).title))||r.added.find(a=>norm(a.title).includes(norm(handTo.text).split(' ').slice(-1)[0]));
   if(t){asides.push(`${quote(t.title)} is ready to hand to ${handTo.owner!.who} when you are.`);action=action||{label:`Ask ${handTo.owner!.who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(handTo.owner!.who)}`};}}
  const fullNote=asides.join(' ')||null;
- return {...r,agent:null,note:fullNote,afterIds:[...r.added.map(a=>a.id),...r.already.map(a=>a.id)],...(action?{action}:{})} as DropResponse;
+ return {...r,agent:null,note:fullNote,afterIds:[...new Set([...r.added.map(a=>a.id),...r.already.map(a=>a.id),...updated])],...(action?{action}:{})} as DropResponse;
 }

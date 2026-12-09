@@ -7,11 +7,13 @@ export interface Help{kind:HelpKind;label:string;draft:{to:string;subject:string
 
 const strip=(t:string,re:RegExp)=>t.replace(re,'').replace(/^(?:the|a|an|my|our)\s+/i,'').trim();
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
+// Money owed back to her: chasing it is a follow-up with the business ("Get the refund from Myer for the returned jacket").
+const REFUND=/\b(refund|reimburse(?:ment|d)?|money back|bond back|deposit back)\b/i;
 export function helpKind(task:Pick<Task,'title'|'prepared'|'preparedForm'>,hasBill:boolean):HelpKind|null{
  const t=task.title;
  if(hasBill)return 'bill';
  if(task.preparedForm)return 'form';
- if(/\b(follow[- ]?up|chase|check (?:in|on|back)|hear back)\b/i.test(t))return 'followup';
+ if(/\b(follow[- ]?up|chase|check (?:in|on|back)|hear back)\b/i.test(t)||REFUND.test(t))return 'followup';
  if(/\b(call|ring|phone)\b/i.test(t))return 'call';
  if(task.prepared?.payload.email||/\b(email|e-mail|reply|respond|write to|rsvp)\b/i.test(t))return 'email';
  if(task.prepared?.payload.sms||/\b(text|sms|message)\b/i.test(t))return 'message';
@@ -34,6 +36,11 @@ export function helpFor(task:Task,bill:Bill|null,name:string):Help|null{
  const base:Help={kind,label:'',draft:null,points:null,steps:null,searchFor:null,bill:null,formHref:null};
  if(kind==='bill'&&bill)return {...base,label:'Bill details are ready',bill:{amount:bill.amountCents?`$${(bill.amountCents/100).toFixed(2)}`:null,dueAt:bill.dueAt,href:`/bear/bills/${bill.id}`}};
  if(kind==='form')return {...base,label:'Bear has filled in what it knows on the form',formHref:`/bear/tasks/${task.id}`};
+ if(kind==='followup'&&REFUND.test(t)&&!/\b(follow[- ]?up|chase|check (?:in|on|back)|hear back)\b/i.test(t)){
+  const m=t.match(/\bfrom\s+(.+?)(?=\s+for\b|$)/i);const from=m?.[1]?.replace(/^(?:the)\s+/i,'').trim()||'';const f=t.match(/\bfor\s+(?:the\s+|my\s+)?(.+)$/i)?.[1]?.trim()||'';
+  const what=REFUND.exec(t)![1].toLowerCase().startsWith('reimburse')?'reimbursement':REFUND.exec(t)![1].toLowerCase();
+  return {...base,label:'A message chasing it is drafted',draft:{to:'',subject:`${cap(what)}${f?` for ${f}`:''}${from?`: ${from}`:''}`,body:`Hi,\n\nI’m still waiting for ${/back$/.test(what)?'my':'the'} ${what}${f?` for the ${f}`:''}. Could you let me know where it’s up to, and when it will come through?${sign}`}};
+ }
  if(kind==='followup'){
   const who=strip(t,/^.*?\b(?:follow[- ]?up|chase|check (?:in|on|back)|hear back)\b\s*(?:with|on|from|about)?\s*/i)||'there';
   return {...base,label:'A follow-up message is drafted',draft:{to:'',subject:`Following up: ${cap(who)}`,body:`Hi,\n\nJust following up on this. Could you let me know where things are up to, and when I can expect to hear back?${sign}`}};

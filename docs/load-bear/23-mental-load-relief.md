@@ -387,10 +387,10 @@ Before: 1 of 8 handled as the spec describes. After: 8 of 8, plus 8 safety cases
 
 Run `node --experimental-strip-types scripts/relief-benchmark.mjs`; results go to `evaluation/relief/latest.md`.
 
-16/16 scenarios pass every check. Relief achieved ÷ relief feasible today is 46/55 = 0.84 with prepare on drop, and 39/55 = 0.71 without it (`BEAR_PREPARE_ON_DROP=off`). What's left:
-- jobs that wait on purpose (shopping, purchases, personal calls);
-- the refund job dropped before this round;
-- hand-overs not yet accepted.
+16/16 scenarios pass every check. Relief achieved ÷ relief feasible today is 48/54 = 0.89 with prepare on drop, and 40/54 = 0.74 without it (`BEAR_PREPARE_ON_DROP=off`). It was 46/55 before the seventeenth package. What's left:
+- hand-overs not yet accepted (S4, X7): correct until the other person says yes;
+- organising a birthday (S6): the gift shortlist needs AI ideas, and preparing on drop is rules only;
+- calling Mum (X6): Bear doesn't write call notes for family on its own; she can still ask it to.
 
 This benchmark is small and hand-written by the same person who wrote the rules, so it shows behaviour, not real-world accuracy. The honest real-world number for Drop Bear reading is still the blind set in `evaluation/beardump/blind.md`.
 
@@ -405,6 +405,14 @@ This benchmark is small and hand-written by the same person who wrote the rules,
 **One state record per responsibility** (`lib/bear/services/responsibility-state.ts`, `GET /api/bear/tasks/[id]/state`). It puts side by side everything Bear holds about one job: the engine's state and log count, the resolution plan, the agent card, how Drop Bear understood it, a hand-over and its answer, prepared material (the five stores), the relief level with what is still hers, and any standing permission covering it. It is read-only: it never builds a plan, starts an agent or writes, and a part not made yet shows as empty. The stores themselves stay separate, each with its own owner, so this is a view and not a new store or an event bus.
 
 Tests: `tests/bear-standing-permission.test.mjs` (4), `tests/bear-responsibility-state.test.mjs` (2).
+
+## Closing the gaps Bear can close itself (seventeenth package)
+
+- **Money owed back is a follow-up.** "Get the refund from Myer for the returned jacket" used to be planned as shopping ("Buy a refund while you're out"). Refunds, reimbursements, bonds and deposits back are now follow-ups (`lib/bear/rre/model.ts`). Bear drafts a plain chase message: "I'm still waiting for the refund for the returned jacket…" (`lib/bear/board/help.ts`). Nothing is sent.
+- **News about a job gets its next step ready.** When she says "still haven't got my refund" and it matches a job on her list, Bear notes the date as before. The job now also goes through prepare on drop, so the chase is ready when she opens it.
+- **"Still haven't got the milk" is milk to get.** It used to become a job titled "Haven't got the milk"; now it's "Get milk". A real wait (a refund, a parcel, results) is still a chase.
+
+Tests: `tests/bear-relief-gaps.test.mjs` (4). The 10k and blind evals are unchanged: 9,847/10,000 and 139/160.
 
 ## What is still missing
 

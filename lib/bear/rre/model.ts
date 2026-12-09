@@ -35,6 +35,8 @@ export function kindOf(title:string,original:string,listId:string|null):Kind{
  const t=`${title} ${original}`;
  if(listId==='aspire'||/\b(eventually|one day|someday|some day|learn to|take up|start (?:a|my) (?:hobby|business|side)|get fit|improve (?:my )?fitness|dream)\b/i.test(t))return 'aspiration';
  if(/\b(follow[- ]?up|chase|check (?:in|on|back) with|hear back|waiting (?:on|for))\b/i.test(t))return 'followup';
+ // Money owed to her ("Get the refund from Myer", "bond back"): someone else has to act, so it's a follow-up, never a purchase.
+ if(/\b(refund|reimburse(?:ment|d)?|money back|bond back|deposit back)\b/i.test(t)&&!/\b(?:pay|issue|give)\b.*\brefund\b/i.test(t))return 'followup';
  if(/\b(christmas|xmas|birthday|present|presents|gift|gifts)\b/i.test(t)&&/\b(organi[sz]e|buy|get|sort|plan|presents?|gifts?)\b/i.test(t)&&!/\b(party|cake)\b/i.test(t))return 'gifts';
  if(/\b(book|make|schedule|reschedule)\b.*\b(appointment|dentist|doctor|gp|physio\w*|podiatrist|optometrist|haircut|hairdresser|vet|service|check-?up|massage)\b/i.test(t))return 'appointment';
  // "Book the ute in for new tyres", "book Lily in": booking someone or something in is always an appointment.
