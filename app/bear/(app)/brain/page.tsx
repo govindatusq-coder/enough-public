@@ -39,7 +39,14 @@ export default function BearBrain(){
  useEffect(()=>{load();},[load]);
  // My Wins: just the count, as a small link at the bottom.
  const say:Say=useCallback((text,undo)=>{if(timer.current)clearTimeout(timer.current);setToast({text,undo,key:Date.now()});timer.current=setTimeout(()=>setToast(null),undo?6000:3500);},[]);
- const {actions,dragging}=useBoardActions(board,setBoard,load,say);
+ // A move shows in the categories at once (they come from Bear Brain's own view, which otherwise only refreshes on reload).
+ const moveInBrain=useCallback((t:BoardTask,listId:string|null,index?:number)=>{
+  setBrain(b=>{if(!b)return b;const from=t.listId;let item:BrainItem|null=null;
+   const cats=b.categories.map(c=>{if(c.id!==from)return c;const i=c.items.findIndex(x=>x.id===t.id);if(i<0)return c;item=c.items[i];return {...c,items:c.items.filter(x=>x.id!==t.id)};});
+   if(!item)item=b.categories.flatMap(c=>c.items).find(x=>x.id===t.id)||null;if(!item)return b;const it:BrainItem=item;
+   return {...b,categories:cats.map(c=>{if(c.id!==listId)return c;const items=c.items.filter(x=>x.id!==t.id);items.splice(Math.min(index??items.length,items.length),0,{...it,category:c.id,categoryBy:'you'});return {...c,items};})};});
+ },[]);
+ const {actions,dragging}=useBoardActions(board,setBoard,load,say,moveInBrain);
  // In the iPhone app, lists you'd do at a shop offer "Remind me at my shops" (worded for what each holds).
  const native=useNativeApp();const [remind,setRemind]=useState<Record<string,string>>({});
  useEffect(()=>{if(!native&&!needsAppUpdate())return;apiGet<{lists:{id:string;label:string|null}[]}>('/api/bear/places').then(r=>setRemind(Object.fromEntries(r.lists.filter(l=>l.label).map(l=>[l.id,l.label!])))).catch(()=>{});},[native,board]);

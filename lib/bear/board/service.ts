@@ -153,10 +153,15 @@ export async function moveTask(store:BearStore,taskId:string,input:z.infer<typeo
  const listId=input.listId&&lists.some(l=>l.id===input.listId)?input.listId:null;
  const siblings=(await openTasks(store)).filter(t=>(t.listId??null)===listId&&t.id!==taskId).sort((a,b)=>((a.rank??0)-(b.rank??0))||a.createdAt.localeCompare(b.createdAt));
  const at=Math.min(input.index??siblings.length,siblings.length);siblings.splice(at,0,task);
- for(const [i,t] of siblings.entries())if(t.id!==taskId&&t.rank!==i)await store.update('tasks',t.id,{rank:i});
- const moved=await store.update('tasks',taskId,{listId,rank:at,...(listId?{suggestion:null}:{})});
- if(listId&&(task.listId??null)!==listId){await store.update('profiles',profile.id,{listLearning:learnChoice(profile.listLearning,task.title,listId,now.toISOString())});
+ // The task rows all at once (each is its own record), not one after another: a long list used to take seconds to save.
+ const [moved]=await Promise.all([
+  store.update('tasks',taskId,{listId,rank:at,...(listId?{suggestion:null}:{})}),
+  ...siblings.flatMap((t,i)=>t.id!==taskId&&t.rank!==i?[store.update('tasks',t.id,{rank:i})]:[]),
+ ]);
+ if(listId&&(task.listId??null)!==listId){
   // And what kind of thing it is (its attributes), so similar things are suggested there too, whatever their wording.
+  // One after the other: both write her profile, and a write replaces the whole record.
+  await store.update('profiles',profile.id,{listLearning:learnChoice(profile.listLearning,task.title,listId,now.toISOString())});
   try{const {noteListChoice}=await import('../adaptive/service.ts');await noteListChoice(store,task,listId,task.suggestion?.listId??null,now);}catch{/* learning never blocks a move */}}
  // Aspirational things are dreams, not deadlines: no reminders chase them.
  if(listId==='aspire')for(const r of await store.list('reminders',{where:[{column:'task_id',value:taskId},{column:'status',op:'in',value:['scheduled','snoozed']}]}))await store.update('reminders',r.id,{status:'cancelled'});

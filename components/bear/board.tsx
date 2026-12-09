@@ -198,7 +198,8 @@ function RowMenu({task,lists,actions,onClose,onEdit,canUp,canDown,onNudge}:{task
 // ---------- The board ----------
 export interface RowActions{complete(t:BoardTask):void;rename(t:BoardTask,title:string):void;move(t:BoardTask,listId:string|null,index?:number):void;ignore(t:BoardTask):void;remove(t:BoardTask):void;dragStart(e:React.PointerEvent,t:BoardTask):void;refresh():void;say:Say}
 
-export function useBoardActions(board:BoardView|null,setBoard:(f:(b:BoardView|null)=>BoardView|null)=>void,reload:()=>Promise<unknown>,say:Say){
+// onMove: a screen that shows tasks grouped some other way (Bear Brain's categories) moves its copy at the same moment.
+export function useBoardActions(board:BoardView|null,setBoard:(f:(b:BoardView|null)=>BoardView|null)=>void,reload:()=>Promise<unknown>,say:Say,onMove?:(t:BoardTask,listId:string|null,index?:number)=>void){
  const pending=useRef(new Map<string,ReturnType<typeof setTimeout>>());
  const [drag,setDrag]=useState<{id:string;y:number;x:number}|null>(null);
  const local=useCallback((f:(t:BoardTask[])=>BoardTask[])=>setBoard(b=>b?{...b,inbox:f(b.inbox),byList:Object.fromEntries(Object.entries(b.byList).map(([k,v])=>[k,f(v)]))}:b),[setBoard]);
@@ -211,10 +212,13 @@ export function useBoardActions(board:BoardView|null,setBoard:(f:(b:BoardView|nu
    apiSend(`/api/bear/tasks/${t.id}/complete`,{method:null}).then(()=>say(`Done: ${t.title}`,()=>apiSend(`/api/bear/tasks/${t.id}/reopen`,{}).then(()=>reload()).catch(fail))).catch(fail);},
   rename(t,title){local(a=>a.map(x=>x.id===t.id?{...x,title}:x));apiSend(`/api/bear/tasks/${t.id}`,{title},'PATCH').catch(fail);},
   move(t,listId,index){
+   onMove?.(t,listId,index);
    setBoard(b=>{if(!b)return b;const strip=(a:BoardTask[])=>a.filter(x=>x.id!==t.id);const moved={...t,listId,suggestion:listId?null:t.suggestion};
     const inbox=strip(b.inbox);const byList=Object.fromEntries(Object.entries(b.byList).map(([k,v])=>[k,strip(v)]));
-    const target=listId?byList[listId]:inbox;target.splice(index??target.length,0,moved);return {...b,inbox,byList};});
-   apiSend(`/api/bear/board/tasks/${t.id}/move`,{listId,...(index!==undefined?{index}:{})}).then(()=>{if(listId!==t.listId){const l=board?.lists.find(x=>x.id===listId);say(l?`Moved to ${l.icon} ${l.title}`:'Back in My Brain Dump',()=>actions.move({...t,listId},t.listId));}}).catch(fail);},
+    const target=listId?(byList[listId]??=[]):inbox;target.splice(index??target.length,0,moved);return {...b,inbox,byList};});
+   // Shown straight away; if the server says no, the screen reloads to what's really saved and she's told.
+   if(listId!==t.listId){const l=board?.lists.find(x=>x.id===listId);say(l?`Moved to ${l.icon} ${l.title}`:'Back in My Brain Dump',()=>actions.move({...t,listId},t.listId));}
+   apiSend(`/api/bear/board/tasks/${t.id}/move`,{listId,...(index!==undefined?{index}:{})}).catch(fail);},
   ignore(t){local(a=>a.map(x=>x.id===t.id?{...x,suggestion:null}:x));apiSend(`/api/bear/board/tasks/${t.id}/ignore`,{}).catch(fail);},
   remove(t){local(a=>a.filter(x=>x.id!==t.id));
    const timer=setTimeout(()=>{pending.current.delete(t.id);apiSend(`/api/bear/tasks/${t.id}/drop`,{}).catch(fail);},6000);pending.current.set(t.id,timer);
