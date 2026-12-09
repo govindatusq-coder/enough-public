@@ -92,12 +92,60 @@ constraints; "after 3" as a window; "one day" gets no deadline. Nothing manufact
 
 ## 7. Evaluation
 
-RESULTS_PLACEHOLDER
+All numbers below were measured with the rule path only: no AI, no network, zero model calls. "Before" is the previous
+route (agent intake then `unload`); "after" is `dropBear`. Each case runs on a fresh in-memory store. These are benchmark
+results, not real-world performance or user research.
+
+**Blind held-out set (the honest number).** 160 cases hand-written by a separate agent that never saw the rules or the
+generator (`evaluation/beardump/heldout-blind.json`), run once before any change was made in response to it
+(`evaluation/beardump/blind.md`):
+
+| Measure | before | after |
+|---|---|---|
+| Cases passing all checks | 84/160 (52.5%) | 105/160 (65.6%) |
+| Filed something that should have been nothing | 32 | 19 |
+| Critical semantic failures | S12: 6 | S12: 6 |
+| Questions asked at capture | 0 | 0 |
+
+General bugs it exposed were then fixed (spoken punctuation and wake words, "no wait the…" corrections, conditions said
+first, completions done by someone else, "X is handling the…", whole-line login redaction, asides such as "mental note",
+"ugh…", "lol"). Re-run afterwards it passes 139/160 (86.9%; 6 false tasks; S12: 2), but that set has now been seen, so
+the 86.9% overstates real performance (`blind-postfix.md`). Remaining blind failures include multi-thought dumps with
+unusual structure ("Mon: library bag. Tue: sport uniform…"), sarcasm ("pretty sure the toddler is plotting against me"),
+"got Max's shoes at Kmart" not recognised as done, and conditions stated without a condition word.
+
+**BearDump-Eval10K (synthetic).** 10,000 template-generated cases across 11 groups (`evaluation/beardump/generate.mjs`,
+seed 20261209; `node scripts/eval-beardump.mjs`; results in `evaluation/beardump/latest.md`). The same author wrote the
+rules and the templates, so this measures coverage of the intended behaviours, not generalisation; it is far more
+optimistic than the blind set.
+
+| Measure | before | after |
+|---|---|---|
+| Cases passing all checks | 5787/10000 (57.9%) | 9847/10000 (98.5%) |
+| Held-out "unseen" group (templates never used while building) | 229/300 | 270/300 |
+| Filed something that should have been nothing | 1047 | 30 |
+| Critical semantic failures | S01 187, S02 170, S12 188, S13 97, S05 570, S06 66 | 0 |
+| Questions asked at capture | 0 | 0 |
+| Median / p95 time per entry (in-memory store) | 0.9 / 162 ms | 1.2 / 158 ms |
+
+By group (before → after): ordinary 100 → 100%, composite 78.0 → 98.7%, typing 13.9 → 94.6%, implicit 75.0 → 100%,
+ambiguity 100 → 100%, corrections 15.5 → 95.9%, temporal 43.9 → 100%, emotional 5.0 → 100%, voice 32.7 → 100%,
+adversarial 0 → 100%, unseen 76.3 → 90.0%. Remaining failures: some composite dumps still merge two things (some of these
+are the checker counting a shared name as a merge), "bred" before an action isn't read as bread, and "Alex is doing pickup
+Thursday" files a task where the template expected nothing (the blind set expected the opposite for "Jess is doing the
+school run", which is now read as a proposed owner; this is genuinely ambiguous).
+
+**Tests.** `tests/bear-understand.test.mjs` (25): the twelve scenarios, the acceptance sentence, the guards, voice
+corrections, conditions, asides, redaction, taxonomy integrity and benchmark reproducibility. Full suite: 1,043 pass,
+2 skipped, 0 fail. Replay suite (`npm run test:replays`) now drops through the real path: all release gates pass.
+
+**Cost.** No new model calls. The optional AI split (unchanged trigger) gains one paragraph of instructions, a few dozen
+tokens per call. Web lookups for world questions use the existing owner-enabled researcher and its daily cap.
 
 ## 8. Changed files
 
-New: `lib/bear/understand/{normalise,read,drop,taxonomy}.ts`, `tests/bear-understand.test.mjs` (22 tests),
-`evaluation/beardump/generate.mjs`, `evaluation/beardump/heldout-blind.json`, `evaluation/beardump/{latest,blind}.{json,md}`,
+New: `lib/bear/understand/{normalise,read,drop,taxonomy}.ts`, `tests/bear-understand.test.mjs` (25 tests),
+`evaluation/beardump/generate.mjs`, `evaluation/beardump/heldout-blind.json`, `evaluation/beardump/{latest,blind,blind-postfix}.{json,md}`,
 `scripts/eval-beardump.mjs`, `scripts/drop-bear-probe.mjs`, this document.
 
 Changed: `app/api/bear/board/dump/route.ts` (calls `dropBear`), `lib/bear/board/service.ts` (`unload` accepts capture
