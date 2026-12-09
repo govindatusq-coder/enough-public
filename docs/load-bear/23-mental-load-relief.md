@@ -30,7 +30,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 |---|---|---|---|
 | Interpretation | Extended | `lib/bear/understand/*` (read, normalise, drop), `agent/service.ts` | No major gaps. |
 | Context | Partial → Extended | Profile facts, people, preferences, learning; **new:** `understand/history.ts` reads her own past jobs | No single memory store. **Since fixed:** what she told Bear about people, leave, form details and system facts expires and can be seen and forgotten item by item (fourth package). The usual-provider list in the load map has no expiry yet. |
-| Anticipation | Partial | `systems/opportunities.ts`, calendar moments, bill recurrence, document extraction | Recurrence is detected only for bills. It runs only when the app is used. |
+| Anticipation | Partial | `systems/opportunities.ts`, calendar moments, bill recurrence, document extraction | It runs only when the app is used. **Since fixed:** jobs she does on a steady rhythm, not just bills, are spotted from her done jobs and the next one offered (ninth package). |
 | Relief planner | Reused + New | `adaptive/relief-policy.ts` (burden model, interventions, net utility, no-intervention, push budget), `rre/*` plans; **new:** `relief/levels.ts` | The burden vector isn't stored. Three plan models overlap (RRE, `load/*`, `engine/plan.ts`). |
 | Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material. **Since fixed:** one read-only view over all five, plus a freshness check (see the third package). **Fixed in the first round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
 | Execution | Reused (honest) / Blocked: integration | `engine/execution.ts` (hash-bound approvals, idempotency, `unknown_outcome`, audit), `engine/actions.ts` registry | The only external action is the Outlook calendar, behind `BEAR_CALENDAR_ENABLED`, and not configured. There is no booking, payment, sending or form submission. |
@@ -283,6 +283,20 @@ Now:
 
 Tests: `tests/bear-share-relief.test.mjs` (6). Five of them fail on the code before this change.
 
+## Jobs that come round again (ninth package)
+
+Before this, Bear only spotted repeats for bills. If she booked Lily's check-up every six months, she still had to remember the next one herself.
+
+Now (`lib/bear/understand/repeats.ts`):
+- **Spotted from her done jobs.** The same job (worded the same apart from "another", "next", "again" or a month) ticked off three or more times with steady gaps, or twice about a year apart. Gaps must be between 2 weeks and about 13 months, and each within a quarter of the usual gap.
+- **Left out:** bills (they have their own), jobs already set to repeat, shopping lists, wishes, and anything already on her list.
+- **Offered, not added.** Shortly before the next one looks due (about a tenth of the gap ahead, between 3 days and 2 weeks), Proactive Help offers it: "You've done “Book Lily's check-up” every 6 months. The last one was Sun 21 Jun, so the next looks due around Mon 21 Dec. Want it on your list?" It is added, with that date, only if she says yes. It goes through Proactive Help's existing limits: at most one a day, in a window she chose, with Not today, Not relevant and back-off. In Settings › Paused it's named "Repeats: …".
+- **Only with Proactive Help on.** Her done history is read only then. The owner can switch it off with `BEAR_REPEATS=off`.
+
+Tests: `tests/bear-repeats.test.mjs` (7), including that nothing is added until she says yes and that it isn't offered again once on her list.
+
+Not done: repeats from things she did outside Bear, and repeats of jobs she worded differently each time.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -328,7 +342,7 @@ These are listed so they aren't mistaken for done.
   - learning from the new relief events.
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;
-  - recurrence detection covers bills only;
+  - recurrence beyond bills is read only from jobs she ticked off in Bear, and offered only when Proactive Help is on;
 
 ### Suggested next packages, in the spec's priority order
 

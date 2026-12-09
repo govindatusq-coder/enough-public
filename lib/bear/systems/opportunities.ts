@@ -11,6 +11,7 @@ import {fill,systemById} from './catalogue.ts';
 import {matchTitles} from './match.ts';
 import {armOf} from './insights.ts';
 import {giftIdeas} from './gifts.ts';
+import {repeatsIn,everyText,alreadyOpen,leadFor,type DoneJob} from '../understand/repeats.ts';
 import type {Engagement,Fact,Knowledge,OppState,Opportunity,Prepared,WindowKey} from './types.ts';
 
 const DAY=86400e3;
@@ -37,7 +38,9 @@ export function regionalDates(country:string|null|undefined,year:number):{key:st
 }
 
 // ---------- what Bear knows ----------
-export interface OppInput{profile:Profile;tasks:Task[];now:Date;env?:Record<string,string|undefined>}
+export interface OppInput{profile:Profile;tasks:Task[];now:Date;env?:Record<string,string|undefined>;
+ /** Her done jobs with when each was finished, for the jobs she does on a steady rhythm. Optional: none, no repeats. */
+ done?:DoneJob[]}
 interface Ctx{tz:string;today:string;cats:Set<string>;house:Set<string>;week:string|null;windows:WindowKey[];country:string|null;facts:Fact[];p:Profile;open:Task[]}
 function ctxOf(i:OppInput):Ctx{
  const p=i.profile;const tz=p.lifeRhythm?.timezone||'Australia/Sydney';const pro=p.proactive||{on:false};
@@ -184,6 +187,16 @@ export function candidatesOn(i:OppInput,d:string):Opportunity[]{
    prepared:{kind:'checklist',heading,items:(inst?.items.map(x=>x.text)||[]).concat(s.items).filter((x,k,a)=>a.findIndex(y=>norm(y)===norm(x))===k).slice(0,12),
     note:inst?'Your list from last time, plus the usual things.':'The usual things. Tick what applies; nothing is added until you say so.'},
    outcome:'deliver',value:0.7,actions:['show','sort','done','later','irrelevant']});
+ }
+ // Her own rhythm: a job she has done on steady gaps (three times or more, or twice a year apart) is offered again shortly
+ // before the next one looks due, unless it's already on her list. Worked out from her done jobs only; never added unasked.
+ if(i.done?.length&&i.env?.BEAR_REPEATS!=='off')for(const r of repeatsIn(i.done,c.tz)){
+  if(!inWindow(daysBetween(d,r.next),leadFor(r))||alreadyOpen(r,c.open))continue;
+  const sys=matchTitles([r.title],{})[0]?.system.id||'031';
+  o({id:`repeat-${r.key.replace(/ /g,'-').slice(0,60)}-${r.next}`,systemId:sys,cycle:'event',knowledge:'personal',date:d,slots:['afternoon','morning','lunch','evening','weekend'],
+   title:r.yearly?`You did “${r.title}” around this time last year.`:`You’ve done “${r.title}” ${everyText(r)}.`,
+   body:`The last one was ${nice(r.last)}, so the next looks due around ${nice(r.next)}. Want it on your list?`,prepared:null,outcome:'offer',value:0.6,
+   task:{title:r.title,due:r.next},actions:['sort','done','later','irrelevant']});
  }
  return out;
 }

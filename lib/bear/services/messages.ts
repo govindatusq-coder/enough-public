@@ -19,6 +19,9 @@ import {decide,settle} from '../systems/opportunities.ts';
 import {recordBehaviour} from './behaviour.ts';
 import {ATTENTION,arbitrateDay,type AttentionKind} from '../attention/arbiter.ts';
 import {waitContract,warnOn} from '../rre/monitor.ts';
+import {doneHistory} from '../understand/history.ts';
+import {KEEP_DAYS} from '../memory/context.ts';
+import type {DoneJob} from '../understand/repeats.ts';
 
 const TZ='Australia/Sydney';
 export type MessageKind='remind'|'checkin'|'brief'|'today'|'chase'|'watch'|'help';
@@ -84,7 +87,7 @@ const first=(s:string|null)=>(s||'').trim().split(/\s+/)[0]||'them';
 
 // What she finished lately (and whether Bear set it up), for the weekly note's "You got 9 things done this week".
 export interface Done{at:string;bear:boolean}
-export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?:Done[];horizonDays?:number}):Message[]{
+export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?:Done[];horizonDays?:number;history?:DoneJob[];env?:Record<string,string|undefined>}):Message[]{
  const {tasks,profile,now}=input;const tz=profile.lifeRhythm?.timezone||TZ;const today=todayISO(tz,now);
  const quiet={startMinute:profile.notification.quietStartMinute,endMinute:profile.notification.quietEndMinute};
  const horizon=input.horizonDays??28;const end=addDays(today,horizon);
@@ -165,7 +168,7 @@ export function buildMessages(input:{tasks:Task[];profile:Profile;now:Date;done?
  }
  // Proactive Help (when she turned it on): at most one a day, not two days running, in a window she chose, of something Bear has
  // ready or a question worth asking. It opens that help in Bear Helps. On a Sunday it brings her week, the weekly note gives way.
- if(profile.proactive?.on)for(const o of decide({profile,tasks,now},Math.min(7,horizon+1))){
+ if(profile.proactive?.on)for(const o of decide({profile,tasks,now,done:input.history,env:input.env},Math.min(7,horizon+1))){
   out.push({id:`help-${o.id}~${o.date}`,kind:'help',taskId:null,at:o.at!,category:null,essential:false,title:o.title,body:o.body,url:`/bear/helps?help=${encodeURIComponent(o.id)}`,
    help:{oppId:o.id,systemId:o.systemId,cycle:o.cycle,knowledge:o.knowledge,engagement:o.engagement||null,arm:o.arm||null}});
   if(o.systemId==='025'){const i=out.findIndex(m=>m.id===`brief-${o.date}`);if(i>=0)out.splice(i,1);}
@@ -186,7 +189,8 @@ export async function planMessages(store:BearStore,now=new Date()):Promise<Messa
  let profile=await ensureProfile(store);
  const tasks=await store.list('tasks',{where:[{column:'status',value:'open'}]});
  if(profile.proactive?.on){const settled=settle(profile,now);if(settled)profile=await store.update('profiles',profile.id,{oppHistory:settled});}
- const ms=buildMessages({tasks,profile,now,done:await recentDone(store,now).catch(()=>[])});
+ const history=profile.proactive?.on?await doneHistory(store,now,KEEP_DAYS.history).catch(()=>[]):[];
+ const ms=buildMessages({tasks,profile,now,done:await recentDone(store,now).catch(()=>[]),history,env:process.env});
  // Proactive Help remembers what it has lined up, so tomorrow's plan knows today's went (and stays quiet). A plan that changed
  // before its time is withdrawn, never counted, and any answer it replaced comes back. Written onto a fresh copy of her profile,
  // touching only Bear's own planned entries, so an answer she gave meanwhile is never overwritten.

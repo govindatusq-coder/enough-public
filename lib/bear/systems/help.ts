@@ -7,6 +7,8 @@ import {addDays,todayISO} from '../domain/dates.ts';
 import {newId} from '../store/store.ts';
 import type {BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
+import {doneHistory} from '../understand/history.ts';
+import {KEEP_DAYS} from '../memory/context.ts';
 import {sortOne} from '../services/sorter.ts';
 import {createOne} from '../board/service.ts';
 import {engagementOf,familyOf,findOpportunity,readyNow,settle} from './opportunities.ts';
@@ -21,18 +23,19 @@ async function load(store:BearStore,now:Date){
  let profile=await ensureProfile(store);
  const settled=profile.proactive?.on?settle(profile,now):null;if(settled)profile=await store.update('profiles',profile.id,{oppHistory:settled});
  const tasks=await store.list('tasks',{where:[{column:'status',value:'open'}]});
- return {profile,tasks};
+ const done=profile.proactive?.on?await doneHistory(store,now,KEEP_DAYS.history).catch(()=>[]):[];
+ return {profile,tasks,done};
 }
 // How a muted moment is named in Settings › Paused.
 const labelOf=(o:Opportunity)=>{const n=systemById(o.systemId)?.name||'This help';
- return o.id.startsWith('christmas')?'Christmas':o.id.startsWith('mothers-day')?'Mother’s Day':o.id.startsWith('fathers-day')?'Father’s Day':o.id.startsWith('easter')?'Easter':
+ return o.id.startsWith('christmas')?'Christmas':o.id.startsWith('mothers-day')?'Mother’s Day':o.id.startsWith('fathers-day')?'Father’s Day':o.id.startsWith('easter')?'Easter':o.id.startsWith('repeat-')&&o.task?`Repeats: ${o.task.title}`:
   o.person?`${n}: ${o.person}`:o.cycle==='daily'?n:`${n}: ${o.title.replace(/[.?]$/,'')}`;};
 const view=(o:Opportunity,p:Profile)=>({id:o.id,systemId:o.systemId,title:o.title,body:o.body,prepared:o.prepared,actions:o.actions,task:o.task||null,capture:o.capture||null,
  state:p.oppHistory?.[o.id]?.state||null,knowledge:o.knowledge});
 
 // Bear Helps: what's ready today (up to three), and the one a notification opened, if any.
 export async function readyHelp(store:BearStore,focusId:string|null,now=new Date()){
- const {profile,tasks}=await load(store,now);const i={profile,tasks,now};
+ const {profile,tasks,done}=await load(store,now);const i={profile,tasks,now,done,env:process.env};
  const ready=readyNow(i);const focus=focusId?findOpportunity(i,focusId):null;
  // Opened from its notification: counts as opened, even if two days had already marked it unanswered.
  const was=focus?profile.oppHistory?.[focus.id]:undefined;
@@ -46,7 +49,7 @@ export async function readyHelp(store:BearStore,focusId:string|null,now=new Date
 
 // Her answer. Returns what to show next (a sheet to build the system, or nothing) so the page never guesses.
 export async function answerHelp(store:BearStore,input:{id:string;action:OppAction;items?:string[]},now=new Date()){
- const {profile,tasks}=await load(store,now);const o=findOpportunity({profile,tasks,now},input.id);
+ const {profile,tasks,done}=await load(store,now);const o=findOpportunity({profile,tasks,now,done,env:process.env},input.id);
  if(!o)throw Object.assign(new Error('That help isn’t available any more.'),{status:404});
  const at=now.toISOString();const tz=profile.lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);
  const hist:NonNullable<Profile['oppHistory']>={};let bump:((h:SystemHint)=>Partial<SystemHint>)|null=null;
