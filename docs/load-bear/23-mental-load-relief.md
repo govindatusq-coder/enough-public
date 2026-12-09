@@ -35,7 +35,7 @@ One codebase, no new services. Each engine below is a set of existing modules.
 | Preparation | Partial → Extended | `rre/prepare.ts`, `services/prepare-ahead.ts`, forms | Five places hold prepared material. **Since fixed:** one read-only view over all five, plus a freshness check (see the third package). **Fixed in the first round:** booking notes were clinic-only (they told her to bring a Medicare card to a car service). |
 | Execution | Reused (honest) / Blocked: integration | `engine/execution.ts` (hash-bound approvals, idempotency, `unknown_outcome`, audit), `engine/actions.ts` registry | The only external action is the Outlook calendar, behind `BEAR_CALENDAR_ENABLED`, and not configured. There is no booking, payment, sending or form submission. |
 | Ownership | Partial → Extended | `board/shares.ts` (info / action / transfer, accepted only on a yes), Share Bear SMS (`sharebear/core.ts`); **new:** reading "take over X" as a whole-job hand-over | The two share systems differ. **Since fixed:** a standing record of what someone took on from now on (seventh package); in-app hand-overs count as handed over once they say yes, and the person who accepts a dated job gets its reminders (eighth package). |
-| Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | Notices from the cron watcher aren't pushed. **Since fixed:** RRE waits have a watch contract with the other way and the last safe day, and a warning planned for the phone (sixth package). **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
+| Monitoring | Partial | `agent/backgroundWatcher.ts`, RRE wait steps, `cron/watchers` (every 15 minutes) | **Since fixed:** what the cron watcher finds that could go wrong without her is pushed under the attention rule (thirteenth package);  RRE waits have a watch contract with the other way and the last safe day, and a warning planned for the phone (sixth package). **New:** "still haven't got my refund" now updates the existing job instead of adding a second one. |
 | Attention | Reused → Extended | `services/notification-decision.ts`, `fitMessages` (2 a day), comms budget (3), agent `MAX_QUESTIONS=3` | Separate caps with no single arbiter. **Since fixed:** one rule in `lib/bear/attention/arbiter.ts` (see the fifth package). |
 | Learning and evaluation | Partial → Extended | List, area, strategy and timing learning; `relief.ts` events; Eval200; replays; **new:** relief benchmark and two relief events | No per-person "relief achieved" view. `reliefSummary` isn't used by any route. |
 
@@ -331,6 +331,19 @@ Now (`lib/bear/understand/history.ts`, `lib/bear/understand/drop.ts`):
 
 Tests: `tests/bear-elimination-learning.test.mjs` (3). The Drop Bear evals are unchanged: 9847/10000 and 139/160 on the blind set.
 
+## What the background job finds, on her phone (thirteenth package)
+
+Before this, the 15-minute background job could find that a message may not have gone, or that a reply was running out of time. She only saw it the next time she opened the app.
+
+Now (`noticesToPush` in `lib/bear/services/outbox.ts`, `lib/bear/server/watch-push.ts`):
+- **Pushed only if it could go wrong without her:** "Did your message go?" and "No reply yet, and time is getting short". "Bear's keeping an eye on it" stays in the app.
+- **Same limits as everything else:** quiet hours and her notification switch apply; at most one per job a day; within the day's allowance, counting these as urgent (two, or three for something urgent).
+- **Each push is logged** (which job and when, never the words), so Bear's own reminders that day count it.
+
+Proactive Help's in-app suggestion already fitted the rule, so it needed no change: at most one under a Drop Bear reply, never alongside a tip or a question, none on a hard day, three a day at most. Bear Helps is a page she opens.
+
+Tests: 1 more in `tests/bear-share-attention.test.mjs` (4 in that file).
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -370,8 +383,6 @@ These are listed so they aren't mistaken for done.
   - scoped standing permission;
   - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
-  - pushing the background job's newly found agent notices (time-sensitive waits are now planned for the phone ahead of time);
-  - Proactive Help's in-app suggestions under the attention rule (Bear Helps is a page she opens, so it isn't counted as an interruption);
   - learning from the other relief events (only the hold-back is learned from so far).
 - **Partial:**
   - the burden model has 9 of the 12 dimensions;

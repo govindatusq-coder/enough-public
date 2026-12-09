@@ -44,3 +44,17 @@ test('once two replies were pushed today, Bear’s own reminder that evening wai
  assert.equal((await deliverOutbox(withSharePushes(box,replies.slice(0,1)),send,AT,{apns:true})).delivered,1,'one reply: room for one more');
  assert.equal(withSharePushes(box,[]),box,'nothing to add: unchanged');
 });
+
+test('the background watcher: only what could go wrong reaches her phone, one per job, within the day’s allowance',async()=>{
+ const {noticesToPush}=await import('../lib/bear/services/outbox.ts');
+ const profile={lifeRhythm:{timezone:'Australia/Sydney'},notification:{pushEnabled:true,quietStartMinute:21*60,quietEndMinute:7*60}};
+ const box={profile,sent:{},planned:[],phone:{ids:[]}};
+ const ns=[{taskId:'a',kind:'await_reply',text:'Bear’s keeping an eye on it'},{taskId:'b',kind:'escalate',text:'time is short'},{taskId:'b',kind:'reconcile_send',text:'did it go?'},{taskId:'c',kind:'reconcile_send',text:'did it go?'}];
+ const at=new Date('2026-12-07T15:00:00+11:00');
+ assert.deepEqual(noticesToPush(ns,box,at).map(x=>x.taskId+':'+x.kind),['b:escalate','c:reconcile_send'],'reassurance stays in the app; one per job');
+ const busy={...box,sent:{x:{for:'',at:'2026-12-07T09:00:00+11:00'},y:{for:'',at:'2026-12-07T10:00:00+11:00'}}};
+ assert.equal(noticesToPush(ns,busy,at).length,1,'two already today: room for one urgent one only');
+ assert.equal(noticesToPush(ns,box,new Date('2026-12-07T22:30:00+11:00')).length,0,'quiet hours');
+ assert.equal(noticesToPush(ns,{...box,profile:{...profile,notification:{...profile.notification,pushEnabled:false}}},at).length,0,'notifications off');
+ assert.deepEqual(noticesToPush(ns,box,at,[{id:'watch-b',at:'2026-12-07T09:00:00+11:00'}]).map(x=>x.taskId),['c'],'b was pushed this morning: not again today');
+});

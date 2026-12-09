@@ -4,6 +4,7 @@ import {json} from '@/lib/bear/server/context';
 import {SupabaseStore} from '@/lib/bear/store/supabase';
 import {runWatchers} from '@/lib/bear/agent/backgroundWatcher';
 import {agentDeps} from '@/lib/bear/server/agent';
+import {pushWatchNotices} from '@/lib/bear/server/watch-push';
 export const dynamic='force-dynamic';
 export const maxDuration=120;
 // Background watchers on a timer (the GitHub Actions schedule calls this every 15 minutes; Vercel's own cron is daily).
@@ -20,10 +21,11 @@ export async function GET(req:Request){
  if(lock.error?.code==='23505')return json({checked:0,skipped:'already_ran_this_window'});
  const {data,error}=await admin.from('bear_watches').select('user_id').eq('status','active').lte('next_check_at',now.toISOString()).limit(500);
  if(error)return json({checked:0,skipped:error.code==='42P01'?'migration_not_applied':'watches_unavailable'});
- let checked=0,reconciled=0,users=0,failed=0;
+ let checked=0,reconciled=0,users=0,failed=0,pushed=0;
  for(const userId of new Set((data||[]).map(r=>r.user_id as string))){users++;
-  try{const store=new SupabaseStore(userId,admin);const r=await runWatchers(store,now,{mailer:(await agentDeps(store)).mailer});checked+=r.checked;reconciled+=r.reconciled;}
+  try{const store=new SupabaseStore(userId,admin);const r=await runWatchers(store,now,{mailer:(await agentDeps(store)).mailer});checked+=r.checked;reconciled+=r.reconciled;
+   pushed+=await pushWatchNotices(userId,r.notices,now).catch(()=>0);}
   catch{failed++;}   // one person's problem never stops anyone else's checks
  }
- return json({users,checked,reconciled,failed});
+ return json({users,checked,reconciled,failed,pushed});
 }

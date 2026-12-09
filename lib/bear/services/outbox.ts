@@ -2,6 +2,7 @@
 // It is rebuilt from the person's own data whenever they use Bear, and read by the scheduled job. It holds only what the
 // decision needs (titles, dates, reminder wording, notification settings, push addresses): never documents or notes.
 import type {Bill,Profile,Reminder,Task} from '../domain/types.ts';
+import {mayPushNow} from '../attention/arbiter.ts';
 import {daysBetween,localParts,todayISO} from '../domain/dates.ts';
 import type {BearStore} from '../store/store.ts';
 import {behaviourSignals,type BehaviourSignals} from './behaviour.ts';
@@ -73,6 +74,18 @@ export function pushesOn(box:Pick<Outbox,'sent'|'planned'|'phone'|'profile'>,now
  for(const m of box.planned||[])if(!seen.has(m.id)&&phoneHas.has(m.id)&&on(m.at)){seen.add(m.id);n++;}
  for(const x of extra)if(!seen.has(x.id)&&on(x.at)){seen.add(x.id);n++;}
  return n;
+}
+/** Of what the background watcher just found, what may go to her phone now: only what could go wrong without her (a message
+ *  that may not have gone, a reply running out of time), one per job, not in quiet hours, within the day's allowance (the
+ *  urgent one included). "Bear's keeping an eye on it" stays in the app: reassurance isn't worth an interruption. */
+export function noticesToPush<N extends {taskId:string;kind:string}>(notices:N[],box:Pick<Outbox,'sent'|'planned'|'phone'|'profile'>,now:Date,extra:{id:string;at:string}[]=[]):N[]{
+ const p=box.profile as Profile|undefined;if(!p?.notification?.pushEnabled||inQuiet(p,now))return [];
+ let n=pushesOn(box,now,extra);const out:N[]=[];const jobs=new Set<string>();
+ const recent=(id:string)=>[...Object.entries(box.sent||{}).map(([k,s])=>({id:k,at:s.at})),...extra].some(x=>x.id===id&&now.getTime()-Date.parse(x.at)<20*3600e3);
+ for(const x of notices){if(x.kind!=='reconcile_send'&&x.kind!=='escalate')continue;if(jobs.has(x.taskId)||recent(`watch-${x.taskId}`))continue;
+  if(!mayPushNow({kind:x.kind==='escalate'?'escalate':'reconcile',essential:true},n))break;
+  out.push(x);jobs.add(x.taskId);n++;}
+ return out;
 }
 /** The outbox with share replies already pushed today counted as sent, so the day's limit includes them. */
 export function withSharePushes<B extends Pick<Outbox,'sent'>>(box:B,extra:{id:string;at:string}[]):B{
