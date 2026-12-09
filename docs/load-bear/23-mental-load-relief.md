@@ -251,6 +251,27 @@ Not done:
 - Notices the background job finds about Bear's agent work (for example "did your message go?") are still shown only in the app. The planned phone warnings above cover the time-sensitive cases.
 - Waits on jobs in Share Bear (texts to other people) keep their own follow-ups.
 
+## Jobs someone has taken on from now on (seventh package)
+
+Before this, a hand-over covered one job. After Dan said yes to "Hand school lunches over to Dan", the next school lunches job landed on her lists like any other, for her to think about and hand over again.
+
+Now (`lib/bear/board/standing.ts`):
+- **The offer.** On the Shared screen, a hand-over Dan said yes to shows "Make future school lunches Dan's too". It only appears after he accepted.
+- **Her yes** records that school lunches are Dan's from now on. It's listed under "Theirs from now on" with the date and a **Stop** button.
+- **The next one she drops** ("Make school lunches for Friday") is filed as Dan's. The job gets a plain note, and Drop Bear replies: "“Make school lunches for Friday” is Dan's: Dan took on school lunches from now on. Send it to Dan?" **Send to Dan** makes the usual hand-over link and opens her share sheet. Bear doesn't prepare Dan's jobs for her.
+- **Matching is conservative.** Every word of the kind must be in the new job, so "Pack Lily's lunch" isn't school lunches. Hand-overs themselves never match.
+
+What it doesn't do, on purpose:
+- Nothing is sent without her tap.
+- Dan still says yes to each job.
+- Bear can't put things in another person's space: a share reaches someone only through a link they open. Changing that would be a security change to sharing between people, so it isn't part of this.
+
+Tests: `tests/bear-standing-ownership.test.mjs` (3), including that nothing is shared until she taps and that Stop makes the job hers again. The browser check covers "Send to Dan" making a real hand-over link. The tip itself is supplied in that check, because the dev harness signs in only one person; the matching is unit-tested.
+
+Not done:
+- a standing yes on Dan's side, so future jobs could go to him without a link each time;
+- standing arrangements for Share Bear text delegation.
+
 ## Measured
 
 ### The spec's eight scenarios through Drop Bear
@@ -286,7 +307,7 @@ These are listed so they aren't mistaken for done.
 - **Blocked: integration.** Booking, payment, sending email or SMS for her, submitting forms, and checking outside that something happened. Level 5 is not feasible for any job today, and the ladder says so.
 - **Blocked: permission.** The Outlook calendar (`BEAR_CALENDAR_ENABLED` plus owner configuration, then the person connects), inbound email, and Outlook decisions.
 - **Not implemented:**
-  - standing or recurring ownership;
+  - standing ownership that Dan agrees to once for all future jobs (today she marks the kind as his, and he says yes to each);
   - scoped standing permission;
   - a single state record per responsibility (prepared material now has one read-only view; the rest of the state is still spread out);
   - an event bus;
@@ -306,7 +327,7 @@ These are listed so they aren't mistaken for done.
 3. ~~A context store with expiry and a view and delete page~~ (done; one view and expiry over the existing stores).
 4. ~~A single attention arbiter~~ (done for the phone and the top of Drop Bear).
 5. ~~Monitoring contracts for RRE waits~~ (done; warnings are planned for the phone ahead of time rather than pushed by the background job).
-6. Standing ownership (a hand-over that covers future jobs of the same kind) once Dan has said yes.
+6. ~~Standing ownership once Dan has said yes~~ (done on her side; he still says yes to each job).
 
 ## Safety, privacy and rollback
 

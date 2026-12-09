@@ -129,6 +129,8 @@ export interface Profile extends Owned{
  offerGroups?:Partial<Record<'staff'|'student'|'senior'|'parent','yes'|'no'>>;
  // Plain contact details the person chose to reuse on forms. Never a decision, signature or anything medical.
  formFacts?:{parentName?:string;phone?:string;email?:string;address?:string};
+ // Kinds of job someone has taken on from now on, after saying yes to one (lib/bear/board/standing.ts). She can stop any.
+ standing?:import('../board/standing.ts').Standing[];
  // When she last saved them: they're forgotten a year later (lib/bear/memory/context.ts).
  formFactsAt?:ISODateTime|null;
  // Load Bear 2.0: Coverage Packs the person turned on, and school events Bear is watching for from their own history.
@@ -276,7 +278,7 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
  // How Drop Bear understood what she said (lib/bear/understand): what it waits for, who could own it (never assumed accepted),
  // a date she wasn't sure of, a "probably", how often she has said it. Labels are the taxonomy's ids, never shown.
- understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'}|null;unsureDate:boolean;tentative:boolean;repeats?:number}|null;
+ understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'|'standing'}|null;unsureDate:boolean;tentative:boolean;repeats?:number}|null;
  // A parcel or order waiting to be picked up: actionable (and worth a location prompt) only once it's confirmed ready.
  collection?:import('../places/errands.ts').Collection|null;
  // Reminders are her choice, and only for something with a deadline. When on, Bear picks the time from what it depends on and

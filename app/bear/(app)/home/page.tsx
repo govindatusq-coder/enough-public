@@ -16,7 +16,7 @@ import {AppHeader,MamaBear,greetingV2} from '@/components/bear/v2';
 const WORDS=['','that','those two things','those three things','those four things','those five things','those six things','those seven things','those eight things','those nine things','those ten things'];
 type Due={reminderId:string;taskId:string;billId:string|null;message:string};
 interface Got{title:string;note:string|null}
-interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null}
+interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null}
 type TriageCard={card_headline:string;already:boolean;linkedFrom?:string|null;execution_payload?:{shopping_list?:string[]|null}};
 type TriageReply={cards:TriageCard[];items?:{unclear:number};unplaced?:string[]};
 const SHOW=8;
@@ -88,6 +88,11 @@ export default function DropBear(){
   }
   finally{setFilesBusy(false);}
  }
+ // A job someone has taken on from now on: make the hand-over link and send it the usual way (they still say yes).
+ const [handLink,setHandLink]=useState<{taskId:string;link:string}|null>(null);
+ async function handOver(taskId:string,to:string,title:string){setGiving(true);try{const r=await apiSend<{link:string}>('/api/bear/shares',{taskId,mode:'transfer',toName:to,note:null});setHandLink({taskId,link:r.link});
+  const text=`Could you take over “${title}”?`;try{if(navigator.share){await navigator.share({title:'Load Bear',text,url:r.link});return;}}catch{/* cancelled: the link stays on screen */}
+  try{await navigator.clipboard.writeText(`${text} ${r.link}`);say('Link copied. Paste it to '+to+'.');}catch{/* shown below to copy by hand */}}catch(e){say((e as Error).message);}finally{setGiving(false);}}
  async function give(taskId:string){setGiving(true);try{await apiSend(`/api/bear/rre/${taskId}/give`,{});router.push(`/bear/brain/${taskId}`);}catch(e){say((e as Error).message);setGiving(false);}}
  if(error&&name===null)return <main id="main" className="bear-screen"><ErrorCard message={error} retry={load}/><p className="small" style={{marginTop:14}}>Meanwhile: <Link href="/bear/brain" className="link-btn">Bear Brain</Link> · <Link href="/bear/calendar" className="link-btn">Calendar</Link></p></main>;
  if(name===null)return <main id="main" className="bear-screen"><Skeleton/></main>;
@@ -113,7 +118,8 @@ export default function DropBear(){
    {ack.agent?.question&&<AnswerBox onAnswered={r=>setAck(a=>a&&({...a,text:r.say,agent:r}))}/>}
    {!!ack.items?.length&&<ul className="v2-ack-list">{(allShown?ack.items:ack.items.slice(0,SHOW)).map((g,i)=><li key={i}>{g.title}{g.note&&<span className="faint"> · {g.note}</span>}</li>)}</ul>}
    {(ack.items?.length||0)>SHOW&&!allShown&&<button type="button" className="link-btn small" onClick={()=>setAllShown(true)}>Show all {ack.items!.length}</button>}
-   {ack.tip&&<><p className="v2-tip">{ack.tip.text}</p>{ack.tip.ready?<Link className="btn coral sm" href={`/bear/brain/${ack.tip.taskId}`}>Have a look</Link>:<button type="button" className="btn coral sm" disabled={giving} onClick={()=>give(ack.tip!.taskId)}>{giving?'One moment…':'Give it to Bear'}</button>}</>}
+   {ack.tip&&<><p className="v2-tip">{ack.tip.text}</p>{ack.tip.share?(handLink?.taskId===ack.tip.taskId?<p className="small" style={{wordBreak:'break-all'}}>Send {ack.tip.share.to} this link: {handLink.link}. When they say yes it leaves your lists.</p>
+    :<button type="button" className="btn coral sm" disabled={giving} onClick={()=>handOver(ack.tip!.taskId,ack.tip!.share!.to,ack.tip!.text.match(/“(.+?)”/)?.[1]||'this')}>{giving?'One moment…':`Send to ${ack.tip.share.to}`}</button>):ack.tip.ready?<Link className="btn coral sm" href={`/bear/brain/${ack.tip.taskId}`}>Have a look</Link>:<button type="button" className="btn coral sm" disabled={giving} onClick={()=>give(ack.tip!.taskId)}>{giving?'One moment…':'Give it to Bear'}</button>}</>}
    {ack.suggestion&&<SystemHint key={ack.suggestion.systemId+ack.suggestion.taskIds.join()} s={ack.suggestion}/>}
    <div className="v2-result-actions">
     <button type="button" className="btn coral wide" onClick={fresh}>Back to Drop Bear</button>

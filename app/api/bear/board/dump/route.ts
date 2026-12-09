@@ -1,6 +1,8 @@
 import {json,readJson,withBear} from '@/lib/bear/server/context';
 import {dumpSchema} from '@/lib/bear/board/service';
 import {afterDrop} from '@/lib/bear/rre/service';
+import {routeStanding,standingTip} from '@/lib/bear/board/standing';
+import {ensureProfile} from '@/lib/bear/services/profile';
 import {agentDeps} from '@/lib/bear/server/agent';
 import {suggestFor} from '@/lib/bear/systems/service';
 import {dropBear} from '@/lib/bear/understand/drop';
@@ -11,7 +13,12 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  const input=dumpSchema.parse(await readJson(req));
  const {afterIds,...r}=await dropBear(store,provider,input,await agentDeps(store));
  if(r.agent)return json({...r,tip:null},201);
- let tip:{taskId:string;text:string;ready?:boolean}|null=null;try{tip=await afterDrop(store,afterIds);}catch{/* planning can happen later; nothing is lost */}
+ let tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null=null;
+ // A kind of job someone has taken on from now on (lib/bear/board/standing.ts): it's theirs, ready to send in one tap. Bear
+ // doesn't prepare it for her. Nothing is sent until she taps, and they still say yes to each one.
+ let theirs:Awaited<ReturnType<typeof routeStanding>>=[];try{theirs=await routeStanding(store,await ensureProfile(store),afterIds);}catch{/* hers as usual */}
+ if(theirs.length)tip=standingTip(theirs[0]);
+ else{try{tip=await afterDrop(store,afterIds);}catch{/* planning can happen later; nothing is lost */}}
  // Proactive Help: at most one quiet suggestion about a system this could start (Bear's own rules; no AI). Never alongside a tip.
  let suggestion=null;
  if(!tip){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
