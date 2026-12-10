@@ -94,6 +94,15 @@ export interface DumpResult{dumpId:string;added:{id:string;title:string}[];alrea
 // The original words are kept first (as a capture), so even if reading them fails nothing is lost and it can be tried again.
 // opts.adjust: a choice she already made about where it goes (the iPhone share sheet's list picker), applied to Bear's own
 // decision. opts.source: where a shared capture came from, kept on the capture.
+// The same job said another way: "oh and Mia's dentist" or "vet for Biscuit, she's limping" when "Book dentist for Mia" or
+// "Book vet for Biscuit" is already there. Compared on what it's about (who and what), ignoring booking words and small words.
+// Only when both say at least two such things, so "Call Mum" and "Visit Mum", or the gas and water bills, stay apart.
+const SMALL=new Set('the a an for my our his her their your to at with of on in and oh also just please need needs book booking make get organise organize arrange schedule appointment appt sort'.split(' '));
+export function thingKey(text:string){return [...new Set(text.toLowerCase().split(',')[0].replace(/['’]s\b/g,'').split(/[^a-z0-9]+/).filter(w=>w&&!SMALL.has(w)).map(w=>w.length>3&&!w.endsWith('ss')?w.replace(/s$/,''):w))].sort().join(' ');}
+function sameThing(open:Task[],s:{title:string;original:string}){
+ const k=thingKey(s.original||s.title);if(k.split(' ').length<2)return null;
+ const hits=open.filter(t=>thingKey(t.title)===k);return hits.length===1?hits[0]:null;
+}
 export async function unload(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,now=new Date(),opts:{adjust?:(d:RouteDecision)=>RouteDecision;source?:Capture['source'];meta?:Pick<Capture,'original'|'understood'>}={}):Promise<DumpResult>{
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
@@ -128,7 +137,7 @@ export async function unload(store:BearStore,provider:StructuredModelProvider|nu
   for(const [i,s] of parts.slice(0,MAX_ITEMS).entries()){
    const key=norm(s.title);if(!key)continue;
    // Told twice: said once more in the same dump, or already on her list. Shown as "already here", never merged silently.
-   const same=open.find(t=>norm(t.title)===key);if(same){already.push({id:same.id,title:same.title});continue;}
+   const same=open.find(t=>norm(t.title)===key)||sameThing(open,s);if(same){already.push({id:same.id,title:same.title});continue;}
    if(seen.has(key))continue;seen.add(key);
    const t=await createOne(store,s,capture.id,today,minRank-parts.length+i,null,now);added.push({id:t.id,title:t.title});
   }

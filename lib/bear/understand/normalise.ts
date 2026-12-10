@@ -36,6 +36,8 @@ function oneEdit(a:string,b:string):boolean{
 export function spellFix(token:string):string|null{
  if(!/^[a-z]{3,}$/.test(token)||VOCAB_SET.has(token)||REAL.has(token))return null;
  const hits=VOCAB.filter(v=>v[0]===token[0]&&oneEdit(token,v));
+ // One letter more or less at the end is the singular or plural of the word, not a slip (and may be a name: "Biscuit" the dog).
+ if(hits.length===1&&(hits[0]===`${token}s`||`${hits[0]}s`===token))return null;
  return hits.length===1?hits[0]:null;
 }
 
@@ -160,16 +162,40 @@ export function reorderTrailingAction(seg:string):string{
 // Punctuated dumps: "Email Mia's teacher about camp, and cheese, milk, pasta" and "Renew the rego. book a car service.
 // chicken, rice": a shopping run or a new action after a full stop or ", and" is a new thought. Paragraphs whose sentences
 // don't each start a new thing (a story, a notice) are left whole for the readers built for them.
-const ACTION_START=/^(?:and\s+)?(?:call|ring|phone|text|email|message|book|rebook|reschedule|pay|renew|buy|order|pick up|drop off|return|send|post|cancel|organise|organize|arrange|fix|clean|pack|sign|fill|submit|lodge|check|find|ask|tell|make|collect|register|enrol|enroll|apply|print|write|finish|sort|tidy|mow|visit|confirm|reply|chase|grab|get)\b/i;
+const ACTION_START=/^(?:and\s+)?(?:remind|call|ring|phone|text|email|message|book|rebook|reschedule|pay|renew|buy|order|pick up|drop off|return|send|post|cancel|organise|organize|arrange|fix|clean|pack|sign|fill|submit|lodge|check|find|ask|tell|make|collect|register|enrol|enroll|apply|print|write|finish|sort|tidy|mow|visit|confirm|reply|chase|grab|get)\b/i;
 const groceryRun=(s:string)=>{const w=s.toLowerCase().replace(/^and\s+/,'').split(/[,\s]+/).filter(x=>x&&x!=='and');return w.length>=2&&w.every(x=>GROCERY.has(x));};
 export function splitPunctuated(line:string):string[]{
  if(!/[.,]/.test(line)||line.length>400)return [line];
+ // A condition said first ("if the quote comes back under 2k, go ahead and book him") is one thought: read.ts keeps it whole.
+ if(/^(?:once|if|when|as soon as)\s/i.test(line)&&!/[.!?]\s/.test(line))return [line];
  const sentences=line.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
- const pieces=sentences.flatMap(sn=>sn.split(/,?\s+and\s+(?=(?:[a-z]+,\s*)+(?:and\s+)?[a-z]+(?:[.!]?$|,?\s+and\s))|,\s+and\s+(?=(?:call|ring|book|pay|renew|buy|order|pick up|return|send|email|text|sign|get|make|fill|submit|organise|organize|check|ask|tell|collect|register|print|confirm|reply|grab)\b)/i));
+ const pieces=sentences.flatMap(sn=>sn.split(/,?\s+and\s+(?=(?:[a-z]+,\s*)+(?:and\s+)?[a-z]+(?:[.!]?$|,?\s+and\s))|,\s+and\s+(?=(?:call|ring|book|pay|renew|buy|order|pick up|return|send|email|text|sign|get|make|fill|submit|organise|organize|check|ask|tell|collect|register|print|confirm|reply|grab|remind)\b)|,\s+and\s+(?=(?:the|my|our)\s+(?:[a-z]+\s){0,2}?(?:dishwasher|washing machine|washer|dryer|fridge|freezer|oven|hot water|heater|air ?con|car|toilet|tap|shower)\s+(?:is|has|keeps|won|isn))|(?<=,\s*(?=\S)(?!(?:borrow|buy|get|grab|pick|order|bring|pack|make|find|take|print|sort|call|ring|book|pay|email|text|sign|check|ask|tell|collect|return|send|fill|organise|organize|clean|fix|wash)\b)[^,.]+)\s+and\s+(?=(?:remind|call|ring|book|pay|renew|email|text|sign|submit|organise|organize|ask|tell|register|confirm|reply)\b)/i));
  if(pieces.length<2)return [line];
- const ok=pieces.every((p,i)=>i===0?ACTION_START.test(p)||groceryRun(p.replace(/[.!]+$/,''))||p.split(/\s+/).length<=12:ACTION_START.test(p)||groceryRun(p.replace(/[.!]+$/,'')));
+ const appliance=(p:string)=>/^(?:the|my|our)\s+(?:[a-z]+\s){0,2}?(?:dishwasher|washing machine|washer|dryer|fridge|freezer|oven|hot water|heater|air ?con|car|toilet|tap|shower)\s+(?:is|has|keeps|won|isn)/i.test(p);
+ const ok=pieces.every((p,i)=>i===0?ACTION_START.test(p)||groceryRun(p.replace(/[.!]+$/,''))||p.split(/\s+/).length<=12:ACTION_START.test(p)||groceryRun(p.replace(/[.!]+$/,''))||appliance(p));
  return ok?pieces.map(p=>p.replace(/^and\s+/i,'').replace(/[.]+$/,'').trim()):[line];
 }
+// Separate sentences are separate thoughts ("i feel like I'm sinking. report due friday, …"): when every sentence has a few words
+// (so "Dr. Smith" or "St. Kilda" aren't cut), each is read on its own, and its commas are looked at again on their own.
+const HEDGE_TAIL=/^(.*\b(?:due|on|by|back|is|are|until|till)\b.*?)\s*[?.]+\s+(?:not (?:sure|100%|100 ?percent|certain|positive)|or (?:maybe )?(?:the )?\d{1,2}(?:st|nd|rd|th)?|or (?:maybe )?(?:mon|tues|wednes|thurs|fri|satur|sun)\w*|maybe|i think|(?:i )?(?:have|need|got) to (?:check|double check)|(?:i'?ll|will) check|from memory|could be wrong|don['’]?t quote me)[.?!]*$/i;
+export function splitSentences(line:string):string[]{
+ if(line.length>400)return [line];
+ const ss=line.split(/(?<!\b(?:[A-Z]|dr|mr|mrs|ms|st|vs|approx|eg|ie|no|mt|ave|rd)\.)(?<=[a-z0-9)’'"][.!?])\s+(?=\S)/i).map(x=>x.trim()).filter(Boolean);
+ // A musing tail ("…? I don't know", "Just thinking out loud") stays with what it's about.
+ const TAIL=/^(?:i don['’]?t know|i dunno|dunno|idk|who knows|not sure|just (?:thinking|wondering|a thought)(?: out loud)?|thinking out loud|just saying|anyway|hmm+|lol|haha+)[.!?]*$/i;
+ for(let i=ss.length-1;i>0;i--)if(TAIL.test(ss[i]))ss.splice(i-1,2,`${ss[i-1]} ${ss[i]}`);
+ if(ss.length<2||ss.some(x=>x.replace(/[.!?]+$/,'').split(/\s+/).length<2))return [line];
+ // Kept whole: a later sentence that leans on an earlier one ("Camp says take a torch. Need batteries for it"), a bare
+ // list after its occasion ("Camp on Friday. Torch, hat, spare socks." is for the list router), and lines with no job
+ // in them at all ("Mia can take Tuesday. Jo has agreed to Friday." is an arrangement, not two tasks).
+ if(ss.slice(1).some(x=>/\b(?:it|them|this|that|those|these|there)\b(?![’'])/i.test(x)))return [line];
+ if(!ss.every(x=>/^[A-Za-z]{2,12}:\s/.test(x))&&ss.some(x=>/,/.test(x)&&!ACTION_START.test(x)&&!/\b(?:need|have|has|got|must)\s+to\b/i.test(x)))return [line];
+ const JOB=/^(?:(?:also|and|then|plus|oh|but)\s+)?(?:(?:i|we)\s+)?(?:still\s+|also\s+)?(?:need|have|has|got|must|gotta|should)\s+to\b|^(?:don['’]?t forget|remember|remind me)\b/i;
+ // Labelled items ("Mon: library bag. Tue: sport uniform.") are separate things, each with its own label.
+ if(!ss.every(x=>/^[A-Za-z]{2,12}:\s/.test(x))&&!ss.some(x=>ACTION_START.test(x)||JOB.test(x)))return [line];
+ return ss.map(x=>x.replace(/[.]+$/,'').trim());
+}
+
 export function normalise(input:string):Normalised{
  const changes:Change[]=[];
  let t=input.replace(/\r\n?/g,'\n').replace(/[ \t]+/g,' ').trim();
@@ -195,12 +221,18 @@ export function normalise(input:string):Normalised{
  // "bred" is a word, but between shopping items it's bread.
  t=t.replace(/\bbred\b/gi,(m,off:number,s:string)=>{const around=s.slice(Math.max(0,off-20),off+25).toLowerCase();
   if([...GROCERY].some(g=>g!=='bread'&&new RegExp(`\\b${g}\\b`).test(around))){changes.push({kind:'spelling',from:m,to:'bread'});return 'bread';}return m;});
+ // A hedge said after the date ("due fri? not sure", "the 14th I think? or the 16th", "end of month maybe? need to check")
+ // belongs to that date: it stays as "I think" so the date is kept as unsure, instead of becoming a to-do of its own.
+ t=t.split('\n').map(l=>l.replace(HEDGE_TAIL,(m,head:string)=>{changes.push({kind:'filler',from:m.slice(head.length).trim(),to:'i think'});head=head.replace(/\s+maybe$/i,'');return /\b(?:i think|maybe|probably|reckon|not sure)\b/i.test(head)?head:`${head} i think`;})).join('\n');
  t=retractions(t,changes);
  t=t.split('\n').map(l=>replaceCorrection(l,changes)).join('\n');
  t=selfCorrections(t,changes);
  t=t.replace(/[ \t]+/g,' ').replace(/\s+([,.!?])/g,'$1').trim();
  // One thought per line for unpunctuated run-ons; each line read as it always has been.
- const lines0=t.split('\n');const punct=lines0.flatMap(l=>splitPunctuated(l));
+ // Not for a pasted notice or email (read whole, as before), nor a paragraph that introduces someone ("Gavin is my discipline
+ // lead. Our meeting was cancelled…"), which is left whole for the agent.
+ const whole=t.length>600||/\b(?:subject:|from:|dear\b|kind regards|regards,)/i.test(t)||/(?:^|[.!?]\s+)[A-Z][a-z]+\s+(?:is|was)\s+(?:my|our|her|his|their)\b/.test(t);
+ const lines0=t.split('\n');const punct=lines0.flatMap(l=>{const p=splitPunctuated(l);if(p.length>1)return p;const ss=whole?[l]:splitSentences(l);return ss.length>1?ss.flatMap(x=>splitPunctuated(x)):[l];});
  if(punct.length>lines0.length){changes.push({kind:'segmented',from:t,to:punct.join(' | ')});t=punct.join('\n');}
  const segs0=t.includes('\n')?[t]:splitRunOn(t);
  // "once the photos come back | lodge the application": a condition said first belongs with what it's waiting for.

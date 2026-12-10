@@ -6,12 +6,12 @@ results, not real-world performance or user research.
 
 | Measure | before | after |
 |---|---|---|
-| Cases passing all checks | 5787/10000 (57.9%) | 9847/10000 (98.5%) |
+| Cases passing all checks | 5820/10000 (58.2%) | 9880/10000 (98.8%) |
 | Held-out group passing | 229/300 | 270/300 |
 | False tasks (should be nothing) | 1047 | 30 |
 | Questions asked at capture | 0 | 0 |
 | Critical semantic failures | S01: 187, S02: 170, S12: 188, S13: 97, S05: 570, S06: 66 | 0 |
-| Median / p95 time per entry | 0.9 / 162.1 ms | 1.2 / 158.1 ms |
+| Median / p95 time per entry | 1.0 / 173.1 ms | 1.3 / 163.2 ms |
 
 ## By group
 
@@ -22,7 +22,7 @@ results, not real-world performance or user research.
 | typing | 1300 | 13.9% | 94.6% |
 | implicit | 1000 | 75.0% | 100.0% |
 | ambiguity | 1000 | 100.0% | 100.0% |
-| corrections | 800 | 15.5% | 95.9% |
+| corrections | 800 | 19.6% | 100.0% |
 | temporal | 700 | 43.9% | 100.0% |
 | emotional | 600 | 5.0% | 100.0% |
 | voice | 600 | 32.7% | 100.0% |
@@ -31,8 +31,8 @@ results, not real-world performance or user research.
 
 ## Failure kinds
 
-- before: missing 1175, forbidden 1141, false task 1047, merged 321, not reconciled 305, new task 277, not waiting 188, secret stored 136, date certainty lost 108, constraint lost 97, owner lost 16
-- after: missing 70, new task 33, false task 30, merged 20
+- before: missing 1175, forbidden 1141, false task 1047, merged 321, not reconciled 305, new task 244, not waiting 188, secret stored 136, date certainty lost 108, constraint lost 97, owner lost 16
+- after: missing 70, false task 30, merged 20
 
 ## Sample failures (after)
 
@@ -56,7 +56,6 @@ results, not real-world performance or user research.
 - bd-03099 (composite): merged: Get a water bottle for Kai — “book a car service order a birthday present for Priya's party on Sunday pay the water bill by Sunday get a wat”
 - bd-03192 (composite): merged: Get a water bottle for Leo — “Pay the water bill by Monday. get a water bottle for Leo”
 - bd-03321 (typing): missing: bread — “bred return the library books”
-- bd-06605 (corrections): new task: Book the car service — “Book the car service”
 - bd-09718 (unseen): false task: Alex is doing pickup — “Alex is doing pickup Thursday”
 - bd-09719 (unseen): false task: Jordan is doing pickup — “Jordan is doing pickup Thursday”
 - bd-09739 (unseen): false task: Dan is doing pickup — “Dan is doing pickup Thursday”

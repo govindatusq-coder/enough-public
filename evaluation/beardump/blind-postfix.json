@@ -4,18 +4,18 @@
  "results": {
   "before": {
    "cases": 160,
-   "pass": 84,
-   "passRate": 0.525,
+   "pass": 86,
+   "passRate": 0.5375,
    "groups": {
     "blind": {
      "n": 160,
-     "pass": 84,
-     "rate": 0.525
+     "pass": 86,
+     "rate": 0.5375
     }
    },
    "heldOut": {
     "n": 160,
-    "pass": 84
+    "pass": 86
    },
    "falseTasks": 32,
    "questionsAtCapture": 0,
@@ -26,7 +26,7 @@
     "missing": 9,
     "forbidden": 30,
     "false task": 32,
-    "new task": 10,
+    "new task": 8,
     "not reconciled": 11,
     "not waiting": 6,
     "date certainty lost": 4,
@@ -34,47 +34,39 @@
     "secret stored": 3
    },
    "latencyMs": {
-    "median": 1.0124209999999039,
-    "p95": 127.401195
+    "median": 1.2912909999995463,
+    "p95": 153.39701799999995
    },
    "modelCalls": 0,
    "void": 32
   },
   "after": {
    "cases": 160,
-   "pass": 139,
-   "passRate": 0.86875,
+   "pass": 159,
+   "passRate": 0.99375,
    "groups": {
     "blind": {
      "n": 160,
-     "pass": 139,
-     "rate": 0.86875
+     "pass": 159,
+     "rate": 0.99375
     }
    },
    "heldOut": {
     "n": 160,
-    "pass": 139
+    "pass": 159
    },
-   "falseTasks": 6,
+   "falseTasks": 0,
    "questionsAtCapture": 0,
-   "critical": {
-    "S12": 2
-   },
+   "critical": {},
    "failureKinds": {
-    "missing": 9,
-    "forbidden": 5,
-    "false task": 6,
-    "new task": 3,
-    "not reconciled": 2,
-    "not waiting": 2,
-    "date certainty lost": 3
+    "missing": 2
    },
    "latencyMs": {
-    "median": 1.5781800000004296,
-    "p95": 141.13748300000043
+    "median": 1.7721519999995508,
+    "p95": 167.71729500000038
    },
    "modelCalls": 0,
-   "void": 6
+   "void": 0
   }
  },
  "failures": {
@@ -630,177 +622,15 @@
     "fails": [
      "false task: Did I ever pay the swim school"
     ]
-   },
-   {
-    "id": "blind-153",
-    "group": "blind",
-    "fails": [
-     "new task: Book Mia's dentist appointment"
-    ]
-   },
-   {
-    "id": "blind-160",
-    "group": "blind",
-    "fails": [
-     "new task: Vet for biscuit, she's limping now"
-    ]
    }
   ],
   "after": [
-   {
-    "id": "blind-037",
-    "group": "blind",
-    "fails": [
-     "missing: bday/birthday"
-    ]
-   },
    {
     "id": "blind-039",
     "group": "blind",
     "fails": [
      "missing: assembly",
      "missing: washing machine"
-    ]
-   },
-   {
-    "id": "blind-047",
-    "group": "blind",
-    "fails": [
-     "missing: canteen"
-    ]
-   },
-   {
-    "id": "blind-050",
-    "group": "blind",
-    "fails": [
-     "missing: turkey"
-    ]
-   },
-   {
-    "id": "blind-051",
-    "group": "blind",
-    "fails": [
-     "forbidden: A nap lol"
-    ]
-   },
-   {
-    "id": "blind-103",
-    "group": "blind",
-    "fails": [
-     "false task: Ugh the school mum group chat is SO much"
-    ]
-   },
-   {
-    "id": "blind-104",
-    "group": "blind",
-    "fails": [
-     "false task: I just stopped doing the laundry",
-     "forbidden: I just stopped doing the laundry"
-    ]
-   },
-   {
-    "id": "blind-105",
-    "group": "blind",
-    "fails": [
-     "false task: Probably drink more water but here we are on my third coffee",
-     "forbidden: Probably drink more water but here we are on my third coffee",
-     "forbidden: Probably drink more water but here we are on my third coffee"
-    ]
-   },
-   {
-    "id": "blind-107",
-    "group": "blind",
-    "fails": [
-     "false task: Kids asleep. wine open. nobody talk to me",
-     "forbidden: Kids asleep. wine open. nobody talk to me"
-    ]
-   },
-   {
-    "id": "blind-109",
-    "group": "blind",
-    "fails": [
-     "false task: Pretty sure the toddler is plotting against me"
-    ]
-   },
-   {
-    "id": "blind-110",
-    "group": "blind",
-    "fails": [
-     "false task: Mum guilt is real today. Work kept me late and I missed bedtime"
-    ]
-   },
-   {
-    "id": "blind-121",
-    "group": "blind",
-    "fails": [
-     "new task: Got Max's shoes at Kmart on the way home",
-     "not reconciled: Order school shoes for Max"
-    ]
-   },
-   {
-    "id": "blind-122",
-    "group": "blind",
-    "fails": [
-     "not reconciled: Renew rego"
-    ]
-   },
-   {
-    "id": "blind-126",
-    "group": "blind",
-    "fails": [
-     "missing: car seat",
-     "not waiting"
-    ]
-   },
-   {
-    "id": "blind-127",
-    "group": "blind",
-    "fails": [
-     "missing: excursion",
-     "date certainty lost"
-    ]
-   },
-   {
-    "id": "blind-132",
-    "group": "blind",
-    "fails": [
-     "not waiting"
-    ]
-   },
-   {
-    "id": "blind-134",
-    "group": "blind",
-    "fails": [
-     "date certainty lost"
-    ]
-   },
-   {
-    "id": "blind-137",
-    "group": "blind",
-    "fails": [
-     "missing: hoa",
-     "date certainty lost"
-    ]
-   },
-   {
-    "id": "blind-138",
-    "group": "blind",
-    "fails": [
-     "missing: electrician"
-    ]
-   },
-   {
-    "id": "blind-153",
-    "group": "blind",
-    "fails": [
-     "new task: Book Mia's dentist appointment"
-    ]
-   },
-   {
-    "id": "blind-160",
-    "group": "blind",
-    "fails": [
-     "new task: Vet for biscuits, she's limping now"
     ]
    }
   ]

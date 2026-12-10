@@ -79,8 +79,11 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
  const used=new Set<string>();const out:{seg:Seg;task:Task}[]=[];
  for(const seg of segs){
   const key=norm(seg.text),title=norm(sortOne(seg.text,'2000-01-01').title);
-  const t=tasks.find(x=>!used.has(x.id)&&(norm(x.sorted?.originalInput||'')===key||norm(x.title)===title||norm(x.title)===key));
-  if(!t)continue;used.add(t.id);out.push({seg,task:t});
+  const exact=tasks.find(x=>!used.has(x.id)&&(norm(x.sorted?.originalInput||'')===key||norm(x.title)===title||norm(x.title)===key));
+  // One thing she said that Bear filed as several ("put the pram together and get the straps adjusted"): what she said about
+  // it (a wait, an owner, an unsure date) holds for every part.
+  const parts=exact?[exact]:(seg.condition||seg.owner||seg.uncertainDate)?tasks.filter(x=>!used.has(x.id)&&!!norm(x.sorted?.originalInput||'')&&key.includes(norm(x.sorted!.originalInput))):[];
+  for(const t of parts){used.add(t.id);out.push({seg,task:t});
   const lines=[...seg.notes];
   if(seg.condition)lines.push(`Waiting for: ${seg.condition}. Bear won’t act on this until then.`);
   if(seg.owner&&seg.owner.kind!=='child')lines.push(`${seg.owner.who} could take this on${seg.owner.kind==='transfer'?' (you’d like to hand it over)':''}. It only becomes theirs once they say yes.`);
@@ -88,7 +91,7 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
   const notes=[t.notes||'',...lines.filter(l=>!(t.notes||'').includes(l))].filter(Boolean).join('\n').slice(0,1000)||null;
   await store.update('tasks',t.id,{notes,...(seg.condition?{readiness:'waiting' as const}:{}),
    understood:{schema:u.schema,labels:[...new Set(seg.labels)],condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative,repeats:0}});
- }
+ }}
  return out;
 }
 

@@ -53,8 +53,9 @@ export const looseItem=(s:string)=>{const w=s.trim().split(/\s+/).filter(Boolean
 // starts at a clear action word in the middle, only where it can't be part of the one before ("…the proposal book a…"),
 // never after "to", "the", "a", "and", "I", "can"… ("email the client to book a meeting" stays one).
 const RUN_VERBS=new Set('call ring phone text email message buy book pay renew cancel reply send order submit finalise finalize collect return post drop pick grab organise organize schedule reschedule fix clean wash sign fill lodge chase confirm finish prepare print'.split(' '));
-const NOT_BEFORE=new Set('to the a an and or i we you he she they it can could will would should must need needs please not my our your his her their this that for about of with from at on in by up off then also just also was is are be been get got have has had do does did me us them him some any one more'.split(' '));
-const NOT_AFTER=new Set('to and of is was for with at on in up off out back'.split(' '));
+const NOT_BEFORE=new Set('to the a an and or i we you he she they it can could will would should must need needs please not my our your his her their this that for about of with from at on in by up off then also just also was is are be been get got have has had do does did me us them him some any one more new old spare broken cracked extra mobile'.split(' '));
+// …and a verb that is really a noun here ("phone charger", "book club", "text book").
+const NOT_AFTER=new Set('to and of is was for with at on in up off out back charger chargers case cases bill number screen plan cover club fair shelf list voucher order'.split(' '));
 export function runOn(piece:string):string[]{
  if(/[,;.!?\n]/.test(piece.trim().replace(/[.!?]$/,''))||/\b(?:and|then|also|plus)\b/i.test(piece))return [piece];
  const w=piece.trim().split(/\s+/);if(w.length<6)return [piece];

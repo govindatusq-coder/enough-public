@@ -125,6 +125,8 @@ const nounLike=(m:string)=>isExample(m)||!ACTION.test(m)&&m.split(/\s+/).length<
 const negated=(s:string)=>/\b(don[’']?t|do not|never|no more|not any|no need)\b/i.test(s)||/(?:^|[,;]\s*)stop\s+(?!\s*$)\w+ing\b/i.test(s);
 const conditional=(s:string)=>/^\s*(if|unless|when|once|in case|whenever)\b/i.test(s);
 function occasionTitle(p:string){return cap(p.trim().replace(/[.!?,;:]+$/,'').replace(/^(?:the|my|our|this|next|a)\s+/i,''));}
+// "bananas, something for dinner": the occasion names the vague last thing, not the whole list.
+const VAGUE=/^(?:something|anything|stuff|whatever|bits|bits and pieces|things)$/i;
 const isOccasion=(p:string)=>p.split(/\s+/).length<=6&&(EVENT.test(p)||POSSESSIVE.test(p));
 function member(text:string,today:string,due:string|null=null):Member{
  const t=cap(text.trim().replace(/[.!?]+$/,''));return {title:t.slice(0,120),due:due??saidDate(t,today).date,call:CALL.test(t)};
@@ -262,7 +264,7 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
   const lead=/^for\s+(.+?)\s*[,:–-]\s*(.+)$/i.exec(body);const trail=/^(.+?)\s+for\s+(.+)$/.exec(body);const head=/^([^:]{2,40}):\s*(.+)$/.exec(body);
   let occ:string|null=null,rest:string|null=null;
   if(lead&&isOccasion(lead[1])){occ=lead[1];rest=lead[2];}
-  else if(trail&&isOccasion(trail[2])&&!/\bfor\b/i.test(trail[2])){occ=trail[2];rest=trail[1];}
+  else if(trail&&isOccasion(trail[2])&&!/\bfor\b/i.test(trail[2])&&!VAGUE.test(splitMembers(trail[1]).pop()||'')){occ=trail[2];rest=trail[1];}
   else if(head&&isOccasion(head[1])){occ=head[1];rest=head[2];}
   else if(i+1<sentences.length&&isOccasion(body)&&body.split(/\s+/).length<=5){const nx=splitMembers(sentences[i+1].replace(LEAD,''));if(nx.length>=2&&nx.every(nounLike)){occ=body;rest=sentences[i+1];i++;}}
   if(occ&&rest){

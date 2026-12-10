@@ -414,6 +414,12 @@ Tests: `tests/bear-standing-permission.test.mjs` (4), `tests/bear-responsibility
 
 Tests: `tests/bear-relief-gaps.test.mjs` (4). The 10k and blind evals are unchanged: 9,847/10,000 and 139/160.
 
+## Drop Bear reads more of what she says (eighteenth package)
+
+Drop Bear's misses on the blind set were fixed as general rules, each checked against the 10K set so that no case got worse. In short: venting stays in her words; a shopping list with "and remind Dave…" after it becomes the list plus one job, instead of one garbled job; separate sentences become separate jobs; "due fri? not sure" keeps an unsure date instead of filing "Not sure" as a task; "once the quote comes in, book him" becomes "Book the plumber", waiting for the quote; "got the present on the way home" is ticked off, not filed; and the same job said twice in different words is one job. Details are in `docs/DROP_BEAR_INTELLIGENCE.md` §7.
+
+10K set: 9,847 → 9,880/10,000, with no case newly failing. Blind set re-run: 159/160, but it has now been seen and tuned against, so 105/160 stays the honest figure; a fresh blind set from real dumps is needed. Tests: `tests/bear-drop-misses.test.mjs` (11).
+
 ## What is still missing
 
 These are listed so they aren't mistaken for done.

@@ -139,8 +139,8 @@
     return w.length >= 2 && (DATEWORD.test(s) || TASK_NOUN.test(s));
   };
   var RUN_VERBS = new Set("call ring phone text email message buy book pay renew cancel reply send order submit finalise finalize collect return post drop pick grab organise organize schedule reschedule fix clean wash sign fill lodge chase confirm finish prepare print".split(" "));
-  var NOT_BEFORE = new Set("to the a an and or i we you he she they it can could will would should must need needs please not my our your his her their this that for about of with from at on in by up off then also just also was is are be been get got have has had do does did me us them him some any one more".split(" "));
-  var NOT_AFTER = new Set("to and of is was for with at on in up off out back".split(" "));
+  var NOT_BEFORE = new Set("to the a an and or i we you he she they it can could will would should must need needs please not my our your his her their this that for about of with from at on in by up off then also just also was is are be been get got have has had do does did me us them him some any one more new old spare broken cracked extra mobile".split(" "));
+  var NOT_AFTER = new Set("to and of is was for with at on in up off out back charger chargers case cases bill number screen plan cover club fair shelf list voucher order".split(" "));
   function runOn(piece) {
     if (/[,;.!?\n]/.test(piece.trim().replace(/[.!?]$/, "")) || /\b(?:and|then|also|plus)\b/i.test(piece)) return [piece];
     const w = piece.trim().split(/\s+/);
@@ -255,7 +255,7 @@
     return { domain, secondary: hits.filter((h) => h !== domain) };
   }
   var FILLER = /^(?:(?:and|then|also|plus|oh|ok|okay|so|um|uh|actually|first|next|finally|lastly|eventually|someday|maybe)\b[\s,]*)*(?:(?:i|we)\s+(?:(?:also|still|really|urgently|desperately|just|probably)\s+)*(?:need|have|want|ought|should|must|gotta|got)\s*(?:to\s+)?|(?:i|we)(?:'|’)?ve\s+got\s+to\s+|(?:please\s+)?remind\s+me\s+(?:to\s+|about\s+)|don(?:'|’)?t\s+(?:let\s+me\s+)?forget\s+(?:to\s+|about\s+)?|remember\s+to\s+|need\s+to\s+|have\s+to\s+|got\s+to\s+|gotta\s+|please\s+|also\s+|there(?:'|’)?s\s+|there\s+is\s+)*/i;
-  var VERB_LED = /^(?:call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try|finalise|finalize|catch|share|approve|discuss|present|prep|reconcile|hand|give|grade|mark|sweep|chat)\b/i;
+  var VERB_LED = /^(?:remind|call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try|finalise|finalize|catch|share|approve|discuss|present|prep|reconcile|hand|give|grade|mark|sweep|chat)\b/i;
   var cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   var the = (s) => /^(?:the|a|an|my|our|your|his|her|their|\w+(?:'|’)s)\b/i.test(s) ? s : "the " + s;
   function timeOf(text) {
@@ -500,6 +500,7 @@
   function occasionTitle(p) {
     return cap2(p.trim().replace(/[.!?,;:]+$/, "").replace(/^(?:the|my|our|this|next|a)\s+/i, ""));
   }
+  var VAGUE = /^(?:something|anything|stuff|whatever|bits|bits and pieces|things)$/i;
   var isOccasion = (p) => p.split(/\s+/).length <= 6 && (EVENT.test(p) || POSSESSIVE.test(p));
   function member(text, today, due = null) {
     const t2 = cap2(text.trim().replace(/[.!?]+$/, ""));
@@ -647,7 +648,7 @@
       if (lead && isOccasion(lead[1])) {
         occ = lead[1];
         rest = lead[2];
-      } else if (trail && isOccasion(trail[2]) && !/\bfor\b/i.test(trail[2])) {
+      } else if (trail && isOccasion(trail[2]) && !/\bfor\b/i.test(trail[2]) && !VAGUE.test(splitMembers(trail[1]).pop() || "")) {
         occ = trail[2];
         rest = trail[1];
       } else if (head && isOccasion(head[1])) {

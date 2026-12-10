@@ -57,6 +57,10 @@ const HUMOUR=/\b(?:sell the kids|sell (?:my|the) (?:husband|partner|kids|childre
 // B49–B60: feelings and reflections. Kept, never made into tasks. (Fatigue: "too tired to cook"; overwhelm: "too much to do".)
 const FEELING=/^(?:(?:i(?:['’]m| am)|i feel|feeling|i['’]ve been|so|i(?:['’]m| am) so|i(?:['’]m| am) just)\s+)?(?:so\s+|really\s+|just\s+|completely\s+|absolutely\s+)?(?:exhausted|tired|knackered|wrecked|shattered|drained|burnt? out|overwhelmed|stressed(?: out)?|anxious|worried|sad|lonely|flat|over it|done|fed up|sick of (?:it|this|everything|doing everything)|struggling|frazzled|cranky|angry|furious|guilty|a mess|not ok(?:ay)?|not coping)\b[\s\S]{0,60}$/i;
 const VENT=/^(?:sick of|tired of|fed up with|over|so over|i hate|i(?:['’]m| am) (?:sick|tired) of|why (?:am|do) i (?:always|have to)|nobody (?:helps|listens|cares)|no one (?:helps|listens)|sometimes i wish|i wish (?:someone|somebody|nobody|i could)|everyone (?:expects|needs)|i do everything|too much to do|a million things|so much to do|i can['’]?t (?:cope|deal|do this|keep up)|i(?:['’]m| am) (?:drowning|losing it)|i feel like (?:i(?:['’]m| am) )?(?:drowning|failing|losing it|going under|doing everything|a (?:failure|mess))|haven['’]?t (?:called|seen|rung) (?:mum|dad|my mum|my dad|\w+) in (?:ages|forever|weeks|months))/i;
+// Venting said as an observation, not a job: "here I am on my third coffee", "nobody talk to me", "the group chat is SO much",
+// "I wonder if anyone would notice", "mum guilt", "the toddler is plotting against me". Never when she also asks for something.
+const VENT_IDIOM=/\bhere (?:i am|we are|i go)\b|\b(?:nobody|no one|noone|don['’]?t|do not|dont)\s+(?:talks?|speaks?|listens?)\s+to me\b|\b(?:i\s+)?(?:wonder|wondering) (?:if|whether) (?:anyone|anybody|someone|they|he|she|people|the kids)\b|\b(?:mum|mom|mother|parent|working mum|working mom) guilt\b|\bguilt(?:y)? (?:is|was) real\b|\b(?:plotting against|out to get|judging|ignoring|testing) me\b|\b(?:is|are|was|were)\s+(?:so|SO|sooo+|such a lot|way too|too)\s+(?:much|loud|full on|intense|annoying|noisy|chaotic|exhausting|draining|relentless)\b|\bwhat even is\b|\bfeel(?:ing)? like i(?:['’]m| am) (?:sinking|drowning|going under|underwater|losing (?:it|my mind)|failing|treading water)\b/i;
+const NEEDS_STRICT=/\b(?:need to|needs to|have to|has to|must|remind me|remember to|don['’]?t forget|due|by (?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight)\w*)\b/i;
 const FATIGUE=/^(?:(?:i(?:['’]m| am)\s+)?(?:too|so)\s+(?:tired|exhausted|knackered|wrecked)\s+to\s+(\w+)|can['’]?t be bothered (?:to )?(\w+)|no energy (?:to|for) (\w+))\b/i;
 const POSITIVE=/^(?:today (?:was|went)|that (?:was|went)|(?:\w+ )?(?:was|went) (?:great|well|amazing|lovely|so good)|so proud|i(?:['’]m| am) (?:grateful|proud|happy|thankful)|grateful for|thankful for|(?:[A-Z][a-z]+) was (?:amazing|so kind|a legend|great))/i;
 // Asides: jokes ending "lol", notes to self that aren't jobs, wondering aloud, wishful "could really use", guilt.
@@ -81,7 +85,7 @@ const CONDITION=/^(.+?)\s+(?:when|once|after|as soon as)\s+(?:the\s+|my\s+|our\s
 const LEAD_CONDITION=new RegExp(String.raw`^(?:once|if|when|as soon as)\s+(?!(?:i|you|we) (?:get|have) (?:a|the) (?:chance|minute|sec|moment)|possible|you can|i can|needed|necessary)(.+?)(?:,\s*|\s+then\s+|\s+(?=(?:i\s+|we\s+)?(?:need|needs|have|has) to\b|go ahead\b|(?:${ACTIONS}|install)\b))(.+)$`,'i');
 const UNTIL=/^(.+?)\s+(?:not|don['’]?t\s+\w+)\s+(?:until|till|before)\s+(.+)$/i;
 const DEPLETED=/^(?:we(?:['’]re| are)\s+|i(?:['’]m| am)\s+)?(?:(nearly|almost|running|getting)\s+)?(?:out of|low on|run out of|ran out of|need more|no more)\s+(?:the\s+)?(.+?)[.!]*$/i;
-const BROKEN=/^(?:the\s+|our\s+|my\s+)?((?:[a-z]+\s){0,2}?(?:dishwasher|washing machine|washer|dryer|fridge|freezer|oven|stove|cooktop|microwave|kettle|toaster|tap|toilet|shower|hot water(?: system)?|heater|air ?con(?:ditioner)?|aircon|car|garage door|gate|tv|television|laptop|computer|phone|printer|internet|wifi|wi-fi|modem|lights?|fan|vacuum|smoke alarm|door|window|roof|gutter|pipe|drain))\s+(?:is\s+|has\s+|keeps\s+|started\s+)?(leaking|leaks|broken|broke|not working|stopped working|won['’]?t (?:start|turn on|work|drain|close|open)|making (?:a|that|this) (?:\w+ )?noise|dripping|blocked|cracked|dead|flat|playing up|dropping out|keeps dropping)\b(.*)$/i;
+const BROKEN=/^(?:the\s+|our\s+|my\s+)?((?:[a-z]+\s){0,2}?(?:dishwasher|washing machine|washer|dryer|fridge|freezer|oven|stove|cooktop|microwave|kettle|toaster|tap|toilet|shower|hot water(?: system)?|heater|air ?con(?:ditioner)?|aircon|car|garage door|gate|tv|television|laptop|computer|phone|printer|internet|wifi|wi-fi|modem|lights?|fan|vacuum|smoke alarm|door|window|roof|gutter|pipe|drain))\s+(?:is\s+|has\s+|keeps\s+|started\s+)?(leaking|leaks|broken|broke|not working|stopped working|won['’]?t (?:start|turn on|work|drain|close|open)|making (?:a|that|this) (?:\w+ )?(?:noise|sound|squeal|squeak|rattle|clunk|grinding|banging)(?: again)?|dripping|blocked|cracked|dead|flat|playing up|dropping out|keeps dropping)\b(.*)$/i;
 const NOT_A_NAME=/^(?:I|We|You|It|This|That|There|Bear|Still|Also|Just|Then|Maybe|Probably|Please|Really|Need|Must|Should|Someone|Somebody|Everyone|Nobody|Who|What|When|Where|Why|How|Can|Could|Will|Today|Tomorrow|Tonight|Next|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Don|Do)$/;
 const OWNER=/^(?:surely\s+)?([A-Z][a-z]+)\s+(?:can|could|should|will|needs? to|has to|is going to|['’]ll|is gonna|can just|(?:is|['’]s) (?:handling|doing|taking care of|sorting|organising|organizing|covering)(?=\s+the\b)|said (?:he|she|they)['’]?(?:d| would| will|['’]ll))\s+((?:organise|organize|do|sort(?: out)?|handle|take care of|book|arrange|look after|pick up|drop off|pay|call|ring|cook|make|plan|take|get|buy|order|clean|fix|email|text)\b.*)$/i;
 const HELD_BY=/^([A-Z][a-z]+)(?:\s+is|['’]s)\s+(?:handling|doing|taking care of|sorting(?: out)?|organising|organizing|covering|looking after)\s+(the\s+.+)$/;
@@ -98,7 +102,16 @@ const MENTAL_LOAD=/\b(?:the (?:only )?one who (?:has to |always |ever )?(?:remem
 const LOAD_FEELING=/\b(?:tired|sick|fed up|over it|exhausted|hate|why (?:am|do|is) i|always|only one|nobody|no one|mental load|all in my head|so much)\b/i;
 // "…and I'm exhausted" at the end of a list of jobs: the feeling is kept apart, never part of a task's title.
 const FEELING_TAIL=/^(.+?)(?:,\s*|\s+)(?:and|but|plus|&)\s+(i(?:['’]m| am)\s+(?:so\s+|really\s+|completely\s+|just\s+|absolutely\s+|totally\s+)?(?:exhausted|tired|knackered|wrecked|shattered|drained|overwhelmed|stressed(?: out)?|over it|frazzled|burnt? out|fried|spent|running on empty))[.!]*$/i;
-export function splitFeeling(line:string):string[]{const m=FEELING_TAIL.exec(line);return m&&m[1].trim().split(/\s+/).length>=2?[m[1].trim(),m[2].trim()]:[line];}
+// "…and i need a nap lol": a wish for rest said as an aside, not a job.
+const REST_WISH=/^i (?:really |so )?(?:need|want|could use|could do with|deserve)\s+(?:a |an |some |a big |a long )?(?:nap|holiday|vacation|break|wine|glass of wine|drink|sleep|massage|day off|lie down|lie-in|sleep in|bath|nanny|cleaner|clone|week off|month off)\b(?:\s+(?:lol|haha+|lmao|tbh|honestly|so bad))*[.!😂🤣]*$/i;
+const REST_TAIL=/^(.+?)(?:,\s*|\s+)(?:and|but|plus|&)\s+(i (?:really |so )?(?:need|want|could use|could do with|deserve)\s+.+)$/i;
+export function splitFeeling(line:string):string[]{const m=FEELING_TAIL.exec(line);if(m&&m[1].trim().split(/\s+/).length>=2)return [m[1].trim(),m[2].trim()];
+ const r=REST_TAIL.exec(line);if(r&&REST_WISH.test(r[2].trim())&&r[1].trim().split(/\s+/).length>=2)return [r[1].trim(),r[2].trim()];
+ // "Nobody listens to me, need to call the school": the vent stays in her words, the job stands on its own. A job that
+ // leans on the vent for its object ("…, need to sign Ruby's") stays whole.
+ const v=/^(.+?),\s*((?:and\s+|but\s+)?(?:i\s+)?(?:still\s+)?(?:need|have|gotta)\s+to\s+.+)$/i.exec(line);
+ if(v&&VENT_IDIOM.test(v[1])&&!ACTION_RE.test(v[1])&&!/['’]s$/.test(v[2].trim())&&v[2].trim().split(/\s+/).length>=4)return [v[1].trim(),v[2].trim().replace(/^(?:and|but)\s+/i,'')];
+ return [line];}
 const NOT_AGAIN=/\b(?:i(?:['’]m| am) not doing (?:it|that|this) (?:again|this time)|not me this time|i did it last (?:time|year)|his turn|her turn|their turn|i(?:['’]m| am) done with (?:it|that))\b/i;
 const FACT_CONTEXT=/^(?:[A-Z][a-z]+|she|he|they|we)\s+(?:has|have|is at|is on|goes to|is doing)\s+(?:swimming|soccer|netball|footy|ballet|piano|training|practice|school|daycare|kinder|work|a party|tutoring|music|dance|gymnastics|scouts|guides)\b[^]*$|^(?:because|cos|cause|since|as)\b/i;
 const PRONOUN_ONLY=/^(?:i(?:['’]m| am) not doing (?:it|that|this)|i (?:did|do) (?:it|that) last time|it(?:['’]s| is) (?:his|her|their) turn)\b/i;
@@ -139,6 +152,8 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  if(EMOJI_ONLY.test(s))return blank(s,'note',['A25','B70']);
  if(NUMBER_ONLY.test(s))return blank(s,'note',['A22','F01']);
  if(HUMOUR.test(s))return blank(s,'note',[form,'B68','K04','S15']);
+ if(REST_WISH.test(s))return blank(s,'note',[form,/lol|haha|lmao|😂|🤣/i.test(s)?'K04':'B55','C28','S15']);
+ if(VENT_IDIOM.test(s)&&!(ACTION_RE.test(s)&&NEEDS_STRICT.test(s))&&!/\b(?:remind me|need to|have to|don['’]?t forget)\b/i.test(s))return blank(s,'note',[form,/guilt/i.test(s)?'B53':'B49','C28','S15']);
  // Feelings: fatigue first (it names what she's too tired for, which is not a task), then venting, worry, overwhelm.
  if(MENTAL_LOAD.test(s)&&LOAD_FEELING.test(s)&&!/\b(?:remind me|need to remember to|don['’]?t forget)\b/i.test(s))return blank(s,'note',[form,'B52','E01','C01','C28','S15']);
  if(FATIGUE.test(s)&&!/\b(?:remind|need to|have to|book|order)\b/i.test(s))return blank(s,'note',[form,'B55','C28','S15']);
@@ -164,12 +179,16 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  if(part){const seg=blank(s,'task',[form,'B15','H07','I04']);const thing=objectOf(part[1]);const verb=part[3].toLowerCase().replace(/^handed in$/,'hand in').replace(/ed$/,'').replace(/^submitt$/,'submit').replace(/^sen$/,'send').replace(/^pai$/,'pay').replace(/^lodg$/,'lodge');
   seg.text=`${cap(verb)} the ${lowerLead(thing)}`;seg.notes.push(`Already ${part[2].toLowerCase()}`);seg.object=thing;return seg;}
  // A paid/booked/done that she's not sure of: a check, never a second payment.
- const doneLead=COMPLETED_LEAD.exec(s),doneTail=COMPLETED_TAIL.exec(s);
+ const doneLead=COMPLETED_LEAD.exec(s),doneTail=COMPLETED_TAIL.exec(s.replace(/^((?:the\s+|my\s+|our\s+)?[\w-]+)['’]s\s+(?=(?:all\s+|finally\s+|now\s+)?(?:done|sorted|paid|booked|renewed|finished|handled|fixed)\b)/i,'$1 is '));
  if(HEDGE.test(s)&&/\b(?:already\s+)?paid\b/i.test(s)&&!/\b(?:need to|have to|must)\s+pay\b/i.test(s)){
   const thing=objectOf((s.split(/\s+(?:i\s+)?(?:think|thought|reckon|probably|maybe)\b/i)[0]||s).replace(/\$?\d[\d,.]*/g,'').replace(/\b(?:already|paid|is|was|has been)\b/gi,''));
   const seg=blank(s,'task',[form,'B14','F24','S02','I12','D29']);const amt=/\$?\d[\d,.]*/.exec(s)?.[0]||null;
   seg.text=`Check ${thing||'it'} is paid`;seg.tentative=true;seg.object=thing||null;
   seg.notes.push(`You think it’s already paid. Bear won’t pay anything; check first so it isn’t paid twice.${amt?` Amount you mentioned: ${amt.startsWith('$')?amt:`$${amt}`} (not checked).`:''}`);return seg;}
+ // "Got Max's shoes at Kmart on the way home": got, with a thing and nothing still to do, is news that it's done.
+ const got=/^(?:i\s+|we\s+)?(?:finally\s+|just\s+)?got\s+(?!to\b|it\b|(?:a|an|the)\s+(?:letter|call|text|email|message|note|bill|reminder|notice|cold|flu|feeling|shock|fright)\b|(?:sick|home|back|lost|stuck|caught|told|asked|invited|paid|called|up|in|out)\b)(.+?)(?:\s+(?:at|from|on the way|today|yesterday|this morning|earlier|after|for \$?\d)\b.*)?[.!]*$/i.exec(s);
+ if(got&&!NEEDS_STRICT.test(s)&&!/\b(?:need|needs|want|wants|should|but)\b/i.test(s)){const thing=objectOf(got[1]);
+  if(thing&&thing.split(/\s+/).length<=6){const seg=blank(s,'complete',[form,'B14','H08','C23']);seg.object=thing;return seg;}}
  // Done: "paid electricity", "booked the dentist", "electricity bill paid", "finally sorted".
  if((doneLead&&!/^(?:did|done|finished|sorted)\s*$/i.test(s)&&!/\b(?:need|needs|have to|must|tomorrow|next|by)\b/i.test(doneLead[2]||''))||(doneTail&&!/\b(?:need|needs|have to|must|to be)\b/i.test(s)&&!/^(?:(?:please|pls|can you|could you|must|gotta|go and|i (?:need|have|want) to)\s+)?(?:get|have|getting|having)\s/i.test(s))){
   const thing=objectOf(doneLead&&(doneLead[2].trim()||!doneTail)?doneLead[2]:doneTail![1].replace(/^(?:got|had|finally got)\s+/i,''));
@@ -222,7 +241,16 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  // Waits on something said first: "once Jake's cast comes off book physio", "if it rains Saturday cancel the bbq".
  const lead=LEAD_CONDITION.exec(text);
  if(lead&&!seg.condition){const then=clean(lead[2].replace(/^(?:then\s+)?(?:go ahead and|just)\s+/i,'').replace(/^(?:i\s+|we\s+)?(?:need|needs|have|has)\s+to\s+/i,''));
-  if(ACTION_RE.test(then)){seg.condition=clean(lead[1]);seg.labels.push('D15','I11','S12');text=cap(then);}}
+  // "once the new pram arrives, put it together": "it" is the thing being waited for, so the job says so.
+  const thing=/^((?:the|my|our|her|his|a|an)\s+(?:[\w’'-]+\s+){0,3}?[\w’'-]+)\s+(?:arrives?|comes?(?:\s+(?:back|in|through))?|is (?:here|ready|back|in|delivered)|gets? (?:here|delivered|back)|lands?|turns? up)\b/i.exec(clean(lead[1]))?.[1];
+  const named=thing?then.replace(/\b(it|them)\b/i,thing.replace(/^(?:a|an)\s+/i,'the ')):then;
+  // "if the electrician's quote comes back under 2k, book him": him is whoever sent the quote.
+  const who=/\b(?:the|our|my)\s+([a-z]+?)(?:['’]s)?\s+(?:quote|invoice|estimate|price)\b/i.exec(lead[1])?.[1];
+  const named2=who?named.replace(/\b(?:him|her)\b/i,`the ${who}`):named;
+  if(ACTION_RE.test(then)||/^install\b/i.test(then)){seg.condition=clean(lead[1]);seg.labels.push('D15','I11','S12');text=cap(named2);}}
+ // "report cards come out next week, need to book a meeting after": the job waits for the thing said first.
+ const afterTail=seg.condition?null:/^(.+?)\s*,\s*(?:and\s+|then\s+)?(?:i\s+|we\s+)?(?:need|needs|have|has|will need|['’]ll need)\s+to\s+(.+?)\s+(?:after(?:wards)?|after that)$/i.exec(text);
+ if(afterTail&&ACTION_RE.test(afterTail[2])&&!ACTION_RE.test(afterTail[1].replace(/\bgets?\s+(?:delivered|sent|back|here|done|fixed|approved|paid)\b/gi,''))){seg.condition=clean(afterTail[1].replace(/\s+(?:i think|maybe|probably)$/i,''));seg.labels.push('D15','I11','S12');text=cap(clean(afterTail[2]));}
  // Waits on something: "order shoes when the refund comes through".
  const cond=seg.condition?null:CONDITION.exec(text);
  if(cond&&cond[1].split(/\s+/).length>=1&&ACTION_RE.test(cond[1])){
@@ -314,6 +342,10 @@ export function understand(input:string,opts:{children?:string[];partner?:string
  const pasted=entryLabels.includes('A20')||input.length>600;
  const lines=pasted?[n.text]:n.text.split('\n').map(l=>l.trim()).filter(Boolean);
  let segs=lines.flatMap(l=>pasted?[l]:splitFeeling(l)).map(l=>readSegment(l,opts));
+ // One line of venting the normaliser split in two ("I should sleep more but here | I am scrolling"): read as the one line it was,
+ // but only when nothing in it is something to do.
+ const whole=n.text.replace(/\n/g,' ');
+ if(!pasted&&!input.includes('\n')&&segs.length>1&&VENT_IDIOM.test(whole)&&!ACTION_RE.test(whole)&&!NEEDS_STRICT.test(whole))segs=[readSegment(whole,opts)];
  // A pasted document: instructions inside it never run, and anything that looks like a password stays out; the rest is read
  // by the usual pipeline (which handles notices) unchanged.
  if(pasted){

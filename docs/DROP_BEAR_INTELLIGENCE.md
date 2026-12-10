@@ -107,12 +107,26 @@ generator (`evaluation/beardump/heldout-blind.json`), run once before any change
 | Critical semantic failures | S12: 6 | S12: 6 |
 | Questions asked at capture | 0 | 0 |
 
-General bugs it exposed were then fixed (spoken punctuation and wake words, "no wait the…" corrections, conditions said
-first, completions done by someone else, "X is handling the…", whole-line login redaction, asides such as "mental note",
-"ugh…", "lol"). Re-run afterwards it passes 139/160 (86.9%; 6 false tasks; S12: 2), but that set has now been seen, so
-the 86.9% overstates real performance (`blind-postfix.md`). Remaining blind failures include multi-thought dumps with
-unusual structure ("Mon: library bag. Tue: sport uniform…"), sarcasm ("pretty sure the toddler is plotting against me"),
-"got Max's shoes at Kmart" not recognised as done, and conditions stated without a condition word.
+General bugs it exposed were then fixed in two rounds. Round one: spoken punctuation and wake words, "no wait the…"
+corrections, conditions said first, completions done by someone else, "X is handling the…", whole-line login redaction,
+asides such as "mental note", "ugh…", "lol" (139/160 on re-run). Round two: venting idioms ("here I am again…", "nobody
+talks to me…", "the toddler is plotting against me") kept in her words; a list followed by "and remind…" kept apart from
+the job; whole sentences split into separate jobs (abbreviations such as "Dr." and musing tails such as "I don't know"
+stay put, and a line stays whole when a later sentence leans on an earlier one, when an occasion is followed by its
+list, or when no sentence in it is a job, because the list router and the replay gates need those whole); hedges after a "?" ("due fri? not sure") kept as an unsure date instead of becoming junk tasks; waits that name
+who the job is ("once the plumber's quote comes in, book him" → "Book the plumber", waiting for the quote); "X, need to Y
+after" as a wait; "got X at Kmart" and "X's done" as completions; more appliance noises; the same thing said twice as one
+job; "phone charger" kept whole; spelling that swapped singular and plural ("biscuit" → "biscuits"); and "something for
+dinner" keeping its occasion instead of renaming the whole list. Every round-two rule was checked against the 10K set
+with no case newly failing. Re-run afterwards it passes 159/160, but that set has now been seen and tuned against, so the
+number overstates real performance (`blind-postfix.md`); 105/160 stays the honest blind figure, and a fresh blind set from
+real dumps is needed to measure again. The remaining failure is a long overwhelmed dump whose last clause ("and the
+washing machine…") is cut off in the source text.
+
+**A weakness in the checker.** The eval checks that each expected keyword appears in some job title. Before round two, a
+list followed by "and remind…" was filed as one garbled job containing every word, and the keyword check passed it. The
+fix is in the reader, and `tests/bear-drop-misses.test.mjs` now checks the exact jobs for that shape, but the keyword
+check itself is still lenient about merged titles; read its pass rate with that in mind.
 
 **BearDump-Eval10K (synthetic).** 10,000 template-generated cases across 11 groups (`evaluation/beardump/generate.mjs`,
 seed 20261209; `node scripts/eval-beardump.mjs`; results in `evaluation/beardump/latest.md`). The same author wrote the
@@ -121,12 +135,14 @@ optimistic than the blind set.
 
 | Measure | before | after |
 |---|---|---|
-| Cases passing all checks | 5787/10000 (57.9%) | 9847/10000 (98.5%) |
+| Cases passing all checks | 5820/10000 (58.2%) | 9880/10000 (98.8%) |
 | Held-out "unseen" group (templates never used while building) | 229/300 | 270/300 |
 | Filed something that should have been nothing | 1047 | 30 |
 | Critical semantic failures | S01 187, S02 170, S12 188, S13 97, S05 570, S06 66 | 0 |
 | Questions asked at capture | 0 | 0 |
-| Median / p95 time per entry (in-memory store) | 0.9 / 162 ms | 1.2 / 158 ms |
+| Median / p95 time per entry (in-memory store) | 1.0 / 173 ms | 1.3 / 163 ms |
+
+(The "before" route shares `unload` and the sorter with the new path, so its number moves a little when those improve.)
 
 By group (before → after): ordinary 100 → 100%, composite 78.0 → 98.7%, typing 13.9 → 94.6%, implicit 75.0 → 100%,
 ambiguity 100 → 100%, corrections 15.5 → 95.9%, temporal 43.9 → 100%, emotional 5.0 → 100%, voice 32.7 → 100%,
