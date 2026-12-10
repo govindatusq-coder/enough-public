@@ -16,7 +16,7 @@ import {AppHeader,MamaBear,greetingV2} from '@/components/bear/v2';
 const WORDS=['','that','those two things','those three things','those four things','those five things','those six things','those seven things','those eight things','those nine things','those ten things'];
 type Due={reminderId:string;taskId:string;billId:string|null;message:string};
 interface Got{title:string;note:string|null}
-interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null}
+interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null;undoId?:string|null}
 type TriageCard={card_headline:string;already:boolean;linkedFrom?:string|null;execution_payload?:{shopping_list?:string[]|null}};
 type TriageReply={cards:TriageCard[];items?:{unclear:number};unplaced?:string[]};
 const SHOW=8;
@@ -48,7 +48,12 @@ export default function DropBear(){
  const [notices,setNotices]=useState<{id:string;text:string;taskId?:string;delegationId?:string}[]>([]);const [due,setDue]=useState<Due[]>([]);const delivered=useRef(new Set<string>());
  type Notice={id:string;text:string;taskId?:string;delegationId?:string};const [later,setLater]=useState<{due:Due[];notices:Notice[]}>({due:[],notices:[]});const [showLater,setShowLater]=useState(false);
  const [ack,setAck]=useState<Ack|null>(null);const [allShown,setAllShown]=useState(false);const [typing,setTyping]=useState(false);const [count,setCount]=useState(1);
- const fresh=()=>{setAck(null);setAllShown(false);window.scrollTo({top:0,behavior:'smooth'});};const [filesBusy,setFilesBusy]=useState(false);const [giving,setGiving]=useState(false);
+ const fresh=()=>{setAck(null);setAllShown(false);window.scrollTo({top:0,behavior:'smooth'});};
+ // One tap puts the whole drop back (lib/bear/understand/undo.ts). Anything she has changed since is kept, and Bear says so.
+ const [undoing,setUndoing]=useState(false);
+ async function undoDrop(id:string){setUndoing(true);try{const r=await apiSend<{removed:number;restored:number;kept:string[]}>('/api/bear/board/dump/undo',{id});
+  fresh();load();say(r.kept.length?`Undone. Kept ${r.kept.length===1?`“${r.kept[0]}”`:`${r.kept.length} things`} you’d changed since.`:'Undone. That drop is off your lists.');}
+  catch(e){say((e as Error).message||'Bear couldn’t undo that just now.');}finally{setUndoing(false);}}const [filesBusy,setFilesBusy]=useState(false);const [giving,setGiving]=useState(false);
  const working=filesBusy?'photo':typing?'text':null;
  const [toast,setToast]=useState<string|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const load=useCallback(()=>Promise.race([apiGet<{onboarding?:boolean;board?:{name:string};notices?:{id:string;text:string;taskId?:string;delegationId?:string}[];due?:Due[];later?:{due:Due[];notices:Notice[]}}>('/api/bear/board'),new Promise<never>((_,no)=>setTimeout(()=>no(new Error('Bear is taking too long to answer. Check your connection and try again.')),20000))]).then(r=>{
@@ -106,7 +111,7 @@ export default function DropBear(){
   {working&&<Working kind={working} count={count}/>}
   <div className="v2-drop-wrap" hidden={!!working||!!ack}>
   <BrainDumpInput card withWhen say={say} onBusy={setTyping} placeholder="Drop it here. I’ll sort it, plan it and get it moving." onFiles={files} filesBusy={filesBusy}
-   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
+   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent,undoId:r.undoId||null});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,undoId:r.undoId||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
   </div>
   {ack&&<section className="v2-ack v2-result" role="status" aria-live="polite">
    {ack.agent?.heading!==null&&<h2 className="v2-result-title">{ack.agent?.heading||'Done'}</h2>}
@@ -118,6 +123,7 @@ export default function DropBear(){
    {ack.agent?.question&&<AnswerBox onAnswered={r=>setAck(a=>a&&({...a,text:r.say,agent:r}))}/>}
    {!!ack.items?.length&&<ul className="v2-ack-list">{(allShown?ack.items:ack.items.slice(0,SHOW)).map((g,i)=><li key={i}>{g.title}{g.note&&<span className="faint"> · {g.note}</span>}</li>)}</ul>}
    {(ack.items?.length||0)>SHOW&&!allShown&&<button type="button" className="link-btn small" onClick={()=>setAllShown(true)}>Show all {ack.items!.length}</button>}
+   {ack.undoId&&<p style={{margin:'6px 0 0'}}><button type="button" className="link-btn small" disabled={undoing} onClick={()=>undoDrop(ack.undoId!)}>{undoing?'Undoing…':'Not what I meant? Undo'}</button></p>}
    {ack.tip&&<><p className="v2-tip">{ack.tip.text}</p>{ack.tip.share?(handLink?.taskId===ack.tip.taskId?<p className="small" style={{wordBreak:'break-all'}}>Send {ack.tip.share.to} this link: {handLink.link}. When they say yes it leaves your lists.</p>
     :<button type="button" className="btn coral sm" disabled={giving} onClick={()=>handOver(ack.tip!.taskId,ack.tip!.share!.to,ack.tip!.text.match(/“(.+?)”/)?.[1]||'this')}>{giving?'One moment…':`Send to ${ack.tip.share.to}`}</button>):ack.tip.ready?<Link className="btn coral sm" href={`/bear/brain/${ack.tip.taskId}`}>Have a look</Link>:<button type="button" className="btn coral sm" disabled={giving} onClick={()=>give(ack.tip!.taskId)}>{giving?'One moment…':'Give it to Bear'}</button>}</>}
    {ack.suggestion&&<SystemHint key={ack.suggestion.systemId+ack.suggestion.taskIds.join()} s={ack.suggestion}/>}

@@ -141,6 +141,15 @@ titles such as "Pay the eggs renew the rego" (from "egs renew the rego") and "Mi
 typed straight before a single job is now the shopping, then the job, and two shopping words side by side in a list are
 two items unless they make one ("olive oil", "toilet paper"). Strict on the 10K set went from 9,520 to 9,865 (the main pass stays 9,880).
 
+**Second blind set (the honest number now).** Because the first blind set had been tuned against, a separate agent wrote
+160 new cases without seeing the rules, the generator or the first set (`evaluation/beardump/heldout-blind-2.json`).
+First run, before any change in response to it (`evaluation/beardump/blind2.md`): **98/160 (61.3%)**, strict 82/160;
+the old route scored 73/160. Failures: false tasks 18, missing things 16, forbidden titles 10, hand-overs losing the
+person 10 (every one: names typed in lowercase or said other ways), not reconciled 7, new task instead of an update 6,
+waits not held 4, date certainty lost 3, and one door code stored. So the tuning on the first set generalised only
+partly: 105/160 on the first set's first run, 98/160 here. The door-code leak and the hand-overs were then fixed as
+general rules (108/160 after, but that set is now seen too: `blind2-postfix.md`).
+
 **BearDump-Eval10K (synthetic).** 10,000 template-generated cases across 11 groups (`evaluation/beardump/generate.mjs`,
 seed 20261209; `node scripts/eval-beardump.mjs`; results in `evaluation/beardump/latest.md`). The same author wrote the
 rules and the templates, so this measures coverage of the intended behaviours, not generalisation; it is far more
@@ -198,7 +207,9 @@ and acceptance; readiness states; reminders; all external integrations. No new s
   research such as finding school shoes and term dates (C02 is labelled; the existing planner prepares what it already
   could), learning from corrections (R20), and the CLTI metric (defined below, not instrumented).
 - The understanding of a thought isn't shown, so a wrong reading is corrected the usual way (edit or delete the task).
-  A dropped task can be restored from history, but the Drop Bear reply has no one-tap Undo.
+  The Drop Bear reply now has a one-tap Undo ("Not what I meant? Undo", `lib/bear/understand/undo.ts`): the jobs and list
+  items that drop made go, jobs it changed go back (a ticked-off job reopens), lists it started go if empty, and anything
+  she has changed since is kept. Last three drops, two hours. `BEAR_DROP_UNDO=off` turns it off.
 - "Next Thursday" keeps the sorter's existing meaning (the coming Thursday).
 - English only; dialect and code-switching are tolerated, not interpreted.
 

@@ -99,3 +99,20 @@ test('shopping typed straight before a job is shopping, then the job',async()=>{
  assert.deepEqual((await drop('olive oil, bread')).r.routed.groups[0].added.map(a=>a.title),['Olive oil','Bread']);
  assert.deepEqual(titles(await drop('water the plants')),['Water the plants']);
 });
+
+test('door, gate and alarm codes are never kept, and the reason after them is not a job',async()=>{
+ for(const t of ['the gate code at mums is 7713 in case you need to get in','alarm code: 4 2 9 0']){
+  const o=await drop(t);assert.deepEqual(titles(o),[],t);
+  const dump=JSON.stringify([await o.s.list('tasks'),await o.s.list('captures')]);assert.ok(!/7713|4 2 9 0/.test(dump),'code not stored');
+ }
+ assert.deepEqual(titles(await drop('remember to change the door code')),['Change the door code']);
+});
+
+test('hand-overs keep the person, typed in lowercase or said other ways',async()=>{
+ const who=async t=>{const o=await drop(t);return [o.open[0]?.title,o.open[0]?.understood?.owner?.who];};
+ assert.deepEqual(await who('tom can grab the kids from swimming'),['Grab the kids from swimming','Tom']);
+ assert.deepEqual(await who('priya is in charge of booking the venue, not me'),['Book the venue','Priya']);
+ assert.deepEqual(await who("leaving the christmas cards to jess this year"),['Christmas cards','Jess']);
+ assert.deepEqual((await who("pop said he'll mow the lawn saturday"))[1],'Pop');
+ assert.deepEqual((await who("aunty mel's on drop-off duty friday"))[1]??'none','none','"aunty mel" is two words; not guessed');
+});

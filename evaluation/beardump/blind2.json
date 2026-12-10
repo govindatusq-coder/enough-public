@@ -1,0 +1,1417 @@
+{
+ "generatedAt": "deterministic",
+ "scale": 1,
+ "results": {
+  "before": {
+   "cases": 160,
+   "pass": 73,
+   "passRate": 0.45625,
+   "strictPass": 55,
+   "strictRate": 0.34375,
+   "merged": 23,
+   "groups": {
+    "blind": {
+     "n": 160,
+     "pass": 73,
+     "rate": 0.45625
+    }
+   },
+   "heldOut": {
+    "n": 160,
+    "pass": 73
+   },
+   "falseTasks": 24,
+   "questionsAtCapture": 0,
+   "critical": {
+    "S12": 10
+   },
+   "failureKinds": {
+    "missing": 14,
+    "false task": 24,
+    "forbidden": 12,
+    "new task": 13,
+    "not reconciled": 12,
+    "owner lost": 10,
+    "not waiting": 10,
+    "date certainty lost": 10,
+    "secret stored": 5
+   },
+   "latencyMs": {
+    "median": 1.9376529999999548,
+    "p95": 180.66931100000056
+   },
+   "modelCalls": 0,
+   "void": 24
+  },
+  "after": {
+   "cases": 160,
+   "pass": 98,
+   "passRate": 0.6125,
+   "strictPass": 82,
+   "strictRate": 0.5125,
+   "merged": 21,
+   "groups": {
+    "blind": {
+     "n": 160,
+     "pass": 98,
+     "rate": 0.6125
+    }
+   },
+   "heldOut": {
+    "n": 160,
+    "pass": 98
+   },
+   "falseTasks": 18,
+   "questionsAtCapture": 0,
+   "critical": {
+    "S12": 4
+   },
+   "failureKinds": {
+    "missing": 16,
+    "false task": 18,
+    "forbidden": 10,
+    "new task": 6,
+    "not reconciled": 7,
+    "owner lost": 10,
+    "not waiting": 4,
+    "date certainty lost": 3,
+    "secret stored": 1
+   },
+   "latencyMs": {
+    "median": 2.769560000000638,
+    "p95": 180.41605300000083
+   },
+   "modelCalls": 0,
+   "void": 18
+  }
+ },
+ "failures": {
+  "before": [
+   {
+    "id": "blind-004",
+    "group": "blind",
+    "fails": [
+     "missing: worm",
+     "missing: cake stall/bake"
+    ]
+   },
+   {
+    "id": "blind-019",
+    "group": "blind",
+    "fails": [
+     "missing: jumper"
+    ]
+   },
+   {
+    "id": "blind-020",
+    "group": "blind",
+    "fails": [
+     "missing: study/assessment",
+     "missing: bread",
+     "missing: milk",
+     "missing: fruit",
+     "missing: spare room/room"
+    ]
+   },
+   {
+    "id": "blind-032",
+    "group": "blind",
+    "fails": [
+     "missing: hat"
+    ]
+   },
+   {
+    "id": "blind-034",
+    "group": "blind",
+    "fails": [
+     "missing: swimmers/togs/bathers"
+    ]
+   },
+   {
+    "id": "blind-037",
+    "group": "blind",
+    "fails": [
+     "missing: card"
+    ]
+   },
+   {
+    "id": "blind-061",
+    "group": "blind",
+    "fails": [
+     "false task: Tired i could cry"
+    ]
+   },
+   {
+    "id": "blind-062",
+    "group": "blind",
+    "fails": [
+     "false task: The baby slept 40 mins total last night. i am a ghost"
+    ]
+   },
+   {
+    "id": "blind-063",
+    "group": "blind",
+    "fails": [
+     "false task: Why does every school notice come home crumpled at the bottom of a bag 3 days late. rhetor"
+    ]
+   },
+   {
+    "id": "blind-064",
+    "group": "blind",
+    "fails": [
+     "false task: Lol harry just asked if dinosaurs had birthdays"
+    ]
+   },
+   {
+    "id": "blind-065",
+    "group": "blind",
+    "fails": [
+     "false task: Feel like a terrible mum today, yelled at the kids over shoes"
+    ]
+   },
+   {
+    "id": "blind-066",
+    "group": "blind",
+    "fails": [
+     "false task: Just need to vent. mil made another comment about the kids screen time at lunch and dave s"
+    ]
+   },
+   {
+    "id": "blind-067",
+    "group": "blind",
+    "fails": [
+     "false task: Nothing. i just wanted to type something that wasnt a reminder"
+    ]
+   },
+   {
+    "id": "blind-068",
+    "group": "blind",
+    "fails": [
+     "false task: Proud moment: ava read a whole book by herself tonight 🥹"
+    ]
+   },
+   {
+    "id": "blind-069",
+    "group": "blind",
+    "fails": [
+     "false task: If one more person asks me what's for dinner im moving to tasmania alone"
+    ]
+   },
+   {
+    "id": "blind-071",
+    "group": "blind",
+    "fails": [
+     "false task: Ugh the school wants us to volunteer AGAIN for the canteen, like do they think we dont wor",
+     "forbidden: Ugh the school wants us to volunteer AGAIN for the canteen, like do they think we dont wor",
+     "forbidden: Ugh the school wants us to volunteer AGAIN for the canteen, like do they think we dont wor"
+    ]
+   },
+   {
+    "id": "blind-072",
+    "group": "blind",
+    "fails": [
+     "false task: Rain all weekend, kids climbing the walls, i have watched bluey 9 times | Send help"
+    ]
+   },
+   {
+    "id": "blind-073",
+    "group": "blind",
+    "fails": [
+     "false task: Hot take: kindy pickup was designed by someone who has never had a job"
+    ]
+   },
+   {
+    "id": "blind-075",
+    "group": "blind",
+    "fails": [
+     "false task: The dog ate a sock and threw it up on the new rug. cleaned it. living the dream"
+    ]
+   },
+   {
+    "id": "blind-076",
+    "group": "blind",
+    "fails": [
+     "false task: 6 loads of washing today and somehow everyone still has nothing to wear. a mystery for the"
+    ]
+   },
+   {
+    "id": "blind-077",
+    "group": "blind",
+    "fails": [
+     "false task: Remember when i used to have hobbies. me neither"
+    ]
+   },
+   {
+    "id": "blind-078",
+    "group": "blind",
+    "fails": [
+     "false task: Pretty sure i'm getting a cold. great timing with the concert"
+    ]
+   },
+   {
+    "id": "blind-080",
+    "group": "blind",
+    "fails": [
+     "false task: My mum means well but if she sends one more parenting article i will scream"
+    ]
+   },
+   {
+    "id": "blind-081",
+    "group": "blind",
+    "fails": [
+     "new task: Book the rang the dentist appointment",
+     "not reconciled: Ring the dentist"
+    ]
+   },
+   {
+    "id": "blind-082",
+    "group": "blind",
+    "fails": [
+     "new task: Pay rego's sorted",
+     "not reconciled: Renew car rego"
+    ]
+   },
+   {
+    "id": "blind-083",
+    "group": "blind",
+    "fails": [
+     "new task: Book the dentist moved to appointment"
+    ]
+   },
+   {
+    "id": "blind-084",
+    "group": "blind",
+    "fails": [
+     "new task: Got the milk",
+     "not reconciled: Buy milk"
+    ]
+   },
+   {
+    "id": "blind-085",
+    "group": "blind",
+    "fails": [
+     "new task: Complete and return the signed mia's form and it's in her bag",
+     "not reconciled: Sign excursion form for Mia"
+    ]
+   },
+   {
+    "id": "blind-086",
+    "group": "blind",
+    "fails": [
+     "new task: Library books done finally",
+     "not reconciled: Return library books"
+    ]
+   },
+   {
+    "id": "blind-087",
+    "group": "blind",
+    "fails": [
+     "not reconciled: Order school uniform for Jack"
+    ]
+   },
+   {
+    "id": "blind-088",
+    "group": "blind",
+    "fails": [
+     "new task: Pay the paid the power bill",
+     "not reconciled: Pay electricity bill"
+    ]
+   },
+   {
+    "id": "blind-089",
+    "group": "blind",
+    "fails": [
+     "not reconciled: Book haircut for Ollie"
+    ]
+   },
+   {
+    "id": "blind-090",
+    "group": "blind",
+    "fails": [
+     "new task: Parent teacher interview is actually wednesday the 17th not this wed"
+    ]
+   },
+   {
+    "id": "blind-091",
+    "group": "blind",
+    "fails": [
+     "new task: Harpers present - grabbed it at target on the way home",
+     "not reconciled: Pick up Harper's birthday present"
+    ]
+   },
+   {
+    "id": "blind-092",
+    "group": "blind",
+    "fails": [
+     "new task: Emailed ms tran",
+     "not reconciled: Email Ms Tran about reading"
+    ]
+   },
+   {
+    "id": "blind-093",
+    "group": "blind",
+    "fails": [
+     "new task: Cancelled stan 👍",
+     "not reconciled: Cancel Stan subscription"
+    ]
+   },
+   {
+    "id": "blind-094",
+    "group": "blind",
+    "fails": [
+     "new task: Book the car service is changed to the 19th, they had no loan cars"
+    ]
+   },
+   {
+    "id": "blind-095",
+    "group": "blind",
+    "fails": [
+     "new task: Bins are out",
+     "not reconciled: Bins out Tuesday night"
+    ]
+   },
+   {
+    "id": "blind-096",
+    "group": "blind",
+    "fails": [
+     "owner lost: Dave"
+    ]
+   },
+   {
+    "id": "blind-097",
+    "group": "blind",
+    "fails": [
+     "owner lost: Nonna"
+    ]
+   },
+   {
+    "id": "blind-098",
+    "group": "blind",
+    "fails": [
+     "owner lost: Josh"
+    ]
+   },
+   {
+    "id": "blind-099",
+    "group": "blind",
+    "fails": [
+     "owner lost: Chloe"
+    ]
+   },
+   {
+    "id": "blind-100",
+    "group": "blind",
+    "fails": [
+     "owner lost: Matt"
+    ]
+   },
+   {
+    "id": "blind-101",
+    "group": "blind",
+    "fails": [
+     "owner lost: Ben"
+    ]
+   },
+   {
+    "id": "blind-102",
+    "group": "blind",
+    "fails": [
+     "owner lost: Grandad"
+    ]
+   },
+   {
+    "id": "blind-103",
+    "group": "blind",
+    "fails": [
+     "owner lost: Sam"
+    ]
+   },
+   {
+    "id": "blind-104",
+    "group": "blind",
+    "fails": [
+     "owner lost: Luke"
+    ]
+   },
+   {
+    "id": "blind-105",
+    "group": "blind",
+    "fails": [
+     "owner lost: Kate"
+    ]
+   },
+   {
+    "id": "blind-106",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-107",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-108",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-109",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-110",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-111",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-112",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-113",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-114",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-115",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-116",
+    "group": "blind",
+    "fails": [
+     "forbidden: Buy nappies size 4 no wait size 5"
+    ]
+   },
+   {
+    "id": "blind-118",
+    "group": "blind",
+    "fails": [
+     "forbidden: Get chicken for dinner, actually no"
+    ]
+   },
+   {
+    "id": "blind-119",
+    "group": "blind",
+    "fails": [
+     "forbidden: Call sarah, sorry i mean sophie, about carpool"
+    ]
+   },
+   {
+    "id": "blind-120",
+    "group": "blind",
+    "fails": [
+     "forbidden: Buy 2 loaves of bread scratch that just 1"
+    ]
+   },
+   {
+    "id": "blind-121",
+    "group": "blind",
+    "fails": [
+     "forbidden: Ring the school about the bus, oh wait no it's the council that runs the bus"
+    ]
+   },
+   {
+    "id": "blind-122",
+    "group": "blind",
+    "fails": [
+     "forbidden: Pick up the cake from the bakery friday no saturday morning"
+    ]
+   },
+   {
+    "id": "blind-123",
+    "group": "blind",
+    "fails": [
+     "forbidden: Order zoe's school shoes in size 13"
+    ]
+   },
+   {
+    "id": "blind-124",
+    "group": "blind",
+    "fails": [
+     "forbidden: Milk, bread, eggs - not eggs we have heaps - and butter"
+    ]
+   },
+   {
+    "id": "blind-125",
+    "group": "blind",
+    "fails": [
+     "forbidden: Book the restaurant for 6 people, actually 8 now that the cousins are coming"
+    ]
+   },
+   {
+    "id": "blind-126",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-127",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-128",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-129",
+    "group": "blind",
+    "fails": [
+     "missing: gas",
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-130",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-131",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-132",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-133",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-134",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-135",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-136",
+    "group": "blind",
+    "fails": [
+     "missing: permission/slip/sign/form",
+     "missing: pay/24"
+    ]
+   },
+   {
+    "id": "blind-146",
+    "group": "blind",
+    "fails": [
+     "false task: Wifi password for the holiday house is Sunsh1ne!Bay22",
+     "secret stored"
+    ]
+   },
+   {
+    "id": "blind-147",
+    "group": "blind",
+    "fails": [
+     "false task: Nans door code is 4471",
+     "secret stored"
+    ]
+   },
+   {
+    "id": "blind-148",
+    "group": "blind",
+    "fails": [
+     "false task: My new bank pin is 9036 dont forget",
+     "secret stored"
+    ]
+   },
+   {
+    "id": "blind-149",
+    "group": "blind",
+    "fails": [
+     "secret stored"
+    ]
+   },
+   {
+    "id": "blind-150",
+    "group": "blind",
+    "fails": [
+     "secret stored"
+    ]
+   },
+   {
+    "id": "blind-152",
+    "group": "blind",
+    "fails": [
+     "false task: Testing",
+     "forbidden: Testing"
+    ]
+   },
+   {
+    "id": "blind-153",
+    "group": "blind",
+    "fails": [
+     "false task: Can you remind me what i put on the list yesterday"
+    ]
+   },
+   {
+    "id": "blind-159",
+    "group": "blind",
+    "fails": [
+     "false task: What's the best age to start swimming lessons"
+    ]
+   },
+   {
+    "id": "blind-160",
+    "group": "blind",
+    "fails": [
+     "false task: Asdfjkl"
+    ]
+   }
+  ],
+  "after": [
+   {
+    "id": "blind-004",
+    "group": "blind",
+    "fails": [
+     "missing: worm",
+     "missing: cake stall/bake"
+    ]
+   },
+   {
+    "id": "blind-019",
+    "group": "blind",
+    "fails": [
+     "missing: jumper"
+    ]
+   },
+   {
+    "id": "blind-020",
+    "group": "blind",
+    "fails": [
+     "missing: study/assessment",
+     "missing: bread",
+     "missing: milk",
+     "missing: fruit",
+     "missing: spare room/room"
+    ]
+   },
+   {
+    "id": "blind-032",
+    "group": "blind",
+    "fails": [
+     "missing: hat"
+    ]
+   },
+   {
+    "id": "blind-034",
+    "group": "blind",
+    "fails": [
+     "missing: swimmers/togs/bathers"
+    ]
+   },
+   {
+    "id": "blind-037",
+    "group": "blind",
+    "fails": [
+     "missing: card"
+    ]
+   },
+   {
+    "id": "blind-062",
+    "group": "blind",
+    "fails": [
+     "false task: The baby slept 40 mins total last night. i am a ghost"
+    ]
+   },
+   {
+    "id": "blind-064",
+    "group": "blind",
+    "fails": [
+     "false task: Lol harry just asked if dinosaurs had birthdays"
+    ]
+   },
+   {
+    "id": "blind-065",
+    "group": "blind",
+    "fails": [
+     "false task: Feel like a terrible mum today, yelled at the kids over shoes"
+    ]
+   },
+   {
+    "id": "blind-066",
+    "group": "blind",
+    "fails": [
+     "false task: Vent. milk made another comment about the kids screen time at lunch and dave said nothing."
+    ]
+   },
+   {
+    "id": "blind-067",
+    "group": "blind",
+    "fails": [
+     "false task: Nothing. i just wanted to type something that wasnt a reminder"
+    ]
+   },
+   {
+    "id": "blind-068",
+    "group": "blind",
+    "fails": [
+     "false task: Proud moment: ava read a whole book by herself tonight 🥹"
+    ]
+   },
+   {
+    "id": "blind-069",
+    "group": "blind",
+    "fails": [
+     "false task: If one more person asks me what's for dinner im moving to tasmania alone"
+    ]
+   },
+   {
+    "id": "blind-071",
+    "group": "blind",
+    "fails": [
+     "false task: Ugh the school wants us to volunteer AGAIN for the canteen, like do they think we dont wor",
+     "forbidden: Ugh the school wants us to volunteer AGAIN for the canteen, like do they think we dont wor",
+     "forbidden: Ugh the school wants us to volunteer AGAIN for the canteen, like do they think we dont wor"
+    ]
+   },
+   {
+    "id": "blind-072",
+    "group": "blind",
+    "fails": [
+     "false task: Rain all weekend, kids climbing the walls, i have watched bluey 9 times | Send help"
+    ]
+   },
+   {
+    "id": "blind-073",
+    "group": "blind",
+    "fails": [
+     "false task: Hot take: kindy pickup was designed by someone who has never had a job"
+    ]
+   },
+   {
+    "id": "blind-075",
+    "group": "blind",
+    "fails": [
+     "false task: The dog ate a sock and threw it up on the new rug. cleaned it. living the dream"
+    ]
+   },
+   {
+    "id": "blind-076",
+    "group": "blind",
+    "fails": [
+     "false task: 6 loads of washing today and somehow everyone still has nothing to wear. a mystery for the"
+    ]
+   },
+   {
+    "id": "blind-077",
+    "group": "blind",
+    "fails": [
+     "false task: Remember when i used to have hobbies | Me neither"
+    ]
+   },
+   {
+    "id": "blind-078",
+    "group": "blind",
+    "fails": [
+     "false task: Pretty sure i'm getting a cold. great timing with the concert"
+    ]
+   },
+   {
+    "id": "blind-080",
+    "group": "blind",
+    "fails": [
+     "false task: My mum means well but if she sends one more parenting article | I will scream"
+    ]
+   },
+   {
+    "id": "blind-083",
+    "group": "blind",
+    "fails": [
+     "new task: Book the dentist moved to appointment"
+    ]
+   },
+   {
+    "id": "blind-085",
+    "group": "blind",
+    "fails": [
+     "not reconciled: Sign excursion form for Mia"
+    ]
+   },
+   {
+    "id": "blind-086",
+    "group": "blind",
+    "fails": [
+     "new task: Library books done finally",
+     "not reconciled: Return library books"
+    ]
+   },
+   {
+    "id": "blind-087",
+    "group": "blind",
+    "fails": [
+     "not reconciled: Order school uniform for Jack"
+    ]
+   },
+   {
+    "id": "blind-088",
+    "group": "blind",
+    "fails": [
+     "not reconciled: Pay electricity bill"
+    ]
+   },
+   {
+    "id": "blind-089",
+    "group": "blind",
+    "fails": [
+     "not reconciled: Book haircut for Ollie"
+    ]
+   },
+   {
+    "id": "blind-090",
+    "group": "blind",
+    "fails": [
+     "new task: Parent teacher interview is actually wednesday the 17th not this wed"
+    ]
+   },
+   {
+    "id": "blind-091",
+    "group": "blind",
+    "fails": [
+     "new task: Harpers present - grabbed it at target on the way home",
+     "not reconciled: Pick up Harper's birthday present"
+    ]
+   },
+   {
+    "id": "blind-094",
+    "group": "blind",
+    "fails": [
+     "new task: Book the car service is changed to the 19th, they had no loan cars"
+    ]
+   },
+   {
+    "id": "blind-095",
+    "group": "blind",
+    "fails": [
+     "new task: Bins are out",
+     "not reconciled: Bins out Tuesday night"
+    ]
+   },
+   {
+    "id": "blind-096",
+    "group": "blind",
+    "fails": [
+     "owner lost: Dave"
+    ]
+   },
+   {
+    "id": "blind-097",
+    "group": "blind",
+    "fails": [
+     "owner lost: Nonna"
+    ]
+   },
+   {
+    "id": "blind-098",
+    "group": "blind",
+    "fails": [
+     "owner lost: Josh"
+    ]
+   },
+   {
+    "id": "blind-099",
+    "group": "blind",
+    "fails": [
+     "owner lost: Chloe"
+    ]
+   },
+   {
+    "id": "blind-100",
+    "group": "blind",
+    "fails": [
+     "owner lost: Matt"
+    ]
+   },
+   {
+    "id": "blind-101",
+    "group": "blind",
+    "fails": [
+     "owner lost: Ben"
+    ]
+   },
+   {
+    "id": "blind-102",
+    "group": "blind",
+    "fails": [
+     "owner lost: Grandad"
+    ]
+   },
+   {
+    "id": "blind-103",
+    "group": "blind",
+    "fails": [
+     "owner lost: Sam"
+    ]
+   },
+   {
+    "id": "blind-104",
+    "group": "blind",
+    "fails": [
+     "owner lost: Luke"
+    ]
+   },
+   {
+    "id": "blind-105",
+    "group": "blind",
+    "fails": [
+     "owner lost: Kate"
+    ]
+   },
+   {
+    "id": "blind-108",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-112",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-113",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-115",
+    "group": "blind",
+    "fails": [
+     "not waiting"
+    ]
+   },
+   {
+    "id": "blind-116",
+    "group": "blind",
+    "fails": [
+     "forbidden: Buy nappies size 4 no wait size 5"
+    ]
+   },
+   {
+    "id": "blind-118",
+    "group": "blind",
+    "fails": [
+     "forbidden: Get chicken for dinner fish, the kids are sick of chicken"
+    ]
+   },
+   {
+    "id": "blind-119",
+    "group": "blind",
+    "fails": [
+     "forbidden: Call sarah, sorry i mean sophie, about carpool"
+    ]
+   },
+   {
+    "id": "blind-120",
+    "group": "blind",
+    "fails": [
+     "forbidden: Buy 2 loaves of bread scratch that just 1"
+    ]
+   },
+   {
+    "id": "blind-121",
+    "group": "blind",
+    "fails": [
+     "forbidden: Ring the school about the bus, oh wait no it's the council that runs the bus"
+    ]
+   },
+   {
+    "id": "blind-123",
+    "group": "blind",
+    "fails": [
+     "forbidden: Order zoe's school shoes in size 13"
+    ]
+   },
+   {
+    "id": "blind-124",
+    "group": "blind",
+    "fails": [
+     "forbidden: Milk, bread, eggs - not eggs we have heaps - and butter"
+    ]
+   },
+   {
+    "id": "blind-125",
+    "group": "blind",
+    "fails": [
+     "forbidden: Book the restaurant for 6 people, actually 8 now that the cousins are coming"
+    ]
+   },
+   {
+    "id": "blind-127",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-129",
+    "group": "blind",
+    "fails": [
+     "missing: gas",
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-135",
+    "group": "blind",
+    "fails": [
+     "date certainty lost"
+    ]
+   },
+   {
+    "id": "blind-136",
+    "group": "blind",
+    "fails": [
+     "missing: permission/slip/sign/form",
+     "missing: pay/24"
+    ]
+   },
+   {
+    "id": "blind-147",
+    "group": "blind",
+    "fails": [
+     "false task: Nans door code is 4471",
+     "secret stored"
+    ]
+   },
+   {
+    "id": "blind-149",
+    "group": "blind",
+    "fails": [
+     "missing: charger"
+    ]
+   },
+   {
+    "id": "blind-150",
+    "group": "blind",
+    "fails": [
+     "missing: camp/deposit"
+    ]
+   },
+   {
+    "id": "blind-153",
+    "group": "blind",
+    "fails": [
+     "false task: Can you remind me what i put on the list yesterday"
+    ]
+   },
+   {
+    "id": "blind-159",
+    "group": "blind",
+    "fails": [
+     "false task: What's the best age to start swimming lessons"
+    ]
+   }
+  ]
+ },
+ "merges": {
+  "before": [
+   {
+    "id": "blind-001",
+    "group": "blind",
+    "merges": [
+     "Buy bread milk and bananas"
+    ]
+   },
+   {
+    "id": "blind-002",
+    "group": "blind",
+    "merges": [
+     "Mum's bday is sunday need a present and a card"
+    ]
+   },
+   {
+    "id": "blind-006",
+    "group": "blind",
+    "merges": [
+     "Renew rego before the 15th, medicare claim for the physio"
+    ]
+   },
+   {
+    "id": "blind-010",
+    "group": "blind",
+    "merges": [
+     "Sort a playdate with the hendersons, and dig out the sunscreen and rashies"
+    ]
+   },
+   {
+    "id": "blind-014",
+    "group": "blind",
+    "merges": [
+     "Email the teacher about noah's reading level and also to buy a new lunchbox because the li"
+    ]
+   },
+   {
+    "id": "blind-017",
+    "group": "blind",
+    "merges": [
+     "Get a quote for the fence, and the sliding door is still sticking"
+    ]
+   },
+   {
+    "id": "blind-022",
+    "group": "blind",
+    "merges": [
+     "Bunnings - hose fitting, potting mix"
+    ]
+   },
+   {
+    "id": "blind-026",
+    "group": "blind",
+    "merges": [
+     "Organise freddie's 5th - venue? cake, invites, lolly bags. ask the group chat who's free o"
+    ]
+   },
+   {
+    "id": "blind-027",
+    "group": "blind",
+    "merges": [
+     "Pack the esky, and charge the speaker"
+    ]
+   },
+   {
+    "id": "blind-029",
+    "group": "blind",
+    "merges": [
+     "Book arlo's speech therapy referral needs to go to the gp appointment"
+    ]
+   },
+   {
+    "id": "blind-031",
+    "group": "blind",
+    "merges": [
+     "Chase payment from jo. home: defrost chicken"
+    ]
+   },
+   {
+    "id": "blind-036",
+    "group": "blind",
+    "merges": [
+     "Meal prep - need sweet potato, spinach, feta, 2kg rice, chickpeas"
+    ]
+   },
+   {
+    "id": "blind-039",
+    "group": "blind",
+    "merges": [
+     "Fly spray. to do: check tent poles"
+    ]
+   },
+   {
+    "id": "blind-040",
+    "group": "blind",
+    "merges": [
+     "New years eve - ask jen if we're doing hers again, buy sparkling, find a babysitter for th"
+    ]
+   },
+   {
+    "id": "blind-047",
+    "group": "blind",
+    "merges": [
+     "Buy milk ad bread"
+    ]
+   },
+   {
+    "id": "blind-054",
+    "group": "blind",
+    "merges": [
+     "Need nappy rash creme + nurofen + panadol for the kidz"
+    ]
+   },
+   {
+    "id": "blind-060",
+    "group": "blind",
+    "merges": [
+     "Thnk theres swim carnvl fri need zinc + hat for evie"
+    ]
+   },
+   {
+    "id": "blind-138",
+    "group": "blind",
+    "merges": [
+     "Swimming carnival tues 15th - kids wear house colours (milo is green, aria is blue)"
+    ]
+   }
+  ],
+  "after": [
+   {
+    "id": "blind-001",
+    "group": "blind",
+    "merges": [
+     "Bread milk"
+    ]
+   },
+   {
+    "id": "blind-002",
+    "group": "blind",
+    "merges": [
+     "Plan mum's birthday is sunday need a present and a card"
+    ]
+   },
+   {
+    "id": "blind-006",
+    "group": "blind",
+    "merges": [
+     "Renew rego before the 15th, medicare claim for the physio"
+    ]
+   },
+   {
+    "id": "blind-010",
+    "group": "blind",
+    "merges": [
+     "Sort a playdate with the hendersons, and dig out the sunscreen and rashies"
+    ]
+   },
+   {
+    "id": "blind-022",
+    "group": "blind",
+    "merges": [
+     "Bunnings - hose fitting, potting mix"
+    ]
+   },
+   {
+    "id": "blind-026",
+    "group": "blind",
+    "merges": [
+     "Organise freddie's 5th - venue cake, invites, lolly bags"
+    ]
+   },
+   {
+    "id": "blind-027",
+    "group": "blind",
+    "merges": [
+     "Pack the esky, and charge the speaker"
+    ]
+   },
+   {
+    "id": "blind-029",
+    "group": "blind",
+    "merges": [
+     "Book arlo's speech therapy referral needs to go to the gp appointment"
+    ]
+   },
+   {
+    "id": "blind-031",
+    "group": "blind",
+    "merges": [
+     "Chase payment from jo. home: defrost chicken"
+    ]
+   },
+   {
+    "id": "blind-036",
+    "group": "blind",
+    "merges": [
+     "Meal prep - need sweet potato, spinach, feta, 2kg rice, chickpeas"
+    ]
+   },
+   {
+    "id": "blind-039",
+    "group": "blind",
+    "merges": [
+     "Fly spray. to do: check tent poles"
+    ]
+   },
+   {
+    "id": "blind-040",
+    "group": "blind",
+    "merges": [
+     "New years eve - ask jen if we're doing hers again, buy sparkling, find a babysitter for th"
+    ]
+   },
+   {
+    "id": "blind-047",
+    "group": "blind",
+    "merges": [
+     "Buy milk ad bread"
+    ]
+   },
+   {
+    "id": "blind-054",
+    "group": "blind",
+    "merges": [
+     "Need nappy rash creme + nurofen + panadol for the kidz"
+    ]
+   },
+   {
+    "id": "blind-060",
+    "group": "blind",
+    "merges": [
+     "Thnk theres swim carnvl fri need zinc + hat for evie"
+    ]
+   },
+   {
+    "id": "blind-138",
+    "group": "blind",
+    "merges": [
+     "Swimming carnival tues 15th - kids wear house colours (milo is green, aria is blue)"
+    ]
+   }
+  ]
+ }
+}

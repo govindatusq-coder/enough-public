@@ -135,6 +135,8 @@ export interface Profile extends Owned{
  formFactsAt?:ISODateTime|null;
  // Standing permissions she gave Bear for her own accounts (lib/bear/engine/standing.ts): one action kind, time-limited, revocable. Off unless switched on.
  standingPermissions?:import('../engine/standing.ts').StandingPermission[];
+ // The last few drops, so one tap can put a drop back (lib/bear/understand/undo.ts). Two hours, three drops.
+ dropUndo?:import('../understand/undo.ts').DropUndo[];
  /** Jobs Drop Bear just held back as already done (two weeks), and ones she showed come round more often (a year). */
  eliminationHeld?:{key:string;at:ISODateTime}[];
  eliminationOff?:{key:string;title:string;at:ISODateTime}[];

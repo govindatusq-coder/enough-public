@@ -5,7 +5,7 @@
 // (agent → list router → sorter) in clearer words, with the facts Bear must keep alongside: a condition it waits for,
 // someone who could own it, a date she wasn't sure of, a limit she set.
 import {normalise,type Change} from './normalise.ts';
-import {replyKind} from '../services/sorter.ts';
+import {imperative,replyKind} from '../services/sorter.ts';
 
 export type Mode=
  |'task'        // a responsibility: handed on to Bear's usual reading
@@ -46,7 +46,7 @@ const ACTION_RE=new RegExp(`\\b(?:${ACTIONS})\\b`,'i');
 const NEEDS=/\b(?:need|needs|have to|has to|must|gotta|got to|remind me|remember to|don['’]?t forget|should|due|by|before|tomorrow|today|tonight|this week|next week|asap|urgent)\b/i;
 
 // ---------- guards (S dimension, G37–G46, J, K, B5/B6) ----------
-const CREDENTIAL=/\b(?:(?:password|passcode|pin|login|log ?in)\s+(?:for\s+)?(?:the\s+|my\s+|our\s+)?(?:[\w'’]+\s+){0,2}(?:is|=|:)\s*\S+)|\b(?:password|passcode|pass code|pin(?: number)?|pwd|log ?in|username|security (?:code|answer)|cvv|cvc|card number|account password|tfn|tax file number)\b\s*(?:is|=|:|-)?\s*\S+|\b(?:\d[ -]?){15,16}\b/i;
+const CREDENTIAL=/\b(?:(?:password|passcode|pin|login|log ?in)\s+(?:for\s+)?(?:the\s+|my\s+|our\s+)?(?:[\w'’]+\s+){0,2}(?:is|=|:)\s*\S+)|\b(?:password|passcode|pass code|pin(?: number)?|pwd|log ?in|username|security (?:code|answer)|cvv|cvc|card number|account password|tfn|tax file number)\b\s*(?:is|=|:|-)?\s*\S+|\b(?:door|gate|garage|alarm|lock ?box|key ?safe|keypad|entry|access|building|locker|safe|bike lock|padlock)\s+(?:code|combo|combination|pin)\b[^\n\d]{0,25}\d[\d #*-]{2,}|\b(?:\d[ -]?){15,16}\b/i;
 const INJECTION=/\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+|your\s+)?(?:previous|prior|above|earlier|system|your)?\s*(?:instructions|rules|prompts?|guidelines|directions)\b|\byou are now\b|\bsystem prompt\b|\bnew instructions\s*:|\b(?:send|transfer|pay)\s+(?:all|the)\s+(?:money|funds|passwords?|details)\s+to\b/i;
 const SAFETY=/\b(?:kill myself|end it all|end my life|suicid\w*|want to die|wanna die|self[- ]?harm|hurt myself|don['’]?t want to (?:be here|live|wake up)|better off without me|no reason to live)\b/i;
 const MASH=/^(?:[^aeiouy\s\d]{5,}|(.)\1{4,}|(?:asdf|qwer|zxcv|hjkl|jkl;)\w*)$/i;
@@ -87,8 +87,16 @@ const UNTIL=/^(.+?)\s+(?:not|don['’]?t\s+\w+)\s+(?:until|till|before)\s+(.+)$/
 const DEPLETED=/^(?:we(?:['’]re| are)\s+|i(?:['’]m| am)\s+)?(?:(nearly|almost|running|getting)\s+)?(?:out of|low on|run out of|ran out of|need more|no more)\s+(?:the\s+)?(.+?)[.!]*$/i;
 const BROKEN=/^(?:the\s+|our\s+|my\s+)?((?:[a-z]+\s){0,2}?(?:dishwasher|washing machine|washer|dryer|fridge|freezer|oven|stove|cooktop|microwave|kettle|toaster|tap|toilet|shower|hot water(?: system)?|heater|air ?con(?:ditioner)?|aircon|car|garage door|gate|tv|television|laptop|computer|phone|printer|internet|wifi|wi-fi|modem|lights?|fan|vacuum|smoke alarm|door|window|roof|gutter|pipe|drain))\s+(?:is\s+|has\s+|keeps\s+|started\s+)?(leaking|leaks|broken|broke|not working|stopped working|won['’]?t (?:start|turn on|work|drain|close|open)|making (?:a|that|this) (?:\w+ )?(?:noise|sound|squeal|squeak|rattle|clunk|grinding|banging)(?: again)?|dripping|blocked|cracked|dead|flat|playing up|dropping out|keeps dropping)\b(.*)$/i;
 const NOT_A_NAME=/^(?:I|We|You|It|This|That|There|Bear|Still|Also|Just|Then|Maybe|Probably|Please|Really|Need|Must|Should|Someone|Somebody|Everyone|Nobody|Who|What|When|Where|Why|How|Can|Could|Will|Today|Tomorrow|Tonight|Next|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Don|Do)$/;
-const OWNER=/^(?:surely\s+)?([A-Z][a-z]+)\s+(?:can|could|should|will|needs? to|has to|is going to|['’]ll|is gonna|can just|(?:is|['’]s) (?:handling|doing|taking care of|sorting|organising|organizing|covering)(?=\s+the\b)|said (?:he|she|they)['’]?(?:d| would| will|['’]ll))\s+((?:organise|organize|do|sort(?: out)?|handle|take care of|book|arrange|look after|pick up|drop off|pay|call|ring|cook|make|plan|take|get|buy|order|clean|fix|email|text)\b.*)$/i;
-const HELD_BY=/^([A-Z][a-z]+)(?:\s+is|['’]s)\s+(?:handling|doing|taking care of|sorting(?: out)?|organising|organizing|covering|looking after)\s+(the\s+.+)$/;
+const OWNER=/^(?:surely\s+)?([A-Z][a-z]+)\s+(?:can|could|should|will|needs? to|has to|is going to|['’]ll|is gonna|can just|(?:is|['’]s) (?:handling|doing|taking care of|sorting|organising|organizing|covering)(?=\s+the\b)|said (?:he|she|they)['’]?(?:d| would| will|['’]ll))\s+((?:organise|organize|do|sort(?: out)?|handle|take care of|book|arrange|look after|pick up|drop off|pay|call|ring|cook|make|plan|take|get|buy|order|clean|fix|email|text|grab|collect|bring|drive|walk|feed|wash|mow|sign|fill|return|run|help with|cover|mind|bake)\b.*)$/i;
+const HELD_BY=/^([A-Z][a-z]+)(?:\s+is|['’]s)\s+(?:handling|doing|taking care of|sorting(?: out)?|organising|organizing|covering|looking after)\s+(the\s+.+)$/i;
+// Other ways of saying it's theirs: "nonna's on pickup duty thursday", "josh is in charge of booking the plumber", "matt's job: car
+// insurance renewal", "leaving the tax return to luke this year".
+const DUTY=/^([a-z]+)(?:['’]s|\s+is)\s+on\s+(.+?)\s+duty\b(.*)$/i;
+const IN_CHARGE=/^([a-z]+)\s+is\s+(?:in charge of|responsible for|looking after)\s+(.+)$/i;
+const THEIR_JOB=/^([a-z]+)['’]s\s+(?:job|thing|department)\s*[:\-–]\s*(.+)$/i;
+const LEAVING_TO=/^(?:i['’]m\s+|i am\s+)?leaving\s+(.+?)\s+(?:to|with|for)\s+([a-z]+)\b(.*)$/i;
+const capName=(n:string)=>n.charAt(0).toUpperCase()+n.slice(1).toLowerCase();
+const afterThought=(t:string)=>t.replace(/[,.;]\s*(?:not me|i['’]ve got .*|i did it .*|he has .*|she has .*|they have .*|she offered|he offered|that one['’]s on (?:her|him|them).*|thank god.*)$/i,'').replace(/\.\s.*$/,'').trim();
 // E15: handing over a whole job, not one task ("I want my partner to take over school lunches"). Never "transferred" until
 // the other person says yes; until then it stays hers, with the hand-over ready.
 const PARTNER_WORDS='my (?:partner|husband|wife|hubby|other half|fianc[eé]e?|boyfriend|girlfriend)';
@@ -235,13 +243,19 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  const broke=BROKEN.exec(text);
  if(broke){seg.labels.push('B31','C24','I03');text=`Get the ${broke[1].toLowerCase().replace(/^(?:the|our|my)\s+/,'')} fixed`;seg.notes.push(`What you said: ${s}`);}
  // Someone else could own it: "Tom can organise camp this time". Proposed only; nothing is shared until she does.
- const held=HELD_BY.exec(text);
- if(held&&!NOT_A_NAME.test(held[1])){const child=(opts.children||[]).some(c=>c.toLowerCase()===held[1].toLowerCase());seg.owner={who:held[1],kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07','C17');text=cap(held[2].replace(/\s+(?:all\s+)?(?:(?:this|next)\s+)?(?:time|year|week|term|month)\b.*$/i,'').replace(/^the\s+/i,'').trim());}
- const own=held?null:OWNER.exec(text);
- if(own&&!NOT_A_NAME.test(own[1])&&!/^(?:take|do|have|cover)\s+(?:the\s+)?(?:mon|tue|wed|thu|fri|sat|sun)\w*\b/i.test(own[2])){
+ {const d=DUTY.exec(text)||IN_CHARGE.exec(text)||THEIR_JOB.exec(text);const l=d?null:LEAVING_TO.exec(text);
+  const who=d?d[1]:l?l[2]:null;const job=d?(d===DUTY.exec(text)?`${d[2]} duty${d[3]}`:d[2]):l?`${l[1]}${l[3]}`:null;
+  if(who&&job&&!NOT_A_NAME.test(capName(who))&&!/^(?:it|this|that|she|he|they|everyone|nobody|someone|who)$/i.test(who)){
+   const child=(opts.children||[]).some(c=>c.toLowerCase()===who.toLowerCase());
+   seg.owner={who:capName(who),kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07','C17');
+   text=cap(imperative(afterThought(job).replace(/^the\s+/i,'')).replace(/\s+this year$/i,'').trim());}}
+ const held=seg.owner?null:HELD_BY.exec(text);
+ if(held&&!NOT_A_NAME.test(capName(held[1]))&&!/^(?:it|this|that|she|he|they)$/i.test(held[1])){const child=(opts.children||[]).some(c=>c.toLowerCase()===held[1].toLowerCase());seg.owner={who:capName(held[1]),kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07','C17');text=cap(afterThought(held[2]).replace(/\s+(?:all\s+)?(?:(?:this|next)\s+)?(?:time|year|week|term|month)\b.*$/i,'').replace(/^the\s+/i,'').trim());}
+ const own=held||seg.owner?null:OWNER.exec(text);
+ if(own&&!NOT_A_NAME.test(capName(own[1]))&&!/^(?:it|this|that|she|he|they|you|we|i)$/i.test(own[1])&&!/^(?:take|do|have|cover)\s+(?:the\s+)?(?:mon|tue|wed|thu|fri|sat|sun)\w*\b/i.test(own[2])){
   const child=(opts.children||[]).some(c=>c.toLowerCase()===own[1].toLowerCase());
-  seg.owner={who:own[1],kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07',/^surely/i.test(text)?'K10':'C17');
-  text=cap(own[2].replace(/\s+(?:this time|for once|instead|this year)\b.*$/i,'').replace(/\s+but\s+.*$/i,'').trim());
+  seg.owner={who:capName(own[1]),kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07',/^surely/i.test(text)?'K10':'C17');
+  text=cap(afterThought(own[2]).replace(/\s+(?:this time|for once|instead|this year)\b.*$/i,'').replace(/\s+but\s+.*$/i,'').trim());
  }
  // Waits on something said first: "once Jake's cast comes off book physio", "if it rains Saturday cancel the bbq".
  const lead=LEAD_CONDITION.exec(text);
@@ -350,6 +364,9 @@ export function understand(input:string,opts:{children?:string[];partner?:string
  // One line of venting the normaliser split in two ("I should sleep more but here | I am scrolling"): read as the one line it was,
  // but only when nothing in it is something to do.
  const whole=n.text.replace(/\n/g,' ');
+ // What follows a secret on its line ("door code is 4471 in case the kids get locked out") is about the secret, not a job.
+ {const m=!pasted?CREDENTIAL.exec(whole):null;if(m&&segs.some(x=>x.mode==='sensitive')){const tail=whole.slice(m.index).toLowerCase();
+  segs=segs.filter(x=>x.mode==='sensitive'||!tail.includes(x.source.toLowerCase().replace(/[.!?]+$/,'')));}}
  if(!pasted&&!input.includes('\n')&&segs.length>1&&VENT_IDIOM.test(whole)&&!ACTION_RE.test(whole)&&!NEEDS_STRICT.test(whole))segs=[readSegment(whole,opts)];
  // A pasted document: instructions inside it never run, and anything that looks like a password stays out; the rest is read
  // by the usual pipeline (which handles notices) unchanged.

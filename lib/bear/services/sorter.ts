@@ -96,7 +96,7 @@ export function timeOf(text:string):{time:string;span:[number,number]}|null{
 // "Can you handle tidying the desk": after the request comes off, "tidying" becomes "Tidy" so it reads (and is understood)
 // as a task. Only used after a request, so titles like "Swimming lessons" are left alone.
 const E_WORDS=new Set(['writ','organiz','organis','prepar','mak','schedul','tak','us','chang','arrang','sav','serv','replac','purchas','rins','bak','receiv','updat','compar','declin','wip','scrap','stor','coordinat','arrang','handl','settl','renegotiat','sanitis','sanitiz','vacuum','prioritis','prioritiz','rotat','separat','reconcil','captur','creat','delegat','manag','pac','plac','shar','rak','grat','measur','secur','sav','lodg','charg','driv','giv','hav','leav','mov','rid']);
-function imperative(t:string){const m=/^([a-z]+)ing\b/i.exec(t);if(!m)return t;let w=m[1].toLowerCase();
+export function imperative(t:string){const m=/^([a-z]+)ing\b/i.exec(t);if(!m)return t;let w=m[1].toLowerCase();
  if(w==='vacuum')return 'Vacuum'+t.slice(m[0].length);if(/(.)\1$/.test(w)&&!/(ll|ss|zz|ff)$/.test(w))w=w.slice(0,-1);else if(E_WORDS.has(w))w+='e';
  return w.charAt(0).toUpperCase()+w.slice(1)+t.slice(m[0].length);}
 // Asking Bear to take something on ("Can you handle…", "Could you please sort out…") is how the request is phrased, not the task.

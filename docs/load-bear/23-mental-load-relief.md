@@ -424,6 +424,11 @@ Drop Bear's misses on the blind set were fixed as general rules, each checked ag
 
 The Drop Bear eval now also reports a strict measure: a case passes only if no single job title holds two of the things she said. It found 348 synthetic cases that had been passing with garbled titles ("Pay the eggs renew the rego"). Those are fixed, along with "rego, insurance and the rates are all due this month" (now three jobs), "get the filter changed and the snow blower gassed up" (two jobs), "printer out of ink and…" ("Get ink for the printer"), "the tuckshop order needs to be in by 9am" ("Hand in the tuckshop order"), and "School reports are so annoying, need to sign Ruby's" ("Sign Ruby's school report"). 10K strict: 9,520 → 9,865 (main pass unchanged at 9,880, no case newly failing). Blind strict 152 → 156/160, but that set has been seen; 105/160 stays the honest figure. Tests: `tests/bear-drop-misses.test.mjs` (now 14).
 
+## Undo, and an honest second blind set (twentieth package)
+
+- **One-tap Undo after a drop.** Under what Bear filed: "Not what I meant? Undo". It takes back the jobs and list items that drop made, reopens anything it ticked off (and removes that completion), and removes lists it started if they're empty. Anything she has changed since is kept, and Bear says so. Kept for the last three drops, for two hours (`lib/bear/understand/undo.ts`, `POST /api/bear/board/dump/undo`; `BEAR_DROP_UNDO=off` turns it off). Her words stay in capture history, as they do when a job is deleted. Tests: `tests/bear-drop-undo.test.mjs` (4), plus a browser check at phone size.
+- **A fresh blind set.** Written by a separate agent that never saw the rules: 98/160 on its one honest run (the old route: 73/160). A door code was stored (now treated as a secret, with the reason after it not filed as a job) and all ten hand-overs lost the person when names were typed in lowercase (now kept, with more ways of saying it). After those fixes it passes 108/160, but it has now been seen.
+
 ## What is still missing
 
 These are listed so they aren't mistaken for done.

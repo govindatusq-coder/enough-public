@@ -6,13 +6,19 @@ import {ensureProfile} from '@/lib/bear/services/profile';
 import {agentDeps} from '@/lib/bear/server/agent';
 import {suggestFor} from '@/lib/bear/systems/service';
 import {dropBear} from '@/lib/bear/understand/drop';
+import {recordDrop,snapshotForUndo} from '@/lib/bear/understand/undo';
+import {flags} from '@/lib/bear/flags';
 export const dynamic='force-dynamic';export const maxDuration=60;
 // Drop Bear: understand what she said first (lib/bear/understand), then split it into responsibilities, plan each one, and
 // mention the one thing worth knowing now (if any). Feelings, maybes, tests and passwords are never filed.
 export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  const input=dumpSchema.parse(await readJson(req));
+ // A snapshot first, so one tap can put this drop back (lib/bear/understand/undo.ts). Undo is a convenience: if the
+ // snapshot or the record fails, the drop still goes ahead without it.
+ const before=flags.dropUndo()?await snapshotForUndo(store).catch(()=>null):null;
+ const undo=async()=>before?await recordDrop(store,before).catch(()=>null):null;
  const {afterIds,...r}=await dropBear(store,provider,input,await agentDeps(store));
- if(r.agent)return json({...r,tip:null},201);
+ if(r.agent)return json({...r,tip:null,undoId:await undo()},201);
  let tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null=null;
  // A kind of job someone has taken on from now on (lib/bear/board/standing.ts): it's theirs, ready to send in one tap. Bear
  // doesn't prepare it for her. Nothing is sent until she taps, and they still say yes to each one.
@@ -22,5 +28,5 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  // Proactive Help: at most one quiet suggestion about a system this could start (Bear's own rules; no AI). Never alongside a tip.
  let suggestion=null;
  if(!tip){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
- return json({...r,tip,suggestion},201);
+ return json({...r,tip,suggestion,undoId:await undo()},201);
 });

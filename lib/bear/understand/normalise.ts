@@ -265,7 +265,9 @@ export function normalise(input:string):Normalised{
  const segs0=t.includes('\n')?[t]:splitRunOn(t);
  // "once the photos come back | lodge the application": a condition said first belongs with what it's waiting for.
  const segs:string[]=[];for(const x of segs0){const prev=segs[segs.length-1];
-  if(prev&&/^(?:once|if|when|as soon as)\s/i.test(prev)&&!prev.split(/\s+/).slice(1).some(w=>ACTION.test(w)))segs[segs.length-1]=`${prev}, ${x}`;else segs.push(x);}
+  if(prev&&/^(?:once|if|when|as soon as)\s/i.test(prev)&&!prev.split(/\s+/).slice(1).some(w=>ACTION.test(w)))segs[segs.length-1]=`${prev}, ${x}`;
+  // "grandad said he'll | fix the gate": a promise cut off at its helper word goes back with what was promised.
+  else if(prev&&/(?:['’]ll|['’]d|\bwill|\bwould|\bcan|\bcould|\bgonna|\bgoing to)$/i.test(prev))segs[segs.length-1]=`${prev} ${x}`;else segs.push(x);}
  if(segs.length>1){changes.push({kind:'segmented',from:t,to:segs.join(' | ')});
   t=segs.map(s=>s.toLowerCase()==='bred'?'bread':s).map(s=>{const r=reorderTrailingAction(s);if(r!==s)changes.push({kind:'reordered',from:s,to:r});return r;}).join('\n');}
  else{const r=reorderTrailingAction(t);if(r!==t&&!t.includes('\n')){changes.push({kind:'reordered',from:t,to:r});t=r;}}
