@@ -19,6 +19,7 @@ async function setUp(s,patch={}){const p=await ensureProfile(s);await s.update('
 async function dropAndFind(s,text=NETBALL){await dropBear(s,null,{text,via:'text'},{},NOW);return (await openTasks(s)).find(t=>t.title.toLowerCase().includes('netball'));}
 
 test('what counts as a sign-up, and the club and suburb Bear reads',()=>{
+ for(const x of ['Sign my daughter up for Rebels netball','Sign the kids up for swimming'])assert.ok(isSignUp(x),x);
  for(const t of [NETBALL,'Sign Mia up for netball at Rebels','Enrol Max in swimming lessons','register for the rebels netball club','Find a dance class for Ruby','Join the under 10s footy team'])assert.ok(isSignUp(t),t);
  for(const t of ['Sign the excursion form','Renew the rego','Join the gym','Register the car','Sign Ruby’s school report'])assert.ok(!isSignUp(t),t);
  assert.equal(kindOf(NETBALL,NETBALL,null),'form');assert.equal(kindOf('Pay the netball registration fee','',null),'bill');
@@ -43,7 +44,7 @@ test('the search uses what Bear knows, never a name or a street address',()=>{
  const profile={family:[{name:'Mia',relation:'child',age:9,yearLevel:null,school:'Mackay North State School',allergies:null,notes:null}],formFacts:{address:'12 Smith St, North Mackay QLD 4740'},places:null};
  const h=signUpHints({title:NETBALL,notes:null,location:null},profile,['Mia has netball trials with the Rebels on Saturday']);
  assert.deepEqual([h.activity,h.club,h.place,h.placeFrom,h.age,h.gender],['netball','Rebels','North Mackay QLD 4740','address',9,'girl']);
- const q=signUpQuestion(h);assert.match(q,/netball with Rebels near North Mackay QLD 4740/);assert.match(q,/9-year-old girl/);
+ const q=signUpQuestion(h);assert.match(q,/join Rebels \(netball\) near North Mackay QLD 4740/);assert.match(q,/association/);assert.match(q,/Facebook page/);assert.match(q,/9-year-old girl/);
  assert.doesNotMatch(q,/Mia|Smith St|12 /);
  // Nothing to go on: no search at all.
  assert.equal(signUpQuestion(signUpHints({title:NETBALL,notes:null,location:null},{family:[],formFacts:{},places:null},[])),null);
@@ -63,6 +64,20 @@ test('found: the club and its real sign-up page, then it is her turn',async()=>{
  assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url]);
  assert.ok(!d.prepared.lines.some(l=>/Have ready|Check first|Who signs/.test(l)),'no generic checklist');
  assert.equal(d.current.text,'Fill in the sign-up and pay');assert.match(d.outcome,/^Signed up: a netball club for your daughter/);
+});
+
+test('no sign-up form: the club’s email or Facebook page counts, with an enquiry ready to send',async()=>{
+ const s=await person();await setUp(s,{name:'Jess Taylor',formFacts:{address:'3 Lime St, Brassall QLD 4305'}});
+ const t=await dropAndFind(s,'Sign my daughter up for Rebels netball');
+ const fb={title:'Rebels Netball Club Ipswich | Facebook',url:'https://www.facebook.com/rebelsnetballipswich'};
+ const assoc={title:'Club Contacts – Ipswich Netball Association',url:'https://ipswichnetball.com.au/club-contacts'};
+ const opts=[];const r=async(q,today,o)=>{opts.push(o);return {finding:{answer:'Rebels Netball Club plays at Ipswich Netball Association. Email rebelsnetball@example.com or message their Facebook page.',subject:'Rebels Netball Club',date:null,sources:[fb,assoc]},usage:{inputTokens:1,outputTokens:1},searches:1,model:'m'};};
+ const d=await giveToBear(s,null,t.id,NOW,{researcher:r});
+ assert.deepEqual(opts,[{read:3}],'it may open a few pages, not just read search results');
+ assert.deepEqual(d.prepared.links.map(l=>l.label),['Open: Facebook page','Also: Club Contacts – Ipswich Netball Association']);
+ assert.equal(d.prepared.draft.to,'rebelsnetball@example.com');assert.match(d.prepared.draft.subject,/Rebels/);
+ assert.match(d.prepared.draft.body,/sign my daughter up for netball/);assert.match(d.prepared.draft.body,/Jess$/);
+ assert.match(d.prepared.note,/doesn’t send/);
 });
 
 test('nothing to go on, or nothing found: no suggestion, and she can say which club',async()=>{

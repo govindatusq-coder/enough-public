@@ -30,7 +30,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  useEffect(()=>{load();},[load]);
  // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
  const [check,setCheck]=useState<'done'|'ask'|'ticked'|'later'|null>(null);const ticking=useRef(false);
- const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|'give'|null>(null);const [giving,setGiving]=useState(false);const prepping=useRef(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
+ const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|'give'|null>(null);const [giving,setGiving]=useState(false);const [draftCopied,setDraftCopied]=useState(false);const prepping=useRef(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
  useEffect(()=>{const q=new URLSearchParams(window.location.search);const c=q.get('done')==='1'?'done':q.get('checkin')==='1'?'ask':null;
   const a=q.get('ready')==='1'?'ready':q.get('chase')==='1'?'chase':q.get('remind')==='1'?'remind':q.get('give')==='1'?'give':null;if(a)queueMicrotask(()=>setArrived(a));
   if(c||a==='ready'||a==='chase'||a==='give'){if(c)queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');q.delete('ready');q.delete('chase');q.delete('give');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
@@ -94,7 +94,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
     <button type="button" className="linklike" onClick={()=>setNudged('later')}>Not yet</button></div></>}
   </section>;})()}
   {saved&&<p className="note teal" role="status" style={{marginTop:10}}>{saved}</p>}
-  {giving&&<p className="note teal" role="status" style={{marginTop:10}}>Bear is on it: looking into this now. A search can take up to a minute.</p>}
+  {giving&&<p className="note teal" role="status" style={{marginTop:10}}>Bear is on it: looking into this now. A search can take a minute or two.</p>}
   {req&&<DelegationPanel r={req} onChanged={refresh} askAgain={preset=>setAsking({preset})}/>}
   {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}
   {err&&<p className="note coral" role="alert" style={{marginTop:10}}>{err}</p>}
@@ -134,7 +134,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   </section>}
   {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{arrived==='ready'&&!done?`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`:'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
    {d.prepared.lines.length>0&&<ul className="v2-lines">{d.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
-   {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
+   {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<button type="button" className="btn ghost sm" onClick={()=>{const b=d.prepared?.draft?.body;if(b)void navigator.clipboard?.writeText(b).then(()=>setDraftCopied(true)).catch(()=>{});}}>{draftCopied?'Copied':'Copy'}</button><Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
    {/* A sign-up Bear couldn't place: one question, then it searches again. */}

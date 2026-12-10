@@ -72,7 +72,8 @@ export function readFinding(text:string,returned:Source[],today:string):Finding|
  const date=p.data.date&&isValidISODate(p.data.date)&&p.data.date>=today?p.data.date:null;
  return {answer:p.data.answer,subject:p.data.subject||'',date,sources};
 }
-export type Researcher=(question:string,today:string)=>Promise<{finding:Finding|null;usage:{inputTokens:number;outputTokens:number}|null;searches:number;model:string}>;
+/** `read`: how many pages it may open after searching (a club's site, an association's club-contacts page, a Facebook page). */
+export type Researcher=(question:string,today:string,opts?:{read?:number})=>Promise<{finding:Finding|null;usage:{inputTokens:number;outputTokens:number}|null;searches:number;model:string}>;
 export const DAILY_LOOKUPS=20;
 
 // ---------- a link to a page ----------

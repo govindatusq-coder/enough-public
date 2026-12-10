@@ -221,7 +221,7 @@ async function signUpFor(store:BearStore,t:Task,ctx:Ctx,now:Date,researcher:Rese
  const caps=(await store.list('captures',{limit:200})).map(c=>c.text||'').filter(Boolean);
  const other=[...open.filter(x=>x.id!==t.id).map(x=>`${x.title} ${x.notes||''}`),...caps];
  const h=signUpHints(t,ctx.profile,other,approx);const q=signUpQuestion(h);
- return signUpPrepared(h,q?await searchSignUp(store,researcher,q,ctx.today,now):null,now.toISOString());
+ return signUpPrepared(h,q?await searchSignUp(store,researcher,q,ctx.today,now):null,now.toISOString(),(ctx.profile.name||'').split(/\s+/)[0]||'');
 }
 async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean;researcher?:Researcher|null;approx?:string|null}={}):Promise<Plan|null>{
  // Dropped in: a sign-up waits for a search (in the background, or when she gives it to Bear), never a rules-only guess.

@@ -17,7 +17,7 @@ import {formatAU} from '../domain/dates.ts';
 
 const ACT='netball|footy|aussie rules|afl|auskick|football|soccer|futsal|rugby(?: league| union)?|league tag|cricket|blast cricket|basketball|hockey|tennis|swim(?:ming)?(?: lessons| squad| club)?|nippers|little athletics|athletics|gymnastics|calisthenics|dance|ballet|jazz ballet|hip hop|karate|taekwondo|jiu[- ]?jitsu|judo|martial arts|kung fu|boxing|scouts|cubs|joeys|girl guides|guides|cheer(?:leading)?|softball|baseball|volleyball|touch footy|touch football|oztag|water polo|surf life ?saving|rowing|sailing|cycling|bmx|skateboarding|horse riding|pony club|golf|squash|badminton|table tennis|fencing|archery|climbing|lacrosse|ultimate frisbee|music lessons|piano lessons|guitar lessons|singing lessons|drama|theatre|choir|chess club|coding club|robotics|vacation care|holiday program|holiday camp';
 const ACTIVITY=new RegExp(`\\b(${ACT})\\b`,'i');
-const JOIN=/\b(?:sign(?:\s+\w+)?\s+up|sign-?up|register|registration|enrol|enroll|enrolment|enrollment|join|try ?outs?|trials?|find (?:a|an|the|her|him|them)?\s*(?:\w+\s+){0,2}(?:club|class|classes|team|lessons|squad))\b/i;
+const JOIN=/\b(?:sign(?:\s+\w+){0,2}\s+up|sign-?up|register|registration|enrol|enroll|enrolment|enrollment|join|try ?outs?|trials?|find (?:a|an|the|her|him|them)?\s*(?:\w+\s+){0,2}(?:club|class|classes|team|lessons|squad))\b/i;
 const GROUP=/\b(?:club|team|association|academy|lessons?|classes?|squad|program(?:me)?|season|comp(?:etition)?)\b/i;
 // Paperwork or a membership she already has, not finding a club: those stay ordinary forms.
 const NOT=/\b(?:form|permission|excursion|newsletter|mailing list|email list|gym membership|car|rego|vote|voting|electoral|medicare|centrelink|tax)\b/i;
@@ -106,44 +106,64 @@ export function placeSaid(text:string):string|null{
  return m[2]?`${name} ${m[2]}`:name;
 }
 // Only worth searching when Bear knows where to look: a club's name, or an area. Otherwise it would only find someone else's.
+// The goal is how to join, the way a person would find it: the club's own registration if there is one, otherwise a way to
+// contact the club (often listed on the local association's club-contacts page, or the club's Facebook page).
 export function signUpQuestion(h:SignUpHints):string|null{
  if(!h.club&&!h.place&&!h.school&&!h.said)return null;
  const what=h.activity||'this activity';
  const near=h.place?` near ${h.place}`:h.school?` near ${h.school}`:'';
  const who=h.age?`, for a ${h.age}-year-old${h.gender?` ${h.gender}`:''}`:h.gender?`, for a ${h.gender}`:'';
- return `Find where to register for ${what}${h.club?` with ${h.club}`:''}${near}, Australia${who}. `
-  +`I need the club or association's own sign-up page (their online registration form, or the platform they use such as PlayHQ, MySideline or TeamApp), `
-  +`plus the cost and when registrations close for the next season if a page states it. Only answer with a club or association in that area`
-  +`${h.club?' or with that name':''}${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}; if you can't find one, say found is false. In "answer", name the club and say in one or two sentences how to sign up. `
-  +`Put the sign-up page first in sourceUrls. "date": the day registrations close, only if a page states it.`;
+ return `Find out how to join ${h.club?h.club:`a ${what} club`}${h.club&&h.activity&&!new RegExp(h.activity,'i').test(h.club)?` (${what})`:''}${near}, Australia${who}`
+  +`${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}. Search the way a local parent would: the club's name and suburb, and the local ${what} association, `
+  +`which usually lists its clubs with contact details. Open the most useful pages (up to three): the association's club list or contacts page, the club's own website, the club's Facebook page.\n`
+  +`Best is the club's own online registration (their website, or PlayHQ, MySideline, TeamApp). If there isn't one, a direct way to contact the club counts: `
+  +`the club's email, phone, or its Facebook page to message. ${h.club?'Only answer about that club.':`Only clubs in that area; give the closest one or two.`} `
+  +`If you can find neither a registration page nor a way to contact the club, say found is false.\n`
+  +`In "answer", in two or three plain sentences: name the club, then exactly how to join (register at their page, or email the address you found, or message their Facebook page), `
+  +`and the cost, age groups and when registrations close if a page states them. Write any email address exactly as the page shows it.\n`
+  +`sourceUrls: the registration page or the club's own page first (its Facebook page counts), then the page where you found the contact details. `
+  +`"date": the day registrations close, only if a page states it.`;
 }
 
 // One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
 export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error'};
-export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=90000):Promise<SearchOutcome>{
+// It may open up to three pages as well, so it needs room for about three ordinary calls in today's limit.
+export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=140000):Promise<SearchOutcome>{
  if(!researcher)return {finding:null,why:'off'};
  const since=now.getTime()-24*3600e3;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
- if(used>=DAILY_LOOKUPS||await webCallsLeft(store,now)<1)return {finding:null,why:'limit'};
+ if(used>=DAILY_LOOKUPS||await webCallsLeft(store,now)<3)return {finding:null,why:'limit'};
  const started=Date.now();
  try{
-  const r=await Promise.race([researcher(question,today),new Promise<null>(res=>setTimeout(()=>res(null),ms))]);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-1',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  const r=await Promise.race([researcher(question,today,{read:3}),new Promise<null>(res=>{timer=setTimeout(()=>res(null),ms);})]).finally(()=>clearTimeout(timer));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-2',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
   return r?{finding:r.finding,why:r.finding?'found':'nothing'}:{finding:null,why:'error'};
  }catch{
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'signup-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'lookup_failed'})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'signup-2',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'lookup_failed'})).catch(()=>null);
   return {finding:null,why:'error'};
  }
 }
 
 export const SIGNUP_TITLE='Where to sign up';
-// What she sees. Found: the club, how to sign up, and the real pages. Not found: one honest line, no generic advice.
-export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:string):Prepared{
+const EMAIL=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+// The enquiry she can send (Bear never sends it). Who it's for is said by age and girl/boy only, never a name.
+export function enquiryFor(h:SignUpHints,club:string|null,to:string,from:string):{to:string;subject:string;body:string}{
+ const act=h.activity||'the club';const kid=`${h.age?`${h.age}-year-old `:''}${h.gender==='girl'?'daughter':h.gender==='boy'?'son':'child'}`;
+ return {to,subject:`Joining ${club||act}`,body:`Hi${club?` ${club}`:''},\n\nI’d like to sign my ${kid} up for ${h.activity||'the club'} this coming season. Could you let me know how to register, what age group they’d be in, the cost, and when and where training is?\n\nThanks${from?`,\n${from}`:''}`};
+}
+// What she sees. Found: the club, how to join (its page, or its email or Facebook page), and an enquiry ready to send.
+// Not found: one honest line, no generic advice.
+export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:string,from=''):Prepared{
  const found=outcome?.finding||null;
  if(found){
   const lines=[found.answer,found.date?`Registrations close: ${formatAU(found.date,'weekday')} ${formatAU(found.date,'short')} (check the page)`:''].filter(Boolean);
-  return {kind:'form',title:SIGNUP_TITLE,at,lines,links:found.sources.slice(0,3).map((s,i)=>({label:i===0?`Sign up: ${s.title.slice(0,48)}`:`Also: ${s.title.slice(0,48)}`,url:s.url})),
-   note:`Bear found this online${h.placeFrom==='connection'&&h.place?` near ${h.place} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s the right club, age group or season for you. Bear doesn’t fill in, submit or pay for anything.`};
+  const email=EMAIL.exec(found.answer)?.[0].replace(/[.]+$/,'')||'';
+  const club=h.club||found.subject||null;
+  const label=(s:{title:string;url:string})=>/facebook\.com/i.test(s.url)?'Facebook page':s.title.slice(0,48);
+  return {kind:'form',title:SIGNUP_TITLE,at,lines,draft:enquiryFor(h,club,email,from),
+   links:found.sources.slice(0,3).map((s,i)=>({label:`${i===0?'Open':'Also'}: ${label(s)}`,url:s.url})),
+   note:`Bear found this online${h.placeFrom==='connection'&&h.place?` near ${h.place} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s the right club, age group or season for you. Bear doesn’t send, sign up or pay for anything.`};
  }
  const what=h.activity?`${h.activity} club`:'club';
  const where=`${h.club?` for ${h.club}`:''}${h.place?` near ${h.place}`:''}`;
@@ -151,7 +171,7 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
   :outcome.why==='limit'?`Bear has done all the searching it can for today, so it hasn’t suggested anything yet. Give it to Bear again tomorrow.`
   :outcome.why==='off'?`Searching the web isn’t switched on, so Bear hasn’t suggested anything.`
   :outcome.why==='error'?`Bear couldn’t search just now, so it hasn’t suggested anything. Give it to Bear again in a little while.`
-  :`Bear searched for a ${what} sign-up page${where} but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
+  :`Bear looked for how to join a ${what}${where} (a sign-up page, or the club’s email or Facebook page) but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
  return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note};
 }
 export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;
