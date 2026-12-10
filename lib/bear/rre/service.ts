@@ -265,13 +265,18 @@ export async function startSignUpSearch(store:BearStore,taskId:string,now=new Da
  const next={...plan,execution:{...plan.execution,prepared:{...searchingPrepared(now.toISOString()),basis:contentBasis(t,plan)}}};
  await store.update('tasks',t.id,{rre:next});return {start:true,detail:detailFrom(t,next,ctx)};
 }
-export async function giveToBear(store:BearStore,provider:StructuredModelProvider|null,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null}={}){
+// `resume`: this call is the one that marked the search as running (the give route, after answering). Any other caller
+// (a second tap, the background) leaves a running search alone rather than paying for the same search twice.
+export async function giveToBear(store:BearStore,provider:StructuredModelProvider|null,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null;resume?:boolean}={}){
+ if(!deps.resume){const s=await startSignUpSearch(store,taskId,now,deps);if(s.detail&&!s.start)return s.detail;}
  const t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
  const ctx=await ctxOf(store,now);let plan=await ensurePlan(store,t,ctx,now);
  // A sign-up Bear couldn't find last time: look again (she may have added the club or her suburb since).
  if(isSignUpMiss(plan.execution.prepared)){
   const p=await makePrepared(store,provider,t,plan,ctx,now,undefined,deps.researcher,deps.approx);
   plan={...plan,execution:{...plan.execution,prepared:p,log:[...plan.execution.log,{at:now.toISOString(),text:p?.links.length?'Bear found the sign-up page':'Bear looked again for the sign-up page'}].slice(-30)}};
+  // Found it: Bear's part is done and it's her turn (joining is hers to do).
+  if(p&&!isSignUpMiss(p)&&currentStep(plan)?.who==='bear'){plan=handBack(plan,ctx.today,now);await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);}
   await store.update('tasks',t.id,{rre:plan});return detailFrom(t,plan,ctx);
  }
  const s=currentStep(plan);

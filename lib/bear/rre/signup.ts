@@ -128,7 +128,7 @@ export function signUpQuestion(h:SignUpHints):string|null{
 // One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
 export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error';detail?:string};
 // It may open up to three pages as well, so it needs room for about three ordinary calls in today's limit.
-export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=140000):Promise<SearchOutcome>{
+export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=170000):Promise<SearchOutcome>{
  if(!researcher)return {finding:null,why:'off'};
  const since=now.getTime()-24*3600e3;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
@@ -179,7 +179,7 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
 }
 export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;
 // The search runs after Bear has answered (a phone may give up on a request that takes minutes); this marks it as running.
-export const SEARCH_WINDOW_MS=4*60e3;
+export const SEARCH_WINDOW_MS=5*60e3;
 export const searchingPrepared=(at:string):Prepared=>({kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],searching:at,
  note:'Bear is looking for how to join: the club’s sign-up page, or its email or Facebook page. This can take a minute or two.'});
 export const isSearching=(p:Prepared|null|undefined,now:Date)=>!!p?.searching&&now.getTime()-Date.parse(p.searching)<SEARCH_WINDOW_MS;

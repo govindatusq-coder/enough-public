@@ -8,17 +8,20 @@ export function researcherFromEnv():Researcher|null{
  const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off')return null;
  const model=process.env.BEAR_MODEL||'claude-opus-5-5';
  return async(question,today,opts)=>{
-  const client=new Anthropic({apiKey:key,maxRetries:1,timeout:80_000});
   const read=Math.max(0,Math.min(3,opts?.read||0));
+  // Reading pages is the long kind of search: one try with room to finish (a retry doubles the wait and the bill), on the
+  // quicker, cheaper search model unless the owner sets another.
+  const client=new Anthropic({apiKey:key,maxRetries:read?0:1,timeout:read?160_000:80_000});
+  const useModel=read?process.env.BEAR_SEARCH_MODEL||'claude-sonnet-5-5':model;
   // With `read`, it can also open a few pages it found (fetched on the service's side; long pages capped to keep the cost down).
   const tools:Anthropic.ToolUnion[]=[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country:'AU'}},
    ...(read?[{type:'web_fetch_20260209',name:'web_fetch',max_uses:read,max_content_tokens:12000} as Anthropic.ToolUnion]:[])];
   const messages:Anthropic.MessageParam[]=[{role:'user',content:question}];
-  const returned:Source[]=[];let text='';let searches=0;let input=0,output=0;let served=model;let container:string|undefined;
+  const returned:Source[]=[];let text='';let searches=0;let input=0,output=0;let served=useModel;let container:string|undefined;
   // The service may pause a long search turn; it is resumed by sending back what it has so far (a few times at most). The
   // search tools filter results in a container of their own, so a resumed turn names the same container.
   for(let turn=0;turn<(read?4:3);turn++){
-   const r=await client.messages.create({model,max_tokens:4000,system:lookupSystemPrompt(today),output_config:{effort:'low'},tools,messages,...(container?{container}:{})});
+   const r=await client.messages.create({model:useModel,max_tokens:4000,system:lookupSystemPrompt(today),output_config:{effort:'low'},tools,messages,...(container?{container}:{})});
    served=r.model;container=r.container?.id||container;input+=r.usage.input_tokens;output+=r.usage.output_tokens;
    for(const b of r.content){
     if(b.type==='server_tool_use'&&b.name==='web_search')searches++;
