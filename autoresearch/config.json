@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "about": "Development-only research settings. Nothing here affects the live app. Change limits here; the evaluator, weights and benchmark are protected (see protected).",
+  "limits": {
+    "maxExperiments": 10,
+    "maxRuntimeMinutes": 240,
+    "maxApiUsd": 0,
+    "maxApiUsdPerExperiment": 0,
+    "maxTokens": 0,
+    "maxConsecutiveFailures": 5,
+    "maxLatencyRegressionPct": 25,
+    "experimentTimeoutMinutes": 15
+  },
+  "acceptance": {
+    "split": "dev",
+    "guardSplit": "validation",
+    "minCompositeGain": 0.25,
+    "noiseMultiplier": 2,
+    "maxDimensionDrop": 1.0,
+    "maxGuardDrop": 0.1,
+    "requireTests": true,
+    "requireTypecheck": true
+  },
+  "evaluation": {
+    "mode": "rules",
+    "repeats": 3,
+    "aiModel": "claude-opus-5-5",
+    "judge": {
+      "enabled": false,
+      "model": "claude-sonnet-5-5",
+      "maxCases": 0
+    }
+  },
+  "weights": {
+    "intent": 15,
+    "extraction": 10,
+    "preservation": 10,
+    "deadline": 10,
+    "lists": 5,
+    "clarification": 10,
+    "effort": 15,
+    "proactive": 15,
+    "context": 5,
+    "speedCost": 5
+  },
+  "editable": [
+    "lib/bear/understand/**",
+    "lib/bear/services/sorter.ts",
+    "lib/bear/services/sort-service.ts",
+    "lib/bear/when-dates.ts",
+    "lib/bear/domain/dates.ts",
+    "lib/bear/agent/interpret.ts",
+    "lib/bear/lists/router.ts",
+    "lib/bear/ai/rules.ts",
+    "lib/bear/ai/general-rules.ts",
+    "lib/bear/rre/model.ts",
+    "lib/bear/rre/prepare.ts",
+    "lib/bear/rre/signup.ts",
+    "lib/bear/research/model.ts"
+  ],
+  "protected": [
+    "autoresearch/benchmark/**",
+    "autoresearch/evaluator/**",
+    "autoresearch/config.json",
+    "autoresearch/cli.mjs",
+    "autoresearch/program.md",
+    "tests/**",
+    "app/**",
+    "components/**",
+    "supabase/**",
+    "schema.sql",
+    "ios/**",
+    "native/**",
+    "native-loadbear/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "scripts/relief-benchmark.mjs",
+    "evaluation/**",
+    "lib/bear/ai/spend.ts",
+    "lib/bear/server/**"
+  ]
+}

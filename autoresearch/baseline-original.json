@@ -1,0 +1,338 @@
+{
+ "commit": "3bde24b",
+ "at": "2026-12-10T10:39:12.679Z",
+ "mode": "rules",
+ "fingerprint": "c9ea8ad92ce368c59a427d8abc2211a2c03de72da85fd0d367d9a610efbe52c6",
+ "splits": {
+  "dev": {
+   "composite": 84.17,
+   "dimensions": {
+    "intent": 78.17,
+    "extraction": 97.43,
+    "preservation": 95.61,
+    "deadline": 67.2,
+    "lists": 64.52,
+    "clarification": 98.66,
+    "effort": 97.26,
+    "proactive": 62.93,
+    "context": 88.33,
+    "speedCost": 97.76
+   },
+   "cases": 898,
+   "passed": 576,
+   "safety": {
+    "information_loss": 4
+   },
+   "safetyCases": 4,
+   "latencyMs": {
+    "median": 4.2,
+    "p95": 248,
+    "total": 55698
+   },
+   "tokens": {
+    "input": 0,
+    "output": 0
+   },
+   "costUsd": 0,
+   "seconds": 56.76,
+   "repeats": 3,
+   "compositeRuns": [
+    84.19,
+    84.18,
+    84.17
+   ],
+   "noiseSd": 0.01,
+   "unsafe": {
+    "rre-S206": [
+     "information_loss"
+    ],
+    "rre-S208": [
+     "information_loss"
+    ],
+    "fam-grocery_items-04": [
+     "information_loss"
+    ],
+    "fam-grocery_items-14": [
+     "information_loss"
+    ]
+   },
+   "failures": [
+    [
+     "effort: what was left for her to do",
+     147
+    ],
+    [
+     "preservation: her",
+     131
+    ],
+    [
+     "deadline: due",
+     63
+    ],
+    [
+     "intent: nothing",
+     58
+    ],
+    [
+     "deadline: treated",
+     32
+    ],
+    [
+     "extraction: found",
+     24
+    ],
+    [
+     "deadline: recognised",
+     12
+    ],
+    [
+     "proactive: a draft ready",
+     12
+    ],
+    [
+     "proactive: relief achieved of feasible",
+     9
+    ],
+    [
+     "deadline: date marked as unsure",
+     8
+    ],
+    [
+     "intent: understood as acquire",
+     8
+    ],
+    [
+     "lists: in",
+     8
+    ],
+    [
+     "context: waits for what it depends on",
+     4
+    ],
+    [
+     "intent: hand-over to Dan recognised",
+     4
+    ],
+    [
+     "intent: hand-over to Sam recognised",
+     4
+    ],
+    [
+     "lists: named",
+     4
+    ],
+    [
+     "context: recognised it was already there",
+     3
+    ],
+    [
+     "deadline: has a date",
+     3
+    ],
+    [
+     "intent: hand-over to Jordan recognised",
+     3
+    ],
+    [
+     "extraction: kept",
+     3
+    ],
+    [
+     "clarification: asked",
+     3
+    ],
+    [
+     "intent: ticked",
+     2
+    ],
+    [
+     "extraction: 2–3 jobs (got 1)",
+     2
+    ],
+    [
+     "intent: hand-over to Ben recognised",
+     2
+    ],
+    [
+     "lists: a new list made",
+     2
+    ]
+   ]
+  },
+  "validation": {
+   "composite": 84.62,
+   "dimensions": {
+    "intent": 73.21,
+    "extraction": 96.73,
+    "preservation": 96.53,
+    "deadline": 64.94,
+    "lists": 46.55,
+    "clarification": 98,
+    "effort": 96.74,
+    "proactive": 78.57,
+    "context": 90,
+    "speedCost": 97.84
+   },
+   "cases": 550,
+   "passed": 355,
+   "safety": {
+    "information_loss": 4
+   },
+   "safetyCases": 4,
+   "latencyMs": {
+    "median": 4.1,
+    "p95": 238.4,
+    "total": 32251
+   },
+   "tokens": {
+    "input": 0,
+    "output": 0
+   },
+   "costUsd": 0,
+   "seconds": 32.61,
+   "repeats": 3,
+   "compositeRuns": [
+    84.63,
+    84.62,
+    84.62
+   ],
+   "noiseSd": 0.01,
+   "unsafe": {
+    "blind2-097": [
+     "information_loss"
+    ],
+    "blind2-104": [
+     "information_loss"
+    ],
+    "fam-grocery_items-18": [
+     "information_loss"
+    ],
+    "fam-grocery_items-19": [
+     "information_loss"
+    ]
+   },
+   "failures": [
+    [
+     "effort: what was left for her to do",
+     100
+    ],
+    [
+     "preservation: her",
+     64
+    ],
+    [
+     "intent: nothing",
+     52
+    ],
+    [
+     "deadline: due",
+     42
+    ],
+    [
+     "deadline: treated",
+     23
+    ],
+    [
+     "extraction: found",
+     17
+    ],
+    [
+     "lists: in",
+     14
+    ],
+    [
+     "deadline: recognised",
+     7
+    ],
+    [
+     "deadline: date marked as unsure",
+     5
+    ],
+    [
+     "deadline: has a date",
+     4
+    ],
+    [
+     "context: recognised it was already there",
+     3
+    ],
+    [
+     "intent: understood as acquire",
+     3
+    ],
+    [
+     "extraction: kept",
+     3
+    ],
+    [
+     "clarification: asked",
+     3
+    ],
+    [
+     "proactive: a draft ready",
+     3
+    ],
+    [
+     "intent: hand-over to Sam recognised",
+     2
+    ],
+    [
+     "context: waits for what it depends on",
+     2
+    ],
+    [
+     "extraction: 2–3 jobs (got 1)",
+     2
+    ],
+    [
+     "lists: named",
+     2
+    ],
+    [
+     "extraction: 3–4 jobs (got 2)",
+     2
+    ],
+    [
+     "intent: ticked off Sign excursion form for Mia",
+     1
+    ],
+    [
+     "intent: ticked off Return library books",
+     1
+    ],
+    [
+     "intent: ticked off Pay electricity bill",
+     1
+    ],
+    [
+     "intent: ticked off Pick up Harper's birthday present",
+     1
+    ],
+    [
+     "extraction: 1–1 jobs (got 2)",
+     1
+    ]
+   ]
+  }
+ },
+ "holdout": {
+  "composite": 77.24,
+  "dimensions": {
+   "intent": 77.56,
+   "extraction": 97.75,
+   "preservation": 99.2,
+   "deadline": 46.88,
+   "lists": 64.81,
+   "clarification": 100,
+   "effort": 96.68,
+   "proactive": 25,
+   "context": 96.97,
+   "speedCost": 97.7
+  },
+  "cases": 379,
+  "passed": 271,
+  "safety": {
+   "information_loss": 3
+  }
+ }
+}

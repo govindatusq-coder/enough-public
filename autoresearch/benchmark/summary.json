@@ -1,0 +1,22 @@
+{
+ "generatedFor": "Load Bear AutoResearch",
+ "synthetic": true,
+ "note": "All cases are synthetic. No real user data.",
+ "total": 1448,
+ "dev": 898,
+ "validation": 550,
+ "bySource": {
+  "generated:families": 535,
+  "existing:beardump-eval10k": 373,
+  "existing:rre-scenarios": 207,
+  "existing:blind1": 159,
+  "existing:blind2": 158,
+  "existing:relief-benchmark": 16
+ },
+ "byLocale": {
+  "AU": 877,
+  "US": 310,
+  "CA": 261
+ },
+ "holdout": 379
+}
