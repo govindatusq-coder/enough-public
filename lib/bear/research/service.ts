@@ -33,13 +33,18 @@ function near(area:string|null):{city?:string;region?:string}|null{
  return m?{city:m[1],region:m[2]}:{city:area.replace(/\s+\d{4}$/,'')};
 }
 
+// Web calls kept back from background research for what she asks for herself.
+export const KEEP_FOR_HER=3;
 export async function researchPending(store:BearStore,agent:WebAgent|null,now=new Date(),opts:{approx?:string|null;limit?:number;ids?:string[]}={}):Promise<{done:number}>{
  if(!agent)return {done:0};
  const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
- const due=open.filter(t=>(!opts.ids||opts.ids.includes(t.id))&&needsResearch(t,now)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ // When she asks (Give it to Bear), a job that ran out of room or failed earlier is tried again straight away.
+ const askedAgain=(t:Task)=>!!opts.ids&&['limit','error'].includes((t.research as Research|null|undefined)?.state||'')&&!isSignUp(`${t.title} ${t.sorted?.originalInput||''}`)&&worthResearching(t);
+ const due=open.filter(t=>(!opts.ids||opts.ids.includes(t.id))&&(needsResearch(t,now)||askedAgain(t))).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
  if(!due.length)return {done:0};
  // Within both the daily count and the daily spending limit on web searches (lib/bear/ai/spend.ts).
- const left=Math.min(RESEARCH_PER_DAY-await used(store,now),await webCallsLeft(store,now));
+ // Looking things up by itself in the background, Bear leaves room for the searches she asks for (Give it to Bear).
+ const left=Math.min(RESEARCH_PER_DAY-await used(store,now),await webCallsLeft(store,now)-(opts.ids?0:KEEP_FOR_HER));
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm?.timezone||'Australia/Sydney',now);
  const picked=due.slice(0,Math.max(0,Math.min(opts.limit??RESEARCH_PER_RUN,left)));
  // Out of allowance for today: said on the entry, tried again later.

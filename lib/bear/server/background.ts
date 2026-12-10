@@ -21,7 +21,7 @@ export async function backgroundWork(store:BearStore,provider:StructuredModelPro
  // closing date. A few at a time, within the daily allowance; nothing shown unless real pages back it.
  try{await researchPending(store,webAgentFromEnv(),new Date(),{approx:opts.approx??null});}catch{/* next time */}
  // Get what's due soon ready, so the reminder brings finished work.
- try{await prepareAhead(store,{provider,researcher:researcherFromEnv()});}catch{/* next time */}
+ try{await prepareAhead(store,{provider,researcher:researcherFromEnv(),approx:opts.approx??null});}catch{/* next time */}
  // Gift ideas she asked for, looked up on the web where that's switched on (common starting points otherwise).
  try{await researchGiftRequests(store,giftSearchFromEnv());}catch{/* next time */}
  // Events in her Outlook or Google calendar worth preparing for, from whichever she connected.

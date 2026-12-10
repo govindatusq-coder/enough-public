@@ -32,19 +32,27 @@ const cap=(s:string)=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 // A club she named: "Rebels netball club", "the Rebels", "netball at Rebels", "Mackay Netball Association".
+// A name is only taken when its words are really capitalised and sit right beside the activity, so "Sign Ava up for netball"
+// is not a club called "Ava Netball", and a child's name after "for" ("netball for Ava") is never taken for a club.
+const SUFFIX='club|team|association|academy|centre|center|inc';
 export function clubIn(text:string,activity:string|null,people:string[]=[]):string|null{
  const own=(w:string)=>people.some(p=>p&&w.toLowerCase().split(/\s+/).includes(p.toLowerCase()));
- const ok=(w:string|undefined)=>!!w&&!STOP.has(w.toLowerCase().split(/\s+/)[0])&&!COMMON.has(w.split(/\s+/)[0])&&!own(w)&&w.length>=3;
+ const isAct=(w:string)=>new RegExp(`^(?:${ACT})$`,'i').test(w);
+ const nameOk=(w:string|undefined)=>!!w&&w.length>=3&&!w.split(/\s+/).some(x=>STOP.has(x.toLowerCase())||COMMON.has(x)||isAct(x))&&!own(w);
  const act=activity?esc(activity):`(?:${ACT})`;
- // Capitalised name before the activity: "Rebels Netball Club", "North Mackay Netball".
- let m=new RegExp(`\\b((?:[A-Z][\\w'’&.-]+\\s+){0,2}[A-Z][\\w'’&.-]+)\\s+${act}(?:\\s+(club|team|association|academy|centre|center|inc))?\\b`,'i').exec(text);
- if(m){const words=m[1].split(/\s+/).filter(w=>/^[A-Z]/.test(w)&&!STOP.has(w.toLowerCase())&&!COMMON.has(w));if(words.length&&ok(words.join(' ')))return `${words.join(' ')} ${cap(activity||m[0].slice(m[1].length).trim().split(/\s+/)[0])}${m[2]?` ${cap(m[2])}`:''}`.trim();}
+ // The activity and "club"/"team" written in lower case, so only the name itself is matched by its capitals.
+ const t=text.replace(new RegExp(`\\b(?:${act})\\b`,'gi'),x=>x.toLowerCase()).replace(new RegExp(`\\b(?:${SUFFIX})\\b`,'gi'),x=>x.toLowerCase());
+ const a=act.toLowerCase();
+ // Capitalised name right before the activity: "Rebels Netball Club", "North Mackay Netball".
+ for(const m of t.matchAll(new RegExp(`\\b((?:[A-Z][\\w'’&.-]+\\s+){0,2}[A-Z][\\w'’&.-]+)\\s+(${a})(?:\\s+(${SUFFIX}))?\\b`,'g'))){
+  const words=m[1].split(/\s+/);while(words.length&&!nameOk(words[0]))words.shift();// "Sign Rebels netball" -> "Rebels"
+  if(words.length&&nameOk(words.join(' ')))return `${words.join(' ')} ${cap(m[2])}${m[3]?` ${cap(m[3])}`:''}`;}
  // Lower case, but plainly a name because "club" or "team" follows: "rebels netball club".
- m=new RegExp(`\\b([a-z][\\w'’-]+)\\s+(${act})\\s+(club|team|association|academy)\\b`,'i').exec(text);
- if(m&&ok(m[1]))return `${cap(m[1])} ${cap(m[2].toLowerCase())} ${cap(m[3].toLowerCase())}`;
- // "at/with/for the Rebels".
- m=/\b(?:at|with|for|join)\s+(?:the\s+)?([A-Z][\w'’&.-]+(?:\s+[A-Z][\w'’&.-]+){0,3})/.exec(text);
- if(m){const name=m[1].split(/\s+/).filter(w=>!COMMON.has(w)).join(' ');if(name&&ok(name)&&!new RegExp(`^(?:${ACT})$`,'i').test(name))return name;}
+ for(const m of t.matchAll(new RegExp(`\\b([A-Za-z][\\w'’-]+)\\s+(${a})\\s+(club|team|association|academy)\\b`,'g')))
+  if(nameOk(m[1]))return `${cap(m[1])} ${cap(m[2])} ${cap(m[3])}`;
+ // "at/with/join the Rebels".
+ const m=/\b(?:at|with|join)\s+(?:the\s+)?([A-Z][\w'’&.-]+(?:\s+[A-Z][\w'’&.-]+){0,3})/.exec(text);
+ if(m){const name=m[1].split(/\s+/).filter(w=>!COMMON.has(w)).join(' ');if(name&&nameOk(name))return name;}
  return null;
 }
 
@@ -112,7 +120,7 @@ export function signUpQuestion(h:SignUpHints):string|null{
 
 // One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
 export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error'};
-export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=45000):Promise<SearchOutcome>{
+export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=90000):Promise<SearchOutcome>{
  if(!researcher)return {finding:null,why:'off'};
  const since=now.getTime()-24*3600e3;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;

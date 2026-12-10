@@ -26,7 +26,7 @@ export function dueForPrep(tasks:Task[],today:string,now:Date,tried:Record<strin
   .sort((a,b)=>(a.dueAt||'9999').localeCompare(b.dueAt||'9999'));
 }
 
-export async function prepareAhead(store:BearStore,deps:{provider:StructuredModelProvider|null;researcher:Researcher|null},now=new Date()):Promise<{prepared:string[];lookedUp:number}>{
+export async function prepareAhead(store:BearStore,deps:{provider:StructuredModelProvider|null;researcher:Researcher|null;approx?:string|null},now=new Date()):Promise<{prepared:string[];lookedUp:number}>{
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm?.timezone||TZ,now);
  const tried=Object.fromEntries(Object.entries(profile.prepTried||{}).filter(([,d])=>d===today));
  const tasks=dueForPrep(await store.list('tasks',{where:[{column:'status',value:'open'}]}),today,now,tried);
@@ -35,7 +35,7 @@ export async function prepareAhead(store:BearStore,deps:{provider:StructuredMode
  if(tasks.length)await store.update('profiles',profile.id,{prepTried:{...tried,...Object.fromEntries(tasks.slice(0,PREP_PER_RUN).map(t=>[t.id,today]))}});
  for(const t of tasks.slice(0,PREP_PER_RUN)){
   const before=await store.get('tasks',t.id);
-  await giveToBear(store,deps.provider,t.id,now,{researcher:deps.researcher}).catch(()=>null);
+  await giveToBear(store,deps.provider,t.id,now,{researcher:deps.researcher,approx:deps.approx??null}).catch(()=>null);
   const after=await store.get('tasks',t.id);const plan=after?.rre;
   if(!plan?.execution.prepared||before?.rre?.execution.prepared)continue;   // not Bear's turn on this one: she does the first step
   out.push(t.id);

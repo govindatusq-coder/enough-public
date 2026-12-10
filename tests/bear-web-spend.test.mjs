@@ -49,6 +49,11 @@ test('a nearly used day only lets through what fits',async()=>{
  const s=await person();
  for(const t of ['Renew my passport','Find out when the council hard rubbish collection is','Check the school holiday dates for next year'])await dropBear(s,null,{text:t,via:'text'},{},NOW);
  await spend(s,'TaskResearch',{inputTokens:400000,outputTokens:0},0);// $1.60, room for two more calls
+ // In the background Bear keeps the last few calls for what she asks for herself.
  let asked=0;await researchPending(s,async()=>{asked++;return nothing;},NOW);
+ assert.equal(asked,0);
+ // When she gives jobs to Bear, the rest of the day's room is used: two more calls fit.
+ const ids=(await s.list('tasks',{})).map(t=>t.id);
+ await researchPending(s,async()=>{asked++;return nothing;},NOW,{ids,limit:4});
  assert.equal(asked,2);
 });

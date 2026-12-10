@@ -26,6 +26,13 @@ test('what counts as a sign-up, and the club and suburb Bear reads',()=>{
  assert.equal(clubIn('Sign up for North Mackay Netball Association','netball'),'North Mackay Netball Association');
  assert.equal(clubIn('Sign Mia up for netball at Rebels','netball',['Mia']),'Rebels');
  assert.equal(clubIn(NETBALL,'netball'),null);
+ // A child's name is never a club, even when Bear doesn't know her children's names.
+ assert.equal(clubIn('Sign Ava up for netball with the Rebels netball club','netball'),'Rebels Netball Club');
+ assert.equal(clubIn('Sign Ava up for netball','netball'),null);
+ assert.equal(clubIn('Sign up for netball for Ava','netball'),null);
+ assert.equal(clubIn('Netball rego netball registration for Ava','netball'),null);
+ assert.equal(clubIn('Sign up for Rebels netball','netball'),'Rebels Netball');
+ assert.equal(clubIn('sign my daughter up for Rebels Netball Club in Mackay','netball'),'Rebels Netball Club');
  assert.equal(suburbOf('12 Smith St, North Mackay QLD 4740, Australia'),'North Mackay QLD 4740');
  assert.equal(suburbOf('5 High St Kew VIC 3101'),'Kew VIC 3101');
  assert.equal(placeSaid('Netball at Rebels, North Mackay'),'North Mackay');
