@@ -90,11 +90,17 @@ const commands={
   const id=`exp-${String(st.experiments+1).padStart(3,'0')}`;const parent=git('rev-parse','--short','HEAD');const t0=Date.now();
   const hyp=arg('--hypothesis','');const comp=arg('--component','');const change=arg('--change','');
   if(!hyp||!comp||!change)return die('try needs --hypothesis, --component and --change');
+  // Files built from editable sources (the iPhone app's copy of the date reader and list router) are rebuilt here, so they
+  // always match the experiment and are never hand-edited; they travel with the experiment (committed or reverted).
+  const derived=(cfg.derived||[]).map(d=>d.file);let rebuildErr=null;
+  for(const d of cfg.derived||[]){const r=spawnSync(d.command[0]==='node'?process.execPath:d.command[0],d.command.slice(1),{cwd:ROOT,encoding:'utf8'});if(r.status!==0){rebuildErr=`could not rebuild ${d.file}: ${(r.stderr||r.stdout).replace(/\s+/g,' ').slice(0,200)}`;break;}}
   const changed=experimentFiles();
   let decision='rejected',reason='',res=null,checks={};
-  const outside=changed.filter(f=>!matches(f,cfg.editable)||matches(f,cfg.protected));
-  if(!changed.length)reason='no change to test';
+  const outside=changed.filter(f=>!derived.includes(f)&&(!matches(f,cfg.editable)||matches(f,cfg.protected)));
+  const own=changed.filter(f=>!derived.includes(f));
+  if(!own.length)reason='no change to test';
   else if(outside.length)reason=`changed files outside the editable scope: ${outside.join(', ')}`;
+  else if(rebuildErr)reason=rebuildErr;
   else{
    if(cfg.acceptance.requireTypecheck){const t=spawnSync('npx',['tsc','--noEmit','-p','.'],{cwd:ROOT,encoding:'utf8'});checks.typecheck=t.status===0;}
    if(checks.typecheck!==false){res=await scoreSplits(['dev','validation'],1);

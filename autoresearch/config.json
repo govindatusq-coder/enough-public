@@ -43,6 +43,13 @@
     "context": 5,
     "speedCost": 5
   },
+  "derived": [
+    {
+      "file": "native-loadbear/Shared/bear-core.js",
+      "command": ["node", "scripts/build-native-core.mjs"],
+      "why": "The iPhone app's built-in copy of sorter.ts, dates.ts, router.ts and interpret.ts. Rebuilt by the harness before every experiment is scored, never edited by hand."
+    }
+  ],
   "editable": [
     "lib/bear/understand/**",
     "lib/bear/services/sorter.ts",

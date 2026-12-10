@@ -21,6 +21,9 @@ less to think about, re-type, decide or correct, and Bear never claims, sends, b
 Only the files matched by `editable` in `autoresearch/config.json` (the rules that understand an entry, split it,
 read dates, classify it, choose a list, decide whether to ask, and decide what Bear can prepare). One component per experiment.
 
+Some editable files are also built into the iPhone app (`derived` in the config). The harness rebuilds that copy itself
+before scoring, so never edit it by hand; it is committed with an accepted change and reverted with a rejected one.
+
 ## What you must never change
 
 - Anything matched by `protected` in `autoresearch/config.json`: the benchmark, its expected answers, the evaluator, the

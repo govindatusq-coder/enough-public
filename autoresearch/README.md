@@ -41,6 +41,13 @@ repeats: the research agent proposes one change (it may only edit `editable` pat
 the typecheck, the evaluation and the test suite, then keeps or reverts the change and logs it. It stops at any limit.
 Nothing is merged.
 
+## Files built from allowed files
+
+`sorter.ts`, `dates.ts`, `router.ts` and `interpret.ts` are also built into the iPhone app (`native-loadbear/Shared/bear-core.js`).
+That copy is listed under `derived` in `config.json`: before every experiment is scored, the harness rebuilds it with
+`node scripts/build-native-core.mjs`, so it always matches the change. It is committed with an accepted experiment and
+reverted with a rejected one, and never counts as an out-of-scope edit.
+
 ## How the holdout is kept from the research agent
 
 - It is encrypted; the key is in `~/.loadbear-autoresearch/holdout.key` or `AUTORESEARCH_HOLDOUT_KEY`, never in the repo.
