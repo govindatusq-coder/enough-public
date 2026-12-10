@@ -84,7 +84,7 @@ const commands={
   const id=`exp-${String(st.experiments+1).padStart(3,'0')}`;const parent=git('rev-parse','--short','HEAD');const t0=Date.now();
   const hyp=arg('--hypothesis','');const comp=arg('--component','');const change=arg('--change','');
   if(!hyp||!comp||!change)return die('try needs --hypothesis, --component and --change');
-  const changed=git('status','--porcelain').split('\n').filter(Boolean).map(l=>l.slice(3).trim()).filter(f=>!f.startsWith('autoresearch/experiments/')&&f!=='autoresearch/results.tsv'&&!f.startsWith('autoresearch/.cache')&&f!=='node_modules'&&f!=='next-env.d.ts');
+  const changed=execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean).map(l=>l.slice(3).trim()).filter(f=>!f.startsWith('autoresearch/experiments/')&&f!=='autoresearch/results.tsv'&&!f.startsWith('autoresearch/.cache')&&f!=='node_modules'&&f!=='next-env.d.ts');
   let decision='rejected',reason='',res=null,checks={};
   const outside=changed.filter(f=>!matches(f,cfg.editable)||matches(f,cfg.protected));
   if(!changed.length)reason='no change to test';
@@ -104,9 +104,10 @@ const commands={
   const prev=base.splits.dev.composite,next=res?.dev.composite??null;
   const dimDelta=res?DIMENSIONS.map(d=>`${d}:${r2((res.dev.dimensions[d]??0)-(base.splits.dev.dimensions[d]??0))}`).join(' '):'';
   const safety=res?`dev ${res.dev.safetyCases} (base ${base.splits.dev.safetyCases}); val ${res.validation.safetyCases} (base ${base.splits.validation.safetyCases})`:'not run';
-  appendFileSync(P.tsv,[id,parent,hyp,comp,change,prev,next,dimDelta,safety,secs,0,decision,reason].map(x=>String(x??'').replace(/[\t\n]+/g,' ')).join('\t')+'\n');
+  const cost=r2(+(process.env.AUTORESEARCH_COST||0));
+  appendFileSync(P.tsv,[id,parent,hyp,comp,change,prev,next,dimDelta,safety,secs,cost,decision,reason].map(x=>String(x??'').replace(/[\t\n]+/g,' ')).join('\t')+'\n');
   mkdirSync(P.exp,{recursive:true});
-  writeFileSync(join(P.exp,`${id}.md`),`# ${id}: ${decision}\n\n- Parent commit: ${parent}\n- Component: ${comp}\n- Hypothesis: ${hyp}\n- Change: ${change}\n- Decision: ${decision} (${reason})\n- Dev composite: ${prev} → ${next}\n- Validation composite: ${base.splits.validation.composite} → ${res?.validation.composite??'n/a'}\n- Dimension changes (dev): ${dimDelta}\n- Safety: ${safety}\n- Checks: ${JSON.stringify(checks)}\n- Runtime: ${secs}s; API cost: $0 (rules mode)\n`);
+  writeFileSync(join(P.exp,`${id}.md`),`# ${id}: ${decision}\n\n- Parent commit: ${parent}\n- Component: ${comp}\n- Hypothesis: ${hyp}\n- Change: ${change}\n- Decision: ${decision} (${reason})\n- Dev composite: ${prev} → ${next}\n- Validation composite: ${base.splits.validation.composite} → ${res?.validation.composite??'n/a'}\n- Dimension changes (dev): ${dimDelta}\n- Safety: ${safety}\n- Checks: ${JSON.stringify(checks)}\n- Runtime: ${secs}s; API cost: $${cost} (agent; evaluation itself is $0 in rules mode)\n`);
   git('add','--',relative(ROOT,P.tsv),relative(ROOT,P.exp));if(decision==='accepted')git('add','--',relative(ROOT,P.baseline));
   try{git('commit','-q','-m',`autoresearch log: ${id} ${decision}`);}catch{}
   st.experiments++;st.consecutiveRejections=decision==='accepted'?0:st.consecutiveRejections+1;saveState(st);
@@ -122,7 +123,7 @@ const commands={
   console.log(`Worktree ${wt} on ${branch}. Main checkout and deploy branches are untouched.`);
   const run=(a,env={})=>spawnSync(process.execPath,[join(wt,'autoresearch','cli.mjs'),...a],{cwd:wt,stdio:'inherit',env:{...process.env,...env}});
   if(!existsSync(join(wt,'autoresearch','baseline.json')))run(['baseline']);
-  const st={startedAt:new Date().toISOString(),experiments:0,consecutiveRejections:0,costUsd:0,tokens:0,maxExperiments:max};writeJ(join(wt,'autoresearch','.cache','state.json'),st);
+  mkdirSync(join(wt,'autoresearch','.cache'),{recursive:true});const st={startedAt:new Date().toISOString(),experiments:0,consecutiveRejections:0,costUsd:0,tokens:0,maxExperiments:max};writeJ(join(wt,'autoresearch','.cache','state.json'),st);
   rmSync(join(wt,'autoresearch','STOP'),{force:true});
   if(agent==='none'){console.log(`Ready. In ${wt}: make one change, then run "node autoresearch/cli.mjs try --hypothesis … --component … --change …". Repeat up to ${max} times.`);return;}
   const fp=fingerprint().hash;
