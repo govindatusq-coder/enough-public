@@ -1,43 +1,43 @@
 {
- "commit": "824a1f2",
- "at": "2026-12-10T13:25:54.425Z",
+ "commit": "8ddf20c",
+ "at": "2026-12-10T13:35:08.931Z",
  "mode": "rules",
  "fingerprint": "ad2ba11b45aca0805288265526f2486b3ce5dc88773be7d40734bc0857044bed",
  "splits": {
   "dev": {
-   "composite": 86.45,
+   "composite": 86.82,
    "dimensions": {
     "intent": 85.56,
-    "extraction": 97.43,
+    "extraction": 97.65,
     "preservation": 99.62,
     "deadline": 74.37,
-    "lists": 64.52,
+    "lists": 70.97,
     "clarification": 98.66,
-    "effort": 97.64,
+    "effort": 97.76,
     "proactive": 62.93,
     "context": 88.33,
-    "speedCost": 97.67
+    "speedCost": 97.73
    },
    "cases": 898,
-   "passed": 718,
+   "passed": 720,
    "safety": {
     "information_loss": 2
    },
    "safetyCases": 2,
    "latencyMs": {
-    "median": 4.8,
-    "p95": 244,
-    "total": 57805
+    "median": 4.4,
+    "p95": 240.6,
+    "total": 56351
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 58.88,
+   "seconds": 57.36,
    "repeats": 1,
    "compositeRuns": [
-    86.45
+    86.82
    ],
    "noiseSd": 0,
    "unsafe": {
@@ -51,7 +51,7 @@
    "failures": [
     [
      "effort: what was left for her to do",
-     124
+     122
     ],
     [
      "intent: nothing",
@@ -63,7 +63,7 @@
     ],
     [
      "extraction: found",
-     24
+     20
     ],
     [
      "deadline: treated",
@@ -91,7 +91,7 @@
     ],
     [
      "lists: in",
-     8
+     6
     ],
     [
      "preservation: her",
@@ -152,44 +152,44 @@
    ]
   },
   "validation": {
-   "composite": 86.82,
+   "composite": 87.24,
    "dimensions": {
     "intent": 77.17,
-    "extraction": 96.73,
+    "extraction": 97.06,
     "preservation": 100,
     "deadline": 76.95,
-    "lists": 46.55,
+    "lists": 53.45,
     "clarification": 98,
-    "effort": 97.17,
+    "effort": 97.35,
     "proactive": 78.57,
     "context": 90,
-    "speedCost": 97.84
+    "speedCost": 98.06
    },
    "cases": 550,
-   "passed": 432,
+   "passed": 434,
    "safety": {},
    "safetyCases": 0,
    "latencyMs": {
-    "median": 4.5,
-    "p95": 252.8,
-    "total": 32471
+    "median": 4.2,
+    "p95": 219.4,
+    "total": 30103
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 32.92,
+   "seconds": 30.44,
    "repeats": 1,
    "compositeRuns": [
-    86.82
+    87.24
    ],
    "noiseSd": 0.01,
    "unsafe": {},
    "failures": [
     [
      "effort: what was left for her to do",
-     82
+     80
     ],
     [
      "intent: nothing",
@@ -201,11 +201,11 @@
     ],
     [
      "extraction: found",
-     17
+     13
     ],
     [
      "lists: in",
-     14
+     12
     ],
     [
      "deadline: treated",
@@ -310,5 +310,5 @@
    "information_loss": 3
   }
  },
- "acceptedFrom": "exp-009"
+ "acceptedFrom": "exp-010"
 }
