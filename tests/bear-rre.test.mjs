@@ -184,3 +184,18 @@ test('task names keep to her own words: no added reasons, no dates, nothing she 
  assert.deepEqual(parts.map(p=>p.title),['Pay the electricity bill','Organise Christmas presents for the family','Call the possum man']);
  assert.equal(parts[0].domain,'money','the AI’s area is still used');
 });
+
+test('a money goal is something to work towards, never a purchase; "find" alone is not shopping',async()=>{
+ for(const t of ['Find ways to make $3k more a fortnight','Earn extra income','Save 500 a month','Start a side hustle to make more money'])assert.equal(kindOf(t,'',null),'aspiration',t);
+ for(const t of ['Find a babysitter for Saturday','Find out when school goes back','Find time to call Nan'])assert.notEqual(kindOf(t,'',null),'acquire',t);
+ assert.equal(kindOf("Find Max's school shoes",'',null),'acquire');assert.equal(kindOf('Buy milk','',null),'acquire');
+ assert.equal(kindOf('Pay the $300 gas bill','',null),'bill');
+ const p=buildPlan({id:'x',title:'Find ways to make $3k more a fortnight',original:'Find ways to make $3k more a fortnight',dueAt:null,listId:null,today:'2026-11-16',children:[],minutesGuess:15},MON);
+ assert.equal(p.kind,'aspiration');assert.equal(p.deadlines.outcome,null);
+ assert.ok(!JSON.stringify(p.pathways).match(/order|buy|borrow|arrived/i),'no shopping steps');
+ // A plan stored under the old rules (when this read as a purchase) is rebuilt the next time she opens it.
+ const s=await person();const r=await unload(s,null,{text:'Find ways to make $3k more a fortnight',via:'text'},MON);const id=(await openTasks(s))[0].id;
+ await detailView(s,id,MON);const t=(await openTasks(s))[0];
+ await s.update('tasks',id,{rre:{...t.rre,rules:'rre-3',kind:'acquire',outcome:'You have a ways to make $3k more a fortnight'}});
+ const d=await detailView(s,id,MON);assert.equal(d.kind,'aspiration');assert.equal(d.pathway.label,'One small step');
+});

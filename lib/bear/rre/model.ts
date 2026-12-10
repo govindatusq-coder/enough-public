@@ -43,10 +43,15 @@ export function kindOf(title:string,original:string,listId:string|null):Kind{
  if(/(?<!\b(?:a|the|my|this|that|her|his|new|library)\s)\bbook\s+(?:(?:[a-z’']+\s+){1,3}in\b|in\s+(?:the|a|an|my|our)\s+)(?!\s*(?:a|the)?\s*(?:shop|store|bookshop))/i.test(t))return 'appointment';
  // "Get the car serviced", "have the tap fixed", "get my hair cut": someone else does it, so it's a booking, not a purchase.
  if(/\b(?:get|have)\s+(?:the|my|our|a|an|her|his)?\s*(?:[a-z’']+\s+){0,2}(?:serviced|fixed|repaired|tuned|detailed|cut|coloured|colored|waxed|checked|inspected|cleaned|quoted)\b/i.test(t))return 'appointment';
+ // A money goal ("find ways to make $3k more a fortnight", "earn extra income", "save $500 a month") is something to work
+ // towards at her own pace, never a purchase or a bill.
+ if(/\b(?:make|earn|save|bring in|generate)\b[^.]{0,30}?(?:\$\s?\d[\d,.]*\s*k?\b|\b\d[\d,.]*\s*k\b|\d{3,}\s+(?:a|per|each)\s+(?:week|fortnight|month|year)|more money|extra (?:money|income|cash)|(?:more|extra|side|second|passive) income|side hustle)/i.test(t)&&!/\bpay\b/i.test(t))return 'aspiration';
  if(/\b(pay|bill|invoice|rates|fine)\b/i.test(t))return 'bill';
  if(/\b(form|permission|sign|register|enrol|enroll|renew|rego|registration|apply|application|tax return|passport)\b/i.test(t))return 'form';
  if(/\b(call|ring|phone)\b/i.test(t))return 'call';
- if(/\b(needs?|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t))return 'acquire';
+ // "Find out…", "find ways/time…" is working something out, and "find a babysitter/cleaner/tutor" is arranging a person:
+ // neither is something to buy.
+ if(/\b(needs?|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
  if(/\b(fix|clean|tidy|declutter|organi[sz]e|sort out|clear out|paint|mow|wash|repair)\b/i.test(t))return 'chore';
  return 'general';
 }
