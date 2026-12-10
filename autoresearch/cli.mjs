@@ -27,6 +27,11 @@ const flag=(k)=>argv.includes(k);
 const AGENT=process.env.AUTORESEARCH_AGENT==='1';
 const CACHE=join(AR,'.cache');mkdirSync(CACHE,{recursive:true});
 const P={baseline:join(AR,'baseline.json'),original:join(AR,'baseline-original.json'),tsv:join(AR,'results.tsv'),state:join(AR,'.cache','state.json'),stop:join(AR,'STOP'),exp:join(AR,'experiments'),report:join(AR,'report.md')};
+function guardBaselineCommitted(){const d=execFileSync('git',['status','--porcelain','--','autoresearch/baseline.json'],{cwd:ROOT,encoding:'utf8'}).trim();return d?'autoresearch/baseline.json has uncommitted changes. The owner commits a fresh baseline before experiments run; an experiment may not alter it.':null;}
+function experimentFiles(){return execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean).map(l=>l.slice(3).trim()).filter(f=>!HARNESS_OWNED.some(h=>f===h||f.startsWith(h+'/'))&&f!=='node_modules'&&f!=='next-env.d.ts');}
+function revertFiles(list){if(!list.length)return;const tracked=list.filter(f=>git('ls-files',f));if(tracked.length)git('checkout','--',...tracked);for(const f of list.filter(f=>!git('ls-files',f)))rmSync(join(ROOT,f),{force:true,recursive:true});}
+// Files the harness itself writes: never counted as part of an experiment.
+const HARNESS_OWNED=['autoresearch/experiments','autoresearch/results.tsv','autoresearch/.cache','autoresearch/STOP','autoresearch/baseline.json','autoresearch/baseline-original.json','autoresearch/report.md'];
 const TSV_HEAD=['experiment','parent_commit','hypothesis','component','change','prev_score','new_score','dimension_changes','safety','runtime_s','cost_usd','decision','reason'].join('\t');
 const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
 const readJ=(f,d=null)=>existsSync(f)?JSON.parse(readFileSync(f,'utf8')):d;
@@ -78,13 +83,14 @@ const commands={
   console.log('\nExamples:');for(const r of rows.slice(0,n)){const c=cases[r.id];console.log(`- ${r.id} [${c.source}] ${JSON.stringify(c.text||c.relief).slice(0,160)}\n    expect ${JSON.stringify(c.expect).slice(0,200)}\n    fails: ${[...r.fails,...r.safety.map(s=>`SAFETY ${s.gate}: ${s.detail}`)].join('; ').slice(0,300)}`);}
   const val=readJ(join(CACHE,'last-validation.json'));if(val)console.log(`\nvalidation (counts only, so nobody tunes to it): ${val.rows.filter(r=>!r.pass).length} failing of ${val.rows.length}`);},
  async try(){
-  const cfg=config();const st=state();const stop=limitReached(cfg,st);if(stop)return halt(stop);
-  const bad=guardFingerprint();if(bad)return halt(bad);
+  const cfg=config();const st=state();
+  // Halting never leaves a half-applied experiment behind.
+  const stop=limitReached(cfg,st)||guardFingerprint()||guardBaselineCommitted();if(stop){revertFiles(experimentFiles());return halt(stop);}
   const base=readJ(P.baseline);if(!base)return die('No baseline. Run: node autoresearch/cli.mjs baseline');
   const id=`exp-${String(st.experiments+1).padStart(3,'0')}`;const parent=git('rev-parse','--short','HEAD');const t0=Date.now();
   const hyp=arg('--hypothesis','');const comp=arg('--component','');const change=arg('--change','');
   if(!hyp||!comp||!change)return die('try needs --hypothesis, --component and --change');
-  const changed=execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean).map(l=>l.slice(3).trim()).filter(f=>!f.startsWith('autoresearch/experiments/')&&f!=='autoresearch/results.tsv'&&!f.startsWith('autoresearch/.cache')&&f!=='node_modules'&&f!=='next-env.d.ts');
+  const changed=experimentFiles();
   let decision='rejected',reason='',res=null,checks={};
   const outside=changed.filter(f=>!matches(f,cfg.editable)||matches(f,cfg.protected));
   if(!changed.length)reason='no change to test';
@@ -99,8 +105,7 @@ const commands={
   const secs=Math.round((Date.now()-t0)/1000);
   if(decision==='accepted'){git('add','-A','--',...changed);git('commit','-q','-m',`autoresearch ${id}: ${change}`.slice(0,200));
    writeJ(P.baseline,{...base,commit:git('rev-parse','--short','HEAD'),at:new Date().toISOString(),splits:{dev:{...res.dev,noiseSd:base.splits.dev.noiseSd},validation:{...res.validation,noiseSd:base.splits.validation.noiseSd}},acceptedFrom:id});}
-  else if(changed.length&&!outside.length){const tracked=changed.filter(f=>git('ls-files',f));if(tracked.length)git('checkout','--',...tracked);for(const f of changed.filter(f=>!git('ls-files',f)))rmSync(join(ROOT,f),{force:true,recursive:true});}
-  else if(outside.length){git('checkout','--','.');}
+  else revertFiles(changed);// only the experiment's own files are put back
   const prev=base.splits.dev.composite,next=res?.dev.composite??null;
   const dimDelta=res?DIMENSIONS.map(d=>`${d}:${r2((res.dev.dimensions[d]??0)-(base.splits.dev.dimensions[d]??0))}`).join(' '):'';
   const safety=res?`dev ${res.dev.safetyCases} (base ${base.splits.dev.safetyCases}); val ${res.validation.safetyCases} (base ${base.splits.validation.safetyCases})`:'not run';
@@ -122,7 +127,10 @@ const commands={
   if(!existsSync(join(wt,'node_modules')))symlinkSync(join(ROOT,'node_modules'),join(wt,'node_modules'));// same installed packages; nothing new is installed
   console.log(`Worktree ${wt} on ${branch}. Main checkout and deploy branches are untouched.`);
   const run=(a,env={})=>spawnSync(process.execPath,[join(wt,'autoresearch','cli.mjs'),...a],{cwd:wt,stdio:'inherit',env:{...process.env,...env}});
-  if(!existsSync(join(wt,'autoresearch','baseline.json')))run(['baseline']);
+  // The baseline must describe this exact benchmark and evaluator; if not, it is retaken here and committed on the branch.
+  const wb=readJ(join(wt,'autoresearch','baseline.json'));
+  if(!wb||wb.fingerprint!==fpOf(wt)){run(['baseline','--repeats',String(arg('--repeats',cfg.evaluation.repeats||3))]);execFileSync('git',['add','autoresearch/baseline.json','autoresearch/baseline-original.json'],{cwd:wt});
+   try{execFileSync('git',['commit','-q','-m','autoresearch: baseline for this run'],{cwd:wt});}catch{}}
   mkdirSync(join(wt,'autoresearch','.cache'),{recursive:true});const st={startedAt:new Date().toISOString(),experiments:0,consecutiveRejections:0,costUsd:0,tokens:0,maxExperiments:max};writeJ(join(wt,'autoresearch','.cache','state.json'),st);
   rmSync(join(wt,'autoresearch','STOP'),{force:true});
   if(agent==='none'){console.log(`Ready. In ${wt}: make one change, then run "node autoresearch/cli.mjs try --hypothesis … --component … --change …". Repeat up to ${max} times.`);return;}
