@@ -77,21 +77,22 @@ test('the reply card says “Done” only when Bear made or changed something',a
  assert.equal((await drop('paid the electricity bill')).agent.heading,'Done');
 });
 
-test('prepare on drop: rules-only kinds are ready straight away; personal, purchases and gifts wait; off switch works',async()=>{
+test('prepare on drop: only something specific is ready straight away (a message to send); no generic call notes; off switch works',async()=>{
  const {person}=await import('../scripts/relief-benchmark.mjs');
  const {dropBear}=await import('../lib/bear/understand/drop.ts');
  const {afterDrop,PREPARE_ON_DROP_MAX}=await import('../lib/bear/rre/service.ts');
  const {openTasks}=await import('../lib/bear/board/service.ts');
  const run=async(text,env={})=>{const s=await person();const r=await dropBear(s,null,{text,via:'text'},{},NOW);const tip=await afterDrop(s,r.afterIds,NOW,env);return {tip,open:await openTasks(s)};};
- const car=await run('Book the car in for a service');
- assert.equal(car.open[0].rre.execution.prepared.kind,'call');assert.equal(car.open[0].rre.execution.state,'ready_for_review');
- assert.equal(car.tip.ready,true);assert.match(car.tip.text,/Nothing has been sent or booked/);assert.doesNotMatch(car.tip.text,/\bbooked for\b|has booked/);
- const off=await run('Book the car in for a service',{BEAR_PREPARE_ON_DROP:'off'});
+ const chase=await run('Chase the plumber about the quote');
+ assert.equal(chase.open[0].rre.execution.prepared.kind,'draft');assert.equal(chase.open[0].rre.execution.state,'ready_for_review');
+ assert.equal(chase.tip.ready,true);assert.match(chase.tip.text,/Nothing has been sent or booked/);
+ const off=await run('Chase the plumber about the quote',{BEAR_PREPARE_ON_DROP:'off'});
  assert.equal(off.open[0].rre.execution.prepared,null);assert.equal(off.tip,null);
- for(const t of ['Call Mum','Buy a new kettle','Organise Christmas presents for the kids']){
-  const r=await run(t);assert.equal(r.open[0].rre.execution.prepared,null,`${t} waits for Give it to Bear`);}
- const many=await run('Book the dentist\nBook the vet\nPay the water bill\nCall the council\nFill in the camp form\nChase the plumber\nRenew the rego');
- assert.equal(many.open.filter(t=>t.rre?.execution?.prepared).length,PREPARE_ON_DROP_MAX,'a big dump prepares at most five');
+ // A booking, a form, a bill Bear hasn't seen: no generic call notes or checklist, so nothing is "ready".
+ for(const t of ['Book the car in for a service','Fill in the camp form','Pay the water bill','Call Mum','Buy a new kettle','Organise Christmas presents for the kids']){
+  const r=await run(t);assert.equal(r.open[0].rre.execution.prepared,null,`${t}: nothing generic prepared`);assert.ok(!r.tip?.ready,t);}
+ const many=await run('Chase the plumber\nFollow up with the school about camp\nChase the builder about the deck\nFollow up with the bank about the card\nChase the council about the bins\nFollow up with the dentist about the bill\nChase the electrician');
+ assert.ok(many.open.filter(t=>t.rre?.execution?.prepared).length<=PREPARE_ON_DROP_MAX,'a big dump prepares at most five');
 });
 
 test('“Get the tap fixed” is a job to book, not something already done',async()=>{

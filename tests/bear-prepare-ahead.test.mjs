@@ -1,4 +1,5 @@
-// Bear gets things ready before she's reminded, looks details up where that helps, and says plainly what it couldn't confirm.
+// Bear gets things ready before she's reminded: only something specific (a message ready to send), never filler. Web lookups
+// happen for every entry in research (tests/bear-research.test.mjs), not here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MemoryBackend} from '../lib/bear/store/memory.ts';
@@ -9,8 +10,6 @@ import {stamp} from '../lib/bear/store/store.ts';
 const NOW=new Date('2026-12-05T10:00:00+11:00');
 async function person(){const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sarah',onboardingComplete:true});return s;}
 const add=(s,o)=>s.insert('tasks',stamp(s.userId,{projectId:'p',kind:'task',title:'A task',status:'open',dueAt:null,dueTime:null,estimatedMinutes:10,cognitiveEffort:'low',forPerson:null,isDemo:false,listId:null,...o}));
-const found=(answer)=>async()=>({finding:{answer,subject:'x',date:null,sources:[{title:'Swim school fees',url:'https://example.org/fees'}]},usage:null,searches:1,model:'m'});
-const nothing=async()=>({finding:null,usage:null,searches:1,model:'m'});
 
 test('what gets prepared: due in the next three days, or reminded about soon; never examples, flexible things, or what someone else has', ()=>{
  const t=(o)=>({id:crypto.randomUUID(),status:'open',isDemo:false,title:'x',dueAt:null,...o});
@@ -22,36 +21,25 @@ test('what gets prepared: due in the next three days, or reminded about soon; ne
 });
 
 test('Bear does its part ahead of time, and the result is ready for her to check', async()=>{
- const s=await person();const a=await add(s,{title:'Pay the swim school fees',dueAt:'2026-12-07'});
+ const s=await person();const a=await add(s,{title:'Chase the swim school about the refund',dueAt:'2026-12-07'});
  const r=await prepareAhead(s,{provider:null,researcher:null},NOW);
  assert.deepEqual(r.prepared,[a.id]);
- const t=await s.get('tasks',a.id);assert.ok(t.rre.execution.prepared,'prepared');assert.equal(t.rre.execution.state,'ready_for_review');
+ const t=await s.get('tasks',a.id);assert.equal(t.rre.execution.prepared?.kind,'draft');assert.equal(t.rre.execution.state,'ready_for_review');
  assert.deepEqual((await prepareAhead(s,{provider:null,researcher:null},NOW)).prepared,[],'never twice');
 });
 
-test('looked up online: shown with where it came from, and honest that it isn’t confirmed', async()=>{
- const s=await person();const a=await add(s,{title:'Pay Bayside Council rates',dueAt:'2026-12-07'});
- const r=await prepareAhead(s,{provider:null,researcher:found('The second instalment is due 10 December.')},NOW);assert.equal(r.lookedUp,1);
- const p=(await s.get('tasks',a.id)).rre.execution.prepared;
- assert.ok(p.lines.includes('Found online: The second instalment is due 10 December.'));
- assert.ok(p.links.some(l=>l.url==='https://example.org/fees'&&l.label==='Check: Swim school fees'));
- assert.match(p.note,/^Bear found this online but couldn’t confirm it’s the right one for you, so check the link before you rely on it\./);
-});
-
-test('nothing found: says what it couldn’t confirm, and that she should check', async()=>{
- const s=await person();const a=await add(s,{title:'Pay Bayside Council rates',dueAt:'2026-12-07'});
- await prepareAhead(s,{provider:null,researcher:nothing},NOW);
- assert.match((await s.get('tasks',a.id)).rre.execution.prepared.note,/^I couldn’t confirm the amount and due date online, so check before you pay\./);
-});
-
-test('only looked up when it names something the web can know; never private things; two a day at most', async()=>{
+test('nothing specific to prepare: no generic checklist, and prepare-ahead never searches the web itself', async()=>{
  let asked=0;const count=async()=>{asked++;return {finding:null,usage:null,searches:1,model:'m'};};
- for(const title of ['Pay the swim school fees','Pay the psychologist invoice','Submit the vacation care enrolment form']){
-  const s=await person();await add(s,{title,dueAt:'2026-12-07'});await prepareAhead(s,{provider:null,researcher:count},NOW);}
- assert.equal(asked,0,'which swim school? and private things never go to the web');
- const s2=await person();for(const [i,d] of ['2026-12-06','2026-12-07','2026-12-08'].entries())await add(s2,{title:['Pay Bayside Council rates','Pay the Sydney Water bill','Renew the Medicare card form'][i],dueAt:d});
- await prepareAhead(s2,{provider:null,researcher:count},NOW);
- assert.equal(asked,2,'two lookups a day at most');
+ const s=await person();const a=await add(s,{title:'Pay Bayside Council rates',dueAt:'2026-12-07'});
+ const r=await prepareAhead(s,{provider:null,researcher:count},NOW);
+ assert.deepEqual(r.prepared,[]);assert.equal(r.lookedUp,0);assert.equal(asked,0);
+ assert.equal((await s.get('tasks',a.id)).rre?.execution?.prepared??null,null);
+});
+
+test('private things never go to the web', async()=>{
+ const {worthResearching}=await import('../lib/bear/research/model.ts');
+ for(const title of ['Pay the psychologist invoice','Book counselling','Pregnancy scan'])assert.equal(worthResearching({title,status:'open',kind:'custom'}),false,title);
+ assert.equal(worthResearching({title:'Pay Bayside Council rates',status:'open',kind:'custom'}),true);
 });
 
 test('private titles stay private', async()=>{

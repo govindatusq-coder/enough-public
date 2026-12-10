@@ -1,6 +1,6 @@
-// Generic jobs: Bear sets out a starter plan first (check what's already at home or done, what's needed, her budget, the
-// time), offers "Ask someone to do it" when someone else reasonably could, and leaves small one-offs and personal things as
-// they were. Bear never sends anything; the message is hers to send.
+// Generic jobs: Bear offers "Ask someone to do it" when someone else reasonably could (with a message ready to send, carrying
+// her budget and the time), and leaves small one-offs and personal things as they were. No generic checklists, call scripts
+// or starter plans: with nothing specific to add, Bear prepares nothing. Bear never sends anything; the message is hers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MemoryBackend} from '../lib/bear/store/memory.ts';
@@ -27,20 +27,18 @@ test('small one-offs stay a plain "Do it"; personal things are never offered to 
 });
 
 async function user(){const s=new MemoryBackend().for(globalThis.crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sarah',onboardingComplete:true});return s;}
-test('the starter plan carries what she said: check first, her budget, fewer trips, the time; and a message she can send',async()=>{
+test('a job someone else could take: just a message she can send, carrying her budget and the time; no generic plan',async()=>{
  const s=await user();
  const r=await unload(s,null,{text:'Can you handle planning weekly breakfasts, lunches, and dinners before Friday 09:00? I am working most of the day. Please avoid extra errands if possible. Budget around A$45 if we need to buy something.',via:'text'},NOW);
  assert.equal(r.added.length,1);const d=await giveToBear(s,null,r.added[0].id,NOW);const p=d.prepared;
- assert.equal(p.kind,'draft');const text=p.lines.join('\n');
- assert.match(text,/Check first: what you already have at home, and whether anyone has already done it/);
- assert.match(text,/Budget: up to A\$45/);assert.match(text,/Keep trips to a minimum/);assert.match(text,/Done by: Friday 27 Nov at 09:00/);
+ assert.equal(p.kind,'draft');assert.deepEqual(p.lines,[],'no generic checklist lines');
  assert.match(p.draft.body,/Could you take care of .*by Friday 27 Nov at 09:00\? There’s up to A\$45 for it\./);
- assert.match(p.note,/Bear never sends anything/);assert.equal(d.status,'awaiting_approval','shown as Ready to check, like everything Bear prepares');
+ assert.match(p.note,/Bear never sends messages/);assert.equal(d.status,'awaiting_approval','shown as Ready to check, like everything Bear prepares');
 });
 test('a budget said beside a different task in the same message is not borrowed',async()=>{
  const s=await user();const r=await unload(s,null,{text:'Clean the gutters before Friday\nBuy a birthday present, budget $30',via:'text'},NOW);
  const gut=r.added.find(a=>/gutters/i.test(a.title));const d=await giveToBear(s,null,gut.id,NOW);
- assert.ok(!d.prepared.lines.some(l=>/\$30/.test(l)),'the $30 belongs to the present');
+ assert.ok(!JSON.stringify(d.prepared||{}).includes('$30'),'the $30 belongs to the present');
 });
 test('choosing Ask someone gives just the message, and if they can’t, it comes back to her unchanged',async()=>{
  const s=await user();const r=await unload(s,null,{text:'Clean the gutters before Friday',via:'text'},NOW);const id=r.added[0].id;
@@ -49,24 +47,19 @@ test('choosing Ask someone gives just the message, and if they can’t, it comes
  assert.match(d.prepared.note,/comes back to you unchanged/);
 });
 
-// Bills, forms and bookings Bear hasn't seen get a checklist of what to have ready, and bigger jobs say when to start.
-async function give(text){const s=await user();const r=await unload(s,null,{text,via:'text'},NOW);assert.equal(r.added.length,1,text);return (await giveToBear(s,null,r.added[0].id,NOW)).prepared;}
-test('a bill Bear hasn’t seen: a payment checklist, never a claimed amount',async()=>{
- const p=await give('Pay the water bill by Friday');assert.equal(p.kind,'bill');const t=p.lines.join('\n');
- assert.match(t,/already paid or on direct debit/);assert.match(t,/biller code and reference/);assert.match(t,/Amount: on the latest bill/);assert.match(p.note,/can’t pay for you/);
+// Bills, forms and bookings Bear hasn't seen: no generic checklist or call script. Nothing is prepared, and it's her step.
+async function giveD(text){const s=await user();const r=await unload(s,null,{text,via:'text'},NOW);assert.equal(r.added.length,1,text);return giveToBear(s,null,r.added[0].id,NOW);}
+for(const text of ['Pay the water bill by Friday','Fill in the swimming lessons registration form for Leo by Friday','Book the dog’s annual vet checkup before Friday','Call the council about the bins']){
+ test(`nothing generic for “${text}”: nothing prepared, and it’s her step`,async()=>{
+  const d=await giveD(text);assert.equal(d.prepared,null,JSON.stringify(d.prepared));assert.equal(d.current?.who??'you','you');
+ });
+}
+test('a bill Bear has read keeps its real payment details',async()=>{
+ const s=await user();const r=await unload(s,null,{text:'Pay the water bill by Friday',via:'text'},NOW);const id=r.added[0].id;
+ await s.insert('bills',{id:globalThis.crypto.randomUUID(),userId:s.userId,createdAt:NOW.toISOString(),updatedAt:NOW.toISOString(),taskId:id,biller:'Unitywater',amountCents:18420,dueAt:'2026-11-27',status:'open'});
+ const d=await giveToBear(s,null,id,NOW);assert.equal(d.prepared?.kind,'bill');assert.match(d.prepared.lines.join(' '),/\$184\.20/);
 });
-test('a form: what to have ready, and who signs',async()=>{
- const p=await give('Fill in the swimming lessons registration form for Leo by Friday');assert.equal(p.kind,'form');const t=p.lines.join('\n');
- assert.match(t,/date of birth/);assert.match(t,/Who signs: you, or another parent or guardian/);assert.match(t,/already been done, sent or renewed/);
-});
-test('booking an appointment by phone: call notes with what to ask and have ready',async()=>{
- const p=await give('Book the dog’s annual vet checkup before Friday');assert.equal(p.kind,'call');const t=p.lines.join('\n');
- assert.match(t,/Ring the vet/);assert.match(t,/vaccination record/);assert.match(p.note,/can’t make calls/);
-});
-test('a bigger job says when to start: a day before the deadline, never a day already past',async()=>{
- const p=plan('Plan weekly breakfasts, lunches and dinners','2026-11-27');assert.equal(p.deadlines.action,'2026-11-26');
- const prep=await give('Plan weekly breakfasts, lunches and dinners before Friday 09:00');assert.ok(prep.lines.some(l=>/^Start by: Thursday 26 Nov/.test(l)),prep.lines.join('|'));
- const soon=await give('Plan weekly breakfasts, lunches and dinners by tomorrow');assert.ok(soon.lines.some(l=>/^Start by: today,/.test(l)),soon.lines.join('|'));
- const now=await give('Plan weekly breakfasts, lunches and dinners by tonight');assert.ok(!now.lines.some(l=>/^Start by/.test(l)),'today’s job never says start yesterday');
+test('a bigger job still says when to start: a day before the deadline, never a day already past',()=>{
+ assert.equal(plan('Plan weekly breakfasts, lunches and dinners','2026-11-27').deadlines.action,'2026-11-26');
  assert.equal(plan('Return the library books').deadlines.action,null,'no deadline, no start date');
 });

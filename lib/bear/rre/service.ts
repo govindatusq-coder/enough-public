@@ -120,7 +120,9 @@ export async function recommend(store:BearStore,input:z.infer<typeof momentSchem
  // Prepare before presenting: when Bear can do its part without AI or any outside action (a draft, a shortlist, the details),
  // it does it now, so she sees something ready to look at rather than another job.
  if(res.recommendation?.intervention==='prepare'){try{const d=await giveToBear(store,null,res.recommendation.taskId,now);
-  res.recommendation={...res.recommendation,needsBear:false,primary:{kind:'review',label:'Review it'},note:'Bear has got it ready. It just needs a quick look.',minutes:d.next?.minutes??res.recommendation.minutes};}catch{/* offered as it is */}}
+  // Only say it's ready when Bear really prepared something; with nothing specific to add, it's simply her step.
+  res.recommendation=d.prepared?{...res.recommendation,needsBear:false,primary:{kind:'review',label:'Review it'},note:'Bear has got it ready. It just needs a quick look.',minutes:d.next?.minutes??res.recommendation.minutes}
+   :{...res.recommendation,needsBear:false,primary:{kind:'do',label:'Let’s do it'},note:null,minutes:d.next?.minutes??res.recommendation.minutes};}catch{/* offered as it is */}}
  // The decision trace is kept (last 10) for checking how Bear decided; it is not shown in the app.
  await store.update('profiles',ctx.profile.id,{rreTrace:[res.trace,...(ctx.profile.rreTrace||[])].slice(0,10),// Browsing alternatives ("Something else") doesn't replace the main suggestion for this window.
   ...(res.recommendation&&!input.exclude.length?{rreLast:{taskId:res.recommendation.taskId,minutes:input.minutes,at:now.toISOString()}}:{})});
@@ -182,7 +184,7 @@ export function staleReason(p:Prepared,t:Pick<Task,'title'|'dueAt'>,plan:Pick<Pl
  if(p.kind!=='shortlist'&&now.getTime()-Date.parse(p.at)>PREPARED_STALE_DAYS*864e5)return 'it was a while ago';
  return null;
 }
-async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared>{
+async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared|null>{
  if(plan.kind==='form'&&isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
  // What Bear found on the web for this job takes the place of a rules-made starter.
  if(t.research?.state==='found'&&RESEARCH_KINDS.has(plan.kind))return {...researchPrepared(t.research,plan.kind,now),basis:contentBasis(t,plan)};
@@ -192,7 +194,8 @@ async function makePrepared(store:BearStore,provider:StructuredModelProvider|nul
  const cap=t.dumpId?await store.get('captures',t.dumpId):null;
  const open=cap?.text?openTasks||await store.list('tasks',{where:[{column:'status',value:'open'}]}):[];
  const said=cap?.text&&open.filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
- return {...prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now),basis:contentBasis(t,plan)};
+ const made=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now);
+ return made?{...made,basis:contentBasis(t,plan)}:null;
 }
 // ---------- What Bear found on the web (lib/bear/research) ----------
 const RESEARCH_KINDS=new Set(['form','call','appointment','general','followup','chore']);
@@ -205,9 +208,10 @@ function researchPrepared(r:Research,kind:string,now:Date):Prepared{
 }
 // Research came back after Bear had already made a rules-only starter: the starter gives way to what was found.
 export async function applyResearch(store:BearStore,t:Task,now:Date):Promise<void>{
- const plan=t.rre;const p=plan?.execution.prepared;if(!plan||!p||t.research?.state!=='found'||!RESEARCH_KINDS.has(plan.kind))return;
- if(p.title===SIGNUP_TITLE||p.title===FOUND_TITLE&&p.at>=t.research.at||p.draft)return;
- if(!['form','call','steps','note'].includes(p.kind))return;
+ const plan=t.rre;const p=plan?.execution.prepared;if(!plan||t.research?.state!=='found'||!RESEARCH_KINDS.has(plan.kind))return;
+ // With nothing prepared yet, what Bear found becomes the thing to check; a real draft or sign-up search is kept.
+ if(p&&(p.title===SIGNUP_TITLE||p.title===FOUND_TITLE&&p.at>=t.research.at||p.draft))return;
+ if(p&&!['form','call','steps','note'].includes(p.kind))return;
  const next=researchPrepared(t.research,plan.kind,now);
  await store.update('tasks',t.id,{rre:{...plan,execution:{...plan.execution,prepared:{...next,basis:contentBasis(t,plan)},log:[...plan.execution.log,{at:now.toISOString(),text:'Bear looked this up online'}].slice(-30)}}});
 }
@@ -223,7 +227,7 @@ async function prepareStep(store:BearStore,provider:StructuredModelProvider|null
  // Dropped in: a sign-up waits for a search (in the background, or when she gives it to Bear), never a rules-only guess.
  if(opts.only&&plan.kind==='form'&&isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return null;
  const prepared=await makePrepared(store,provider,t,plan,ctx,now,opts.openTasks,opts.researcher,opts.approx);
- if(opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
+ if(!prepared||opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
  if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
  return {...plan,execution:{...plan.execution,state:'preparing',prepared,key:`${t.id}:${plan.selected}:${plan.stepIndex}`,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${prepared.title}`}]}};
 }
@@ -236,6 +240,8 @@ async function freshen(store:BearStore,t:Task,plan:Plan,ctx:Ctx,now:Date):Promis
  if(p.kind==='shortlist'||p.title===SIGNUP_TITLE)return {...plan,execution:{...plan.execution,prepared:{...p,stale:{at:now.toISOString(),reason:why}},log:log(`Bear’s ${p.title.toLowerCase()} may need a check: ${why}`)}};
  const at=+(plan.execution.key||'').split(':').pop()!;const step=Number.isFinite(at)?at:plan.stepIndex;
  const redone=await makePrepared(store,null,t,{...plan,stepIndex:step},ctx,now);
+ // Nothing specific to offer any more: what was there is taken away rather than left out of date.
+ if(!redone)return {...plan,execution:{...plan.execution,prepared:null,log:log(`Bear took away its ${p.title.toLowerCase()}: ${why}`)}};
  return {...plan,execution:{...plan.execution,prepared:{...redone,updated:{at:now.toISOString(),reason:why},stale:null},log:log(`Bear updated its ${p.title.toLowerCase()}: ${why}`)}};
 }
 const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now,today,'Ready for you');return {...p,execution:{...p.execution,state:'ready_for_review'}};};
@@ -246,14 +252,17 @@ export async function giveToBear(store:BearStore,provider:StructuredModelProvide
  // A sign-up Bear couldn't find last time: look again (she may have added the club or her suburb since).
  if(isSignUpMiss(plan.execution.prepared)){
   const p=await makePrepared(store,provider,t,plan,ctx,now,undefined,deps.researcher,deps.approx);
-  plan={...plan,execution:{...plan.execution,prepared:p,log:[...plan.execution.log,{at:now.toISOString(),text:p.links.length?'Bear found the sign-up page':'Bear looked again for the sign-up page'}].slice(-30)}};
+  plan={...plan,execution:{...plan.execution,prepared:p,log:[...plan.execution.log,{at:now.toISOString(),text:p?.links.length?'Bear found the sign-up page':'Bear looked again for the sign-up page'}].slice(-30)}};
   await store.update('tasks',t.id,{rre:plan});return detailFrom(t,plan,ctx);
  }
  const s=currentStep(plan);
  if(s&&s.who==='bear'){
-  if(!plan.execution.prepared)plan=(await prepareStep(store,provider,t,plan,ctx,now,{researcher:deps.researcher,approx:deps.approx}))!;
+  if(!plan.execution.prepared)plan=(await prepareStep(store,provider,t,plan,ctx,now,{researcher:deps.researcher,approx:deps.approx}))||plan;
   // Nothing found for a sign-up: it stays Bear's step, so giving it to Bear again looks again.
-  if(!isSignUpMiss(plan.execution.prepared))plan=handBack(plan,ctx.today,now);
+  if(plan.execution.prepared&&!isSignUpMiss(plan.execution.prepared))plan=handBack(plan,ctx.today,now);
+  // Nothing specific Bear could add: no filler, it's simply her step now.
+  // Nothing to check, so it isn't "ready for you to check": it's simply her step.
+  else if(!plan.execution.prepared){plan=advance(plan,now,ctx.today,'Nothing specific for Bear to add');if(plan.execution.state==='ready_for_review')plan={...plan,execution:{...plan.execution,state:'not_started'}};}
   await store.update('tasks',t.id,{rre:plan});
  }
  return detailFrom(t,plan,ctx);

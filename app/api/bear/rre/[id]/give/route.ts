@@ -1,10 +1,13 @@
 import {json,withBear} from '@/lib/bear/server/context';
 import {giveToBear} from '@/lib/bear/rre/service';
-import {researcherFromEnv} from '@/lib/bear/ai/web-lookup';
+import {researcherFromEnv,webAgentFromEnv} from '@/lib/bear/ai/web-lookup';
 import {approxPlace} from '@/lib/bear/rre/signup';
+import {researchPending} from '@/lib/bear/research/service';
 export const dynamic='force-dynamic';export const maxDuration=60;
-// Give it to Bear: Bear prepares its part (it never buys, sends, books or submits), then it's her turn. For a sign-up, that
-// means one web search for the club's own page (within the daily lookup allowance), using roughly where she is if Bear has
-// nothing better (never stored).
+// Give it to Bear: Bear prepares its part (it never buys, sends, books or submits), then it's her turn. First, if this job
+// hasn't been looked into yet, Bear does that now (what it knows, and a web search where that helps). A sign-up gets its
+// own search for the club's page. Roughly where she is is used only if Bear has nothing better, and never stored.
 export const POST=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store,provider})=>{const {id}=await params;
- return json(await giveToBear(store,provider,id,new Date(),{researcher:researcherFromEnv(),approx:approxPlace(req.headers)}));});
+ const approx=approxPlace(req.headers);
+ await researchPending(store,webAgentFromEnv(),new Date(),{ids:[id],limit:1,approx}).catch(()=>null);
+ return json(await giveToBear(store,provider,id,new Date(),{researcher:researcherFromEnv(),approx}));});

@@ -8,6 +8,7 @@
 import type {Profile,Task} from '../domain/types.ts';
 import {placeSaid,suburbOf} from '../rre/signup.ts';
 import {isValidISODate} from '../domain/dates.ts';
+import {isSensitive} from '../places/errands.ts';
 
 export interface Research{v:1;at:string;state:'running'|'found'|'nothing'|'limit'|'off'|'error';basis:string;
  answer?:string;steps?:string[];links?:{title:string;url:string}[];date?:string|null;dateWhat?:string|null;area?:string|null;areaFrom?:string|null}
@@ -84,11 +85,13 @@ export function readResearch(text:string,returned:{title:string;url:string}[],to
  return {answer:raw.answer.trim().slice(0,500),steps,links:links.map(l=>({title:l.title.slice(0,90),url:l.url})),date,dateWhat:date&&typeof raw.dateWhat==='string'?raw.dateWhat.slice(0,80):null};
 }
 
-// Entries that are never worth a model call: a password or code (never sent anywhere), or a single grocery item on a list.
+// Entries that never get a model call: a password or code, anything private, or a single grocery item on a list.
 const SECRET=/\b(password|passcode|pin|login|log-?in details|code is|combo)\b/i;
 export function worthResearching(t:Pick<Task,'title'|'status'|'kind'|'isDemo'>):boolean{
  if(t.status!=='open'||t.isDemo)return false;
  if(SECRET.test(t.title))return false;
+ // Private things (health, counselling, pregnancy and the like) never go to the web.
+ if(isSensitive(t.title))return false;
  if(t.kind==='shopping'&&t.title.trim().split(/\s+/).length<=3)return false;
  return true;
 }

@@ -505,3 +505,15 @@ Every entry now gets a research step (`lib/bear/research/`), straight after the 
 - **Limits:** four entries per run, thirty a day per person. Each call is recorded as `TaskResearch` (counts and tokens only).
 - **Switches:** `BEAR_RESEARCH=off` turns it off; `BEAR_WEB_LOOKUP=off` turns off all lookups. `BEAR_RESEARCH_MODEL` chooses the model.
 - **Rollback:** revert the commit. The only stored data is `task.research`.
+
+## Twenty-third package: no generic starters
+
+- **The rule:** when Bear has nothing specific for a job, it prepares nothing. The rules-only call scripts ("Ring …", "Ask: …"), form and bill checklists ("Have ready", "Check first"), booking notes, shopping searches and step lists are gone.
+- **What Bear still prepares without research:** a draft message to ask or hand the job on (Bear never sends it), a draft to borrow something, a gift shortlist when it knows the family, the real details of a bill it has read, a prepared form it already holds, and a chase draft. Anything with a `[placeholder]` is not offered.
+- **Give it to Bear:** looks the job up first (one research call, within the daily limit), then prepares. If research found something, she sees "What Bear found". If not, the toast says "Bear had nothing specific to add, so it's your step now", and the job is not marked "Ready for you to check".
+- **Got a moment:** only says "Bear has got it ready" when something was really prepared. Otherwise the job is offered as her step.
+- **Research that comes back later:** fills an empty task with "What Bear found", as well as replacing an old starter.
+- **Prepare ahead:** the old per-job web lookup is removed. Research for every entry (twenty-second package) does that job.
+- **Privacy:** health and other sensitive titles are never researched.
+- **Relief benchmark:** 48/54 before, 42/54 now. The six it no longer counts are generic notes, which were not real relief.
+- **Rollback:** revert the commit.

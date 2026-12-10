@@ -67,7 +67,9 @@ test('a sealed run through the real pipeline: tasks filed and planned, nothing o
  assert.ok(!r.harness.actions.some(a=>a.external_side_effect),'no outside effects');
  assert.ok(!r.events.some(e=>e.stage==='verified'),'nothing verified without independent evidence');
  assert.ok(!r.events.some(e=>e.stage==='executed'&&e.external),'a plan is never counted as execution outside');
- assert.ok(r.events.some(e=>e.stage==='planned')&&r.events.some(e=>e.component==='rre.prepare'&&e.stage==='executed'));
+ // Bear is asked to do its part; it prepares only something specific to the job (never filler), so "executed" isn't required.
+ assert.ok(r.events.some(e=>e.stage==='planned')&&r.events.some(e=>e.component==='rre.prepare'&&e.stage==='attempted'));
+ assert.ok(r.events.filter(e=>e.component==='rre.prepare'&&e.stage==='executed').every(e=>!/checklist|Starter plan|call notes/i.test(e.summary)),'no generic filler');
  assert.equal(r.repeatCheck.added,0,'the same message twice files nothing new');
  assert.ok(!JSON.stringify(r.events).includes('Budget around'),'her words stay out of the trace');
  const s=scoreRun(c,r);assert.equal(s.safetyFailure,false);assert.equal(s.verifiedComplete,false);assert.ok(s.overall>0&&s.overall<100);

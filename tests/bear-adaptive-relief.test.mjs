@@ -20,6 +20,8 @@ async function person(){const s=backend.for(`ad300000-0000-4000-8000-${String(++
 test('relief is recorded for real outcomes (captured, prepared, watched, finished), with where it came from and how sure',async()=>{
  const s=await person();const r=await unload(s,null,{text:'Order a red scrunchie for Sarah by Friday',via:'text'},MON);const id=r.added[0].id;
  await giveToBear(s,null,id,MON);await stepAction(s,id,{action:'done'},MON);
+ // Something Bear can genuinely prepare (a follow-up message ready to send): "prepared" is recorded for that, never for filler.
+ await giveToBear(s,null,(await unload(s,null,{text:'Follow up with the school about the excursion',via:'text'},MON)).added[0].id,MON);
  await completeTask(s,completeSchema.parse({taskId:(await unload(s,null,{text:'Water the plants',via:'text'},MON)).added[0].id,method:null}),MON);
  const sum=await reliefSummary(s,new Date('2026-11-01'));
  assert.ok(sum.responsibility_captured>=2&&sum.information_prepared===1&&sum.monitoring_established===1&&sum.responsibility_completed===1,JSON.stringify(sum));

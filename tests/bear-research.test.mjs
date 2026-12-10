@@ -60,7 +60,7 @@ test('a starter made before the research came back gives way to it',async()=>{
  const s=await person();await family(s);
  await dropBear(s,null,{text:'Fill in the passport renewal form',via:'text'},{},NOW);
  const t=(await openTasks(s))[0];await giveToBear(s,null,t.id,NOW);
- const before=(await s.get('tasks',t.id)).rre.execution.prepared;assert.equal(before?.title,'Form checklist','a rules-only starter first');
+ const before=(await s.get('tasks',t.id)).rre.execution.prepared;assert.equal(before??null,null,'no generic form checklist while research is pending');
  await researchPending(s,agent(found),NOW);
  const after=(await s.get('tasks',t.id)).rre.execution.prepared;assert.equal(after.title,'What Bear found');assert.equal(after.links[0].url,PAGE.url);
 });

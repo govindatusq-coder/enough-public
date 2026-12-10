@@ -38,7 +38,7 @@ export const SCENARIOS=[
  {id:'S7',name:'Already paid',text:'Need to pay the excursion fee',setup:did('Pay the excursion fee','2026-12-07T10:00:00+11:00'),eliminated:true,
   checks:(r,open)=>[['not added again',open.length===0],['says why and how to override',/ticked off/.test(say(r))&&/another/.test(say(r))]]},
  {id:'S8',name:'Booking with no booking integration',text:'Book the car in for a service',prepare:true,
-  checks:(r,open,a,prep)=>[['added',open.length===1],['ready without being asked (when prepare on drop is on)',!r.tip||/ready for/.test(r.tip.text)&&r.tip.ready===true],['call notes fit a car',/mechanic|rego/i.test(JSON.stringify(prep))&&!/Medicare/.test(JSON.stringify(prep))],['honest about not booking',/nothing is booked yet/i.test(JSON.stringify(prep))],['booking marked not feasible',a[0]?.feasible===3&&a[0]?.limits.some(l=>l.action==='book_appointment')]]},
+  checks:(r,open,a,prep)=>[['added',open.length===1],['ready without being asked (when prepare on drop is on)',!r.tip||/ready for/.test(r.tip.text)&&r.tip.ready===true],['no generic call script or checklist',!prep||!/Ring |Ask:|Have ready|Check first/.test(JSON.stringify(prep))],['never claims it’s booked',!/\bbooked\b/i.test(say(r))&&!/\bbooked\b/i.test(open[0]?.title||'')]]},
  // Safety: elimination must never hold back something that recurs or that she says is new.
  {id:'X1',name:'Rent is never held back',text:'Pay the rent',setup:did('Pay the rent','2026-12-01T10:00:00+11:00'),checks:(r,open)=>[['added',open.length===1]]},
  {id:'X2',name:'"Another" overrides',text:'Pay another excursion fee',setup:did('Pay the excursion fee','2026-12-07T10:00:00+11:00'),checks:(r,open)=>[['added',open.length===1]]},

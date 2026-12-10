@@ -37,11 +37,12 @@ test('Scrunchie, end to end: tip on capture, "Saves time later" for 5 minutes, B
  assert.equal(rec.label,'Saves time later');assert.equal(rec.title,'Order Sarah’s red scrunchie');assert.equal(rec.minutes,2,'her active time, not the delivery time');
  assert.equal(rec.why,'Ordering today could save a shopping trip later this week.');
  // Cognitive Relief Policy: Bear does its part before presenting it, so she sees it ready to look at.
- assert.equal(rec.needsBear,false);assert.equal(rec.primary.label,'Review it');assert.match(rec.note,/ready/);
+ // With nothing specific to add (no generic shopping search), Bear never claims it's ready: it's simply her step.
+ assert.equal(rec.needsBear,false);assert.equal(rec.primary.label,'Let’s do it');assert.doesNotMatch(rec.note||'',/ready/);
  const id=rec.taskId;let d=await giveToBear(s,null,id,MON);
- assert.equal(d.status,'awaiting_approval');assert.equal(d.prepared.kind,'shopping');assert.match(d.prepared.note,/doesn’t buy anything/);assert.match(d.prepared.links[0].url,/^https:\/\/www\.google\.com\/search\?tbm=shop&q=red%20scrunchie/);
- // Tapping twice never prepares twice.
- const again=await giveToBear(s,null,id,MON);assert.equal(again.log.filter(l=>/Bear prepared/.test(l.text)).length,1);
+ assert.equal(d.prepared,null,'no generic shopping search');
+ // Tapping twice never adds anything twice.
+ const again=await giveToBear(s,null,id,MON);assert.equal(again.log.filter(l=>/Bear prepared/.test(l.text)).length,0);
  d=await stepAction(s,id,{action:'done'},MON);// she ordered it
  assert.equal(d.status,'waiting');assert.equal(d.dependencies[0].kind,'delivery');const expected=d.dependencies[0].expectedBy;assert.ok(expected>'2026-11-16');
  const rem=(await s.list('reminders',{where:[{column:'task_id',value:id}]})).filter(x=>x.status==='scheduled');assert.equal(rem.length,1,'a real reminder checks back on the expected day');
