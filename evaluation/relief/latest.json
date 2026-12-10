@@ -57,7 +57,7 @@
    {
     "target": 5,
     "feasible": 3,
-    "achieved": 3,
+    "achieved": 2,
     "limits": [
      "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
     ],
@@ -66,9 +66,9 @@
     ]
    }
   ],
-  "achieved": 3,
+  "achieved": 2,
   "feasible": 3,
-  "ratio": 1,
+  "ratio": 0.67,
   "reply": "Last time was with Dr Patel at Smile Dental (June 2026). I’ve put that with “Book Lily in for another check-up”."
  },
  {
@@ -230,7 +230,7 @@
    {
     "target": 5,
     "feasible": 3,
-    "achieved": 3,
+    "achieved": 2,
     "limits": [
      "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
     ],
@@ -239,9 +239,9 @@
     ]
    }
   ],
-  "achieved": 8,
+  "achieved": 7,
   "feasible": 9,
-  "ratio": 0.89,
+  "ratio": 0.78,
   "reply": "You sound worn out, so that’s all for now: nothing here needs doing this minute. Lighten Load can pick just one when you’re ready."
  },
  {
@@ -288,15 +288,11 @@
     "ok": true
    },
    {
-    "name": "call notes fit a car",
+    "name": "no generic call script or checklist",
     "ok": true
    },
    {
-    "name": "honest about not booking",
-    "ok": true
-   },
-   {
-    "name": "booking marked not feasible",
+    "name": "never claims it’s booked",
     "ok": true
    }
   ],
@@ -304,7 +300,7 @@
    {
     "target": 5,
     "feasible": 3,
-    "achieved": 3,
+    "achieved": 2,
     "limits": [
      "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
     ],
@@ -313,9 +309,9 @@
     ]
    }
   ],
-  "achieved": 3,
+  "achieved": 2,
   "feasible": 3,
-  "ratio": 1,
+  "ratio": 0.67,
   "reply": ""
  },
  {
@@ -333,7 +329,7 @@
    {
     "target": 5,
     "feasible": 3,
-    "achieved": 3,
+    "achieved": 2,
     "limits": [
      "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
     ],
@@ -342,9 +338,9 @@
     ]
    }
   ],
-  "achieved": 3,
+  "achieved": 2,
   "feasible": 3,
-  "ratio": 1,
+  "ratio": 0.67,
   "reply": ""
  },
  {
@@ -362,7 +358,7 @@
    {
     "target": 5,
     "feasible": 3,
-    "achieved": 3,
+    "achieved": 2,
     "limits": [
      "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
     ],
@@ -371,9 +367,9 @@
     ]
    }
   ],
-  "achieved": 3,
+  "achieved": 2,
   "feasible": 3,
-  "ratio": 1,
+  "ratio": 0.67,
   "reply": "I’ve put what last time was (December 2026) with “Pay another excursion fee”."
  },
  {
@@ -541,7 +537,7 @@
    {
     "target": 5,
     "feasible": 3,
-    "achieved": 3,
+    "achieved": 2,
     "limits": [
      "Bear can’t do this itself yet (no booking, payment, form or calling integration)."
     ],
@@ -550,9 +546,9 @@
     ]
    }
   ],
-  "achieved": 3,
+  "achieved": 2,
   "feasible": 3,
-  "ratio": 1,
+  "ratio": 0.67,
   "reply": ""
  }
 ]
