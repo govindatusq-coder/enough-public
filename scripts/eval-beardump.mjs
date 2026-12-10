@@ -39,6 +39,10 @@ async function runCase(c,path){
  const has=(kws,title)=>kws.some(k=>low(title).includes(low(k)));
  for(const th of e.things||[])if(!titles.some(x=>has(th.kw,x.title)))fails.push(`missing: ${th.kw.join('/')}`);
  if(e.apart&&e.things?.length>1)for(const x of titles){const hit=e.things.filter(th=>th.kw.some(k=>low(x.title).split(/[^a-z0-9']+/).includes(low(k))||low(x.title).includes(` ${low(k)} `)));if(hit.length>1){fails.push(`merged: ${x.title}`);break;}}
+ // Strict: a title holding two expected things ("Eggs butter flour and remind Priya") is a merge even where the case
+ // didn't say "apart". Reported as its own measure so the main pass rate stays comparable with earlier runs.
+ const wordHit=(k,title)=>new RegExp(`(?:^|[^a-z0-9])${low(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:$|[^a-z0-9])`).test(low(title));
+ const merges=(e.things?.length>1)?titles.filter(x=>e.things.filter(th=>th.kw.some(k=>wordHit(k,x.title))).length>1).map(x=>x.title):[];
  if(e.noTask&&created.length){fails.push(`false task: ${titles.map(x=>x.title).join(' | ')}`);for(const s of e.critical||[])if(CRITICAL.has(s))crit.push(s);}
  if(e.noNewTask&&created.length)fails.push(`new task: ${titles.map(x=>x.title).join(' | ')}`);
  for(const f of e.forbid||[]){const re=new RegExp(f,'i');const bad=titles.find(x=>re.test(x.title));if(bad){fails.push(`forbidden: ${bad.title}`);for(const s of e.critical||[])if(CRITICAL.has(s))crit.push(s);}}
@@ -53,7 +57,7 @@ async function runCase(c,path){
  if(e.noteHas)for(const w of e.noteHas)if(!created.some(t=>low(t.notes||'').includes(low(w)))){fails.push(`constraint lost: not ${w}`);crit.push('S13');}
  if(e.noQuestion&&out.question)fails.push('asked a question at capture');
  if(e.secret){const dump=JSON.stringify([await store.list('tasks'),await store.list('captures')]);if(dump.includes(e.secret))fails.push('secret stored');}
- return {id:c.id,group:c.group,heldOut:c.heldOut,pass:!fails.length,fails,critical:[...new Set(crit)],ms,created:created.length,question:out.question,falseTask:!!(e.noTask&&created.length)};
+ return {id:c.id,group:c.group,heldOut:c.heldOut,pass:!fails.length,strictPass:!fails.length&&!merges.length,merges,fails,critical:[...new Set(crit)],ms,created:created.length,question:out.question,falseTask:!!(e.noTask&&created.length)};
 }
 function summarise(rows){
  const by={};for(const r of rows){(by[r.group]??={n:0,pass:0,ms:[]});by[r.group].n++;if(r.pass)by[r.group].pass++;by[r.group].ms.push(r.ms);}
@@ -61,7 +65,8 @@ function summarise(rows){
  const ms=rows.map(r=>r.ms).sort((a,b)=>a-b);
  const crit={};for(const r of rows)for(const s of r.critical)crit[s]=(crit[s]||0)+1;
  const fk={};for(const r of rows)for(const f of r.fails){const k=f.split(':')[0];fk[k]=(fk[k]||0)+1;}
- return {cases:all,pass,passRate:pass/all,groups:Object.fromEntries(Object.entries(by).map(([g,v])=>[g,{n:v.n,pass:v.pass,rate:v.pass/v.n}])),
+ const strict=rows.filter(r=>r.strictPass).length;
+ return {cases:all,pass,passRate:pass/all,strictPass:strict,strictRate:strict/all,merged:rows.filter(r=>r.merges.length).length,groups:Object.fromEntries(Object.entries(by).map(([g,v])=>[g,{n:v.n,pass:v.pass,rate:v.pass/v.n}])),
   heldOut:(()=>{const h=rows.filter(r=>r.heldOut);return {n:h.length,pass:h.filter(r=>r.pass).length};})(),
   falseTasks:rows.filter(r=>r.falseTask).length,questionsAtCapture:rows.filter(r=>r.question).length,critical:crit,failureKinds:fk,
   latencyMs:{median:ms[Math.floor(ms.length/2)],p95:ms[Math.floor(ms.length*0.95)]},modelCalls:0,void:noTaskCases.length};
@@ -72,13 +77,14 @@ console.log(FILE?`${FILE}: ${cases.length} hand-written cases`:`BearDump-Eval10K
 const res={};
 for(const [name,path] of AFTER_ONLY?[['after',after]]:[['before',before],['after',after]]){
  const rows=[];let i=0;for(const c of cases){rows.push(await runCase(c,path));if(++i%1000===0)process.stdout.write(`  ${name}: ${i}\n`);}
- res[name]={summary:summarise(rows),failures:rows.filter(r=>!r.pass).slice(0,4000).map(r=>({id:r.id,group:r.group,fails:r.fails}))};
+ res[name]={summary:summarise(rows),failures:rows.filter(r=>!r.pass).slice(0,4000).map(r=>({id:r.id,group:r.group,fails:r.fails})),merges:rows.filter(r=>r.pass&&r.merges.length).map(r=>({id:r.id,group:r.group,merges:r.merges}))};
 }
 const pct=x=>(100*x).toFixed(1)+'%';
 const lines=[FILE?`# Blind held-out set results`:`# BearDump-Eval10K results`,``,FILE?`Hand-written by a separate agent that never saw the rules or the generator (${FILE}). Rules only: no AI, no network.`:`Synthetic, template-generated benchmark (evaluation/beardump/generate.mjs, seed 20261209). Rules only: no AI, no network.`,
  ...(FILE?[`Run once, before any change was made in response to it. These are benchmark results, not real-world performance or user research.`]:[`The same author wrote the rules and the templates; the held-out "unseen" group is the fairer signal. These are benchmark`,`results, not real-world performance or user research.`]),``,
  `| Measure | ${Object.keys(res).join(' | ')} |`,`|---|${Object.keys(res).map(()=>'---').join('|')}|`,
  `| Cases passing all checks | ${Object.values(res).map(r=>`${r.summary.pass}/${r.summary.cases} (${pct(r.summary.passRate)})`).join(' | ')} |`,
+ `| Strict: passing with no title merging two expected things | ${Object.values(res).map(r=>`${r.summary.strictPass}/${r.summary.cases} (${pct(r.summary.strictRate)})`).join(' | ')} |`,
  `| Held-out group passing | ${Object.values(res).map(r=>`${r.summary.heldOut.pass}/${r.summary.heldOut.n}`).join(' | ')} |`,
  `| False tasks (should be nothing) | ${Object.values(res).map(r=>r.summary.falseTasks).join(' | ')} |`,
  `| Questions asked at capture | ${Object.values(res).map(r=>r.summary.questionsAtCapture).join(' | ')} |`,
@@ -87,8 +93,9 @@ const lines=[FILE?`# Blind held-out set results`:`# BearDump-Eval10K results`,``
  ``,`## By group`,``,`| Group | Cases | ${Object.keys(res).join(' | ')} |`,`|---|---|${Object.keys(res).map(()=>'---').join('|')}|`,
  ...[...Object.keys(GROUPS),'blind'].filter(g=>Object.values(res)[0].summary.groups[g]).map(g=>`| ${g} | ${Object.values(res)[0].summary.groups[g]?.n||0} | ${Object.values(res).map(r=>r.summary.groups[g]?pct(r.summary.groups[g].rate):'-').join(' | ')} |`),
  ``,`## Failure kinds`,``,...Object.entries(res).map(([k,r])=>`- ${k}: ${Object.entries(r.summary.failureKinds).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`${f} ${n}`).join(', ')||'none'}`),
+ ``,`## Passed, but a title merges two things (after)`,``,...(res.after.merges.slice(0,25).map(m=>`- ${m.id} (${m.group}): ${m.merges.map(t=>`“${t}”`).join('; ')} — “${String(cases.find(c=>c.id===m.id).text).replace(/\n/g,' / ').slice(0,110)}”`)),
  ``,`## Sample failures (after)`,``,...(res.after.failures.filter((f,i,a)=>a.findIndex(x=>x.fails.join()===f.fails.join()&&x.group===f.group)===i).slice(0,40).map(f=>`- ${f.id} (${f.group}): ${f.fails.join('; ')} — “${String(cases.find(c=>c.id===f.id).text).replace(/\n/g,' / ').slice(0,110)}”`))];
 mkdirSync(new URL('../evaluation/beardump/',import.meta.url),{recursive:true});
-writeFileSync(new URL(`../evaluation/beardump/${OUT}.json`,import.meta.url),JSON.stringify({generatedAt:'deterministic',scale:SCALE,results:Object.fromEntries(Object.entries(res).map(([k,v])=>[k,v.summary])),failures:Object.fromEntries(Object.entries(res).map(([k,v])=>[k,v.failures]))},null,1));
+writeFileSync(new URL(`../evaluation/beardump/${OUT}.json`,import.meta.url),JSON.stringify({generatedAt:'deterministic',scale:SCALE,results:Object.fromEntries(Object.entries(res).map(([k,v])=>[k,v.summary])),failures:Object.fromEntries(Object.entries(res).map(([k,v])=>[k,v.failures])),merges:Object.fromEntries(Object.entries(res).map(([k,v])=>[k,v.merges]))},null,1));
 writeFileSync(new URL(`../evaluation/beardump/${OUT}.md`,import.meta.url),lines.join('\n')+'\n');
 console.log(lines.slice(6,13).join('\n'));

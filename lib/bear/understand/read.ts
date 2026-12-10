@@ -108,9 +108,14 @@ const REST_TAIL=/^(.+?)(?:,\s*|\s+)(?:and|but|plus|&)\s+(i (?:really |so )?(?:ne
 export function splitFeeling(line:string):string[]{const m=FEELING_TAIL.exec(line);if(m&&m[1].trim().split(/\s+/).length>=2)return [m[1].trim(),m[2].trim()];
  const r=REST_TAIL.exec(line);if(r&&REST_WISH.test(r[2].trim())&&r[1].trim().split(/\s+/).length>=2)return [r[1].trim(),r[2].trim()];
  // "Nobody listens to me, need to call the school": the vent stays in her words, the job stands on its own. A job that
- // leans on the vent for its object ("…, need to sign Ruby's") stays whole.
+ // leans on the vent for its object borrows it: "School reports are so annoying, need to sign Ruby's" → "need to sign Ruby's
+ // school report". Without a thing to borrow, it stays whole.
  const v=/^(.+?),\s*((?:and\s+|but\s+)?(?:i\s+)?(?:still\s+)?(?:need|have|gotta)\s+to\s+.+)$/i.exec(line);
- if(v&&VENT_IDIOM.test(v[1])&&!ACTION_RE.test(v[1])&&!/['’]s$/.test(v[2].trim())&&v[2].trim().split(/\s+/).length>=4)return [v[1].trim(),v[2].trim().replace(/^(?:and|but)\s+/i,'')];
+ if(v&&VENT_IDIOM.test(v[1])&&!ACTION_RE.test(v[1])){
+  let job=v[2].trim().replace(/^(?:and|but)\s+/i,'');
+  if(/['’]s$/.test(job)){const n=/^(?:the\s+|these\s+|those\s+|her\s+|his\s+)?([a-z]+(?:\s+[a-z]+)?)\s+(?:is|are|was|were)\b/i.exec(v[1].trim());
+   job=n?`${job} ${n[1].toLowerCase().replace(/([^s])s$/,'$1')}`:'';}
+  if(job&&job.split(/\s+/).length>=4)return [v[1].trim(),job];}
  return [line];}
 const NOT_AGAIN=/\b(?:i(?:['’]m| am) not doing (?:it|that|this) (?:again|this time)|not me this time|i did it last (?:time|year)|his turn|her turn|their turn|i(?:['’]m| am) done with (?:it|that))\b/i;
 const FACT_CONTEXT=/^(?:[A-Z][a-z]+|she|he|they|we)\s+(?:has|have|is at|is on|goes to|is doing)\s+(?:swimming|soccer|netball|footy|ballet|piano|training|practice|school|daycare|kinder|work|a party|tutoring|music|dance|gymnastics|scouts|guides)\b[^]*$|^(?:because|cos|cause|since|as)\b/i;

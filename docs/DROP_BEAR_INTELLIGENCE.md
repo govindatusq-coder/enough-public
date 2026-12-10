@@ -123,10 +123,23 @@ number overstates real performance (`blind-postfix.md`); 105/160 stays the hones
 real dumps is needed to measure again. The remaining failure is a long overwhelmed dump whose last clause ("and the
 washing machine…") is cut off in the source text.
 
-**A weakness in the checker.** The eval checks that each expected keyword appears in some job title. Before round two, a
-list followed by "and remind…" was filed as one garbled job containing every word, and the keyword check passed it. The
-fix is in the reader, and `tests/bear-drop-misses.test.mjs` now checks the exact jobs for that shape, but the keyword
-check itself is still lenient about merged titles; read its pass rate with that in mind.
+**A stricter measure.** The main check passes a case when each expected keyword appears in some job title, so one
+garbled title holding everything ("Pay the rego, insurance renewal, and the council rates are all due…") used to pass.
+The eval now also reports a strict measure: passing, and no single title holds two of the expected things. The main
+pass rate is unchanged so it stays comparable with earlier runs. On the blind set (seen, so optimistic) the strict
+measure went from 152/160 to 156/160 after round three, which split "A, B and C are all due…" into one job each (bills
+named as bills: "Pay the water bill"), "get the filter changed and the snow blower gassed up" into two jobs, "printer out
+of ink and…" into "Get ink for the printer" plus the rest, and ", and the tuckshop order needs to be in by 9am" into its
+own job ("Hand in the tuckshop order"); a leading "Note to self," is dropped unless what follows is a message to herself.
+A job that leans on a vent for its object borrows it ("School reports are so annoying, need to sign Ruby's" → "Sign
+Ruby's school report"). The strict misses left are one job with two parts ("Return the signed consent form and the $25
+payment"; "Buy pañales and leche"), which is right as one job. "End of month" was already kept as a timeframe ("This
+month"), never a hard deadline, by design.
+
+On the 10K set the strict measure found something the main check had hidden: 348 "typing" cases passed with garbled
+titles such as "Pay the eggs renew the rego" (from "egs renew the rego") and "Milk detergent" as one item. Shopping
+typed straight before a single job is now the shopping, then the job, and two shopping words side by side in a list are
+two items unless they make one ("olive oil", "toilet paper"). Strict on the 10K set went from 9,520 to 9,865 (the main pass stays 9,880).
 
 **BearDump-Eval10K (synthetic).** 10,000 template-generated cases across 11 groups (`evaluation/beardump/generate.mjs`,
 seed 20261209; `node scripts/eval-beardump.mjs`; results in `evaluation/beardump/latest.md`). The same author wrote the
@@ -135,7 +148,8 @@ optimistic than the blind set.
 
 | Measure | before | after |
 |---|---|---|
-| Cases passing all checks | 5820/10000 (58.2%) | 9880/10000 (98.8%) |
+| Cases passing all checks | 5941/10000 (59.4%) | 9880/10000 (98.8%) |
+| Strict: no title merging two expected things | 5929/10000 (59.3%) | 9865/10000 (98.7%) |
 | Held-out "unseen" group (templates never used while building) | 229/300 | 270/300 |
 | Filed something that should have been nothing | 1047 | 30 |
 | Critical semantic failures | S01 187, S02 170, S12 188, S13 97, S05 570, S06 66 | 0 |

@@ -420,6 +420,10 @@ Drop Bear's misses on the blind set were fixed as general rules, each checked ag
 
 10K set: 9,847 → 9,880/10,000, with no case newly failing. Blind set re-run: 159/160, but it has now been seen and tuned against, so 105/160 stays the honest figure; a fresh blind set from real dumps is needed. Tests: `tests/bear-drop-misses.test.mjs` (11).
 
+## A stricter Drop Bear check, and what it found (nineteenth package)
+
+The Drop Bear eval now also reports a strict measure: a case passes only if no single job title holds two of the things she said. It found 348 synthetic cases that had been passing with garbled titles ("Pay the eggs renew the rego"). Those are fixed, along with "rego, insurance and the rates are all due this month" (now three jobs), "get the filter changed and the snow blower gassed up" (two jobs), "printer out of ink and…" ("Get ink for the printer"), "the tuckshop order needs to be in by 9am" ("Hand in the tuckshop order"), and "School reports are so annoying, need to sign Ruby's" ("Sign Ruby's school report"). 10K strict: 9,520 → 9,865 (main pass unchanged at 9,880, no case newly failing). Blind strict 152 → 156/160, but that set has been seen; 105/160 stays the honest figure. Tests: `tests/bear-drop-misses.test.mjs` (now 14).
+
 ## What is still missing
 
 These are listed so they aren't mistaken for done.

@@ -6,12 +6,13 @@ results, not real-world performance or user research.
 
 | Measure | before | after |
 |---|---|---|
-| Cases passing all checks | 5820/10000 (58.2%) | 9880/10000 (98.8%) |
+| Cases passing all checks | 5941/10000 (59.4%) | 9880/10000 (98.8%) |
+| Strict: passing with no title merging two expected things | 5929/10000 (59.3%) | 9865/10000 (98.7%) |
 | Held-out group passing | 229/300 | 270/300 |
 | False tasks (should be nothing) | 1047 | 30 |
 | Questions asked at capture | 0 | 0 |
-| Critical semantic failures | S01: 187, S02: 170, S12: 188, S13: 97, S05: 570, S06: 66 | 0 |
-| Median / p95 time per entry | 1.0 / 173.1 ms | 1.3 / 163.2 ms |
+| Critical semantic failures | S01: 187, S02: 172, S12: 188, S13: 97, S05: 570, S06: 66 | 0 |
+| Median / p95 time per entry | 1.1 / 208.4 ms | 1.7 / 206.0 ms |
 
 ## By group
 
@@ -20,7 +21,7 @@ results, not real-world performance or user research.
 | ordinary | 1800 | 100.0% | 100.0% |
 | composite | 1500 | 78.0% | 98.7% |
 | typing | 1300 | 13.9% | 94.6% |
-| implicit | 1000 | 75.0% | 100.0% |
+| implicit | 1000 | 87.1% | 100.0% |
 | ambiguity | 1000 | 100.0% | 100.0% |
 | corrections | 800 | 19.6% | 100.0% |
 | temporal | 700 | 43.9% | 100.0% |
@@ -31,8 +32,26 @@ results, not real-world performance or user research.
 
 ## Failure kinds
 
-- before: missing 1175, forbidden 1141, false task 1047, merged 321, not reconciled 305, new task 244, not waiting 188, secret stored 136, date certainty lost 108, constraint lost 97, owner lost 16
+- before: missing 1175, false task 1047, forbidden 1022, merged 321, not reconciled 305, new task 244, not waiting 188, secret stored 136, date certainty lost 108, constraint lost 97, owner lost 16
 - after: missing 70, false task 30, merged 20
+
+## Passed, but a title merges two things (after)
+
+- bd-02033 (composite): “Email Amira's teacher about the excursion” — “get a sun hat for Amira and email Amira's teacher about the excursion and pay the electric bill by Tuesday”
+- bd-02246 (composite): “Order a birthday present for Zara's party” — “order a birthday present for Zara's party on Tuesday and pay the internet bill by Saturday and get a raincoat ”
+- bd-02261 (composite): “Sign Amira's permission note for soccer” — “Sign Amira's permission note for soccer / pick up Ethan from soccer at 4pm / get a sun hat for Amira”
+- bd-02505 (composite): “Sign Lucas's permission note for sports day” — “sign Lucas's permission note for sports day get a raincoat for Lucas yoghurt tomatoes chicken pick up Mia from”
+- bd-02597 (composite): “Sign Amira's permission note for the excursion” — “Get shin pads for Amira, and sign Amira's permission note for the excursion, and order a birthday present for ”
+- bd-02623 (composite): “Order a birthday present for Ruby's party” — “get new goggles for Ruby pick up Isla from soccer at 4pm order a birthday present for Ruby's party on Thursday”
+- bd-02788 (composite): “Email Jack's teacher about camp” — “Renew the rego. email Jack's teacher about camp. get a hat for Jack. pay the water bill by Saturday”
+- bd-02795 (composite): “Email Lucas's teacher about the excursion” — “email Lucas's teacher about the excursion get a raincoat for Lucas pay the property tax bill by Saturday”
+- bd-02901 (composite): “Sign Leo's permission note for parent-teacher interviews” — “Sign Leo's permission note for parent-teacher interviews / renew the licence plate sticker / get a water bottl”
+- bd-03046 (composite): “Sign Leo's permission note for sports day” — “Book a car service. sign Leo's permission note for sports day. renew the rego. get a water bottle for Leo”
+- bd-03047 (composite): “Email Ava's teacher about swimming” — “Email Ava's teacher about swimming / get shin pads for Ava / pay the hydro bill by Friday”
+- bd-03268 (composite): “Order a birthday present for Mia's party” — “book a car service call mum on Tuesday get a lunchbox for Mia order a birthday present for Mia's party on Thur”
+- bd-04083 (typing): “Milk” — “milj milk, detergent, carrots”
+- bd-04155 (typing): “Milk” — “milj cereal, apples, milk”
+- bd-04526 (typing): “Eggs” — “egs detergent, eggs, wipes”
 
 ## Sample failures (after)
 

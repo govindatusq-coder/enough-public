@@ -196,6 +196,34 @@ export function splitSentences(line:string):string[]{
  return ss.map(x=>x.replace(/[.]+$/,'').trim());
 }
 
+// One thing said about several ("rego, insurance and the rates are all due this month"), two jobs sharing one verb ("get the
+// filter changed and the snow blower gassed up"), a fact then a job ("printer out of ink and Ava's project is due monday"), and
+// a statement joined to another by ", and the X needs…": each is its own line. A leading "note to self" is dropped.
+const PAIRED=new Set(['toilet paper','olive oil','orange juice','apple juice','baby wipes','sour cream','paper towel','chicken stock','fish fingers','rice crackers','coffee beans','peanut butter','tea towel','milk powder','baby food','dish liquid','washing liquid','dishwashing liquid','oat milk','soy milk','almond milk','cheese sticks','ham slices','pasta sauce','tomato sauce']);
+const DONE_PP='(?:changed|fixed|serviced|cleaned|done|checked|replaced|repaired|gassed up|filled up|filled|topped up|sorted|tuned|signed|washed|mowed|swept)';
+export function splitShared(line:string):string[]{
+ // "eggs renew the rego", "mlk call nan tonight": shopping typed straight before a job is shopping, then the job.
+ {const w=line.trim().split(/\s+/);let i=0;while(i<w.length&&i<4&&GROCERY.has(w[i].toLowerCase().replace(/[,.]$/,'')))i++;
+  const rest=w.slice(i).join(' ');
+  if(i>=1&&i<w.length&&w.length-i>=2&&ACTION_START.test(rest)&&!/\band\b/i.test(rest)&&!w.slice(i+1).some(x=>ACTION.test(x))&&!/^(?:water|oil|juice|honey|jam|sugar|tea|coffee)$/i.test(w[0]))return [w.slice(0,i).join(', '),rest];}
+ // "milk detergent, coffee, apples": two shopping words side by side in a list are two things, unless they make one ("olive
+ // oil", "toilet paper", "orange juice").
+ if(/,/.test(line)){const first=line.split(',')[0].trim();const ws=first.split(/\s+/);
+  if(ws.length===2&&ws.every(x=>GROCERY.has(x.toLowerCase()))&&!PAIRED.has(first.toLowerCase()))return [`${ws[0]}, ${ws[1]}${line.slice(line.indexOf(','))}`];}
+ // "Note to self: you're doing better than you think" is a message to herself and keeps its label.
+ let l=/^(?:note|reminder|memo) to self\s*[,:\-–]\s*(?:you|i|i['’]m|we)\b/i.test(line)?line:line.replace(/^(?:note|reminder|memo) to self\s*[,:\-–]\s*/i,'');
+ const due=/^(.+?)\s+(?:are|r)\s+(?:all\s+|both\s+)?due\s+(.+?)(?:[,.!\s]+(?:ugh+|argh+|sigh|ffs|lol|fml)[.!]*)?$/i.exec(l);
+ if(due){const ms=due[1].split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map(x=>x.trim().replace(/^(?:the|my|our)\s+/i,'').replace(/^(gas|water|electricity|power|phone|internet|mobile)$/i,'$1 bill')).filter(Boolean);
+  if(ms.length>=2&&ms.every(m=>m.split(/\s+/).length<=4&&!ACTION_START.test(m)))return ms.map(m=>`${m} ${/s$/i.test(m)&&!/ss$/i.test(m)?"are":"is"} due ${due[2].trim()}`);}
+ const pp=new RegExp(`^((?:get|have)\\s+)((?:the|my|our)\\s+.+?\\s+${DONE_PP})\\s+and\\s+((?:the|my|our)\\s+.+?\\s+${DONE_PP})$`,'i').exec(l);
+ if(pp)return [`${pp[1]}${pp[2]}`,`${pp[1].trim()} ${pp[3]}`];
+ const out=/^(.{2,40}?\bout of [a-z]+)\s+and\s+(.{6,})$/i.exec(l);
+ if(out&&out[2].split(/\s+/).length>=3)return [out[1],out[2]];
+ const parts=l.split(/,\s+and\s+(?=(?:the|my|our|[A-Z][a-z]+['’]s)\s+[^,]{1,40}?\s+(?:needs?|has|have|is|are|goes|go|must)\s)/);
+ if(parts.length>1&&parts.every(x=>x.split(/\s+/).length>=3))return parts;
+ return [l];
+}
+
 export function normalise(input:string):Normalised{
  const changes:Change[]=[];
  let t=input.replace(/\r\n?/g,'\n').replace(/[ \t]+/g,' ').trim();
@@ -232,8 +260,8 @@ export function normalise(input:string):Normalised{
  // Not for a pasted notice or email (read whole, as before), nor a paragraph that introduces someone ("Gavin is my discipline
  // lead. Our meeting was cancelled…"), which is left whole for the agent.
  const whole=t.length>600||/\b(?:subject:|from:|dear\b|kind regards|regards,)/i.test(t)||/(?:^|[.!?]\s+)[A-Z][a-z]+\s+(?:is|was)\s+(?:my|our|her|his|their)\b/.test(t);
- const lines0=t.split('\n');const punct=lines0.flatMap(l=>{const p=splitPunctuated(l);if(p.length>1)return p;const ss=whole?[l]:splitSentences(l);return ss.length>1?ss.flatMap(x=>splitPunctuated(x)):[l];});
- if(punct.length>lines0.length){changes.push({kind:'segmented',from:t,to:punct.join(' | ')});t=punct.join('\n');}
+ const lines0=whole?t.split('\n'):t.split('\n').flatMap(l=>{const x=splitShared(l);if(x.length>1||x[0]!==l)changes.push({kind:'segmented',from:l,to:x.join(' | ')});return x;});const punct=lines0.flatMap(l=>{const p=splitPunctuated(l);if(p.length>1)return p;const ss=whole?[l]:splitSentences(l);return ss.length>1?ss.flatMap(x=>splitPunctuated(x)):[l];});
+ if(punct.length>t.split('\n').length||punct.join('\n')!==t){if(punct.length>lines0.length)changes.push({kind:'segmented',from:t,to:punct.join(' | ')});t=punct.join('\n');}
  const segs0=t.includes('\n')?[t]:splitRunOn(t);
  // "once the photos come back | lodge the application": a condition said first belongs with what it's waiting for.
  const segs:string[]=[];for(const x of segs0){const prev=segs[segs.length-1];

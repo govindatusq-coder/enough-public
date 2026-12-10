@@ -83,7 +83,7 @@ export function classify(text:string,children:string[]=[]):{domain:AreaKey;secon
 
 // ---------- a clear, action-led title, with nothing added that the person didn't say ----------
 const FILLER=/^(?:(?:and|then|also|plus|oh|ok|okay|so|um|uh|actually|first|next|finally|lastly|eventually|someday|maybe)\b[\s,]*)*(?:(?:i|we)\s+(?:(?:also|still|really|urgently|desperately|just|probably)\s+)*(?:need|have|want|ought|should|must|gotta|got)\s*(?:to\s+)?|(?:i|we)(?:'|’)?ve\s+got\s+to\s+|(?:please\s+)?remind\s+me\s+(?:to\s+|about\s+)|don(?:'|’)?t\s+(?:let\s+me\s+)?forget\s+(?:to\s+|about\s+)?|remember\s+to\s+|need\s+to\s+|have\s+to\s+|got\s+to\s+|gotta\s+|please\s+|also\s+|there(?:'|’)?s\s+|there\s+is\s+)*/i;
-const VERB_LED=/^(?:remind|call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try|finalise|finalize|catch|share|approve|discuss|present|prep|reconcile|hand|give|grade|mark|sweep|chat)\b/i;
+const VERB_LED=/^(?:remind|call|ring|phone|text|email|message|buy|get|grab|pick|drop|book|rebook|schedule|reschedule|organise|organize|arrange|plan|pay|renew|cancel|return|send|post|order|fix|clean|wash|pack|sign|fill|complete|submit|lodge|check|find|ask|tell|make|cook|prepare|take|bring|collect|register|enrol|enroll|apply|update|change|transfer|print|write|read|finish|start|sort|tidy|mow|water(?!\s+(?:bill|rates|usage|account))|feed|walk|visit|see|meet|confirm|reply|respond|follow|chase|look|research|compare|set|put|move|replace|repair|service|donate|sell|wrap|bake|do|speak|talk|contact|invite|rsvp|review|file|claim|go|attend|drive|clear|chase|practise|practice|study|download|upload|swap|exchange|hire|decide|choose|build|install|paint|plant|renovate|declutter|vacuum|empty|upgrade|learn|try|finalise|finalize|catch|share|approve|discuss|present|prep|reconcile|hand|give|grade|mark|sweep|chat)\b/i;
 const cap=(s:string)=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const the=(s:string)=>/^(?:the|a|an|my|our|your|his|her|their|\w+(?:'|’)s)\b/i.test(s)?s:'the '+s;
 // A time of day she said: "9:30", "09:00", "3 pm", "at 4.15pm". Never a bare number (that could be anything).
@@ -113,8 +113,15 @@ export function titleFor(original:string,span:[number,number]|null):string{
  if(!t)t=original.trim();
  if(VERB_LED.test(t))return cap(t).slice(0,90);
  const low=t.toLowerCase();
+ // Said as a state, meant as a job: "the tuckshop order needs to be in by 9am", "the reading folder goes back Thursdays",
+ // "insurance renewal", "printer out of ink".
+ {const m=/^(?:the|my|our)?\s*(.+?)\s+(?:needs?|has|have)\s+to\s+(?:be\s+)?(in|handed in|submitted|lodged|returned|back|sent(?: off)?|signed|paid)\b/i.exec(t);
+  if(m){const v=/return|back/i.test(m[2])?'Return':/sent/i.test(m[2])?'Send':/signed/i.test(m[2])?'Sign':/paid/i.test(m[2])?'Pay':'Hand in';return `${v} ${the(m[1])}`.slice(0,90);}}
+ {const m=/^(?:the|my|our)?\s*(.+?)\s+goes\s+back\b/i.exec(t);if(m)return `Return ${the(m[1])}`.slice(0,90);}
+ {const m=/^(?:the|my|our)?\s*([a-z]+(?:\s+[a-z]+)?)\s+renewal$/i.exec(t);if(m)return `Renew ${the(m[1])}`.slice(0,90);}
+ {const m=/^(?:the|my|our)?\s*([a-z]+(?:\s+[a-z]+)?)\s+(?:is\s+|are\s+)?out of\s+([a-z]+(?:\s+[a-z]+)?)$/i.exec(t);if(m&&!/^(?:we|i|you|they|us)$/i.test(m[1]))return `Get ${m[2]} for ${the(m[1])}`.slice(0,90);}
  if(/\b(permission (?:form|slip|note)|consent form|enrolment form|form|paperwork|application)\b/.test(low))return ('Complete and return '+the(t)).slice(0,90);
- if(/\b(bill|invoice|rates|rego|fees?|fine|rent)\b/.test(low))return ('Pay '+the(t)).slice(0,90);
+ if(/\b(bill|invoice|rates|rego|fees?|fine|rent|levy|premium)\b/.test(low))return ('Pay '+the(t)).slice(0,90);
  if(/\b(birthday|anniversary|party|celebration)\b/.test(low))return ('Plan '+the(t)).slice(0,90);
  if(/\b(appointment|dentist|doctor|gp|physio|check-?up|haircut|service)\b/.test(low))return ('Book '+the(/appointment|service|check-?up|haircut/.test(low)?t:t+' appointment')).slice(0,90);
  if(/\b(report|assignment|presentation|tax return|essay|proposal)\b/.test(low))return ('Finish '+the(t)).slice(0,90);

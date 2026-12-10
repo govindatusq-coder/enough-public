@@ -80,3 +80,22 @@ test('a phone charger is one thing; spelling never swaps singular and plural',()
  assert.deepEqual(splitTodos('i need a new phone charger').length,1);
  assert.equal(spellFix('biscuit'),null);assert.equal(spellFix('melk'),'milk');
 });
+
+test('one thing said about several, shared verbs and facts-then-jobs become separate jobs',async()=>{
+ {const o=await drop('gas, water and the strata levy are all due this month ugh');assert.deepEqual(titles(o),['Pay the gas bill','Pay the water bill','Pay the strata levy']);assert.ok(o.open.every(t=>!t.listId),'bills are jobs, not a list');}
+ assert.deepEqual(titles(await drop('get the gutters cleaned and the car serviced')),['Get the gutters cleaned','Get the car serviced']);
+ assert.deepEqual(titles(await drop('printer out of paper and the library books are due friday')).slice(0,1),['Get paper for the printer']);
+ assert.deepEqual(titles(await drop('Note to self, the swimming bag goes back Mondays, and the canteen order needs to be in by 9am')),['Return the swimming bag','Hand in the canteen order']);
+});
+
+test('a job that leans on the vent borrows its thing',async()=>{
+ assert.deepEqual(titles(await drop('Permission notes are so annoying, need to sign Leo’s')),['Sign Leo’s permission note']);
+});
+
+test('shopping typed straight before a job is shopping, then the job',async()=>{
+ assert.deepEqual(titles(await drop('egs renew the rego')),['Eggs','Renew the rego']);
+ const o=await drop('milk detergent, coffee, apples');
+ assert.deepEqual(o.r.routed.groups[0].added.map(a=>a.title),['Milk','Detergent','Coffee','Apples']);
+ assert.deepEqual((await drop('olive oil, bread')).r.routed.groups[0].added.map(a=>a.title),['Olive oil','Bread']);
+ assert.deepEqual(titles(await drop('water the plants')),['Water the plants']);
+});
