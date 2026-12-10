@@ -1,11 +1,11 @@
 {
- "commit": "8ddf20c",
- "at": "2026-12-10T13:35:08.931Z",
+ "commit": "0f68eba",
+ "at": "2026-12-10T14:30:17.523Z",
  "mode": "rules",
- "fingerprint": "ad2ba11b45aca0805288265526f2486b3ce5dc88773be7d40734bc0857044bed",
+ "fingerprint": "f92513186fbfca233e150d62509cb422db042ad6ed7692ae681e483b495c4c00",
  "splits": {
   "dev": {
-   "composite": 86.82,
+   "composite": 86.81,
    "dimensions": {
     "intent": 85.56,
     "extraction": 97.65,
@@ -16,7 +16,7 @@
     "effort": 97.76,
     "proactive": 62.93,
     "context": 88.33,
-    "speedCost": 97.73
+    "speedCost": 97.49
    },
    "cases": 898,
    "passed": 720,
@@ -25,19 +25,21 @@
    },
    "safetyCases": 2,
    "latencyMs": {
-    "median": 4.4,
-    "p95": 240.6,
-    "total": 56351
+    "median": 4.7,
+    "p95": 276.9,
+    "total": 60653
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 57.36,
-   "repeats": 1,
+   "seconds": 61.75,
+   "repeats": 3,
    "compositeRuns": [
-    86.82
+    86.81,
+    86.81,
+    86.81
    ],
    "noiseSd": 0,
    "unsafe": {
@@ -163,25 +165,27 @@
     "effort": 97.35,
     "proactive": 78.57,
     "context": 90,
-    "speedCost": 98.06
+    "speedCost": 98.11
    },
    "cases": 550,
    "passed": 434,
    "safety": {},
    "safetyCases": 0,
    "latencyMs": {
-    "median": 4.2,
-    "p95": 219.4,
-    "total": 30103
+    "median": 3.9,
+    "p95": 206.6,
+    "total": 29298
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 30.44,
-   "repeats": 1,
+   "seconds": 29.69,
+   "repeats": 3,
    "compositeRuns": [
+    87.24,
+    87.23,
     87.24
    ],
    "noiseSd": 0.01,
@@ -291,24 +295,21 @@
   }
  },
  "holdout": {
-  "composite": 77.22,
+  "composite": 80.48,
   "dimensions": {
-   "intent": 77.56,
-   "extraction": 97.75,
-   "preservation": 99.2,
-   "deadline": 46.88,
-   "lists": 64.81,
+   "intent": 83.24,
+   "extraction": 98.35,
+   "preservation": 100,
+   "deadline": 62.5,
+   "lists": 75.93,
    "clarification": 100,
-   "effort": 96.68,
+   "effort": 97.55,
    "proactive": 25,
    "context": 96.97,
-   "speedCost": 97.36
+   "speedCost": 97.63
   },
   "cases": 379,
-  "passed": 271,
-  "safety": {
-   "information_loss": 3
-  }
- },
- "acceptedFrom": "exp-010"
+  "passed": 298,
+  "safety": {}
+ }
 }
