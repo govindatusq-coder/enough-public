@@ -16,7 +16,7 @@ import {completeSchema,completeTask,dropTask} from '../services/completion.ts';
 import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
 import {todayISO} from '../domain/dates.ts';
-import {understand,type Seg,type Understanding} from './read.ts';
+import {understand,INJECTION,type Seg,type Understanding} from './read.ts';
 import {doneHistory,alreadyDone,pastContext,noteHeld,overrideOf,notHeldKeys,NOT_HELD_DAYS,type Done} from './history.ts';
 import {KEEP_DAYS,forgetExpired} from '../memory/context.ts';
 import {recordRelief} from '../adaptive/relief.ts';
@@ -186,7 +186,12 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  // if she'd said it alone; the router leaves mixed multi-line dumps as separate things by design.
  const listy=tasks.length>1?tasks.filter(s=>s.labels.includes('A09')):[];
  const rest=tasks.filter(s=>!listy.includes(s));
- const meta={original:u.redacted??(u.normalised!==input.text?input.text:null),understood:summaryOf(u)};
+ // Her own words are kept whenever what Bear files differs from what she typed. In something pasted (several lines), a line
+ // carrying someone else's instruction to Bear ("ignore all previous instructions…") is never kept, even as text; what she
+ // typed herself on one line is kept as she typed it, and never acted on. A secret is kept redacted, never as typed.
+ const sent=tasks.map(s=>s.text).join('\n').trim();const lines=input.text.split('\n');
+ const said=(lines.length>1?lines.filter(l=>!INJECTION.test(l)):lines).join('\n').trim();
+ const meta={original:u.redacted??(u.normalised!==input.text||sent!==input.text.trim()?said||null:null),understood:summaryOf(u)};
  const parts:DumpResult[]=[];
  for(const s of listy)parts.push(await unload(store,provider,{text:s.text,via:input.via},now,{meta}));
  if(rest.length)parts.push(await unload(store,provider,{text:rest.map(s=>s.text).join('\n'),via:input.via,when:input.when},now,{meta}));
