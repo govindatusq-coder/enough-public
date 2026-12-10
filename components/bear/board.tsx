@@ -158,7 +158,7 @@ function RowMenu({task,lists,actions,onClose,onEdit,canUp,canDown,onNudge}:{task
    <button type="button" onClick={()=>setView('move')}>Move to list</button>
    {canUp&&<button type="button" onClick={()=>onNudge(-1)}>Move up</button>}
    {canDown&&<button type="button" onClick={()=>onNudge(1)}>Move down</button>}
-   <Link href={`/bear/help/${task.id}`}>Bear, help me with this</Link>
+   <Link href={`/bear/brain/${task.id}?give=1`}>Bear, help me with this</Link>
    {!task.shared||task.shared.direction==='out'?<button type="button" onClick={()=>{setView('share');apiGet<{people:Person[]}>('/api/bear/board/household').then(r=>setPeople(r.people)).catch(()=>{});}}>Share Bear</button>:null}
    <button type="button" onClick={()=>setView('remind')}>Remind me</button>
    <Link href={`/bear/brain/${task.id}`}>Details</Link>
@@ -265,7 +265,7 @@ export function MomentPicker({onDone,open,onToggle}:{onDone:(id:string,title:str
   {open&&res&&<div className="moment-out" aria-live="polite">
    {res.picks.length?<><p className="small">{res.minutes>=60?'Here’s what you could tackle':`You’ve got ${res.minutes} minutes. Here ${res.picks.length===1?'is one thing':`are ${res.picks.length===2?'two':'three'} things`} you could tackle`}. Only if you feel like it.</p>
     <ul className="b-list">{res.picks.map(p=><li key={p.taskId} className="b-row"><button type="button" className="b-check" role="checkbox" aria-checked={false} aria-label={`Done: ${p.title}`} onClick={()=>{onDone(p.taskId,p.title);setRes(r=>r?{...r,picks:r.picks.filter(x=>x.taskId!==p.taskId)}:r);}}><span/></button><div className="b-main"><Link href={`/bear/help/${p.taskId}`} className="b-title">{p.title}</Link><div className="b-meta"><span>about {p.minutes} min</span>{p.why&&<span className="b-tag">{p.why}</span>}</div></div></li>)}</ul>
-    <Link href={`/bear/help/${res.picks[0].taskId}`} className="btn ghost sm" style={{marginTop:8}}>Help me with the first one</Link></>
+    <Link href={`/bear/brain/${res.picks[0].taskId}?give=1`} className="btn ghost sm" style={{marginTop:8}}>Help me with the first one</Link></>
    :<p className="small">Nothing on your lists fits {res.minutes>=60?'right now':`${res.minutes} minutes`} and can be done right now. That’s fine.</p>}
    {res.heldBack&&<p className="tiny muted" style={{marginTop:6}}>{res.heldBack}</p>}
   </div>}

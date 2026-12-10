@@ -30,12 +30,17 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  useEffect(()=>{load();},[load]);
  // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
  const [check,setCheck]=useState<'done'|'ask'|'ticked'|'later'|null>(null);const ticking=useRef(false);
- const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|null>(null);const prepping=useRef(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
+ const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|'give'|null>(null);const [giving,setGiving]=useState(false);const prepping=useRef(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
  useEffect(()=>{const q=new URLSearchParams(window.location.search);const c=q.get('done')==='1'?'done':q.get('checkin')==='1'?'ask':null;
-  const a=q.get('ready')==='1'?'ready':q.get('chase')==='1'?'chase':q.get('remind')==='1'?'remind':null;if(a)queueMicrotask(()=>setArrived(a));
-  if(c||a==='ready'||a==='chase'){if(c)queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');q.delete('ready');q.delete('chase');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
+  const a=q.get('ready')==='1'?'ready':q.get('chase')==='1'?'chase':q.get('remind')==='1'?'remind':q.get('give')==='1'?'give':null;if(a)queueMicrotask(()=>setArrived(a));
+  if(c||a==='ready'||a==='chase'||a==='give'){if(c)queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');q.delete('ready');q.delete('chase');q.delete('give');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
  // Opened from a reminder: if Bear hasn't done its part yet (she hasn't opened Load Bear since), it does it now, so the reminder
  // still brings finished work. Then the prepared work is what she sees first.
+ // "Bear, help me with this": one tap. Bear does its part now (looks it up, finds the club's contact, gets a draft ready)
+ // and what it prepared is the first thing she sees; she doesn't have to find Give it to Bear herself.
+ useEffect(()=>{if(!d||arrived!=='give'||prepping.current)return;const finished=d.taskStatus==='done'||d.status==='completed';
+  if(finished){queueMicrotask(()=>setArrived(null));return;}
+  prepping.current=true;queueMicrotask(()=>{setGiving(true);void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(e=>{setErr((e as Error).message);setArrived(null);}).finally(()=>setGiving(false));});},[arrived,d,id]);
  useEffect(()=>{if(!d||(arrived!=='ready'&&arrived!=='remind'))return;const finished=d.taskStatus==='done'||d.status==='completed';if(finished)return;
   if(!d.prepared&&d.current?.who==='bear'&&!prepping.current){prepping.current=true;queueMicrotask(()=>{void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(()=>{});});return;}
   if(d.prepared&&arrived==='ready')queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));},[arrived,d,id]);
@@ -89,6 +94,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
     <button type="button" className="linklike" onClick={()=>setNudged('later')}>Not yet</button></div></>}
   </section>;})()}
   {saved&&<p className="note teal" role="status" style={{marginTop:10}}>{saved}</p>}
+  {giving&&<p className="note teal" role="status" style={{marginTop:10}}>Bear is on it: looking into this now. A search can take up to a minute.</p>}
   {req&&<DelegationPanel r={req} onChanged={refresh} askAgain={preset=>setAsking({preset})}/>}
   {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}
   {err&&<p className="note coral" role="alert" style={{marginTop:10}}>{err}</p>}
