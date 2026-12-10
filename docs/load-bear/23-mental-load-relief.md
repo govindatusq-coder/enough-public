@@ -502,7 +502,7 @@ Every entry now gets a research step (`lib/bear/research/`), straight after the 
   - For forms, calls, bookings and general jobs, it replaces any rules-only starter, including one made before the research came back.
 - **What she sees when nothing is found:** nothing.
 - **When it runs again:** if the job's wording or notes change; after a failure or the daily limit, six hours later. Sign-ups keep their own search (twenty-first package).
-- **Limits:** four entries per run, thirty a day per person. Each call is recorded as `TaskResearch` (counts and tokens only).
+- **Limits:** four entries per run, thirty a day per person, and the daily spending limit (twenty-fourth package). Each call is recorded as `TaskResearch` (counts and tokens only).
 - **Switches:** `BEAR_RESEARCH=off` turns it off; `BEAR_WEB_LOOKUP=off` turns off all lookups. `BEAR_RESEARCH_MODEL` chooses the model.
 - **Rollback:** revert the commit. The only stored data is `task.research`.
 
@@ -516,4 +516,13 @@ Every entry now gets a research step (`lib/bear/research/`), straight after the 
 - **Prepare ahead:** the old per-job web lookup is removed. Research for every entry (twenty-second package) does that job.
 - **Privacy:** health and other sensitive titles are never researched.
 - **Relief benchmark:** 48/54 before, 42/54 now. The six it no longer counts are generic notes, which were not real relief.
+- **Rollback:** revert the commit.
+
+## Twenty-fourth package: a $2 daily limit on web searching
+
+- **The rule:** each person can use up to $2 of web searching in any 24 hours. This covers research for entries, sign-up searches, lookups, reading a link and gift ideas. There are no paid plans yet, so every account gets the same limit.
+- **How it's counted:** each call's recorded token use is priced at its model's rate ($4/$20 per million tokens for the default model), plus 1c a search. A call that timed out without reporting its use counts as 15c, the most one call is expected to cost.
+- **When it stops:** a new call only goes ahead while there's at least 15c left. Research that misses out is marked as at its limit on the entry and tried again after six hours. Nothing else changes: she just sees nothing extra for that job.
+- **Change it:** set `BEAR_DAILY_WEB_BUDGET_USD` in Vercel (for example `5`). `0` turns web searching off for everyone. The older count limits still apply (30 research calls, 20 lookups and 3 gift searches a day).
+- **Code:** `lib/bear/ai/spend.ts`; tests in `tests/bear-web-spend.test.mjs`.
 - **Rollback:** revert the commit.

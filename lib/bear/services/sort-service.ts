@@ -8,6 +8,7 @@ import {checkEvents,eventNote,eventsToSorted,type PageEvent} from './page-events
 import type {StructuredModelProvider} from '../ai/provider.ts';
 import {stamp,type BearStore} from '../store/store.ts';
 import {maybeAutoSetup} from './auto-setup.ts';
+import {webCallsLeft} from '../ai/spend.ts';
 import {createCapture} from './capture.ts';
 import {ensureProfile} from './profile.ts';
 import {lightFor,parseCorrection,relatedTo,segment,soonByNature,sortOne,suggestStart,type Light,type Sorted} from './sorter.ts';
@@ -190,7 +191,7 @@ export async function lookUp(store:BearStore,researcher:Researcher|null,question
  if(!researcher)return {found:null,why:'off'};
  const since=now.getTime()-24*3600000;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
- if(used>=DAILY_LOOKUPS)return {found:null,why:'limit'};
+ if(used>=DAILY_LOOKUPS||await webCallsLeft(store,now)<1)return {found:null,why:'limit'};
  const started=Date.now();
  try{
   const r=await researcher(question,today);
@@ -239,7 +240,7 @@ export async function readLink(store:BearStore,reader:PageReader|null,url:string
  if(!reader)return {events:[],why:'off'};
  const since=now.getTime()-24*3600000;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
- if(used>=DAILY_LOOKUPS)return {events:[],why:'limit'};
+ if(used>=DAILY_LOOKUPS||await webCallsLeft(store,now)<1)return {events:[],why:'limit'};
  const started=Date.now();
  try{
   const r=await reader(url,today);const events=r.failed?[]:checkEvents(r.events,today,null);

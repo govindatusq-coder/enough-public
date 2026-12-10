@@ -10,6 +10,7 @@ import type {Profile,Task} from '../domain/types.ts';
 import type {Prepared} from './plan.ts';
 import type {Finding,Researcher} from '../services/lookup.ts';
 import {DAILY_LOOKUPS} from '../services/lookup.ts';
+import {webCallsLeft} from '../ai/spend.ts';
 import {stamp,type BearStore} from '../store/store.ts';
 import type {AIInference} from '../domain/types.ts';
 import {formatAU} from '../domain/dates.ts';
@@ -115,7 +116,7 @@ export async function searchSignUp(store:BearStore,researcher:Researcher|null,qu
  if(!researcher)return {finding:null,why:'off'};
  const since=now.getTime()-24*3600e3;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
- if(used>=DAILY_LOOKUPS)return {finding:null,why:'limit'};
+ if(used>=DAILY_LOOKUPS||await webCallsLeft(store,now)<1)return {finding:null,why:'limit'};
  const started=Date.now();
  try{
   const r=await Promise.race([researcher(question,today),new Promise<null>(res=>setTimeout(()=>res(null),ms))]);

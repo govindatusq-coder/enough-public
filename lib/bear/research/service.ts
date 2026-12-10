@@ -9,6 +9,7 @@ import {todayISO} from '../domain/dates.ts';
 import {isSignUp} from '../rre/signup.ts';
 import {knownFor,readResearch,researchBasis,researchQuestion,researchSystem,worthResearching,RESEARCH_PER_DAY,RESEARCH_PER_RUN,type Research} from './model.ts';
 import {applyResearch} from '../rre/service.ts';
+import {webCallsLeft} from '../ai/spend.ts';
 
 export type WebAgent=(system:string,question:string,near:{city?:string;region?:string}|null)=>Promise<{text:string;returned:{title:string;url:string}[];usage:{inputTokens:number;outputTokens:number};searches:number;model:string}>;
 const RUNNING_MS=3*60e3,RETRY_ERROR_MS=6*3600e3;
@@ -37,7 +38,8 @@ export async function researchPending(store:BearStore,agent:WebAgent|null,now=ne
  const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
  const due=open.filter(t=>(!opts.ids||opts.ids.includes(t.id))&&needsResearch(t,now)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
  if(!due.length)return {done:0};
- const left=RESEARCH_PER_DAY-await used(store,now);
+ // Within both the daily count and the daily spending limit on web searches (lib/bear/ai/spend.ts).
+ const left=Math.min(RESEARCH_PER_DAY-await used(store,now),await webCallsLeft(store,now));
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm?.timezone||'Australia/Sydney',now);
  const picked=due.slice(0,Math.max(0,Math.min(opts.limit??RESEARCH_PER_RUN,left)));
  // Out of allowance for today: said on the entry, tried again later.

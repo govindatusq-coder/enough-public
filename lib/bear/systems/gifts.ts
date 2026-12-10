@@ -9,6 +9,7 @@ import type {AIInference} from '../domain/types.ts';
 import {todayISO,daysBetween} from '../domain/dates.ts';
 import {ensureProfile} from '../services/profile.ts';
 import type {PrepRequest} from './types.ts';
+import {webCallsLeft} from '../ai/spend.ts';
 
 const norm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const IDEAS:Record<string,string[]>={
@@ -90,7 +91,7 @@ export async function researchGiftRequests(store:BearStore,search:GiftSearch|nul
  let used=(await store.list('ai_inferences',{where:[{column:'service',value:'GiftResearch'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
  let done=0;
  for(const r of todo){
-  if(used>=GIFT_RESEARCH_PER_DAY)break;used++;
+  if(used>=GIFT_RESEARCH_PER_DAY||await webCallsLeft(store,now)<1)break;used++;
   // Marked as tried before the search, so two background runs at once can't both pay for it.
   const mark=async(patch:Partial<PrepRequest>)=>{const fresh=await ensureProfile(store);
    await store.update('profiles',fresh.id,{prepRequests:(fresh.prepRequests||[]).map((x:PrepRequest)=>x.id!==r.id?x:{...x,...patch})});};
