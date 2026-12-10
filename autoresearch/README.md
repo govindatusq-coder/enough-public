@@ -49,7 +49,12 @@ Nothing is merged.
 - The agent's tools exclude reading the key and the holdout file, the web, and any shell command except evaluation,
   failure listing and read-only git.
 - The harness re-checks the fingerprint of the benchmark, evaluator, config and program after every agent turn, and stops
-  the run if anything changed.
+  the run if anything changed, and stops if `baseline.json` differs from its committed version. A halted experiment is
+  reverted before the harness stops, so nothing half-applied is left behind.
+- Harness-written files (`baseline.json`, `results.tsv`, `experiments/`, `report.md`, `STOP`) are never counted as part of
+  an experiment; any other file outside the editable scope makes the experiment fail and be reverted.
+- Limitation: the log files (`results.tsv`, `experiments/`) are committed after every experiment, so tampering shows in
+  `git log`, but nothing physically stops an agent with shell access editing them between commits.
 - Limitation: on one machine this is policy plus encryption, not a hardware boundary. For a stronger boundary, keep the key
   only in CI and score the holdout there.
 
