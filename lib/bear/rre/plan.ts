@@ -23,7 +23,7 @@ export const RULES_VERSION='rre-4';
 export interface PlanInput{id:string;title:string;original:string;dueAt:string|null;listId:string|null;today:string;children?:string[];minutesGuess:number;prefer?:{method?:Method|null;avoid?:Method|null};chosen?:string|null}
 export function buildPlan(i:PlanInput,now=new Date()):Plan{
  const u=understand({title:i.title,original:i.original,dueAt:i.dueAt,listId:i.listId,today:i.today,children:i.children});
- const paths=pathwaysFor(u,{title:i.title,today:i.today,minutesGuess:i.minutesGuess});
+ const paths=pathwaysFor(u,{title:i.title,original:i.original,today:i.today,minutesGuess:i.minutesGuess});
  const ranked=rankPathways(paths,i.prefer||{});const chosen=i.chosen&&paths.find(p=>p.id===i.chosen&&p.feasibility!=='infeasible');
  const sel=chosen||ranked[0];
  return {v:1,rules:RULES_VERSION,kind:u.kind,outcome:u.outcome,people:u.people,item:u.item,deadlineSource:u.deadlineSource,pathways:paths,selected:sel.id,chosenBy:chosen?'you':'bear',

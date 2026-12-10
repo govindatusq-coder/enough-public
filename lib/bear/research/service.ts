@@ -17,7 +17,7 @@ const RUNNING_MS=3*60e3,RETRY_ERROR_MS=6*3600e3;
 // Which entries need research now: open, worth it, not a sign-up (those have their own search), and never looked at, or
 // changed since, or a failed attempt a while ago. Newest first.
 export function needsResearch(t:Task,now:Date):boolean{
- if(!worthResearching(t)||isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return false;
+ if(!worthResearching(t)||isSignUp(t.title,t.sorted?.originalInput||''))return false;
  const r=t.research as Research|undefined|null;if(!r)return true;
  if(r.basis!==researchBasis(t))return true;
  if(r.state==='running')return now.getTime()-Date.parse(r.at)>RUNNING_MS;
@@ -39,7 +39,7 @@ export async function researchPending(store:BearStore,agent:WebAgent|null,now=ne
  if(!agent)return {done:0};
  const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
  // When she asks (Give it to Bear), a job that ran out of room or failed earlier is tried again straight away.
- const askedAgain=(t:Task)=>!!opts.ids&&['limit','error'].includes((t.research as Research|null|undefined)?.state||'')&&!isSignUp(`${t.title} ${t.sorted?.originalInput||''}`)&&worthResearching(t);
+ const askedAgain=(t:Task)=>!!opts.ids&&['limit','error'].includes((t.research as Research|null|undefined)?.state||'')&&!isSignUp(t.title,t.sorted?.originalInput||'')&&worthResearching(t);
  const due=open.filter(t=>(!opts.ids||opts.ids.includes(t.id))&&(needsResearch(t,now)||askedAgain(t))).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
  if(!due.length)return {done:0};
  // Within both the daily count and the daily spending limit on web searches (lib/bear/ai/spend.ts).

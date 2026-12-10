@@ -22,12 +22,54 @@ const GROUP=/\b(?:club|team|association|academy|lessons?|classes?|squad|program(
 // Paperwork or a membership she already has, not finding a club: those stay ordinary forms.
 const NOT=/\b(?:form|permission|excursion|newsletter|mailing list|email list|gym membership|car|rego|vote|voting|electoral|medicare|centrelink|tax)\b/i;
 
-export function isSignUp(text:string):boolean{return JOIN.test(text)&&(ACTIVITY.test(text)||GROUP.test(text))&&!NOT.test(text);}
+// Other everyday ways of asking for the same thing: "get Ava into netball", "get the kids started in swimming", "look into
+// netball for Ava", "check out dance classes", and just "netball for Ava". Only when the activity is what follows: gear, fees,
+// a game or a draw after it ("look for netball shoes", "check out the netball draw") are something else.
+// The activity is put in lower case first, so a capitalised word next to it can only be a club's name ("into Rebels netball").
+const ACT_ANY=new RegExp(`\\b(?:${ACT})\\b`,'gi');
+const actLower=(s:string)=>s.replace(ACT_ANY,x=>x.toLowerCase());
+const NOT_JOINING='shoes|boots|uniforms?|kit|bag|gear|togs|bathers|goggles|racquets?|rackets?|bats?|balls?|bibs?|dress|costume|leotard|mouthguard|shin ?pads|pads|socks|fees?|money|costs?|prices?|photos?|games?|match(?:es)?|draw|fixtures?|results|scores?|stats|carnival|tickets?|tournament|grand final|finals?|presentation|party|trophy|schedule|roster|duty|times';
+// Between the verb and the activity: "a", "the", "junior", "girls'", or a club's name in capitals.
+const BEFORE=`(?:(?:a|an|the|some)\\s+)?(?:(?:junior|juniors|girls[’']?|boys[’']?|kids[’']?|local|winter|summer|after[- ]school|weekend|[A-Z][\\w’'&.-]*)\\s+){0,2}?`;
+const AFTER=`\\b(?!\\s+(?:${NOT_JOINING})\\b)`;
+const GET_INTO=new RegExp(`\\b[Gg]et(?:ting)?\\s+(?:[\\w’'-]+\\s+){0,3}?(?:into|back\\s+into|started\\s+(?:in|at|with|on))\\s+${BEFORE}(?:${ACT})${AFTER}`);
+const LOOK_INTO=new RegExp(`\\b(?:[Ll]ook(?:ing)?\\s+(?:into|at|for)|[Cc]heck(?:ing)?\\s+out|[Ff]ind(?:ing)?\\s+out\\s+about|[Ee]nquir(?:e|ing)\\s+about|[Ii]nquir(?:e|ing)\\s+about|[Rr]esearch(?:ing)?)\\s+${BEFORE}(?:${ACT})${AFTER}`);
+// The whole note is just the activity and who it's for: "Netball for Ava", "swimming lessons for the kids next term".
+const WHO=`(?:my|our|the)\\s+(?:daughter|son|kids|children|child|girls|boys|girl|boy|twins|eldest|youngest|little one)|her|him|them|([A-Z][a-z’'-]+(?:\\s+(?:and|&)\\s+[A-Z][a-z’'-]+)?)`;
+const BARE=new RegExp(`^\\s*(?:(?:a|an|some)\\s+)?((?:(?:junior|juniors|girls[’']?|boys[’']?|kids[’']?|winter|summer|[A-Z][\\w’'&.-]*)\\s+){0,2})(?:${ACT})(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?\\s+for\\s+(?:${WHO})(?:\\s+(?:this|next)\\s+(?:season|term|year|winter|summer))?\\s*[.!]?\\s*$`);
+const MONTHS=new Set(['January','February','March','April','May','June','July','August','September','October','November','December']);
+function justForSomeone(text:string):boolean{
+ const m=BARE.exec(actLower(text));if(!m)return false;
+ // Not a day, a term or a month ("Netball for Saturday", "Saturday netball for Ava" is a game, not a sign-up).
+ const words=[...(m[1]||'').split(/\s+/),...(m[2]||'').split(/\s+/)].filter(Boolean);
+ return !words.some(w=>COMMON.has(w)||MONTHS.has(w));
+}
+
+// Pass the title and what she originally said separately when there are both: "Netball for Ava" has to be the whole of one.
+export function isSignUp(...parts:string[]):boolean{
+ const text=parts.join(' ');if(NOT.test(text))return false;
+ if(JOIN.test(text)&&(ACTIVITY.test(text)||GROUP.test(text)))return true;
+ const t=actLower(text);return GET_INTO.test(t)||LOOK_INTO.test(t)||parts.some(justForSomeone);
+}
+
+// What she'll have once it's done, from her own words: "Get Ava into netball" and "Look into netball for Ava" -> "netball for
+// Ava", "Sign up for a netball club for my daughter" -> "a netball club for your daughter".
+export function signedUpFor(title:string):string{
+ const c=title.replace(/\s+/g,' ').replace(/[.!?]+$/,'').trim();
+ const got=/^get(?:ting)?\s+(.+?)\s+(?:into|back\s+into|started\s+(?:in|at|with|on))\s+(.+)$/i.exec(c);
+ const s=got?`${got[2]} for ${got[1]}`:c.replace(/^(?:look(?:ing)?\s+(?:into|at|for)|check(?:ing)?\s+out|find(?:ing)?\s+out\s+about|enquir(?:e|ing)\s+about|inquir(?:e|ing)\s+about|research(?:ing)?)\s+/i,'')
+  .replace(/^(?:sign(?:\s+\w+)?\s+up|register|enrol|enroll|join|find)\s+(?:for\s+|in\s+|to\s+|with\s+)?/i,'');
+ // "Netball for Ava" reads as "netball for Ava"; a name ("Rebels", "Auskick", "Nippers") keeps its capital.
+ const first=/^[A-Za-z]+/.exec(s)?.[0]||'';
+ const ordinary=/^(?:a|an|the|some|junior|juniors|girls|boys|kids|local|winter|summer)$/i.test(first)||(ACTIVITY.test(first)&&!PROPER.test(first));
+ return (ordinary?s.charAt(0).toLowerCase()+s.slice(1):s).replace(/\bmy\b/gi,'your');
+}
+const PROPER=/^(?:auskick|nippers|joeys|cubs|scouts|guides|afl)$/i;
 
 export interface SignUpHints{activity:string|null;club:string|null;said:string|null;place:string|null;placeFrom:'address'|'places'|'said'|'connection'|null;school:string|null;age:number|null;gender:'girl'|'boy'|null}
 
 const STOP=new Set(['a','an','the','her','his','my','our','their','your','local','new','junior','juniors','girls','boys','kids','kid','child','children','some','any','for','to','up','at','in','with','and','or','winter','summer','spring','autumn','next','this','sign','join','register','enrol','enroll','find','u','under']);
-const COMMON=new Set(['I','Mum','Dad','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Term','Christmas','Easter','Sign','Join','Find','Register','Enrol','Get','Book','Need']);
+const COMMON=new Set(['I','Mum','Dad','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Term','Christmas','Easter','Sign','Join','Find','Register','Enrol','Get','Book','Need','Look','Check']);
 const cap=(s:string)=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
@@ -72,7 +114,8 @@ function finish(m:RegExpExecArray):string|null{
 }
 
 export function signUpHints(task:Pick<Task,'title'|'notes'|'location'>&{sorted?:{originalInput?:string}|null},profile:Pick<Profile,'family'|'formFacts'|'places'>,otherText:string[]=[],approx:string|null=null):SignUpHints{
- const own=`${task.title} ${task.sorted?.originalInput||''} ${task.notes||''}`;
+ // Kept as separate sentences: run together, "Netball for Ava" + "netball for Ava" would read as a club called "Ava Netball".
+ const own=[task.title,task.sorted?.originalInput,task.notes].filter(Boolean).join('; ');
  const activity=(ACTIVITY.exec(own)?.[1]||null)?.toLowerCase().replace(/\s+/g,' ')||null;
  const fam=profile.family||[];const names=fam.map(f=>f.name);
  // The club: named in this job first, then anywhere else she mentioned the same activity.

@@ -9,8 +9,8 @@ import {giveToBear,detailView,startSignUpSearch} from '../lib/bear/rre/service.t
 import {ensureProfile} from '../lib/bear/services/profile.ts';
 import {updateTask} from '../lib/bear/services/task-edit.ts';
 import {prepareAhead} from '../lib/bear/services/prepare-ahead.ts';
-import {isSignUp,clubIn,suburbOf,placeSaid,signUpHints,signUpQuestion,approxPlace} from '../lib/bear/rre/signup.ts';
-import {kindOf} from '../lib/bear/rre/model.ts';
+import {isSignUp,clubIn,suburbOf,placeSaid,signUpHints,signUpQuestion,approxPlace,signedUpFor} from '../lib/bear/rre/signup.ts';
+import {kindOf,understand} from '../lib/bear/rre/model.ts';
 
 const NETBALL='Sign up for a netball club for my daughter';
 const page={title:'Rebels Netball Club – Register',url:'https://www.playhq.com/netball-australia/register/rebels'};
@@ -38,6 +38,50 @@ test('what counts as a sign-up, and the club and suburb Bear reads',()=>{
  assert.equal(suburbOf('5 High St Kew VIC 3101'),'Kew VIC 3101');
  assert.equal(placeSaid('Netball at Rebels, North Mackay'),'North Mackay');
  assert.equal(placeSaid('rebels netball club in Andergrove'),'Andergrove');
+});
+
+test('other everyday ways of asking: "get Ava into netball", "look into netball for Ava", "netball for Ava"',()=>{
+ const yes=['Get Ava into netball','get my daughter into netball','Get the kids into swimming lessons','Get the kids started in swimming lessons','Get Ava back into dance',
+  'Get Ava into the Rebels netball team','Look into netball for Ava','look into Rebels netball','Check out dance classes for Ruby','Find out about Auskick for Max',
+  'Enquire about swimming lessons','netball for Ava','Netball for Ava and Mia','Swimming lessons for the kids next term','Junior footy for Max'];
+ for(const t of yes){assert.ok(isSignUp(t),t);assert.equal(kindOf(t,t,null),'form',t);}
+ // Gear, fees, a game, a draw or a lift is something else, and buying gear stays shopping.
+ const no=['pay netball fees','netball game Saturday','buy netball shoes','Get Ava into her netball uniform','Look for netball shoes for Ava','Look at the netball draw',
+  'Check out the netball photos','Look into netball fees for Ava','Netball for Saturday','Saturday netball for Ava','Netball for Term 2','Netball shoes for Ava',
+  'Netball training for Ava','Get the netball bag into the car','Get Ava into the car for netball','Drive Ava to netball','Take Ava to netball','Ava has netball on Saturday'];
+ for(const t of no)assert.ok(!isSignUp(t),t);
+ assert.equal(kindOf('pay netball fees','pay netball fees',null),'bill');assert.equal(kindOf('netball game Saturday','netball game Saturday',null),'general');
+ assert.equal(kindOf('buy netball shoes','buy netball shoes',null),'acquire');assert.equal(kindOf('Get Ava into her netball uniform','',null),'acquire');
+ // "Netball for Ava" has to be all she said: given the title and what she said separately, either one can be it.
+ assert.ok(isSignUp('Netball for Ava','netball for Ava'));assert.ok(!isSignUp('Drive to netball for Ava','Drive to netball for Ava'));
+ // Run together, the title and what she said must never make a club out of her child's name.
+ assert.equal(signUpHints({title:'Netball for Ava',sorted:{originalInput:'netball for Ava'},notes:null,location:null},{family:[],formFacts:{},places:null}).club,null);
+ // What she'll have once it's done, in her words.
+ assert.equal(signedUpFor('Get Ava into netball'),'netball for Ava');assert.equal(signedUpFor('Look into netball for Ava'),'netball for Ava');
+ assert.equal(signedUpFor('Netball for Ava'),'netball for Ava');assert.equal(signedUpFor('get my daughter into netball'),'netball for your daughter');
+ assert.equal(signedUpFor('Find out about Auskick for Max'),'Auskick for Max');assert.equal(signedUpFor(NETBALL),'a netball club for your daughter');
+ assert.equal(understand({title:'Get Ava into netball',original:'Get Ava into netball',dueAt:null,listId:null,today:'2026-12-10'}).outcome,'Signed up: netball for Ava');
+ // A club she names this way is still found, and a child's name is still never a club.
+ assert.equal(clubIn('Get Ava into Rebels netball','netball'),'Rebels Netball');assert.equal(clubIn('Look into netball for Ava','netball'),null);
+ assert.equal(clubIn('Get Ava into netball','netball'),null);
+});
+
+test('dropped in Bear, they become a sign-up with Bear finding the page, never shopping, and the search runs',async()=>{
+ for(const text of ['Get Ava into netball','Look into netball for Ava','netball for Ava']){
+  const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});
+  const t=await dropAndFind(s,text);assert.ok(t,text);
+  const v=await detailView(s,t.id,NOW);
+  assert.equal(v.kind,'form',text);assert.equal(v.current.text,'Find the sign-up page',text);assert.equal(v.current.who,'bear',text);
+  assert.ok(!v.steps.some(x=>/order|shop|buy/i.test(x.text)),text);assert.match(v.outcome,/^Signed up: netball for Ava/,text);
+  const r=fakeSearch();const d=await giveToBear(s,null,t.id,NOW,{researcher:r});
+  assert.equal(r.asked.length,1,text);assert.match(r.asked[0],/netball/);assert.match(r.asked[0],/North Mackay QLD 4740/);assert.doesNotMatch(r.asked[0],/Ava/);
+  assert.equal(d.prepared.title,'Where to sign up',text);assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url],text);
+ }
+ // The ones that aren't sign-ups stay as they were.
+ const plans={};
+ for(const text of ['pay netball fees','netball game Saturday','buy netball shoes']){
+  const s=await person();await dropBear(s,null,{text,via:'text'},{},NOW);const [t]=await openTasks(s);plans[text]=(await detailView(s,t.id,NOW)).kind;}
+ assert.deepEqual(plans,{'pay netball fees':'bill','netball game Saturday':'general','buy netball shoes':'acquire'});
 });
 
 test('the search uses what Bear knows, never a name or a street address',()=>{

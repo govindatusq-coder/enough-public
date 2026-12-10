@@ -22,7 +22,7 @@ export function dueForPrep(tasks:Task[],today:string,now:Date,tried:Record<strin
  return tasks.filter(t=>t.status==='open'&&tried[t.id]!==today&&!t.isDemo&&!t.agent&&!t.delegation
   &&!t.rre?.execution?.prepared&&(t.rre?.execution?.state??'not_started')==='not_started'
   // A sign-up is worth getting ready whenever it was added: finding the club's page is the hard part, and seasons fill up.
-  &&((t.timing!=='flexible'&&((t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=soon)||(t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)<=remindBy)))||isSignUp(`${t.title} ${t.sorted?.originalInput||''}`)))
+  &&((t.timing!=='flexible'&&((t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=soon)||(t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)<=remindBy)))||isSignUp(t.title,t.sorted?.originalInput||'')))
   .sort((a,b)=>(a.dueAt||'9999').localeCompare(b.dueAt||'9999'));
 }
 

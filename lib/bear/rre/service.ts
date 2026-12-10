@@ -51,7 +51,7 @@ export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Pro
  const pref=purchasePreference(ctx.profile.preferences);
  let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,minutesGuess:minutesFor(task),prefer:{method:IN_PERSON.test(task.title)?'in_person':pref.method},chosen:task.rreChoice??cur?.selected??null},now);
  // A sign-up still holding the old generic form checklist starts again, so Bear looks for the club's page instead.
- const oldSignUp=plan.kind==='form'&&isSignUp(`${task.title} ${task.sorted?.originalInput||''}`)&&!!cur?.execution.prepared&&cur.execution.prepared.title!==SIGNUP_TITLE;
+ const oldSignUp=plan.kind==='form'&&isSignUp(task.title,task.sorted?.originalInput||'')&&!!cur?.execution.prepared&&cur.execution.prepared.title!==SIGNUP_TITLE;
  if(cur&&!oldSignUp&&cur.kind===plan.kind&&(cur.stepIndex>0||cur.execution.prepared||cur.dismissed.length)&&plan.pathways.some(p=>p.id===cur.selected)){
   // Notes prepared before Bear kept their basis: worked out from the plan they were carried over from.
   const old=cur.execution.prepared,was=cur.basis?.split('|');
@@ -185,7 +185,7 @@ export function staleReason(p:Prepared,t:Pick<Task,'title'|'dueAt'>,plan:Pick<Pl
  return null;
 }
 async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared|null>{
- if(plan.kind==='form'&&isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
+ if(plan.kind==='form'&&isSignUp(t.title,t.sorted?.originalInput||''))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
  // What Bear found on the web for this job takes the place of a rules-made starter.
  if(t.research?.state==='found'&&RESEARCH_KINDS.has(plan.kind))return {...researchPrepared(t.research,plan.kind,now),basis:contentBasis(t,plan)};
  const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
@@ -225,7 +225,7 @@ async function signUpFor(store:BearStore,t:Task,ctx:Ctx,now:Date,researcher:Rese
 }
 async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean;researcher?:Researcher|null;approx?:string|null}={}):Promise<Plan|null>{
  // Dropped in: a sign-up waits for a search (in the background, or when she gives it to Bear), never a rules-only guess.
- if(opts.only&&plan.kind==='form'&&isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return null;
+ if(opts.only&&plan.kind==='form'&&isSignUp(t.title,t.sorted?.originalInput||''))return null;
  const prepared=await makePrepared(store,provider,t,plan,ctx,now,opts.openTasks,opts.researcher,opts.approx);
  if(!prepared||opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
  if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
@@ -252,7 +252,7 @@ const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now
 export async function startSignUpSearch(store:BearStore,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null}={}):Promise<{start:boolean;detail:ReturnType<typeof detailFrom>|null}>{
  const t=await store.get('tasks',taskId);if(!t||t.status!=='open'||!deps.researcher)return {start:false,detail:null};
  const ctx=await ctxOf(store,now);const plan=await ensurePlan(store,t,ctx,now);
- if(plan.kind!=='form'||!isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return {start:false,detail:null};
+ if(plan.kind!=='form'||!isSignUp(t.title,t.sorted?.originalInput||''))return {start:false,detail:null};
  const p=plan.execution.prepared;
  if(isSearching(p,now))return {start:false,detail:detailFrom(t,plan,ctx)};
  const wouldSearch=isSignUpMiss(p)||!p&&currentStep(plan)?.who==='bear';
