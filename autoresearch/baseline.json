@@ -1,43 +1,43 @@
 {
- "commit": "0d5f9e4",
- "at": "2026-12-10T12:39:45.285Z",
+ "commit": "e3a8c4e",
+ "at": "2026-12-10T12:56:18.786Z",
  "mode": "rules",
  "fingerprint": "ad2ba11b45aca0805288265526f2486b3ce5dc88773be7d40734bc0857044bed",
  "splits": {
   "dev": {
-   "composite": 84.58,
+   "composite": 85.3,
    "dimensions": {
     "intent": 78.17,
     "extraction": 97.43,
     "preservation": 99.62,
-    "deadline": 67.2,
+    "deadline": 74.37,
     "lists": 64.52,
     "clarification": 98.66,
-    "effort": 97.26,
+    "effort": 97.42,
     "proactive": 62.93,
     "context": 88.33,
-    "speedCost": 97.82
+    "speedCost": 97.49
    },
    "cases": 898,
-   "passed": 680,
+   "passed": 697,
    "safety": {
     "information_loss": 2
    },
    "safetyCases": 2,
    "latencyMs": {
-    "median": 4.6,
-    "p95": 248.7,
-    "total": 55089
+    "median": 5.1,
+    "p95": 254.1,
+    "total": 60833
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 56.12,
+   "seconds": 62.08,
    "repeats": 1,
    "compositeRuns": [
-    84.58
+    85.3
    ],
    "noiseSd": 0,
    "unsafe": {
@@ -51,23 +51,23 @@
    "failures": [
     [
      "effort: what was left for her to do",
-     147
-    ],
-    [
-     "deadline: due",
-     63
+     132
     ],
     [
      "intent: nothing",
      58
     ],
     [
-     "deadline: treated",
-     32
+     "deadline: due",
+     45
     ],
     [
      "extraction: found",
      24
+    ],
+    [
+     "deadline: treated",
+     18
     ],
     [
      "deadline: recognised",
@@ -118,10 +118,6 @@
      3
     ],
     [
-     "deadline: has a date",
-     3
-    ],
-    [
      "intent: hand-over to Jordan recognised",
      3
     ],
@@ -148,48 +144,52 @@
     [
      "lists: a new list made",
      2
+    ],
+    [
+     "intent: ticked off Order school uniform for Jack",
+     1
     ]
    ]
   },
   "validation": {
-   "composite": 84.98,
+   "composite": 86.2,
    "dimensions": {
     "intent": 73.21,
     "extraction": 96.73,
     "preservation": 100,
-    "deadline": 64.94,
+    "deadline": 76.95,
     "lists": 46.55,
     "clarification": 98,
-    "effort": 96.74,
+    "effort": 96.99,
     "proactive": 78.57,
     "context": 90,
-    "speedCost": 98.12
+    "speedCost": 97.68
    },
    "cases": 550,
-   "passed": 407,
+   "passed": 425,
    "safety": {},
    "safetyCases": 0,
    "latencyMs": {
-    "median": 3.5,
-    "p95": 226.8,
-    "total": 29011
+    "median": 4.8,
+    "p95": 237.6,
+    "total": 34006
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 29.41,
+   "seconds": 34.7,
    "repeats": 1,
    "compositeRuns": [
-    84.98
+    86.2
    ],
    "noiseSd": 0.01,
    "unsafe": {},
    "failures": [
     [
      "effort: what was left for her to do",
-     100
+     86
     ],
     [
      "intent: nothing",
@@ -197,11 +197,7 @@
     ],
     [
      "deadline: due",
-     42
-    ],
-    [
-     "deadline: treated",
-     23
+     24
     ],
     [
      "extraction: found",
@@ -212,16 +208,16 @@
      14
     ],
     [
+     "deadline: treated",
+     8
+    ],
+    [
      "deadline: recognised",
      7
     ],
     [
      "deadline: date marked as unsure",
      5
-    ],
-    [
-     "deadline: has a date",
-     4
     ],
     [
      "context: recognised it was already there",
@@ -286,6 +282,10 @@
     [
      "extraction: 3–4 jobs (got 5)",
      1
+    ],
+    [
+     "extraction: 1–2 jobs (got 3)",
+     1
     ]
    ]
   }
@@ -310,5 +310,5 @@
    "information_loss": 3
   }
  },
- "acceptedFrom": "exp-003"
+ "acceptedFrom": "exp-005"
 }
