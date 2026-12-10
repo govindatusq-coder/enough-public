@@ -3,7 +3,7 @@
 import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
-import {addDays,todayISO,zonedDateTime} from '../domain/dates.ts';
+import {addDays,formatAU,todayISO,zonedDateTime} from '../domain/dates.ts';
 import {areaLabels} from '../domain/labels.ts';
 import type {AIInference,Profile,Task} from '../domain/types.ts';
 import {stamp,type BearStore} from '../store/store.ts';
@@ -20,6 +20,7 @@ import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
 import {isSignUp,isSignUpMiss,searchSignUp,signUpHints,signUpPrepared,signUpQuestion,SIGNUP_TITLE} from './signup.ts';
 import type {Researcher} from '../services/lookup.ts';
+import type {Research} from '../research/model.ts';
 import {chooseShare} from './share-pick.ts';
 import {attributesOf} from '../adaptive/attributes.ts';
 import {learnedList,learnStrategy,mayAskFeedback} from '../adaptive/learning.ts';
@@ -183,6 +184,8 @@ export function staleReason(p:Prepared,t:Pick<Task,'title'|'dueAt'>,plan:Pick<Pl
 }
 async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared>{
  if(plan.kind==='form'&&isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
+ // What Bear found on the web for this job takes the place of a rules-made starter.
+ if(t.research?.state==='found'&&RESEARCH_KINDS.has(plan.kind))return {...researchPrepared(t.research,plan.kind,now),basis:contentBasis(t,plan)};
  const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
  const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
  // Her whole message, when it became just this one thing: the budget or "no extra trips" she said beside it belongs to it.
@@ -190,6 +193,23 @@ async function makePrepared(store:BearStore,provider:StructuredModelProvider|nul
  const open=cap?.text?openTasks||await store.list('tasks',{where:[{column:'status',value:'open'}]}):[];
  const said=cap?.text&&open.filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
  return {...prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now),basis:contentBasis(t,plan)};
+}
+// ---------- What Bear found on the web (lib/bear/research) ----------
+const RESEARCH_KINDS=new Set(['form','call','appointment','general','followup','chore']);
+export const FOUND_TITLE='What Bear found';
+function researchPrepared(r:Research,kind:string,now:Date):Prepared{
+ const date=r.date?`${r.dateWhat?`${r.dateWhat.charAt(0).toUpperCase()}${r.dateWhat.slice(1)}`:'Date'}: ${formatAU(r.date,'weekday')} ${formatAU(r.date,'short')} (check the page)`:'';
+ return {kind:kind==='form'?'form':kind==='call'||kind==='appointment'?'call':'steps',title:FOUND_TITLE,at:now.toISOString(),
+  lines:[r.answer||'',...(r.steps||[]),date].filter(Boolean),links:(r.links||[]).map((l,i)=>({label:`${i===0?'Open':'Also'}: ${l.title.slice(0,48)}`,url:l.url})),
+  note:`Bear found this online${r.areaFrom==='connection'&&r.area?` near ${r.area} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s right for you. Bear doesn’t send, book or pay for anything.`};
+}
+// Research came back after Bear had already made a rules-only starter: the starter gives way to what was found.
+export async function applyResearch(store:BearStore,t:Task,now:Date):Promise<void>{
+ const plan=t.rre;const p=plan?.execution.prepared;if(!plan||!p||t.research?.state!=='found'||!RESEARCH_KINDS.has(plan.kind))return;
+ if(p.title===SIGNUP_TITLE||p.title===FOUND_TITLE&&p.at>=t.research.at||p.draft)return;
+ if(!['form','call','steps','note'].includes(p.kind))return;
+ const next=researchPrepared(t.research,plan.kind,now);
+ await store.update('tasks',t.id,{rre:{...plan,execution:{...plan.execution,prepared:{...next,basis:contentBasis(t,plan)},log:[...plan.execution.log,{at:now.toISOString(),text:'Bear looked this up online'}].slice(-30)}}});
 }
 // A sign-up: what Bear knows about where to look, then one web search for the club's own sign-up page. Nothing generic.
 async function signUpFor(store:BearStore,t:Task,ctx:Ctx,now:Date,researcher:Researcher|null,approx:string|null=null):Promise<Prepared>{
@@ -285,7 +305,9 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   pathway:{id:path.id,label:path.label,description:path.description,minutes:path.userMinutes,feasibility:path.feasibility,why:path.why,evidence:path.evidence,chosenBy:plan.chosenBy},
   steps:path.steps.map((s,i)=>({...s,state:i<plan.stepIndex?'done':i===plan.stepIndex?'now':'later'})),
   next:n?{text:n.step.text,minutes:n.step.userMinutes,needsBear:n.needsBear}:null,current:currentStep(plan),
-  prepared:plan.execution.prepared,log:plan.execution.log,dependencies:plan.dependencies,opportunities:plan.opportunities,
+  prepared:plan.execution.prepared,log:plan.execution.log,
+  // What Bear found on the web, when real pages stand behind it. Nothing otherwise.
+  found:t.research?.state==='found'?{answer:t.research.answer||'',steps:t.research.steps||[],links:t.research.links||[],date:t.research.date||null,dateWhat:t.research.dateWhat||null,area:t.research.area||null,areaFrom:t.research.areaFrom||null}:null,dependencies:plan.dependencies,opportunities:plan.opportunities,
   alternatives:plan.pathways.filter(p=>p.id!==path.id).map(p=>({id:p.id,label:p.label,description:p.description,minutes:p.userMinutes,feasibility:p.feasibility,why:p.why})),
   executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,delegation:t.delegation||null,
   // A parcel or order to pick up: whether it's ready, where, and until when (for "It's ready to collect" and location reminders).

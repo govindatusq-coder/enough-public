@@ -484,3 +484,24 @@ These are listed so they aren't mistaken for done.
   Then she gets one box, "Which club, or your suburb?". Her answer is saved on the job and Bear searches again.
 - **Plans saved under the old rules** (`rre-3`) are rebuilt, and a sign-up still holding the old checklist starts again.
 - **Rollback:** revert the commit. There is no new stored data beyond the task's notes when she answers the box.
+
+## Twenty-second package: research for every entry
+
+Every entry now gets a research step (`lib/bear/research/`), straight after the drop and in the background, so the drop itself is no slower.
+
+- **What Bear sends:**
+  - the job, in her words;
+  - her area (saved address, saved places, a suburb she named, or roughly her connection);
+  - her children's ages, year levels and schools;
+  - up to five related things she has said that share a telling word with the job.
+- **Kept out:** family names become "my child (9)" or "my partner", and street addresses are removed. Passwords and single grocery items are never sent.
+- **What the model does:** it decides whether the public web would help with *this* job. That means the organisation's own page, a phone number or hours, a closing or event date, a price, stock nearby, or the official how-to. It works out which organisation and which place from what it was given, and searches at most three times. Personal and household jobs are not searched.
+- **What counts as a result:** only an answer backed by at least one page the search really returned. A made-up link, or an answer with no page behind it, is dropped.
+- **What she sees when something is found:**
+  - On the task page, "What Bear found": the answer, up to three concrete steps, a date if a page states one, and links to the pages.
+  - For forms, calls, bookings and general jobs, it replaces any rules-only starter, including one made before the research came back.
+- **What she sees when nothing is found:** nothing.
+- **When it runs again:** if the job's wording or notes change; after a failure or the daily limit, six hours later. Sign-ups keep their own search (twenty-first package).
+- **Limits:** four entries per run, thirty a day per person. Each call is recorded as `TaskResearch` (counts and tokens only).
+- **Switches:** `BEAR_RESEARCH=off` turns it off; `BEAR_WEB_LOOKUP=off` turns off all lookups. `BEAR_RESEARCH_MODEL` chooses the model.
+- **Rollback:** revert the commit. The only stored data is `task.research`.

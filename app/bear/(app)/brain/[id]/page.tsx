@@ -118,6 +118,14 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {d.watch&&<p className="tiny" style={{marginTop:8}}>{d.watch.now||d.watch.line}</p>}
    {d.relief&&<p className="tiny" style={{marginTop:8}}>Taken off you so far: <b>{d.relief.label}</b>.{d.relief.achieved<d.relief.feasible?` Bear can take it as far as ${d.relief.feasibleLabel.toLowerCase()}.`:''}{d.relief.feasible<d.relief.target&&d.relief.limit?` ${d.relief.limit}`:''}</p>}</section>}
 
+  {/* What Bear found on the web for this job (only when real pages back it; nothing otherwise). */}
+  {!done&&d.found&&d.prepared?.title!=='What Bear found'&&<section className="v2-card v2-sec"><h2 className="v2-h3">What Bear found</h2>
+   <p>{d.found.answer}</p>
+   {d.found.steps.length>0&&<ul className="v2-lines">{d.found.steps.map((l,i)=><li key={i}>{l}</li>)}</ul>}
+   {d.found.date&&<p className="small">{d.found.dateWhat?`${d.found.dateWhat.charAt(0).toUpperCase()}${d.found.dateWhat.slice(1)}`:'Date'}: {fmt(d.found.date)} (check the page)</p>}
+   {d.found.links.map((l,i)=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target="_blank" rel="noopener noreferrer">{i===0?'Open':'Also'}: {l.title.slice(0,48)}</a>)}
+   <p className="tiny muted" style={{marginTop:8}}>Bear found this online{d.found.areaFrom==='connection'&&d.found.area?` near ${d.found.area} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s right for you.</p>
+  </section>}
   {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{arrived==='ready'&&!done?`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`:'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
    {d.prepared.lines.length>0&&<ul className="v2-lines">{d.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
    {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}

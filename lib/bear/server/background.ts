@@ -3,7 +3,8 @@ import type {BearStore} from '@/lib/bear/store/store';
 import type {StructuredModelProvider} from '@/lib/bear/ai/provider';
 import {remindByDefault} from '@/lib/bear/reminders/service';
 import {prepareAhead} from '@/lib/bear/services/prepare-ahead';
-import {giftSearchFromEnv,researcherFromEnv} from '@/lib/bear/ai/web-lookup';
+import {giftSearchFromEnv,researcherFromEnv,webAgentFromEnv} from '@/lib/bear/ai/web-lookup';
+import {researchPending} from '@/lib/bear/research/service';
 import {researchGiftRequests} from '@/lib/bear/systems/gifts';
 import {refreshCalendarMoments} from '@/lib/bear/systems/calendar-moments';
 import {calendarDeps} from '@/lib/bear/server/calendar';
@@ -14,8 +15,11 @@ import {googleConfig,googleReader,googleTokenGetter} from '@/lib/bear/calendar/g
 import type {CalendarSource} from '@/lib/bear/systems/calendar-moments';
 // What Bear does for her in the background whenever she uses Load Bear (after the response, so nothing waits on it). Never
 // throws: a problem here must not break what she was doing.
-export async function backgroundWork(store:BearStore,provider:StructuredModelProvider|null){
+export async function backgroundWork(store:BearStore,provider:StructuredModelProvider|null,opts:{approx?:string|null}={}){
  try{await remindByDefault(store);}catch{/* next time */}
+ // Look up whatever would help with what she just added (and anything she changed): the club's page, the booking link, the
+ // closing date. A few at a time, within the daily allowance; nothing shown unless real pages back it.
+ try{await researchPending(store,webAgentFromEnv(),new Date(),{approx:opts.approx??null});}catch{/* next time */}
  // Get what's due soon ready, so the reminder brings finished work.
  try{await prepareAhead(store,{provider,researcher:researcherFromEnv()});}catch{/* next time */}
  // Gift ideas she asked for, looked up on the web where that's switched on (common starting points otherwise).
