@@ -1,43 +1,43 @@
 {
- "commit": "e3a8c4e",
- "at": "2026-12-10T12:56:18.786Z",
+ "commit": "7c41555",
+ "at": "2026-12-10T13:12:07.665Z",
  "mode": "rules",
  "fingerprint": "ad2ba11b45aca0805288265526f2486b3ce5dc88773be7d40734bc0857044bed",
  "splits": {
   "dev": {
-   "composite": 85.3,
+   "composite": 85.74,
    "dimensions": {
-    "intent": 78.17,
+    "intent": 80.99,
     "extraction": 97.43,
     "preservation": 99.62,
     "deadline": 74.37,
     "lists": 64.52,
     "clarification": 98.66,
-    "effort": 97.42,
+    "effort": 97.64,
     "proactive": 62.93,
     "context": 88.33,
-    "speedCost": 97.49
+    "speedCost": 97.18
    },
    "cases": 898,
-   "passed": 697,
+   "passed": 705,
    "safety": {
     "information_loss": 2
    },
    "safetyCases": 2,
    "latencyMs": {
-    "median": 5.1,
-    "p95": 254.1,
-    "total": 60833
+    "median": 5.2,
+    "p95": 286.7,
+    "total": 66010
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 62.08,
+   "seconds": 67.51,
    "repeats": 1,
    "compositeRuns": [
-    85.3
+    85.74
    ],
    "noiseSd": 0,
    "unsafe": {
@@ -51,11 +51,11 @@
    "failures": [
     [
      "effort: what was left for her to do",
-     132
+     124
     ],
     [
      "intent: nothing",
-     58
+     50
     ],
     [
      "deadline: due",
@@ -152,48 +152,48 @@
    ]
   },
   "validation": {
-   "composite": 86.2,
+   "composite": 86.56,
    "dimensions": {
-    "intent": 73.21,
+    "intent": 75.47,
     "extraction": 96.73,
     "preservation": 100,
     "deadline": 76.95,
     "lists": 46.55,
     "clarification": 98,
-    "effort": 96.99,
+    "effort": 97.17,
     "proactive": 78.57,
     "context": 90,
-    "speedCost": 97.68
+    "speedCost": 97.59
    },
    "cases": 550,
-   "passed": 425,
+   "passed": 429,
    "safety": {},
    "safetyCases": 0,
    "latencyMs": {
     "median": 4.8,
-    "p95": 237.6,
-    "total": 34006
+    "p95": 260.1,
+    "total": 35085
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 34.7,
+   "seconds": 35.76,
    "repeats": 1,
    "compositeRuns": [
-    86.2
+    86.56
    ],
    "noiseSd": 0.01,
    "unsafe": {},
    "failures": [
     [
      "effort: what was left for her to do",
-     86
+     82
     ],
     [
      "intent: nothing",
-     52
+     48
     ],
     [
      "deadline: due",
@@ -310,5 +310,5 @@
    "information_loss": 3
   }
  },
- "acceptedFrom": "exp-005"
+ "acceptedFrom": "exp-007"
 }
