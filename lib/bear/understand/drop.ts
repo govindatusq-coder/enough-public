@@ -17,6 +17,8 @@ import {sortOne} from '../services/sorter.ts';
 import {listsOf} from '../board/logic.ts';
 import {todayISO} from '../domain/dates.ts';
 import {understand,INJECTION,type Seg,type Understanding} from './read.ts';
+import {statedDate} from './stated-date.ts';
+import {updateTask} from '../services/task-edit.ts';
 import {doneHistory,alreadyDone,pastContext,noteHeld,overrideOf,notHeldKeys,NOT_HELD_DAYS,type Done} from './history.ts';
 import {KEEP_DAYS,forgetExpired} from '../memory/context.ts';
 import {recordRelief} from '../adaptive/relief.ts';
@@ -74,7 +76,7 @@ export function summaryOf(u:Understanding):NonNullable<Capture['understood']>{
  return {schema:u.schema,labels:u.labels,segments:u.segments.map(s=>({mode:s.mode,labels:[...new Set(s.labels)]})),changes:u.changes.map(c=>c.kind)};
 }
 // The facts kept with each new task: on the task itself, in plain words in its notes, and as labels for learning.
-async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding){
+async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding,today:string){
  const tasks=(await Promise.all(added.map(a=>store.get('tasks',a.id)))).filter((t):t is Task=>!!t);
  const used=new Set<string>();const out:{seg:Seg;task:Task}[]=[];
  for(const seg of segs){
@@ -91,6 +93,10 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
   const notes=[t.notes||'',...lines.filter(l=>!(t.notes||'').includes(l))].filter(Boolean).join('\n').slice(0,1000)||null;
   await store.update('tasks',t.id,{notes,...(seg.condition?{readiness:'waiting' as const}:{}),
    understood:{schema:u.schema,labels:[...new Set(seg.labels)],condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative,repeats:0}});
+  // A day she stated that the general reader missed ("by the 14th", "due February 7"): filed as she said it.
+  const said=!t.dueAt&&!seg.uncertainDate&&!seg.tentative&&!seg.condition?statedDate(seg.text,today):null;
+  // Filed as a date she gave, so it's time-sensitive, just as it would be had the general reader caught it.
+  if(said){await updateTask(store,t.id,{dueAt:said});if(t.timingBy!=='user')await store.update('tasks',t.id,{timing:'time_sensitive'});}
  }}
  return out;
 }
@@ -198,7 +204,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
- await enrich(store,tasks,r.added,u);
+ await enrich(store,tasks,r.added,u,today);
  // What last time was ("another check-up"): kept with the new one so she doesn't have to remember it.
  if(hist.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(!t)continue;
   const past=pastContext(t.title,hist,[...children,...(profile.people||[]).map(p=>p.name).filter(Boolean)]);if(!past)continue;
