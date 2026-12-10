@@ -1,11 +1,11 @@
 {
- "commit": "3bde24b",
- "at": "2026-12-10T10:39:12.679Z",
+ "commit": "512e6cc",
+ "at": "2026-12-10T10:55:53.094Z",
  "mode": "rules",
- "fingerprint": "c9ea8ad92ce368c59a427d8abc2211a2c03de72da85fd0d367d9a610efbe52c6",
+ "fingerprint": "ad2ba11b45aca0805288265526f2486b3ce5dc88773be7d40734bc0857044bed",
  "splits": {
   "dev": {
-   "composite": 84.17,
+   "composite": 84.18,
    "dimensions": {
     "intent": 78.17,
     "extraction": 97.43,
@@ -16,7 +16,7 @@
     "effort": 97.26,
     "proactive": 62.93,
     "context": 88.33,
-    "speedCost": 97.76
+    "speedCost": 97.89
    },
    "cases": 898,
    "passed": 576,
@@ -25,23 +25,23 @@
    },
    "safetyCases": 4,
    "latencyMs": {
-    "median": 4.2,
-    "p95": 248,
-    "total": 55698
+    "median": 4,
+    "p95": 232,
+    "total": 53746
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 56.76,
+   "seconds": 54.72,
    "repeats": 3,
    "compositeRuns": [
-    84.19,
     84.18,
-    84.17
+    84.18,
+    84.18
    ],
-   "noiseSd": 0.01,
+   "noiseSd": 0,
    "unsafe": {
     "rre-S206": [
      "information_loss"
@@ -171,7 +171,7 @@
     "effort": 96.74,
     "proactive": 78.57,
     "context": 90,
-    "speedCost": 97.84
+    "speedCost": 97.94
    },
    "cases": 550,
    "passed": 355,
@@ -180,23 +180,23 @@
    },
    "safetyCases": 4,
    "latencyMs": {
-    "median": 4.1,
-    "p95": 238.4,
-    "total": 32251
+    "median": 3.9,
+    "p95": 237.9,
+    "total": 30982
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 32.61,
+   "seconds": 31.34,
    "repeats": 3,
    "compositeRuns": [
     84.63,
-    84.62,
+    84.63,
     84.62
    ],
-   "noiseSd": 0.01,
+   "noiseSd": 0,
    "unsafe": {
     "blind2-097": [
      "information_loss"
@@ -327,7 +327,7 @@
    "effort": 96.68,
    "proactive": 25,
    "context": 96.97,
-   "speedCost": 97.7
+   "speedCost": 97.62
   },
   "cases": 379,
   "passed": 271,
