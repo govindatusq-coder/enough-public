@@ -25,7 +25,7 @@ const readyLabel:Record<string,string>={draft:'Review & send',bill:'Pay',call:'B
 export default function ResponsibilityPage({params}:{params:Promise<{id:string}>}){
  const {id}=use(params);
  const [d,setD]=useState<Detail|null>(null);const [lists,setLists]=useState<BearList[]>([]);const [err,setErr]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [saved,setSaved]=useState<string|null>(null);
- const [area,setArea]=useState<AreaKey|null>(null);
+ const [area,setArea]=useState<AreaKey|null>(null);const [hint,setHint]=useState('');
  const load=useCallback(()=>Promise.all([apiGet<Detail>(`/api/bear/rre/${id}`),apiGet<{lists:BearList[]}>('/api/bear/board/lists'),apiGet<{area:AreaKey}>(`/api/bear/tasks/${id}/area`).catch(()=>null)]).then(([x,l,a])=>{setD(x);setLists(l.lists);if(a)setArea(a.area);setErr(null);}).catch(e=>setErr((e as Error).message)),[id]);
  useEffect(()=>{load();},[load]);
  // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
@@ -53,8 +53,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   queueMicrotask(()=>setAsking({preset:{name:who,phone:''}}));q.delete('share');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));},[]);
  // When Share Bear news has just updated this task (an answer, a "done"), show the task as it is now.
  const sbStatus=sb.state?.requests.find(r=>r.taskId===id)?.status;useEffect(()=>{if(sbStatus&&d?.delegation&&d.delegation.status!==sbStatus)load();},[sbStatus]);// eslint-disable-line react-hooks/exhaustive-deps
- async function act(key:string,path:string,body:unknown,after?:string){setBusy(key);setErr(null);const was=d?.taskStatus==='done'||d?.status==='completed';
-  try{const next=await apiSend<Detail>(path,body);setD(next);if(after)setSaved(after);
+ async function act(key:string,path:string,body:unknown,after?:string|((next:Detail)=>string|null)){setBusy(key);setErr(null);const was=d?.taskStatus==='done'||d?.status==='completed';
+  try{const next=await apiSend<Detail>(path,body);setD(next);const said=typeof after==='function'?after(next):after;if(said)setSaved(said);
    // The whole task is finished (not just a step): a little confetti and the title crossed off.
    if(!was&&(next.taskStatus==='done'||next.status==='completed'))confetti(document.querySelector('.v2-detail-title'));}
   catch(e){setErr((e as Error).message);}finally{setBusy(null);}}
@@ -103,7 +103,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   {!done&&req?.status==='ACCEPTED'&&<p className="note" style={{marginTop:14}}>{req.to} is handling this. Bear will remind them on the day and tell you if anything changes.</p>}
   {!done&&!agentOn&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>
    {cur?.who==='bear'&&<><p>{d.next?`${d.next.text} (about ${d.next.minutes} min of your time)`:cur.text}</p><p className="tiny muted">Bear does its part first: {cur.text.toLowerCase()}.</p>
-    <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('give',`/api/bear/rre/${id}/give`,{},'Bear has prepared this for you to check.')}>{busy==='give'?'One moment…':'Give it to Bear'}</button></>}
+    <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared&&!n.prepared.links.length&&n.prepared.kind==='note'?null:'Bear has prepared this for you to check.')}>{busy==='give'?'One moment…':'Give it to Bear'}</button></>}
    {cur&&cur.who==='you'&&cur.kind!=='wait'&&<><p><strong>{cur.text}</strong>{cur.userMinutes>1?` · about ${cur.userMinutes} min`:''}</p>
     <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('done',`/api/bear/rre/${id}/step`,{action:'done'})}>{busy==='done'?'Saving…':doneLabel[cur.id]||'Done'}</button></>}
    {cur?.kind==='wait'&&<><p>{cur.text}{d.dependencies.find(x=>x.status==='open')?.expectedBy?`: expected by ${fmt(d.dependencies.find(x=>x.status==='open')!.expectedBy)}. Bear will check back then.`:''}</p>
@@ -123,6 +123,13 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
+   {/* A sign-up Bear couldn't place: one question, then it searches again. */}
+   {!done&&d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&<form style={{marginTop:10}} onSubmit={async e=>{e.preventDefault();const v=hint.trim();if(!v)return;setBusy('give');setErr(null);
+     try{await apiSend(`/api/bear/tasks/${id}`,{notes:v},'PATCH');}catch(x){setErr((x as Error).message);setBusy(null);return;}setBusy(null);
+     await act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared?.links.length?'Bear found the sign-up page.':null);}}>
+    <label className="small" htmlFor="signup-hint">Which club, or your suburb?</label>
+    <div className="btn-row" style={{marginTop:6}}><input id="signup-hint" className="b-edit" value={hint} maxLength={120} placeholder="e.g. Rebels, North Mackay" onChange={e=>setHint(e.target.value)} style={{flex:1,minWidth:0}}/>
+     <button type="submit" className="btn coral sm" disabled={!!busy||!hint.trim()}>{busy==='give'?'Looking…':'Look again'}</button></div></form>}
    {d.prepared.updated&&!d.prepared.stale&&<p className="tiny muted">Bear updated this because {d.prepared.updated.reason}.</p>}
    {d.prepared.stale&&<p className="tiny">Worth a quick check: {d.prepared.stale.reason} since Bear made this.</p>}
   </section>}

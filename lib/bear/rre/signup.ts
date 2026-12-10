@@ -1,0 +1,158 @@
+// Signing someone up for a club, team, class or lessons ("sign up for a netball club for my daughter"). A checklist of what to
+// have ready is no help here: what she needs is the right club's own sign-up page. So Bear puts together what it already knows
+// (the sport or activity, a club she has named anywhere in Bear, her suburb from her saved address or places, her child's
+// school, the child's age) and searches for that page. If it can't work out where to look, or the search finds nothing it can
+// stand behind, Bear suggests nothing rather than something generic or someone else's club.
+//
+// What goes into the search: the activity, the club's name, a suburb, state and postcode, a school's name, an age and
+// "girl"/"boy". Never a name of hers or her child's, never a street address.
+import type {Profile,Task} from '../domain/types.ts';
+import type {Prepared} from './plan.ts';
+import type {Finding,Researcher} from '../services/lookup.ts';
+import {DAILY_LOOKUPS} from '../services/lookup.ts';
+import {stamp,type BearStore} from '../store/store.ts';
+import type {AIInference} from '../domain/types.ts';
+import {formatAU} from '../domain/dates.ts';
+
+const ACT='netball|footy|aussie rules|afl|auskick|football|soccer|futsal|rugby(?: league| union)?|league tag|cricket|blast cricket|basketball|hockey|tennis|swim(?:ming)?(?: lessons| squad| club)?|nippers|little athletics|athletics|gymnastics|calisthenics|dance|ballet|jazz ballet|hip hop|karate|taekwondo|jiu[- ]?jitsu|judo|martial arts|kung fu|boxing|scouts|cubs|joeys|girl guides|guides|cheer(?:leading)?|softball|baseball|volleyball|touch footy|touch football|oztag|water polo|surf life ?saving|rowing|sailing|cycling|bmx|skateboarding|horse riding|pony club|golf|squash|badminton|table tennis|fencing|archery|climbing|lacrosse|ultimate frisbee|music lessons|piano lessons|guitar lessons|singing lessons|drama|theatre|choir|chess club|coding club|robotics|vacation care|holiday program|holiday camp';
+const ACTIVITY=new RegExp(`\\b(${ACT})\\b`,'i');
+const JOIN=/\b(?:sign(?:\s+\w+)?\s+up|sign-?up|register|registration|enrol|enroll|enrolment|enrollment|join|try ?outs?|trials?|find (?:a|an|the|her|him|them)?\s*(?:\w+\s+){0,2}(?:club|class|classes|team|lessons|squad))\b/i;
+const GROUP=/\b(?:club|team|association|academy|lessons?|classes?|squad|program(?:me)?|season|comp(?:etition)?)\b/i;
+// Paperwork or a membership she already has, not finding a club: those stay ordinary forms.
+const NOT=/\b(?:form|permission|excursion|newsletter|mailing list|email list|gym membership|car|rego|vote|voting|electoral|medicare|centrelink|tax)\b/i;
+
+export function isSignUp(text:string):boolean{return JOIN.test(text)&&(ACTIVITY.test(text)||GROUP.test(text))&&!NOT.test(text);}
+
+export interface SignUpHints{activity:string|null;club:string|null;said:string|null;place:string|null;placeFrom:'address'|'places'|'said'|'connection'|null;school:string|null;age:number|null;gender:'girl'|'boy'|null}
+
+const STOP=new Set(['a','an','the','her','his','my','our','their','your','local','new','junior','juniors','girls','boys','kids','kid','child','children','some','any','for','to','up','at','in','with','and','or','winter','summer','spring','autumn','next','this','sign','join','register','enrol','enroll','find','u','under']);
+const COMMON=new Set(['I','Mum','Dad','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','Term','Christmas','Easter','Sign','Join','Find','Register','Enrol','Get','Book','Need']);
+const cap=(s:string)=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+// A club she named: "Rebels netball club", "the Rebels", "netball at Rebels", "Mackay Netball Association".
+export function clubIn(text:string,activity:string|null,people:string[]=[]):string|null{
+ const own=(w:string)=>people.some(p=>p&&w.toLowerCase().split(/\s+/).includes(p.toLowerCase()));
+ const ok=(w:string|undefined)=>!!w&&!STOP.has(w.toLowerCase().split(/\s+/)[0])&&!COMMON.has(w.split(/\s+/)[0])&&!own(w)&&w.length>=3;
+ const act=activity?esc(activity):`(?:${ACT})`;
+ // Capitalised name before the activity: "Rebels Netball Club", "North Mackay Netball".
+ let m=new RegExp(`\\b((?:[A-Z][\\w'’&.-]+\\s+){0,2}[A-Z][\\w'’&.-]+)\\s+${act}(?:\\s+(club|team|association|academy|centre|center|inc))?\\b`,'i').exec(text);
+ if(m){const words=m[1].split(/\s+/).filter(w=>/^[A-Z]/.test(w)&&!STOP.has(w.toLowerCase())&&!COMMON.has(w));if(words.length&&ok(words.join(' ')))return `${words.join(' ')} ${cap(activity||m[0].slice(m[1].length).trim().split(/\s+/)[0])}${m[2]?` ${cap(m[2])}`:''}`.trim();}
+ // Lower case, but plainly a name because "club" or "team" follows: "rebels netball club".
+ m=new RegExp(`\\b([a-z][\\w'’-]+)\\s+(${act})\\s+(club|team|association|academy)\\b`,'i').exec(text);
+ if(m&&ok(m[1]))return `${cap(m[1])} ${cap(m[2].toLowerCase())} ${cap(m[3].toLowerCase())}`;
+ // "at/with/for the Rebels".
+ m=/\b(?:at|with|for|join)\s+(?:the\s+)?([A-Z][\w'’&.-]+(?:\s+[A-Z][\w'’&.-]+){0,3})/.exec(text);
+ if(m){const name=m[1].split(/\s+/).filter(w=>!COMMON.has(w)).join(' ');if(name&&ok(name)&&!new RegExp(`^(?:${ACT})$`,'i').test(name))return name;}
+ return null;
+}
+
+// "12 Smith St, North Mackay QLD 4740, Australia" -> "North Mackay QLD 4740". Only ever the suburb, state and postcode.
+const STATES='NSW|VIC|QLD|SA|WA|TAS|NT|ACT|New South Wales|Victoria|Queensland|South Australia|Western Australia|Tasmania|Northern Territory|Australian Capital Territory';
+export function suburbOf(address:string|null|undefined):string|null{
+ if(!address)return null;
+ const m=new RegExp(`(?:^|,)\\s*([A-Za-z][A-Za-z' -]{1,40}?)\\s+(${STATES})\\b\\.?\\s*(\\d{4})?`,'i').exec(address);
+ const street=new RegExp(`\\b(?:st|street|rd|road|ave|avenue|dr|drive|ct|court|pl|place|cres|crescent|lane|ln|hwy|highway|pde|parade|tce|terrace|way|cl|close|blvd)\\.?\\s+([A-Za-z][A-Za-z' -]{1,40}?)\\s+(${STATES})\\b\\.?\\s*(\\d{4})?`,'i');
+ const m2=m&&!/\d/.test(m[1])?m:street.exec(address)||m;
+ if(!m2)return null;return finish(m2);
+}
+function finish(m:RegExpExecArray):string|null{
+ const suburb=m[1].trim().replace(/^\d+\s+/,'');
+ if(/\b(?:st|street|rd|road|ave|avenue|dr|drive|ct|court|pl|place|cres|crescent|lane|ln|hwy|highway|pde|parade|tce|terrace|way|cl|close|blvd)$/i.test(suburb))return null;
+ return `${suburb} ${m[2].toUpperCase().length<=3?m[2].toUpperCase():m[2]}${m[3]?` ${m[3]}`:''}`;
+}
+
+export function signUpHints(task:Pick<Task,'title'|'notes'|'location'>&{sorted?:{originalInput?:string}|null},profile:Pick<Profile,'family'|'formFacts'|'places'>,otherText:string[]=[],approx:string|null=null):SignUpHints{
+ const own=`${task.title} ${task.sorted?.originalInput||''} ${task.notes||''}`;
+ const activity=(ACTIVITY.exec(own)?.[1]||null)?.toLowerCase().replace(/\s+/g,' ')||null;
+ const fam=profile.family||[];const names=fam.map(f=>f.name);
+ // The club: named in this job first, then anywhere else she mentioned the same activity.
+ let club=clubIn(own,activity,names);
+ if(!club&&activity)for(const t of otherText){if(new RegExp(`\\b${esc(activity)}\\b`,'i').test(t)){club=clubIn(t,activity,names);if(club)break;}}
+ // Where: her saved address, then the suburb most of her saved places are in, then a place on the job itself.
+ const subs=(profile.places?.places||[]).map(p=>suburbOf(p.address)).filter((s):s is string=>!!s);
+ const most=subs.sort((a,b)=>subs.filter(x=>x===b).length-subs.filter(x=>x===a).length)[0]||null;
+ // Then a suburb she said alongside the activity ("Rebels netball, North Mackay"), then roughly where her connection is.
+ const said=[own,...otherText.filter(t=>activity&&new RegExp(`\\b${esc(activity)}\\b`,'i').test(t))].map(placeSaid).find(Boolean)||suburbOf(task.location)||null;
+ const fromAddr=suburbOf(profile.formFacts?.address);
+ const place=fromAddr||most||said||approx||null;
+ const placeFrom=fromAddr?'address':most?'places':said?'said':approx?'connection':null;
+ // Who it's for: a child named in the job, else the only child (or the only one of the right age group, if said).
+ const kids=fam.filter(f=>f.relation==='child');
+ const named=kids.find(k=>k.name&&new RegExp(`\\b${esc(k.name)}\\b`,'i').test(own));
+ const child=named||(kids.length===1?kids[0]:null);
+ const gender=/\b(?:daughter|girls?|her)\b/i.test(own)?'girl':/\b(?:son|boys?|his)\b/i.test(own)?'boy':null;
+ const school=child?.school||(kids.length&&kids.every(k=>k.school===kids[0].school)?kids[0].school:null)||null;
+ // What she typed when Bear asked which club or suburb: used as she wrote it.
+ const told=(task.notes||'').replace(/\s+/g,' ').trim().slice(0,120)||null;
+ return {activity,club,said:told,place,placeFrom,school,age:child?.age??null,gender};
+}
+
+// "in North Mackay", "near Andergrove", "…netball club, North Mackay": a place she named beside the activity.
+export function placeSaid(text:string):string|null{
+ // A trailing ", North Mackay" first; then "in/near/around X" ("at X" is usually the club or the courts, not the suburb).
+ const m=/,\s*([A-Z][a-z'’-]+(?:\s+[A-Z][a-z'’-]+){0,2})(?:\s+(NSW|VIC|QLD|SA|WA|TAS|NT|ACT))?(?:\s+\d{4})?\s*[.!]?\s*$/.exec(text)||/\b(?:in|near|around)\s+([A-Z][a-z'’-]+(?:\s+[A-Z][a-z'’-]+){0,2})(?:\s+(NSW|VIC|QLD|SA|WA|TAS|NT|ACT))?\b/.exec(text);
+ if(!m)return null;const name=m[1].split(/\s+/).filter(w=>!COMMON.has(w)).join(' ');
+ if(!name||new RegExp(`\\b(?:${ACT})\\b`,'i').test(name)||/\b(?:Club|Team|Association|Academy|School|Park|Oval|Courts?|Centre|Center)$/.test(name))return null;
+ return m[2]?`${name} ${m[2]}`:name;
+}
+// Only worth searching when Bear knows where to look: a club's name, or an area. Otherwise it would only find someone else's.
+export function signUpQuestion(h:SignUpHints):string|null{
+ if(!h.club&&!h.place&&!h.school&&!h.said)return null;
+ const what=h.activity||'this activity';
+ const near=h.place?` near ${h.place}`:h.school?` near ${h.school}`:'';
+ const who=h.age?`, for a ${h.age}-year-old${h.gender?` ${h.gender}`:''}`:h.gender?`, for a ${h.gender}`:'';
+ return `Find where to register for ${what}${h.club?` with ${h.club}`:''}${near}, Australia${who}. `
+  +`I need the club or association's own sign-up page (their online registration form, or the platform they use such as PlayHQ, MySideline or TeamApp), `
+  +`plus the cost and when registrations close for the next season if a page states it. Only answer with a club or association in that area`
+  +`${h.club?' or with that name':''}${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}; if you can't find one, say found is false. In "answer", name the club and say in one or two sentences how to sign up. `
+  +`Put the sign-up page first in sourceUrls. "date": the day registrations close, only if a page states it.`;
+}
+
+// One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
+export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error'};
+export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=45000):Promise<SearchOutcome>{
+ if(!researcher)return {finding:null,why:'off'};
+ const since=now.getTime()-24*3600e3;
+ const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
+ if(used>=DAILY_LOOKUPS)return {finding:null,why:'limit'};
+ const started=Date.now();
+ try{
+  const r=await Promise.race([researcher(question,today),new Promise<null>(res=>setTimeout(()=>res(null),ms))]);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-1',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
+  return r?{finding:r.finding,why:r.finding?'found':'nothing'}:{finding:null,why:'error'};
+ }catch{
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'signup-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'lookup_failed'})).catch(()=>null);
+  return {finding:null,why:'error'};
+ }
+}
+
+export const SIGNUP_TITLE='Where to sign up';
+// What she sees. Found: the club, how to sign up, and the real pages. Not found: one honest line, no generic advice.
+export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:string):Prepared{
+ const found=outcome?.finding||null;
+ if(found){
+  const lines=[found.answer,found.date?`Registrations close: ${formatAU(found.date,'weekday')} ${formatAU(found.date,'short')} (check the page)`:''].filter(Boolean);
+  return {kind:'form',title:SIGNUP_TITLE,at,lines,links:found.sources.slice(0,3).map((s,i)=>({label:i===0?`Sign up: ${s.title.slice(0,48)}`:`Also: ${s.title.slice(0,48)}`,url:s.url})),
+   note:`Bear found this online${h.placeFrom==='connection'&&h.place?` near ${h.place} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s the right club, age group or season for you. Bear doesn’t fill in, submit or pay for anything.`};
+ }
+ const what=h.activity?`${h.activity} club`:'club';
+ const where=`${h.club?` for ${h.club}`:''}${h.place?` near ${h.place}`:''}`;
+ const note=!outcome?`Bear doesn’t know which ${what} or which area yet, so it hasn’t guessed.`
+  :outcome.why==='limit'?`Bear has done all the searching it can for today, so it hasn’t suggested anything yet. Give it to Bear again tomorrow.`
+  :outcome.why==='off'?`Searching the web isn’t switched on, so Bear hasn’t suggested anything.`
+  :outcome.why==='error'?`Bear couldn’t search just now, so it hasn’t suggested anything. Give it to Bear again in a little while.`
+  :`Bear searched for a ${what} sign-up page${where} but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
+ return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note};
+}
+export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;
+
+// Roughly where she is, from the headers Vercel adds to each request (worked out from her connection's IP address). Only in
+// Australia, only a city and state, used for this one search and never stored.
+export function approxPlace(h:{get(n:string):string|null}):string|null{
+ if(h.get('x-vercel-ip-country')!=='AU')return null;
+ let city=h.get('x-vercel-ip-city');const region=h.get('x-vercel-ip-country-region');
+ try{city=city?decodeURIComponent(city):null;}catch{city=null;}
+ if(!city||!/^[A-Za-z' .-]{2,40}$/.test(city))return null;
+ return region&&/^[A-Z]{2,3}$/.test(region)?`${city} ${region}`:city;
+}

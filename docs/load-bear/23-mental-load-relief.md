@@ -459,3 +459,28 @@ These are listed so they aren't mistaken for done.
 - **Elimination is reversible in words.** Saying "another …" adds it.
 - **Names come only from her.** Provider names come only from her own past job titles and notes. Partner names come only from her profile.
 - **Rollback.** Revert the commit. There is no data migration. The only new stored data is extra lines in a task's notes and two relief event kinds in `behaviour_events`.
+
+## Twenty-first package: sign-ups find the club's page, or suggest nothing
+
+"Sign up for a netball club for my daughter" used to get a generic form checklist ("Have ready: the child's name…", "Snap or forward the form"). The web lookup was never used for it: it only ran in the background for jobs due within three days whose title named something. Now (`lib/bear/rre/signup.ts`):
+
+- **What counts:** sign up, register, enrol, join or "find a … club/class/team" for a sport, activity, club, team, class or lessons. School paperwork, car rego, the gym and similar stay ordinary forms. Paying a registration fee stays a bill.
+- **What Bear puts together:**
+  - the activity;
+  - a club she has named anywhere in Bear ("the Rebels", "rebels netball club");
+  - her suburb, taken in order from her saved form address, then the suburb most of her saved places are in, then a suburb she named beside the activity, then roughly where her connection is (Vercel's IP city, Australia only, never stored);
+  - her child's school;
+  - the child's age, and "girl" or "boy".
+- **Kept out of the search:** her name, her child's name and any street address.
+- **When it searches:** at most one search per attempt, within the existing daily allowance. It happens either when she taps "Give it to Bear" or in the background job (any sign-up, due date or not). Nothing generic is prepared on drop.
+- **Found:** the club, how to sign up, and links to the pages the search actually returned (sign-up page first). Then her step is "Fill in the sign-up and pay". The page says Bear hasn't checked it's the right club, age group or season, and that Bear doesn't submit or pay.
+- **Not found:** no suggestion. One honest line says which case it was:
+  - Bear didn't know where to look;
+  - it searched and found nothing it could stand behind;
+  - it has hit the daily limit;
+  - search is off;
+  - search failed.
+
+  Then she gets one box, "Which club, or your suburb?". Her answer is saved on the job and Bear searches again.
+- **Plans saved under the old rules** (`rre-3`) are rebuilt, and a sign-up still holding the old checklist starts again.
+- **Rollback:** revert the commit. There is no new stored data beyond the task's notes when she answers the box.

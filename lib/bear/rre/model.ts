@@ -30,6 +30,7 @@ export function peopleIn(text:string,children:string[]=[]):string[]{
  const lead=text.match(/^([A-Z][a-z]{2,})\s+(?:needs|wants|has|is)\b/);if(lead&&!STOP_NAMES.has(lead[1]))found.add(lead[1]);
  return [...found].slice(0,4);
 }
+import {isSignUp} from './signup.ts';
 // Which kind of responsibility this is. Order matters: the most specific patterns come first.
 export function kindOf(title:string,original:string,listId:string|null):Kind{
  const t=`${title} ${original}`;
@@ -47,6 +48,8 @@ export function kindOf(title:string,original:string,listId:string|null):Kind{
  // towards at her own pace, never a purchase or a bill.
  if(/\b(?:make|earn|save|bring in|generate)\b[^.]{0,30}?(?:\$\s?\d[\d,.]*\s*k?\b|\b\d[\d,.]*\s*k\b|\d{3,}\s+(?:a|per|each)\s+(?:week|fortnight|month|year)|more money|extra (?:money|income|cash)|(?:more|extra|side|second|passive) income|side hustle)/i.test(t)&&!/\bpay\b/i.test(t))return 'aspiration';
  if(/\b(pay|bill|invoice|rates|fine)\b/i.test(t))return 'bill';
+ // Signing up for a club, team, class or lessons: Bear finds the club's own sign-up page (lib/bear/rre/signup.ts).
+ if(isSignUp(t))return 'form';
  if(/\b(form|permission|sign|register|enrol|enroll|renew|rego|registration|apply|application|tax return|passport)\b/i.test(t))return 'form';
  if(/\b(call|ring|phone)\b/i.test(t))return 'call';
  // "Find out…", "find ways/time…" is working something out, and "find a babysitter/cleaner/tutor" is arranging a person:
@@ -74,7 +77,8 @@ export function understand(input:{title:string;original:string;dueAt:string|null
   gifts:`Gifts are chosen, bought and ready${by?` ${by}`:' in time'}`,
   appointment:`The appointment is booked${by?` ${by}`:''}`,
   call:`You’ve spoken to ${clean(title).replace(/^.*?\b(?:call|ring|phone)\s+(?:the\s+)?/i,'')||'them'}${by?` ${by}`:''}`,
-  form:`${cap(clean(title).replace(/^(?:sign|fill in|complete|submit|renew|do)\s+/i,''))} is done${by?` ${by}`:''}`,
+  form:isSignUp(`${title} ${original}`)?`Signed up: ${clean(title).replace(/^(?:sign(?:\s+\w+)?\s+up|register|enrol|enroll|join|find)\s+(?:for\s+|in\s+|to\s+|with\s+)?/i,'').replace(/\bmy\b/gi,'your')}${by?` ${by}`:''}`
+   :`${cap(clean(title).replace(/^(?:sign|fill in|complete|submit|renew|do)\s+/i,''))} is done${by?` ${by}`:''}`,
   bill:`The bill is paid${by?` ${by}`:' on time'}`,
   followup:`You have an answer${who?` from ${who}`:''}, and it’s sorted`,
   chore:`${cap(clean(title))}: done${by?` ${by}`:', when there’s time'}`,
@@ -147,7 +151,9 @@ export function pathwaysFor(u:Understood,ctx:{title:string;today:string;minutesG
     evidence:[rule('Businesses usually answer weekdays, about 9 to 5.')],steps:[step('notes','Prepare call notes','bear','prepare',1),step('call',cap(clean(ctx.title)),'you','act',8,{context:'phone'}),step('done','Spoken to them','you','confirm',1)]}),
    P({id:'message',method:'online',label:'Message instead',description:'Send an email or text if it doesn’t need a conversation.',userMinutes:[2,4],elapsedDays:[0,3],cost:null,reliability:'medium',disruption:'low',needs:['Their email or number'],leadDays:2,bearLevel:1,
     evidence:[rule('A message can be sent any time, but the reply may take a few days.')],steps:[step('draft','Draft the message','bear','prepare',1),step('send','Send it','you','act',2,{context:'online'}),step('reply','Wait for a reply','you','wait',0,{waitDays:3}),step('done','Sorted','you','confirm',1)]})];
-  case 'form':return [P({id:'online',method:'online',label:'Fill it in',description:'Bear fills in what it knows; you check, sign and send it.',userMinutes:[5,10],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['The form','Your details'],leadDays:1,bearLevel:1,feasibility:'feasible',confidence:0.6,
+  case 'form':if(isSignUp(ctx.title))return [P({id:'online',method:'online',label:'Sign up online',description:'Bear finds the club’s own sign-up page; you fill it in and pay.',userMinutes:[10,15],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['Which club, or your area','Your child’s details'],leadDays:1,bearLevel:1,feasibility:'feasible',confidence:0.6,
+    evidence:[rule('Clubs take registrations on their own page or a sign-up platform, usually before the season starts.')],steps:[step('prep','Find the sign-up page','bear','prepare',1),step('check','Fill in the sign-up and pay','you','act',12,{context:'online'}),step('done','Signed up','you','confirm',1)]})];
+  return [P({id:'online',method:'online',label:'Fill it in',description:'Bear fills in what it knows; you check, sign and send it.',userMinutes:[5,10],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['The form','Your details'],leadDays:1,bearLevel:1,feasibility:'feasible',confidence:0.6,
     evidence:[rule('Forms are quickest done in one sitting, usually in the evening.')],steps:[step('prep','Get the form ready','bear','prepare',1),step('check','Check, sign and send the form','you','act',6,{context:'online'}),step('done','Sent','you','confirm',1)]})];
   case 'bill':return [P({id:'online',method:'online',label:'Pay online',description:'Pay through your bank or the biller’s site.',userMinutes:[3,5],elapsedDays:[0,2],cost:null,reliability:'high',disruption:'low',needs:['The amount and biller details'],leadDays:2,bearLevel:1,feasibility:'feasible',confidence:0.7,
     evidence:[rule('Bank transfers can take 1–2 business days to clear.')],steps:[step('prep','Get the payment details ready','bear','prepare',1),step('pay','Pay the bill','you','act',4,{context:'online'}),step('done','Paid','you','confirm',1)]})];

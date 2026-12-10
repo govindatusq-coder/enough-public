@@ -12,6 +12,7 @@ import type {Researcher} from './lookup.ts';
 import {addDays,todayISO} from '../domain/dates.ts';
 import {ensureProfile} from './profile.ts';
 import {giveToBear} from '../rre/service.ts';
+import {isSignUp} from '../rre/signup.ts';
 import {isSensitive} from '../places/errands.ts';
 import {lookUp} from './sort-service.ts';
 import {stamp} from '../store/store.ts';
@@ -31,9 +32,10 @@ export function namesSomething(title:string,people:string[]=[]):boolean{
 }
 export function dueForPrep(tasks:Task[],today:string,now:Date,tried:Record<string,string>={}):Task[]{
  const soon=addDays(today,3),remindBy=now.getTime()+2*864e5;
- return tasks.filter(t=>t.status==='open'&&tried[t.id]!==today&&!t.isDemo&&!t.agent&&!t.delegation&&t.timing!=='flexible'
+ return tasks.filter(t=>t.status==='open'&&tried[t.id]!==today&&!t.isDemo&&!t.agent&&!t.delegation
   &&!t.rre?.execution?.prepared&&(t.rre?.execution?.state??'not_started')==='not_started'
-  &&((t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=soon)||(t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)<=remindBy)))
+  // A sign-up is worth getting ready whenever it was added: finding the club's page is the hard part, and seasons fill up.
+  &&((t.timing!=='flexible'&&((t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=soon)||(t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)<=remindBy)))||isSignUp(`${t.title} ${t.sorted?.originalInput||''}`)))
   .sort((a,b)=>(a.dueAt||'9999').localeCompare(b.dueAt||'9999'));
 }
 
@@ -46,13 +48,13 @@ export async function prepareAhead(store:BearStore,deps:{provider:StructuredMode
  if(tasks.length)await store.update('profiles',profile.id,{prepTried:{...tried,...Object.fromEntries(tasks.slice(0,PREP_PER_RUN).map(t=>[t.id,today]))}});
  for(const t of tasks.slice(0,PREP_PER_RUN)){
   const before=await store.get('tasks',t.id);
-  await giveToBear(store,deps.provider,t.id,now).catch(()=>null);
+  await giveToBear(store,deps.provider,t.id,now,{researcher:deps.researcher}).catch(()=>null);
   const after=await store.get('tasks',t.id);const plan=after?.rre;
   if(!plan?.execution.prepared||before?.rre?.execution.prepared)continue;   // not Bear's turn on this one: she does the first step
   out.push(t.id);
   // Look the details up, where that's what's missing.
   const p=plan.execution.prepared;
-  if(deps.researcher&&LOOKUP_KINDS.has(plan.kind)&&!p.links.some(l=>/^https?:/.test(l.url))&&!isSensitive(t.title+' '+(t.notes||''))
+  if(deps.researcher&&LOOKUP_KINDS.has(plan.kind)&&!isSignUp(`${t.title} ${t.sorted?.originalInput||''}`)&&!p.links.some(l=>/^https?:/.test(l.url))&&!isSensitive(t.title+' '+(t.notes||''))
    &&namesSomething(t.title,(profile.family||[]).map(f=>f.name))&&await lookupsLeft(store,now)){
    lookedUp++;
    await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'PrepLookup',provider:'anthropic',model:'',promptHash:'prep-lookup-1',rawOutput:null,latencyMs:0,ok:true,error:null})).catch(()=>null);

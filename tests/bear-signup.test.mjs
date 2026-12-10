@@ -1,0 +1,89 @@
+// Signing up for a club, team or lessons: Bear finds the club's own sign-up page from what it already knows, or suggests
+// nothing. Never a generic form checklist, never a guess.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {person,NOW} from '../scripts/relief-benchmark.mjs';
+import {dropBear} from '../lib/bear/understand/drop.ts';
+import {openTasks} from '../lib/bear/board/service.ts';
+import {giveToBear,detailView} from '../lib/bear/rre/service.ts';
+import {ensureProfile} from '../lib/bear/services/profile.ts';
+import {updateTask} from '../lib/bear/services/task-edit.ts';
+import {prepareAhead} from '../lib/bear/services/prepare-ahead.ts';
+import {isSignUp,clubIn,suburbOf,placeSaid,signUpHints,signUpQuestion,approxPlace} from '../lib/bear/rre/signup.ts';
+import {kindOf} from '../lib/bear/rre/model.ts';
+
+const NETBALL='Sign up for a netball club for my daughter';
+const page={title:'Rebels Netball Club – Register',url:'https://www.playhq.com/netball-australia/register/rebels'};
+function fakeSearch(found=true){const asked=[];const fn=async q=>{asked.push(q);return {finding:found?{answer:'Rebels Netball Club takes junior registrations online through PlayHQ.',subject:'Rebels Netball',date:null,sources:[page]}:null,usage:{inputTokens:1,outputTokens:1},searches:1,model:'m'};};fn.asked=asked;return fn;}
+async function setUp(s,patch={}){const p=await ensureProfile(s);await s.update('profiles',p.id,patch);}
+async function dropAndFind(s,text=NETBALL){await dropBear(s,null,{text,via:'text'},{},NOW);return (await openTasks(s)).find(t=>t.title.toLowerCase().includes('netball'));}
+
+test('what counts as a sign-up, and the club and suburb Bear reads',()=>{
+ for(const t of [NETBALL,'Sign Mia up for netball at Rebels','Enrol Max in swimming lessons','register for the rebels netball club','Find a dance class for Ruby','Join the under 10s footy team'])assert.ok(isSignUp(t),t);
+ for(const t of ['Sign the excursion form','Renew the rego','Join the gym','Register the car','Sign Ruby’s school report'])assert.ok(!isSignUp(t),t);
+ assert.equal(kindOf(NETBALL,NETBALL,null),'form');assert.equal(kindOf('Pay the netball registration fee','',null),'bill');
+ assert.equal(clubIn('register for the rebels netball club','netball'),'Rebels Netball Club');
+ assert.equal(clubIn('Sign up for North Mackay Netball Association','netball'),'North Mackay Netball Association');
+ assert.equal(clubIn('Sign Mia up for netball at Rebels','netball',['Mia']),'Rebels');
+ assert.equal(clubIn(NETBALL,'netball'),null);
+ assert.equal(suburbOf('12 Smith St, North Mackay QLD 4740, Australia'),'North Mackay QLD 4740');
+ assert.equal(suburbOf('5 High St Kew VIC 3101'),'Kew VIC 3101');
+ assert.equal(placeSaid('Netball at Rebels, North Mackay'),'North Mackay');
+ assert.equal(placeSaid('rebels netball club in Andergrove'),'Andergrove');
+});
+
+test('the search uses what Bear knows, never a name or a street address',()=>{
+ const profile={family:[{name:'Mia',relation:'child',age:9,yearLevel:null,school:'Mackay North State School',allergies:null,notes:null}],formFacts:{address:'12 Smith St, North Mackay QLD 4740'},places:null};
+ const h=signUpHints({title:NETBALL,notes:null,location:null},profile,['Mia has netball trials with the Rebels on Saturday']);
+ assert.deepEqual([h.activity,h.club,h.place,h.placeFrom,h.age,h.gender],['netball','Rebels','North Mackay QLD 4740','address',9,'girl']);
+ const q=signUpQuestion(h);assert.match(q,/netball with Rebels near North Mackay QLD 4740/);assert.match(q,/9-year-old girl/);
+ assert.doesNotMatch(q,/Mia|Smith St|12 /);
+ // Nothing to go on: no search at all.
+ assert.equal(signUpQuestion(signUpHints({title:NETBALL,notes:null,location:null},{family:[],formFacts:{},places:null},[])),null);
+ // Roughly where her connection is, as the last resort.
+ const h2=signUpHints({title:NETBALL,notes:null,location:null},{family:[],formFacts:{},places:null},[],'Mackay QLD');
+ assert.equal(h2.placeFrom,'connection');assert.match(signUpQuestion(h2),/near Mackay QLD/);
+ const hdr=o=>({get:n=>o[n]??null});
+ assert.equal(approxPlace(hdr({'x-vercel-ip-country':'AU','x-vercel-ip-city':'Mackay','x-vercel-ip-country-region':'QLD'})),'Mackay QLD');
+ assert.equal(approxPlace(hdr({'x-vercel-ip-country':'US','x-vercel-ip-city':'Dallas'})),null);
+});
+
+test('found: the club and its real sign-up page, then it is her turn',async()=>{
+ const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});
+ const t=await dropAndFind(s);assert.equal(t.rre?.execution?.prepared??null,null,'nothing generic is prepared on drop');
+ const r=fakeSearch();const d=await giveToBear(s,null,t.id,NOW,{researcher:r});
+ assert.equal(r.asked.length,1);assert.equal(d.prepared.title,'Where to sign up');
+ assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url]);
+ assert.ok(!d.prepared.lines.some(l=>/Have ready|Check first|Who signs/.test(l)),'no generic checklist');
+ assert.equal(d.current.text,'Fill in the sign-up and pay');assert.match(d.outcome,/^Signed up: a netball club for your daughter/);
+});
+
+test('nothing to go on, or nothing found: no suggestion, and she can say which club',async()=>{
+ const s=await person();const t=await dropAndFind(s);const r=fakeSearch();
+ let d=await giveToBear(s,null,t.id,NOW,{researcher:r});
+ assert.equal(r.asked.length,0,'no search without a club or an area');
+ assert.deepEqual([d.prepared.lines,d.prepared.links],[[],[]]);assert.match(d.prepared.note,/hasn’t guessed/);
+ assert.equal(d.current.text,'Find the sign-up page','still Bear’s step');
+ // She answers "Which club, or your suburb?"; Bear looks again with that.
+ await updateTask(s,t.id,{notes:'Rebels, North Mackay'});
+ const none=fakeSearch(false);d=await giveToBear(s,null,t.id,NOW,{researcher:none});
+ assert.equal(none.asked.length,1);assert.match(none.asked[0],/Rebels/);assert.match(none.asked[0],/North Mackay/);
+ assert.deepEqual(d.prepared.links,[]);assert.match(d.prepared.note,/didn’t find one it could stand behind/);
+ d=await giveToBear(s,null,t.id,NOW,{researcher:r});assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url]);
+});
+
+test('a sign-up planned under the old rules loses its generic checklist',async()=>{
+ const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});
+ const t=await dropAndFind(s);await detailView(s,t.id,NOW);const cur=(await s.get('tasks',t.id)).rre;
+ await s.update('tasks',t.id,{rre:{...cur,rules:'rre-3',stepIndex:1,execution:{...cur.execution,state:'ready_for_review',prepared:{kind:'form',title:'Form checklist',at:NOW.toISOString(),lines:['Have ready: the child’s name'],links:[],note:'Bear hasn’t seen the form.'}}}});
+ let d=await detailView(s,t.id,NOW);assert.equal(d.prepared,null);assert.equal(d.current.text,'Find the sign-up page');
+ d=await giveToBear(s,null,t.id,NOW,{researcher:fakeSearch()});assert.equal(d.prepared.title,'Where to sign up');
+});
+
+test('the background gets a sign-up ready without a due date',async()=>{
+ const s=await person();await setUp(s,{places:{places:[{id:'p1',name:'Woolworths',kind:'supermarket',lat:-21.1,lng:149.1,radiusM:150,address:'1 Main Rd, Andergrove QLD 4740'}]}});
+ const t=await dropAndFind(s);const r=fakeSearch();
+ await prepareAhead(s,{provider:null,researcher:r},NOW);
+ assert.equal(r.asked.length,1);assert.match(r.asked[0],/near Andergrove QLD 4740/);
+ assert.equal((await s.get('tasks',t.id)).rre.execution.prepared.links[0].url,page.url);
+});
