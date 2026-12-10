@@ -245,7 +245,10 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  if(quoted){seg.labels.push('A19','B09','S06');text=quoted[1];seg.notes.push(`Asked for by: ${s.slice(0,s.length-quoted[1].length).trim()}`);}
  // Running out → buy it.
  const dep=DEPLETED.exec(text);
- if(dep&&dep[2].split(/\s+/).length<=4){seg.labels.push(dep[1]?'B30':'B29','M01','C02');text=`Buy ${objectOf(dep[2])}`;}
+ // Out of several things ("we're out of yoghurt, bread and milk"): every one of them is kept, as a shopping list.
+ const many=dep?dep[2].replace(/[.!]+$/,'').split(/\s*,\s*(?:and\s+)?|\s+(?:and|&)\s+/).map(x=>x.trim().replace(/^(?:the|some|more)\s+/i,'')).filter(Boolean):[];
+ if(dep&&many.length>=2&&many.every(x=>x.split(/\s+/).length<=3&&!ACTION_RE.test(x))){seg.labels.push(dep[1]?'B30':'B29','M01','C02','A09');text=many.join(', ');}
+ else if(dep&&dep[2].split(/\s+/).length<=4){seg.labels.push(dep[1]?'B30':'B29','M01','C02');text=`Buy ${objectOf(dep[2])}`;}
  // Something broken → get it fixed (what she said is kept).
  const broke=BROKEN.exec(text);
  if(broke){seg.labels.push('B31','C24','I03');text=`Get the ${broke[1].toLowerCase().replace(/^(?:the|our|my)\s+/,'')} fixed`;seg.notes.push(`What you said: ${s}`);}
