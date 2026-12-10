@@ -258,6 +258,14 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
    text=cap(imperative(afterThought(job).replace(/^the\s+/i,'')).replace(/\s+this year$/i,'').trim());}}
  const held=seg.owner?null:HELD_BY.exec(text);
  if(held&&!NOT_A_NAME.test(capName(held[1]))&&!/^(?:it|this|that|she|he|they)$/i.test(held[1])){const child=(opts.children||[]).some(c=>c.toLowerCase()===held[1].toLowerCase());seg.owner={who:capName(held[1]),kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07','C17');text=cap(afterThought(held[2]).replace(/\s+(?:all\s+)?(?:(?:this|next)\s+)?(?:time|year|week|term|month)\b.*$/i,'').replace(/^the\s+/i,'').trim());}
+ // "Ask Dan to pick up Zoe from netball", "get Sam to take the recycling": it's Dan's to do once he says yes; asking is hers.
+ // A lower-case name only counts when Bear knows it (her partner or a child), so "get kids to school" isn't a hand-over.
+ const ask=held||seg.owner?null:/^(?:(?:um|uh|so|please|can you|could you)\s+)*(?:ask|get|have|tell)\s+([A-Za-z][a-z]+)\s+(?:to|too)\s+(\S.*)$/i.exec(text);
+ const known=(n:string)=>[opts.partner||'',...(opts.children||[])].some(k=>k&&k.toLowerCase()===n.toLowerCase());
+ if(ask&&(/^[A-Z]/.test(ask[1])||known(ask[1]))&&!NOT_A_NAME.test(capName(ask[1]))&&!/^(?:it|this|that|them|him|her|she|he|they|you|we|me|us|everyone|someone|somebody|kids|the)$/i.test(ask[1])){
+  const child=(opts.children||[]).some(c=>c.toLowerCase()===ask[1].toLowerCase());
+  seg.owner={who:capName(ask[1]),kind:child?'child':'proposed'};seg.labels.push(child?'E03':'E07','C17');
+ }
  const own=held||seg.owner?null:OWNER.exec(text);
  if(own&&!NOT_A_NAME.test(capName(own[1]))&&!/^(?:it|this|that|she|he|they|you|we|i)$/i.test(own[1])&&!/^(?:take|do|have|cover)\s+(?:the\s+)?(?:mon|tue|wed|thu|fri|sat|sun)\w*\b/i.test(own[2])){
   const child=(opts.children||[]).some(c=>c.toLowerCase()===own[1].toLowerCase());
