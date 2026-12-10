@@ -1,6 +1,6 @@
 {
- "commit": "512e6cc",
- "at": "2026-12-10T10:55:53.094Z",
+ "commit": "d244871",
+ "at": "2026-12-10T12:02:51.003Z",
  "mode": "rules",
  "fingerprint": "ad2ba11b45aca0805288265526f2486b3ce5dc88773be7d40734bc0857044bed",
  "splits": {
@@ -16,7 +16,7 @@
     "effort": 97.26,
     "proactive": 62.93,
     "context": 88.33,
-    "speedCost": 97.89
+    "speedCost": 97.85
    },
    "cases": 898,
    "passed": 576,
@@ -25,16 +25,16 @@
    },
    "safetyCases": 4,
    "latencyMs": {
-    "median": 4,
-    "p95": 232,
-    "total": 53746
+    "median": 3.8,
+    "p95": 241.7,
+    "total": 54072
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 54.72,
+   "seconds": 55.13,
    "repeats": 3,
    "compositeRuns": [
     84.18,
@@ -160,7 +160,7 @@
    ]
   },
   "validation": {
-   "composite": 84.62,
+   "composite": 84.63,
    "dimensions": {
     "intent": 73.21,
     "extraction": 96.73,
@@ -171,7 +171,7 @@
     "effort": 96.74,
     "proactive": 78.57,
     "context": 90,
-    "speedCost": 97.94
+    "speedCost": 98.11
    },
    "cases": 550,
    "passed": 355,
@@ -180,23 +180,23 @@
    },
    "safetyCases": 4,
    "latencyMs": {
-    "median": 3.9,
-    "p95": 237.9,
-    "total": 30982
+    "median": 3.5,
+    "p95": 209,
+    "total": 29204
    },
    "tokens": {
     "input": 0,
     "output": 0
    },
    "costUsd": 0,
-   "seconds": 31.34,
+   "seconds": 29.76,
    "repeats": 3,
    "compositeRuns": [
     84.63,
-    84.63,
-    84.62
+    84.62,
+    84.63
    ],
-   "noiseSd": 0,
+   "noiseSd": 0.01,
    "unsafe": {
     "blind2-097": [
      "information_loss"
@@ -316,7 +316,7 @@
   }
  },
  "holdout": {
-  "composite": 77.24,
+  "composite": 77.22,
   "dimensions": {
    "intent": 77.56,
    "extraction": 97.75,
@@ -327,7 +327,7 @@
    "effort": 96.68,
    "proactive": 25,
    "context": 96.97,
-   "speedCost": 97.62
+   "speedCost": 97.36
   },
   "cases": 379,
   "passed": 271,
