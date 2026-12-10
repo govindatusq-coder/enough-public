@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {person,NOW} from '../scripts/relief-benchmark.mjs';
 import {dropBear} from '../lib/bear/understand/drop.ts';
 import {openTasks} from '../lib/bear/board/service.ts';
-import {giveToBear,detailView} from '../lib/bear/rre/service.ts';
+import {giveToBear,detailView,startSignUpSearch} from '../lib/bear/rre/service.ts';
 import {ensureProfile} from '../lib/bear/services/profile.ts';
 import {updateTask} from '../lib/bear/services/task-edit.ts';
 import {prepareAhead} from '../lib/bear/services/prepare-ahead.ts';
@@ -78,6 +78,33 @@ test('no sign-up form: the club’s email or Facebook page counts, with an enqui
  assert.equal(d.prepared.draft.to,'rebelsnetball@example.com');assert.match(d.prepared.draft.subject,/Rebels/);
  assert.match(d.prepared.draft.body,/sign my daughter up for netball/);assert.match(d.prepared.draft.body,/Jess$/);
  assert.match(d.prepared.note,/doesn’t send/);
+});
+
+test('the search runs after Bear answers: "looking" first, the result when it is done, a stalled one said plainly',async()=>{
+ const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});
+ const t=await dropAndFind(s);const r=fakeSearch();
+ let st=await startSignUpSearch(s,t.id,NOW,{researcher:r});
+ assert.equal(st.start,true);assert.ok(st.detail.prepared.searching);assert.match(st.detail.prepared.note,/Bear is looking/);assert.equal(r.asked.length,0,'answers before searching');
+ // A second tap while it looks doesn't start another search.
+ st=await startSignUpSearch(s,t.id,new Date(NOW.getTime()+30e3),{researcher:r});assert.equal(st.start,false);assert.ok(st.detail.prepared.searching);
+ const d=await giveToBear(s,null,t.id,NOW,{researcher:r});assert.equal(r.asked.length,1);assert.equal(d.prepared.searching,undefined);assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url]);
+ // Already found: nothing to start (Give goes the ordinary way).
+ assert.equal((await startSignUpSearch(s,t.id,NOW,{researcher:r})).start,false);
+ // A search the server never finished: after a few minutes it says so, and Give starts a new one.
+ const s2=await person();await setUp(s2,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});const t2=await dropAndFind(s2);
+ await startSignUpSearch(s2,t2.id,NOW,{researcher:r});
+ const later=new Date(NOW.getTime()+5*60e3);const v=await detailView(s2,t2.id,later);
+ assert.equal(v.prepared.searching,null);assert.match(v.prepared.note,/didn’t finish looking/);
+ assert.equal((await startSignUpSearch(s2,t2.id,later,{researcher:r})).start,true);
+ // Without web search switched on, or with nothing to go on, there is nothing to wait for.
+ const s3=await person();const t3=await dropAndFind(s3);assert.equal((await startSignUpSearch(s3,t3.id,NOW,{researcher:r})).start,false);
+ assert.equal((await startSignUpSearch(s2,t2.id,later,{researcher:null})).start,false);
+});
+
+test('a failed search says why, briefly',async()=>{
+ const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});const t=await dropAndFind(s);
+ const bad=async()=>{const e=new Error('boom');e.status=400;e.name='BadRequestError';throw e;};
+ const d=await giveToBear(s,null,t.id,NOW,{researcher:bad});assert.match(d.prepared.note,/couldn’t search just now \(error 400\)/);
 });
 
 test('nothing to go on, or nothing found: no suggestion, and she can say which club',async()=>{

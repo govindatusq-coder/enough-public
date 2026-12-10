@@ -14,11 +14,12 @@ export function researcherFromEnv():Researcher|null{
   const tools:Anthropic.ToolUnion[]=[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country:'AU'}},
    ...(read?[{type:'web_fetch_20260209',name:'web_fetch',max_uses:read,max_content_tokens:12000} as Anthropic.ToolUnion]:[])];
   const messages:Anthropic.MessageParam[]=[{role:'user',content:question}];
-  const returned:Source[]=[];let text='';let searches=0;let input=0,output=0;let served=model;
-  // The service may pause a long search turn; it is resumed by sending back what it has so far (twice at most).
+  const returned:Source[]=[];let text='';let searches=0;let input=0,output=0;let served=model;let container:string|undefined;
+  // The service may pause a long search turn; it is resumed by sending back what it has so far (a few times at most). The
+  // search tools filter results in a container of their own, so a resumed turn names the same container.
   for(let turn=0;turn<(read?4:3);turn++){
-   const r=await client.messages.create({model,max_tokens:4000,system:lookupSystemPrompt(today),output_config:{effort:'low'},tools,messages});
-   served=r.model;input+=r.usage.input_tokens;output+=r.usage.output_tokens;
+   const r=await client.messages.create({model,max_tokens:4000,system:lookupSystemPrompt(today),output_config:{effort:'low'},tools,messages,...(container?{container}:{})});
+   served=r.model;container=r.container?.id||container;input+=r.usage.input_tokens;output+=r.usage.output_tokens;
    for(const b of r.content){
     if(b.type==='server_tool_use'&&b.name==='web_search')searches++;
     // A successful search is a list of pages; a failed one is a single error object, not an exception.

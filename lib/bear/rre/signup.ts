@@ -126,7 +126,7 @@ export function signUpQuestion(h:SignUpHints):string|null{
 }
 
 // One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
-export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error'};
+export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error';detail?:string};
 // It may open up to three pages as well, so it needs room for about three ordinary calls in today's limit.
 export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=140000):Promise<SearchOutcome>{
  if(!researcher)return {finding:null,why:'off'};
@@ -138,10 +138,13 @@ export async function searchSignUp(store:BearStore,researcher:Researcher|null,qu
   let timer:ReturnType<typeof setTimeout>|undefined;
   const r=await Promise.race([researcher(question,today,{read:3}),new Promise<null>(res=>{timer=setTimeout(()=>res(null),ms);})]).finally(()=>clearTimeout(timer));
   await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-2',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
-  return r?{finding:r.finding,why:r.finding?'found':'nothing'}:{finding:null,why:'error'};
- }catch{
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'signup-2',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'lookup_failed'})).catch(()=>null);
-  return {finding:null,why:'error'};
+  return r?{finding:r.finding,why:r.finding?'found':'nothing'}:{finding:null,why:'error',detail:'it took too long'};
+ }catch(e){
+  // What went wrong, briefly (an error status and type, never the question or anything of hers), so she can pass it on.
+  const err=e as {status?:number;name?:string;message?:string};
+  const detail=(err.status?`${err.status} `:'')+(err.name||'error')+(err.message?`: ${err.message}`:'');
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'signup-2',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:`lookup_failed: ${detail}`.slice(0,300)})).catch(()=>null);
+  return {finding:null,why:'error',detail:err.status?`error ${err.status}`:(err.name||'error')};
  }
 }
 
@@ -170,11 +173,18 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
  const note=!outcome?`Bear doesn’t know which ${what} or which area yet, so it hasn’t guessed.`
   :outcome.why==='limit'?`Bear has done all the searching it can for today, so it hasn’t suggested anything yet. Give it to Bear again tomorrow.`
   :outcome.why==='off'?`Searching the web isn’t switched on, so Bear hasn’t suggested anything.`
-  :outcome.why==='error'?`Bear couldn’t search just now, so it hasn’t suggested anything. Give it to Bear again in a little while.`
+  :outcome.why==='error'?`Bear couldn’t search just now${outcome.detail?` (${outcome.detail})`:''}, so it hasn’t suggested anything. Give it to Bear again in a little while.`
   :`Bear looked for how to join a ${what}${where} (a sign-up page, or the club’s email or Facebook page) but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
  return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note};
 }
 export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;
+// The search runs after Bear has answered (a phone may give up on a request that takes minutes); this marks it as running.
+export const SEARCH_WINDOW_MS=4*60e3;
+export const searchingPrepared=(at:string):Prepared=>({kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],searching:at,
+ note:'Bear is looking for how to join: the club’s sign-up page, or its email or Facebook page. This can take a minute or two.'});
+export const isSearching=(p:Prepared|null|undefined,now:Date)=>!!p?.searching&&now.getTime()-Date.parse(p.searching)<SEARCH_WINDOW_MS;
+// A search that never came back (the server stopped it): said plainly, and giving it to Bear again starts a new one.
+export const searchStalled=(p:Prepared,at:string):Prepared=>({...p,searching:null,at,note:'Bear didn’t finish looking (it ran out of time), so it hasn’t suggested anything. Give it to Bear again to have another go.'});
 
 // Roughly where she is, from the headers Vercel adds to each request (worked out from her connection's IP address). Only in
 // Australia, only a city and state, used for this one search and never stored.

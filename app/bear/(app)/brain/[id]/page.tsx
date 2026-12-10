@@ -44,6 +44,11 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  useEffect(()=>{if(!d||(arrived!=='ready'&&arrived!=='remind'))return;const finished=d.taskStatus==='done'||d.status==='completed';if(finished)return;
   if(!d.prepared&&d.current?.who==='bear'&&!prepping.current){prepping.current=true;queueMicrotask(()=>{void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(()=>{});});return;}
   if(d.prepared&&arrived==='ready')queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));},[arrived,d,id]);
+ // A sign-up search runs after Bear has answered: check back every few seconds until it's done (the page shows "Bear is looking").
+ const searching=d?.prepared?.searching||null;
+ useEffect(()=>{if(!searching)return;let n=0;const t=setInterval(()=>{if(++n>60){clearInterval(t);return;}
+  void apiGet<Detail>(`/api/bear/rre/${id}`).then(x=>{setD(x);if(!x.prepared?.searching){clearInterval(t);queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));}}).catch(()=>{});},5000);
+  return ()=>clearInterval(t);},[searching,id]);
  const tickOff=useCallback(async()=>{if(ticking.current)return;ticking.current=true;setErr(null);
   try{await apiSend(`/api/bear/tasks/${id}/complete`,{method:null});await load();setCheck('ticked');confetti(document.querySelector('.v2-detail-title'));}
   catch(e){const m=(e as Error).message||'';if(/already/i.test(m)){await load();setCheck('ticked');}else{setErr('That didn’t save. Nothing was lost; try again.');setCheck('ask');}}

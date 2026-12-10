@@ -11,7 +11,9 @@ export interface Prepared{kind:'shopping'|'draft'|'call'|'steps'|'shortlist'|'bi
  /** Bear refreshed it by itself, and why ("you changed the date"). */
  updated?:{at:string;reason:string}|null;
  /** It may no longer fit and Bear can't safely redo it (gift ideas): why, for her to check. */
- stale?:{at:string;reason:string}|null}
+ stale?:{at:string;reason:string}|null;
+ /** A sign-up search is running in the background (started at this time); the page checks back until it's done. */
+ searching?:string|null}
 export interface Plan{v:1;rules:string;kind:Kind;outcome:string;people:string[];item:string|null;deadlineSource:'stated'|'known_date'|null;
  pathways:Pathway[];selected:string;chosenBy:'bear'|'you';opportunities:Opportunity[];deadlines:Deadlines;dependencies:Dependency[];
  stepIndex:number;execution:{state:ExecState;log:{at:string;text:string}[];prepared:Prepared|null;key:string|null};

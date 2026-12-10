@@ -18,7 +18,7 @@ import {advance,buildPlan,currentStep,RULES_VERSION,resolveWait,selectedPath,sta
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
-import {isSignUp,isSignUpMiss,searchSignUp,signUpHints,signUpPrepared,signUpQuestion,SIGNUP_TITLE} from './signup.ts';
+import {isSearching,isSignUp,isSignUpMiss,searchingPrepared,searchSignUp,searchStalled,signUpHints,signUpPrepared,signUpQuestion,SIGNUP_TITLE} from './signup.ts';
 import type {Researcher} from '../services/lookup.ts';
 import type {Research} from '../research/model.ts';
 import {chooseShare} from './share-pick.ts';
@@ -246,6 +246,25 @@ async function freshen(store:BearStore,t:Task,plan:Plan,ctx:Ctx,now:Date):Promis
 }
 const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now,today,'Ready for you');return {...p,execution:{...p.execution,state:'ready_for_review'}};};
 // Bear does its part of the current step (prepares), then it's her turn. Tapping twice never prepares twice.
+// Give it to Bear on a sign-up that needs a web search: the search can take a couple of minutes, longer than a phone will
+// wait on one request. So Bear marks it as looking and answers straight away; the caller runs giveToBear after answering
+// and the page checks back. 'running' means a search is already under way (a second tap doesn't start another).
+export async function startSignUpSearch(store:BearStore,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null}={}):Promise<{start:boolean;detail:ReturnType<typeof detailFrom>|null}>{
+ const t=await store.get('tasks',taskId);if(!t||t.status!=='open'||!deps.researcher)return {start:false,detail:null};
+ const ctx=await ctxOf(store,now);const plan=await ensurePlan(store,t,ctx,now);
+ if(plan.kind!=='form'||!isSignUp(`${t.title} ${t.sorted?.originalInput||''}`))return {start:false,detail:null};
+ const p=plan.execution.prepared;
+ if(isSearching(p,now))return {start:false,detail:detailFrom(t,plan,ctx)};
+ const wouldSearch=isSignUpMiss(p)||!p&&currentStep(plan)?.who==='bear';
+ if(!wouldSearch)return {start:false,detail:null};
+ // Nothing to go on (no club, no area): no search, so nothing to wait for.
+ const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
+ const caps=(await store.list('captures',{limit:200})).map(c=>c.text||'').filter(Boolean);
+ const other=[...open.filter(x=>x.id!==t.id).map(x=>`${x.title} ${x.notes||''}`),...caps];
+ if(!signUpQuestion(signUpHints(t,ctx.profile,other,deps.approx??null)))return {start:false,detail:null};
+ const next={...plan,execution:{...plan.execution,prepared:{...searchingPrepared(now.toISOString()),basis:contentBasis(t,plan)}}};
+ await store.update('tasks',t.id,{rre:next});return {start:true,detail:detailFrom(t,next,ctx)};
+}
 export async function giveToBear(store:BearStore,provider:StructuredModelProvider|null,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null}={}){
  const t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
  const ctx=await ctxOf(store,now);let plan=await ensurePlan(store,t,ctx,now);
@@ -332,7 +351,11 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
 }
 export async function detailView(store:BearStore,taskId:string,now=new Date()){
  const t=await store.get('tasks',taskId);if(!t)throw new Error('not_found');const ctx=await ctxOf(store,now);
- const plan=await ensurePlan(store,t,ctx,now);return detailFrom(t,plan,ctx);
+ let plan=await ensurePlan(store,t,ctx,now);
+ // A sign-up search that never came back: said plainly, and giving it to Bear again starts a new one.
+ const p=plan.execution.prepared;
+ if(p?.searching&&!isSearching(p,now)){plan={...plan,execution:{...plan.execution,prepared:searchStalled(p,now.toISOString())}};await store.update('tasks',t.id,{rre:plan});}
+ return detailFrom(t,plan,ctx);
 }
 export interface BrainItem{id:string;title:string;category:string;categoryBy:'you'|'bear';domain:string;when:string|null;dot:'red'|'amber'|'green'|'grey';status:RStatus;statusLabel:string;reason:string|null;minutes:number|null;rank:number;createdAt:string}
 export async function brainView(store:BearStore,now=new Date()){
