@@ -1,11 +1,11 @@
 import {HttpError,json,readJson,withBear} from '@/lib/bear/server/context';
 import {ensureProfile} from '@/lib/bear/services/profile';
-import {grantStanding,isActive,revokeStanding,standingEnabled,tidy,STANDING_ACTIONS} from '@/lib/bear/engine/standing';
+import {grantStanding,isActive,revokeStanding,standingEnabled,standingLabel,tidy,STANDING_ACTIONS} from '@/lib/bear/engine/standing';
 import type {ActionType} from '@/lib/bear/engine/actions';
 export const dynamic='force-dynamic';
-// Standing permissions for the person's own accounts (lib/bear/engine/standing.ts). Off unless BEAR_STANDING_PERMISSION=on:
-// then GET says it is off and POST/DELETE change nothing. Only the signed-in person can grant or withdraw their own.
-const view=(list:ReturnType<typeof tidy>,now:Date)=>list.map(p=>({...p,active:isActive(p,now)}));
+// Standing permissions for the person's own accounts (lib/bear/engine/standing.ts). On unless BEAR_STANDING_PERMISSION=off:
+// with it off, GET says so and POST/DELETE change nothing. Only the signed-in person can grant or withdraw their own.
+const view=(list:ReturnType<typeof tidy>,now:Date)=>list.map(p=>({...p,active:isActive(p,now),label:standingLabel(p)}));
 export const GET=(req:Request)=>withBear(req,async({store})=>{
  const now=new Date();const p=await ensureProfile(store);
  return json({enabled:standingEnabled(),actions:STANDING_ACTIONS,permissions:view(tidy(p.standingPermissions,now),now)});

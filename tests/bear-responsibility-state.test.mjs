@@ -34,6 +34,6 @@ test('shows the plan, the hand-over answer, what Bear understood and a standing 
  assert.deepEqual(v.handover,{direction:'out',to:'Dan',mode:'action',answer:'accepted'});
  assert.deepEqual(v.understood.owner,{who:'Dan',kind:'proposed'});
  assert.ok(v.permissions.calendarWithoutAsking?.until,'the standing yes shows');
- assert.equal((await responsibilityState(s,task.id,NOW,{})).permissions.calendarWithoutAsking,null,'switched off: none');
+ assert.equal((await responsibilityState(s,task.id,NOW,{BEAR_STANDING_PERMISSION:'off'})).permissions.calendarWithoutAsking,null,'switched off: none');
  assert.equal(await snapshot(s),before,'still read-only');
 });

@@ -1,7 +1,7 @@
 import type {BearStore} from '../store/store.ts';
 import {executeAction,requestApproval,decideApproval,type ActionRequest,type ExecAdapter} from '../engine/execution.ts';
 import {eventForTask} from '../engine/calendar-event.ts';
-import {standingFor,type StandingPermission} from '../engine/standing.ts';
+import {calendarScope,standingEnabled,standingFor,type StandingPermission} from '../engine/standing.ts';
 import {isConnected,loadTokens,saveTokens,scopesOf} from './accounts.ts';
 import {SCOPES,type CalendarConfig} from './config.ts';
 import {exchangeCode,GraphCalendarAdapter,refreshTokens,type Fetch} from './graph.ts';
@@ -33,7 +33,7 @@ export function calendarRequestFor(task:Parameters<typeof eventForTask>[0]):{req
 export type CalendarResult=
  |{status:'needs_connection'}|{status:'no_event'}|{status:'timed_not_supported';message:string}
  |{status:'needs_approval';summary:{title:string;when:string;where:string}}
- |{status:'done'|'accepted'|'already_done';message:string}
+ |{status:'done'|'accepted'|'already_done';message:string;offer?:{pattern:string|null;label:string}}
  |{status:'failed'|'unknown'|'not_available';message:string};
 export async function requestCalendarAdd(store:BearStore,taskId:string,d:Deps):Promise<CalendarResult>{
  const task=await store.get('tasks',taskId);if(!task)return {status:'no_event'};
@@ -41,7 +41,7 @@ export async function requestCalendarAdd(store:BearStore,taskId:string,d:Deps):P
  if('unsupported' in r)return r.unsupported==='timed'?{status:'timed_not_supported',message:'This one has a time, so I can’t add it for you yet. Use Add to calendar and your calendar will set the time.'}:{status:'no_event'};
  if(!(await isConnected(store)))return {status:'needs_connection'};
  // A standing permission she gave for this kind of event: add it now, recorded as covered by that permission.
- const profile=(await store.list('profiles',{limit:1}))[0];const pattern=task.load?.nodes.find(n=>n.id===task.load!.primaryId)?.pattern||null;
+ const profile=(await store.list('profiles',{limit:1}))[0];const pattern=patternOf(task);
  const standing=standingFor(profile?.standingPermissions,'create_calendar_event',pattern,d.now||new Date(),d.env);
  if(standing){const out=await run(store,r,d,standing);
   if(out.status==='done'||out.status==='accepted')return {...out,message:`${out.message} You said I could add these without asking.`};
@@ -55,7 +55,31 @@ export async function approveCalendarAdd(store:BearStore,taskId:string,d:Deps):P
  const g=await decideApproval(store,r.request,'grant',d.now);
  // Not asked for these exact details (they changed since): ask again, never act.
  if(!g.ok&&g.reason!=='already_decided')return {status:'needs_approval',summary:r.summary};
- return run(store,r,d,null);
+ const out=await run(store,r,d,null);
+ // Added after she said yes: offer to add this kind without asking next time, unless she already has that.
+ if((out.status==='done'||out.status==='accepted')&&standingEnabled(d.env)){
+  const profile=(await store.list('profiles',{limit:1}))[0];const pattern=patternOf(task);
+  if(!standingFor(profile?.standingPermissions,'create_calendar_event',pattern,d.now||new Date(),d.env))return {...out,offer:calendarScope(pattern)};
+ }
+ return out;
+}
+const patternOf=(task:{load?:{primaryId:string;nodes:{id:string;pattern:string}[]}|null})=>task.load?.nodes.find(n=>n.id===task.load!.primaryId)?.pattern||null;
+// After a drop: jobs with an all-day date that a standing permission covers go into her calendar without asking. Only when
+// a calendar is connected and she gave that permission herself; anything else waits for her to tap, as before. Each one
+// is recorded as covered by her permission, and never added twice. Returns the titles that went in.
+export async function addCoveredEvents(store:BearStore,taskIds:string[],d:Deps):Promise<string[]>{
+ if(!d.cfg.ready||!standingEnabled(d.env)||!taskIds.length)return [];
+ const profile=(await store.list('profiles',{limit:1}))[0];const now=d.now||new Date();
+ if(!(profile?.standingPermissions||[]).some(p=>!p.revokedAt&&new Date(p.expiresAt).getTime()>now.getTime()))return [];
+ if(!(await isConnected(store)))return [];
+ const added:string[]=[];
+ for(const id of taskIds.slice(0,10)){
+  const task=await store.get('tasks',id);if(!task||task.status!=='open')continue;
+  const r=calendarRequestFor(task);if('unsupported' in r)continue;
+  const standing=standingFor(profile.standingPermissions,'create_calendar_event',patternOf(task),now,d.env);if(!standing)continue;
+  const out=await run(store,r,d,standing).catch(()=>null);if(out&&(out.status==='done'||out.status==='accepted'))added.push(r.summary.title);
+ }
+ return added;
 }
 async function run(store:BearStore,r:{request:ActionRequest;summary:{title:string;when:string;where:string}},d:Deps,standing:StandingPermission|null):Promise<CalendarResult>{
  const adapter:ExecAdapter=new GraphCalendarAdapter(d.cfg,tokenGetter(store,d),d.f);

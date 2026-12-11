@@ -8,6 +8,9 @@ import {suggestFor} from '@/lib/bear/systems/service';
 import {dropBear} from '@/lib/bear/understand/drop';
 import {recordDrop,snapshotForUndo} from '@/lib/bear/understand/undo';
 import {flags} from '@/lib/bear/flags';
+import {after} from 'next/server';
+import {addCoveredEvents} from '@/lib/bear/calendar/service';
+import {calendarDeps} from '@/lib/bear/server/calendar';
 export const dynamic='force-dynamic';export const maxDuration=60;
 // Drop Bear: understand what she said first (lib/bear/understand), then split it into responsibilities, plan each one, and
 // mention the one thing worth knowing now (if any). Feelings, maybes, tests and passwords are never filed.
@@ -18,6 +21,9 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  const before=flags.dropUndo()?await snapshotForUndo(store).catch(()=>null):null;
  const undo=async()=>before?await recordDrop(store,before).catch(()=>null):null;
  const {afterIds,...r}=await dropBear(store,provider,input,await agentDeps(store));
+ // Dates she said Bear can add without asking (a standing permission she gave): added after answering, so the drop isn't slowed.
+ const newIds=[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added)].map(x=>x.id).filter((x):x is string=>!!x);
+ if(newIds.length)after(async()=>{await addCoveredEvents(store,newIds,{...calendarDeps(),now:new Date()}).catch(()=>[]);});
  if(r.agent)return json({...r,tip:null,undoId:await undo()},201);
  let tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null=null;
  // A kind of job someone has taken on from now on (lib/bear/board/standing.ts): it's theirs, ready to send in one tap. Bear

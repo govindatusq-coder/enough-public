@@ -2,7 +2,8 @@ import {randomUUID} from 'node:crypto';
 import type {ActionType} from './actions.ts';
 
 // A standing permission: "you can do this kind of thing for me without asking each time". Rules:
-//  - OFF unless BEAR_STANDING_PERMISSION=on. With it off, nothing here grants anything.
+//  - On unless BEAR_STANDING_PERMISSION=off. With it off, nothing here grants anything. It only ever shows once she has
+//    connected a calendar Bear can add to, and she has to say yes to it herself.
 //  - Only reversible actions inside the person's own accounts. Money, forms, bookings, messages to other people
 //    and anything in category C can never be covered: those always need a yes for the exact action.
 //  - Narrow: one action type, optionally one kind of responsibility (a pattern such as 'school_event').
@@ -15,7 +16,12 @@ export const STANDING_MAX_DAYS=90;
 export const STANDING_MAX=10;
 const KEEP_ENDED_DAYS=30;
 const DAY=86400000;
-export const standingEnabled=(env:Record<string,string|undefined>=process.env)=>env.BEAR_STANDING_PERMISSION==='on';
+export const standingEnabled=(env:Record<string,string|undefined>=process.env)=>env.BEAR_STANDING_PERMISSION!=='off';
+// What a calendar permission covers, in her words. A recognised kind of job is covered on its own; anything else is every
+// all-day date Bear finds in her jobs (that is what a permission with no pattern covers).
+const CAL_LABELS:Record<string,string>={SCHOOL_EVENT:'school events',INVITATION_EVENT:'invitations',APPOINTMENT:'appointments',RENEWAL:'renewal dates',BILL_PAYMENT:'bill due dates',FORM_APPLICATION:'form due dates'};
+export const calendarScope=(pattern:string|null|undefined)=>pattern&&CAL_LABELS[pattern]?{pattern,label:CAL_LABELS[pattern]}:{pattern:null,label:'dates from your jobs'};
+export const standingLabel=(p:Pick<StandingPermission,'actionType'|'pattern'>)=>p.actionType==='create_calendar_event'?calendarScope(p.pattern).label:'this';
 export const isActive=(p:StandingPermission,now:Date)=>!p.revokedAt&&new Date(p.expiresAt).getTime()>now.getTime();
 const ended=(p:StandingPermission)=>p.revokedAt||p.expiresAt;
 // Active ones, plus ended ones from the last 30 days (so the person can see what lapsed). Older ones are dropped.

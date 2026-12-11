@@ -18,8 +18,8 @@ export const flags={
  executionLayer:()=>process.env.BEAR_EXECUTION_ENABLED==='on',
  // Outlook calendar (connect an account, add events with approval). OFF unless switched on; it also needs its settings.
  calendarIntegration:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CALENDAR_ENABLED==='on',
- // Standing permission for the person's own calendar (lib/bear/engine/standing.ts reads the same switch). OFF unless switched on.
- standingPermission:(env:Record<string,string|undefined>=process.env)=>env.BEAR_STANDING_PERMISSION==='on',
+ // Standing permission for the person's own calendar (lib/bear/engine/standing.ts reads the same switch). On unless switched off.
+ standingPermission:(env:Record<string,string|undefined>=process.env)=>env.BEAR_STANDING_PERMISSION!=='off',
  // One-tap Undo after a drop. On unless BEAR_DROP_UNDO=off.
  dropUndo:(env:Record<string,string|undefined>=process.env)=>env.BEAR_DROP_UNDO!=='off',
  // Mental Load Relief: when she drops something Bear can get ready with rules alone (call notes, a draft, a checklist), it
