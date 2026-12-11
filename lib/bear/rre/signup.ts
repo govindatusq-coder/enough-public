@@ -15,7 +15,7 @@ import {stamp,type BearStore} from '../store/store.ts';
 import type {AIInference} from '../domain/types.ts';
 import {formatAU} from '../domain/dates.ts';
 
-const ACT='netball|footy|aussie rules|afl|auskick|football|soccer|futsal|rugby(?: league| union)?|league tag|cricket|blast cricket|basketball|hockey|tennis|swim(?:ming)?(?: lessons| squad| club)?|nippers|little athletics|athletics|gymnastics|calisthenics|dance|ballet|jazz ballet|hip hop|karate|taekwondo|jiu[- ]?jitsu|judo|martial arts|kung fu|boxing|scouts|cubs|joeys|girl guides|guides|cheer(?:leading)?|softball|baseball|volleyball|touch footy|touch football|oztag|water polo|surf life ?saving|rowing|sailing|cycling|bmx|skateboarding|horse riding|pony club|golf|squash|badminton|table tennis|fencing|archery|climbing|lacrosse|ultimate frisbee|music lessons|piano lessons|guitar lessons|singing lessons|drama|theatre|choir|chess club|coding club|robotics|vacation care|holiday program|holiday camp';
+const ACT='netball|footy|aussie rules|afl|auskick|football|soccer|futsal|rugby(?: league| union)?|league tag|cricket|blast cricket|basketball|hockey|tennis|swim(?:ming)?(?: lessons| squad| club)?|nippers|little athletics|athletics|gymnastics|calisthenics|dance|ballet|jazz ballet|hip hop|karate|taekwondo|jiu[- ]?jitsu|judo|martial arts|kung fu|boxing|scouts|cubs|joeys|girl guides|guides|cheer(?:leading)?|softball|baseball|volleyball|touch footy|touch football|oztag|water polo|surf life ?saving|rowing|sailing|cycling|bmx|skateboarding|horse riding|pony club|golf|squash|badminton|table tennis|fencing|archery|climbing|lacrosse|ultimate frisbee|music lessons|piano lessons|guitar lessons|singing lessons|drama|theatre|choir|chess club|coding club|robotics|vacation care|holiday program|holiday camp|yoga|kids yoga|pilates|parkour|ninja warrior|trampolining|tumbling|acrobatics|aerials?|circus|ice skating|roller skating|skating|rollerblading|skiing|snowboarding|surfing|bodyboarding|rock climbing|bouldering|mountain biking|tee[- ]?ball|t-ball|cross country|orienteering|triathlon|dragon boating|kayaking|canoeing|diving|life saving|equestrian|ten pin bowling|lawn bowls|netta|futsal|orchestra|string ensemble|debating|public speaking|lego club|playgroup|kindy gym|kinder gym|swim school|tutoring|kumon|oshc|outside school hours care|before school care|after school care|before and after school care';
 const ACTIVITY=new RegExp(`\\b(${ACT})\\b`,'i');
 const JOIN=/\b(?:sign(?:\s+\w+){0,2}\s+up|sign-?up|register|registration|enrol|enroll|enrolment|enrollment|join|try ?outs?|trials?|find (?:a|an|the|her|him|them)?\s*(?:\w+\s+){0,2}(?:club|class|classes|team|lessons|squad))\b/i;
 const GROUP=/\b(?:club|team|association|academy|lessons?|classes?|squad|program(?:me)?|season|comp(?:etition)?)\b/i;
@@ -28,15 +28,31 @@ const NOT=/\b(?:form|permission|excursion|newsletter|mailing list|email list|gym
 // The activity is put in lower case first, so a capitalised word next to it can only be a club's name ("into Rebels netball").
 const ACT_ANY=new RegExp(`\\b(?:${ACT})\\b`,'gi');
 const actLower=(s:string)=>s.replace(ACT_ANY,x=>x.toLowerCase());
-const NOT_JOINING='shoes|boots|uniforms?|kit|bag|gear|togs|bathers|goggles|racquets?|rackets?|bats?|balls?|bibs?|dress|costume|leotard|mouthguard|shin ?pads|pads|socks|fees?|money|costs?|prices?|photos?|games?|match(?:es)?|draw|fixtures?|results|scores?|stats|carnival|tickets?|tournament|grand final|finals?|presentation|party|trophy|schedule|roster|duty|times';
+// Not only the activities above: anything she calls lessons, classes, a club, a team or a squad is one ("violin lessons",
+// "pottery classes", "Lego club", "maths tutoring"). One or two plain words before it; never "the", "her", "Ava's" or "into".
+const KIND_OF_GROUP='lessons?|classes|class|clubs?|teams?|squads?|tutoring|programs?|programmes?|academy|clinics?|workshops?|courses?';
+const NOT_A_NAME='the|a|an|her|his|my|our|their|your|this|that|these|those|next|last|into|in|for|at|with|about|out|up|to|of|and|or|on|from|get|getting|look|looking|check|find|sign|join|started|back|some|any|new';
+const NAMED_GROUP=`(?:(?!(?:${NOT_A_NAME})\\b)[A-Za-z-]+\\s+){1,2}?(?:${KIND_OF_GROUP})`;
+const ANY_ACT=`(?:(?:${ACT})|${NAMED_GROUP})`;
+const GROUP_ACTIVITY=new RegExp(`(?:^|\\s)(${NAMED_GROUP})\\b`,'i');
+// The activity in what she wrote: one from the list, else what she calls lessons, classes or a club ("violin lessons").
+export function activityIn(text:string):string|null{
+ // The fuller of the two when one holds the other: "maths tutoring" over "tutoring", "dance classes" over "dance". But a club,
+ // team or squad is for the sport itself: "a netball club" is "netball", so the club's own name can be found beside it.
+ const act=ACTIVITY.exec(text)?.[1]||null;const group=GROUP_ACTIVITY.exec(text)?.[1]||null;
+ const fuller=!!act&&!!group&&group.length>act.length&&group.toLowerCase().includes(act.toLowerCase())&&!/(?:clubs?|teams?|squads?)$/i.test(group);
+ const a=fuller?group:act||group;
+ return a?a.toLowerCase().replace(/\s+/g,' '):null;
+}
+const NOT_JOINING='shoes|boots|uniforms?|kit|bag|gear|togs|bathers|goggles|racquets?|rackets?|bats?|balls?|bibs?|dress|costume|leotard|mouthguard|shin ?pads|pads|socks|fees?|money|costs?|prices?|photos?|games?|match(?:es)?|draw|fixtures?|results|scores?|stats|carnival|tickets?|tournament|grand final|finals?|presentation|party|trophy|schedule|roster|duty|times|mat|helmet|wetsuit|tutu|instrument|books?|teacher|homework|concert|recital|concert|excursion';
 // Between the verb and the activity: "a", "the", "junior", "girls'", or a club's name in capitals.
-const BEFORE=`(?:(?:a|an|the|some)\\s+)?(?:(?:junior|juniors|girls[’']?|boys[’']?|kids[’']?|local|winter|summer|after[- ]school|weekend|[A-Z][\\w’'&.-]*)\\s+){0,2}?`;
+const BEFORE=`(?:(?:a|an|the|some)\\s+)?(?:(?:[Uu]nder[- ]?\\d+s?|[Uu]\\d+s?|junior|juniors|girls[’']?|boys[’']?|kids[’']?|local|winter|summer|after[- ]school|weekend|[A-Z][\\w’'&.-]*)\\s+){0,2}?`;
 const AFTER=`\\b(?!\\s+(?:${NOT_JOINING})\\b)`;
-const GET_INTO=new RegExp(`\\b[Gg]et(?:ting)?\\s+(?:[\\w’'-]+\\s+){0,3}?(?:into|back\\s+into|started\\s+(?:in|at|with|on))\\s+${BEFORE}(?:${ACT})${AFTER}`);
-const LOOK_INTO=new RegExp(`\\b(?:[Ll]ook(?:ing)?\\s+(?:into|at|for)|[Cc]heck(?:ing)?\\s+out|[Ff]ind(?:ing)?\\s+out\\s+about|[Ee]nquir(?:e|ing)\\s+about|[Ii]nquir(?:e|ing)\\s+about|[Rr]esearch(?:ing)?)\\s+${BEFORE}(?:${ACT})${AFTER}`);
+const GET_INTO=new RegExp(`\\b[Gg]et(?:ting)?\\s+(?:[\\w’'-]+\\s+){0,3}?(?:into|back\\s+into|started\\s+(?:in|at|with|on))\\s+${BEFORE}${ANY_ACT}${AFTER}`);
+const LOOK_INTO=new RegExp(`\\b(?:[Ll]ook(?:ing)?\\s+(?:into|at|for)|[Cc]heck(?:ing)?\\s+out|[Ff]ind(?:ing)?\\s+out\\s+about|[Ee]nquir(?:e|ing)\\s+about|[Ii]nquir(?:e|ing)\\s+about|[Rr]esearch(?:ing)?)\\s+${BEFORE}${ANY_ACT}${AFTER}`);
 // The whole note is just the activity and who it's for: "Netball for Ava", "swimming lessons for the kids next term".
 const WHO=`(?:my|our|the)\\s+(?:daughter|son|kids|children|child|girls|boys|girl|boy|twins|eldest|youngest|little one)|her|him|them|([A-Z][a-z’'-]+(?:\\s+(?:and|&)\\s+[A-Z][a-z’'-]+)?)`;
-const BARE=new RegExp(`^\\s*(?:(?:a|an|some)\\s+)?((?:(?:junior|juniors|girls[’']?|boys[’']?|kids[’']?|winter|summer|[A-Z][\\w’'&.-]*)\\s+){0,2})(?:${ACT})(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?\\s+for\\s+(?:${WHO})(?:\\s+(?:this|next)\\s+(?:season|term|year|winter|summer))?\\s*[.!]?\\s*$`);
+const BARE=new RegExp(`^\\s*(?:(?:[Aa]|[Aa]n|[Ss]ome|[Tt]he)\\s+)?((?:(?:[Uu]nder[- ]?\\d+s?|U\\d+s?|u\\d+s?|junior|juniors|girls[’']?|boys[’']?|kids[’']?|winter|summer|[A-Z][\\w’'&.-]*)\\s+){0,2})${ANY_ACT}(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?(?:\\s*(?:,|and|&|or)\\s*${ANY_ACT}(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?)?\\s+for\\s+(?:${WHO})(?:\\s+(?:this|next)\\s+(?:season|term|year|winter|summer))?\\s*[.!]?\\s*$`);
 const MONTHS=new Set(['January','February','March','April','May','June','July','August','September','October','November','December']);
 function justForSomeone(text:string):boolean{
  const m=BARE.exec(actLower(text));if(!m)return false;
@@ -116,7 +132,7 @@ function finish(m:RegExpExecArray):string|null{
 export function signUpHints(task:Pick<Task,'title'|'notes'|'location'>&{sorted?:{originalInput?:string}|null},profile:Pick<Profile,'family'|'formFacts'|'places'>,otherText:string[]=[],approx:string|null=null):SignUpHints{
  // Kept as separate sentences: run together, "Netball for Ava" + "netball for Ava" would read as a club called "Ava Netball".
  const own=[task.title,task.sorted?.originalInput,task.notes].filter(Boolean).join('; ');
- const activity=(ACTIVITY.exec(own)?.[1]||null)?.toLowerCase().replace(/\s+/g,' ')||null;
+ const activity=activityIn(own);
  const fam=profile.family||[];const names=fam.map(f=>f.name);
  // The club: named in this job first, then anywhere else she mentioned the same activity.
  let club=clubIn(own,activity,names);
@@ -151,13 +167,19 @@ export function placeSaid(text:string):string|null{
 // Only worth searching when Bear knows where to look: a club's name, or an area. Otherwise it would only find someone else's.
 // The goal is how to join, the way a person would find it: the club's own registration if there is one, otherwise a way to
 // contact the club (often listed on the local association's club-contacts page, or the club's Facebook page).
+// "violin lessons", "tutoring", "after school care" already say what to join; "netball" becomes "a netball club".
+const SAYS_WHAT=new RegExp(`(?:${KIND_OF_GROUP}|care|oshc|playgroup|school|gym|kumon|camp)$`,'i');
+const ONE_OF=/(?:club|team|squad|class|program|programme|course|academy|clinic|workshop)$/i;
+const an=(w:string)=>/^[aeiou]/i.test(w)?`an ${w}`:`a ${w}`;
+const joinable=(a:string)=>ONE_OF.test(a)?an(a):SAYS_WHAT.test(a)?a:/^(?:scouts|cubs|joeys|girl guides|guides)$/i.test(a)?an(`${a} group`):an(`${a} club`);
 export function signUpQuestion(h:SignUpHints):string|null{
  if(!h.club&&!h.place&&!h.school&&!h.said)return null;
  const what=h.activity||'this activity';
+ const sport=what.replace(/\s+(?:clubs?|teams?|squads?)$/i,'');// "footy team" -> the local footy association
  const near=h.place?` near ${h.place}`:h.school?` near ${h.school}`:'';
  const who=h.age?`, for a ${h.age}-year-old${h.gender?` ${h.gender}`:''}`:h.gender?`, for a ${h.gender}`:'';
- return `Find out how to join ${h.club?h.club:`a ${what} club`}${h.club&&h.activity&&!new RegExp(h.activity,'i').test(h.club)?` (${what})`:''}${near}, Australia${who}`
-  +`${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}. Search the way a local parent would: the club's name and suburb, and the local ${what} association, `
+ return `Find out how to join ${h.club?h.club:joinable(what)}${h.club&&h.activity&&!new RegExp(h.activity,'i').test(h.club)?` (${what})`:''}${near}, Australia${who}`
+  +`${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}. Search the way a local parent would: the club's name and suburb, and ${SAYS_WHAT.test(sport)?`any local listing of ${what} providers`:`the local ${sport} association`}, `
   +`which usually lists its clubs with contact details. Open the most useful pages (up to three): the association's club list or contacts page, the club's own website, the club's Facebook page.\n`
   +`Best is the club's own online registration (their website, or PlayHQ, MySideline, TeamApp). If there isn't one, a direct way to contact the club counts: `
   +`the club's email, phone, or its Facebook page to message. ${h.club?'Only answer about that club.':`Only clubs in that area; give the closest one or two.`} `
@@ -211,13 +233,13 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
    links:found.sources.slice(0,3).map((s,i)=>({label:`${i===0?'Open':'Also'}: ${label(s)}`,url:s.url})),
    note:`Bear found this online${h.placeFrom==='connection'&&h.place?` near ${h.place} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s the right club, age group or season for you. Bear doesn’t send, sign up or pay for anything.`};
  }
- const what=h.activity?`${h.activity} club`:'club';
+ const aWhat=h.activity?joinable(h.activity):'a club';const what=aWhat.replace(/^an? /,'');
  const where=`${h.club?` for ${h.club}`:''}${h.place?` near ${h.place}`:''}`;
  const note=!outcome?`Bear doesn’t know which ${what} or which area yet, so it hasn’t guessed.`
   :outcome.why==='limit'?`Bear has done all the searching it can for today, so it hasn’t suggested anything yet. Give it to Bear again tomorrow.`
   :outcome.why==='off'?`Searching the web isn’t switched on, so Bear hasn’t suggested anything.`
   :outcome.why==='error'?`Bear couldn’t search just now${outcome.detail?` (${outcome.detail})`:''}, so it hasn’t suggested anything. Give it to Bear again in a little while.`
-  :`Bear looked for how to join a ${what}${where} (a sign-up page, or the club’s email or Facebook page) but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
+  :`Bear looked for how to join ${aWhat}${where} (a sign-up page, or the club’s email or Facebook page) but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
  return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note};
 }
 export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;

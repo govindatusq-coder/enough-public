@@ -66,7 +66,53 @@ test('other everyday ways of asking: "get Ava into netball", "look into netball 
  assert.equal(clubIn('Get Ava into netball','netball'),null);
 });
 
+test('not just netball: any sport, lesson, class, club or care, however she phrases it',()=>{
+ // Activities Bear knows by name, and ones it doesn't but she calls lessons, classes, a club, a team or tutoring.
+ const acts=['soccer','footy','Auskick','cricket','basketball','swimming lessons','tennis','little athletics','gymnastics','dance','ballet','karate','jiu jitsu',
+  'scouts','nippers','surf life saving','water polo','horse riding','chess club','robotics','drama','choir','piano lessons','vacation care','yoga','parkour',
+  'trampolining','ice skating','rock climbing','tee ball','debating','playgroup','swim school','OSHC','after school care','violin lessons','drum lessons',
+  'art classes','pottery classes','French lessons','maths tutoring','Lego club','coding classes','a first aid course','the under 12s footy team'];
+ const who=['Ava','my son','the kids','Max and Ruby'];
+ const ways=[(a,w)=>`Get ${w} into ${a}`,(a,w)=>`get ${w} started in ${a}`,(a,w)=>`Look into ${a} for ${w}`,(a,w)=>`Check out ${a} for ${w}`,
+  (a,w)=>`Find out about ${a} for ${w}`,(a,w)=>`${a.charAt(0).toUpperCase()}${a.slice(1)} for ${w}`,(a,w)=>`${a} for ${w} next term`];
+ const missed=[];
+ for(const a of acts)for(const w of who)for(const f of ways){const t=f(a,w);if(!isSignUp(t,t)||kindOf(t,t,null)!=='form')missed.push(t);}
+ assert.deepEqual(missed,[]);
+ assert.ok(isSignUp('Netball and swimming for Ava'));assert.ok(isSignUp('Soccer and Auskick for Max'));
+ // And across the same activities, gear, fees, games, lifts and photos are never a sign-up.
+ const notJoining=[a=>`Pay ${a} fees`,a=>`Buy ${a} shoes for Ava`,a=>`Get Ava into her ${a} uniform`,a=>`${a} game Saturday`,a=>`Look at the ${a} draw`,
+  a=>`Check out the ${a} photos`,a=>`Look for ${a} shoes for Ava`,a=>`Take Ava to ${a}`,a=>`Pick Ava up from ${a}`,a=>`Pack the ${a} bag`,a=>`${a} for Saturday`,
+  a=>`Ava has ${a} on Saturday`,a=>`Get the ${a} bag into the car`,a=>`Look into ${a} fees for Ava`,a=>`Wash Ava's ${a} gear`,a=>`Email the ${a} coach`];
+ const wrong=[];
+ for(const a of ['netball','soccer','swimming','dance','karate','scouts','tennis','violin','art','yoga','gymnastics','drama'])for(const f of notJoining){const t=f(a);if(isSignUp(t,t))wrong.push(t);}
+ for(const t of ['Get Ava into bed by 8','Get the kids into the bath','Get Ava into a routine','Look into a new fridge','Check out the new cafe','Look for a babysitter for Friday',
+  'Research holiday flights','Check out the class photos','Ask the teacher about Ava’s class','Check out Ava’s class blog','Club fees for Ava','Team photos for Ava','Birthday party for Ava',
+  'Christmas presents for the kids','Lunch for Ava tomorrow','Get Ava a new school bag','Find out about the school excursion'])if(isSignUp(t,t))wrong.push(t);
+ assert.deepEqual(wrong,[]);
+});
+
+test('what Bear searches for fits what she asked: a club, lessons, a team or care',()=>{
+ const q=title=>signUpQuestion(signUpHints({title,notes:null,location:null},{family:[],formFacts:{address:'1 A St, Kew VIC 3101'},places:null},[])).split('.')[0];
+ assert.equal(q('Get Ava into netball'),'Find out how to join a netball club near Kew VIC 3101, Australia');
+ assert.equal(q('Look into violin lessons for Ruby'),'Find out how to join violin lessons near Kew VIC 3101, Australia');
+ assert.equal(q('Look into maths tutoring for Max'),'Find out how to join maths tutoring near Kew VIC 3101, Australia');
+ assert.equal(q('Check out after school care for Ava'),'Find out how to join after school care near Kew VIC 3101, Australia');
+ assert.equal(q('Get Max into Auskick'),'Find out how to join an auskick club near Kew VIC 3101, Australia');
+ assert.equal(q('Get the kids into Scouts'),'Find out how to join a scouts group near Kew VIC 3101, Australia');
+ assert.equal(q('Get Ava into the under 12s footy team'),'Find out how to join a footy club near Kew VIC 3101, Australia');
+ assert.match(signUpQuestion(signUpHints({title:'Get Ava into the under 12s footy team',notes:null,location:null},{family:[],formFacts:{address:'1 A St, Kew VIC 3101'},places:null})),/the local footy association/);
+});
+
 test('dropped in Bear, they become a sign-up with Bear finding the page, never shopping, and the search runs',async()=>{
+ const others={'Get Max into Auskick':/auskick/,'Look into violin lessons for Ruby':/violin lessons/,'Swimming lessons for the kids next term':/swimming lessons/,
+  'Check out after school care for Ava':/after school care/,'Karate for Max':/karate/,'Get Ava into the under 12s footy team':/footy/};
+ for(const [text,what] of Object.entries(others)){
+  const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});
+  await dropBear(s,null,{text,via:'text'},{},NOW);const [t]=await openTasks(s);const v=await detailView(s,t.id,NOW);
+  assert.equal(v.kind,'form',text);assert.equal(v.current.text,'Find the sign-up page',text);
+  const r=fakeSearch();await giveToBear(s,null,t.id,NOW,{researcher:r});
+  assert.equal(r.asked.length,1,text);assert.match(r.asked[0],what,text);assert.doesNotMatch(r.asked[0],/Max|Ruby|Ava|Budget|\$/,text);
+ }
  for(const text of ['Get Ava into netball','Look into netball for Ava','netball for Ava']){
   const s=await person();await setUp(s,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});
   const t=await dropAndFind(s,text);assert.ok(t,text);

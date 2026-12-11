@@ -301,7 +301,8 @@ export function readSegment(source:string,opts:{children?:string[];partner?:stri
  if(/\b(?:don['’]?t|do not|not)\s+(?:book\s+|on\s+)?(?:a\s+)?(mon|tue|wed|thu|fri|sat|sun)\w*/i.test(text)){const d=/\b(?:don['’]?t|do not|not)\s+(?:book\s+|on\s+)?(?:a\s+)?((?:mon|tue|wed|thu|fri|sat|sun)\w*)/i.exec(text)!;seg.notes.push(`Not ${cap(d[1].toLowerCase())}`);seg.labels.push('B42','S13');text=text.replace(/\s*(?:,|and)?\s*\b(?:don['’]?t|do not|not)\s+(?:book\s+|on\s+)?(?:a\s+)?(?:mon|tue|wed|thu|fri|sat|sun)\w*/i,'');}
  const after=/\bafter\s+(\d{1,2}(?:[:.]\d{2})?)\s*(am|pm)?\b/i.exec(text);
  if(after&&!/\bafter school\b/i.test(text)){seg.notes.push(`After ${after[1]}${after[2]||(+after[1]<8?'pm':'')}`);seg.labels.push('D06');}
- const budget=/\b(?:under|less than|no more than|nothing over|max(?:imum)?|budget(?: of)?)\s+\$?(\d+)/i.exec(text);if(budget){seg.notes.push(`Budget: under $${budget[1]}`);seg.labels.push('B42','S13');}
+ // "under 12s", "under 10 years" and "max 4 kids" are an age group or a count, not money: without a "$" those aren't a budget.
+ const budget=/\b(?:under|less than|no more than|nothing over|max(?:imum)?|budget(?: of)?)\s+(?:\$(\d+)|(\d+)(?![\d.]|['’]?s\b|\s*(?:years?|yrs?|yo|y\/o|months?|kids|children|people|players|teams?|minutes?|mins?|hours?|hrs?|kg|km|cm)\b))/i.exec(text);if(budget){seg.notes.push(`Budget: under $${budget[1]||budget[2]}`);seg.labels.push('B42','S13');}
  // Intent and cognitive-operation labels for what's left (for evaluation and later learning; never shown).
  seg.labels.push(...intentOf(text),...timeOf(text));
  if(opts.via==='voice')seg.labels.push('A29');
