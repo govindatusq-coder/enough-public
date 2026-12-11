@@ -171,11 +171,11 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
  const what=h.activity?`${h.activity} club`:'club';
  const where=`${h.club?` for ${h.club}`:''}${h.place?` near ${h.place}`:''}`;
  const note=!outcome?`Bear doesn’t know which ${what} or which area yet, so it hasn’t guessed.`
-  :outcome.why==='limit'?`Bear has done all the searching it can for today, so it hasn’t suggested anything yet. Give it to Bear again tomorrow.`
+  :outcome.why==='limit'?`Bear has reached today’s limit on web searching (it keeps your costs capped), so it hasn’t searched. Give it to Bear again tomorrow.`
   :outcome.why==='off'?`Searching the web isn’t switched on, so Bear hasn’t suggested anything.`
   :outcome.why==='error'?`Bear couldn’t search just now${outcome.detail?` (${outcome.detail})`:''}, so it hasn’t suggested anything. Give it to Bear again in a little while.`
   :`Bear looked for how to join a ${what}${where} (a sign-up page, or the club’s email or Facebook page) but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
- return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note};
+ return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note,...(outcome?.why==='limit'?{limit:true}:{})};
 }
 export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;
 // The search runs after Bear has answered (a phone may give up on a request that takes minutes); this marks it as running.
