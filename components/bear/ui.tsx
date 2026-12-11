@@ -23,7 +23,10 @@ export function TopBar({back,title,right}:{back?:{href:string;label?:string}|{on
 }
 export function ChevronLeft(){return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>;}
 export function Dots(){return <span className="dots" aria-hidden="true"><i/><i/><i/></span>;}
-export function Skeleton({lines=3}:{lines?:number}){return <div aria-busy="true" aria-live="polite" style={{display:'grid',gap:12}}>{Array.from({length:lines},(_,i)=><div key={i} className="skeleton" style={{minHeight:i===0?90:60}}/>)}<span className="sr-only">Loading</span></div>;}
+// Bear's loading sign: the Load Bear icon inside a coral and mustard ring that turns. With reduced motion on, it stays still.
+export function BearLoader({label='One moment…'}:{label?:string}){return <div className="bear-loader" role="status" aria-live="polite"><span className="bear-loader-ring" aria-hidden="true"><img src="/bear/load-bear-icon-180.png" alt="" width={56} height={56}/></span><span className="bear-loader-text">{label}</span></div>;}
+// While a screen's details load (the name stays for the many places that use it).
+export function Skeleton({lines=3}:{lines?:number}){return <div aria-busy="true" style={{minHeight:Math.min(lines,4)*50}}><BearLoader/></div>;}
 export function Sheet({children,onClose,label}:{children:React.ReactNode;onClose:()=>void;label:string}){
  const [mounted,setMounted]=useState(false);
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose();};window.addEventListener('keydown',onKey);document.body.style.overflow='hidden';const t=setTimeout(()=>setMounted(true),0);return()=>{clearTimeout(t);window.removeEventListener('keydown',onKey);document.body.style.overflow='';};},[onClose]);
