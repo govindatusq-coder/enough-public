@@ -178,3 +178,60 @@ test('in the background, only lists that changed since Bear last looked are look
  assert.equal(await coachLists(s,ai,later(4)),0,'nothing changed');assert.equal(ai.calls.length,2);
  assert.equal(await coachLists(s,null,later(4)),0);
 });
+
+// ---------- finished lists put themselves away ----------
+import {readyToArchive,restoreList} from '../lib/bear/lists/archive.ts';
+import {archiveFinished} from '../lib/bear/lists/progress-service.ts';
+import {boardView} from '../lib/bear/board/service.ts';
+import {reopenTask} from '../lib/bear/services/task-edit.ts';
+const daysLater=(d)=>new Date(NOW.getTime()+d*86400000);
+const listNamed=async(s,title)=>(await ensureProfile(s)).lists.find(l=>l.title===title)||null;
+const finishedNamed=async(s,title)=>((await ensureProfile(s)).archivedLists||[]).find(l=>l.title===title)||null;
+
+test('when a list is ready to archive: all done, and any suggested next step has had two days',()=>{
+ const base={tracks:true,done:[done('d','Sign up for netball','2026-12-11T00:00:00.000Z')],left:0,total:1,next:null,waiting:[],suggest:[],allDone:true,by:'bear',fresh:false};
+ assert.ok(readyToArchive(base,NOW));
+ const withStep={...base,suggest:[{title:'Put the netball days and times in the calendar',why:'x'}]};
+ assert.ok(!readyToArchive(withStep,new Date('2026-12-12T23:00:00Z')),'one day on: still showing what comes next');
+ assert.ok(readyToArchive(withStep,new Date('2026-12-13T00:00:00Z')),'two days on');
+ assert.ok(!readyToArchive({...base,allDone:false,left:1},NOW));assert.ok(!readyToArchive({...base,tracks:false},NOW));assert.ok(!readyToArchive({...base,done:[]},NOW));
+});
+test('flow: the last job ticked off archives the list (nothing more to suggest); Undo, Bring back and new jobs bring it back with its history',async()=>{
+ const s=await user();
+ await unload(s,null,{text:'Get quotes for the fence, call the fence guy and pick a fence colour',via:'text'},NOW);
+ let c=(await brainView(s,NOW)).categories.find(x=>x.title==='Fence');
+ await tick(s,c,'Call the fence',later(1));await tick(s,c,'Pick a fence',later(2));
+ assert.deepEqual(await archiveFinished(s,later(3)),[],'one job still open');assert.ok(await listNamed(s,'Fence'));
+ await tick(s,c,'Get quotes',later(4));
+ // Quotes done with a colour already picked: nothing more to suggest, so it goes straight away.
+ assert.deepEqual((await archiveFinished(s,later(5))).map(x=>x.title),['Fence']);
+ assert.equal(await listNamed(s,'Fence'),null);const f=await finishedNamed(s,'Fence');assert.equal(f.done,3);
+ const brain=await brainView(s,later(6));assert.ok(!brain.categories.some(x=>x.title==='Fence'));assert.deepEqual(brain.finished.map(x=>x.title),['Fence']);
+ assert.ok(!(await boardView(s,later(6))).lists.some(l=>l.title==='Fence'));
+ // Undo (the job back to not done) brings the list back, same list.
+ const quotes=(await s.list('tasks')).find(t=>t.title.startsWith('Get quotes'));await reopenTask(s,quotes.id);
+ assert.equal((await listNamed(s,'Fence')).id,f.id);assert.equal(await finishedNamed(s,'Fence'),null);
+ // Done again: archived again. Bring back from Finished lists.
+ await completeTask(s,{taskId:quotes.id,method:null},later(7));await archiveFinished(s,later(8));assert.equal(await listNamed(s,'Fence'),null);
+ assert.equal((await restoreList(s,f.id)).id,f.id);assert.ok(await listNamed(s,'Fence'));assert.equal(await restoreList(s,'nope'),null);
+ // Archived again, then new fence jobs reopen it rather than starting a second Fence list.
+ await archiveFinished(s,later(9));assert.equal(await listNamed(s,'Fence'),null);
+ await unload(s,null,{text:'Paint the fence and buy fence paint',via:'text'},later(10));
+ const back=await listNamed(s,'Fence');assert.equal(back.id,f.id,'same list');assert.equal((await ensureProfile(s)).lists.filter(l=>l.title==='Fence').length,1);
+ const p=(await brainView(s,later(11))).categories.find(x=>x.id===f.id).progress;assert.equal(p.done.length,3,'its history comes back too');assert.equal(p.left,2);
+});
+test('flow: with a suggested next step the list waits two days, then archives itself; other lists are never archived',async()=>{
+ const s=await user();
+ await unload(s,null,{text:'buy uniform for netball; and sign up for netball and ask tess\'s mother if she is in the netball team',via:'text'},NOW);
+ await unload(s,null,{text:'Milk, eggs, bread.',via:'text'},NOW);
+ let c=await netballOf(s);for(const t of ['Ask tess','Sign up','Buy uniform'])await tick(s,c,t,later(1));
+ c=await netballOf(s,later(2));assert.ok(c,'still there');assert.equal(c.progress.allDone,true);assert.deepEqual(c.progress.suggest.map(x=>x.title),['Put the netball days and times in the calendar']);
+ assert.ok(await netballOf(s,daysLater(1)),'a day later: still there');
+ const tickedAt=Date.parse((await s.list('tasks')).find(t=>t.title.startsWith('Buy uniform')).updatedAt);
+ assert.deepEqual((await archiveFinished(s,new Date(tickedAt+2*86400000+1000))).map(x=>x.title),['Netball']);
+ // Groceries, ticked off or not, and the views (Night Time…) stay.
+ const g=(await brainView(s,daysLater(3))).categories.find(x=>x.title==='Groceries');assert.ok(g);
+ for(const i of g.items)await completeTask(s,{taskId:i.id,method:null},daysLater(3));
+ assert.deepEqual(await archiveFinished(s,daysLater(4)),[]);const lists=(await ensureProfile(s)).lists.map(l=>l.title);
+ assert.ok(lists.includes('Groceries'));assert.ok(!lists.includes('Netball'));assert.ok(lists.length>=2);
+});

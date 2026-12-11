@@ -15,6 +15,7 @@ import {sortParts,ensureReminder} from '../services/sort-service.ts';
 import {sortOne,type Sorted} from '../services/sorter.ts';
 import {planCapture,type RouteDecision} from '../lists/router.ts';
 import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
+import {archiveFinished} from '../lists/progress-service.ts';
 import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
 export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null}
@@ -40,6 +41,8 @@ function view(t:Task,billIds:Set<string>,suggestFor:(title:string)=>{listId:stri
 const byRank=(a:BoardTask,b:BoardTask)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt));
 
 export async function boardView(store:BearStore,now=new Date()):Promise<BoardView>{
+ // Lists whose jobs are all done put themselves away (lib/bear/lists/archive.ts).
+ await archiveFinished(store,now).catch(()=>[]);
  const profile=await ensureProfile(store);const lists=listsOf(profile);const ids=new Set(lists.map(l=>l.id));
  const tasks=await openTasks(store);
  const bills=new Set((await store.list('bills')).filter(b=>b.status!=='dropped'&&b.status!=='archived').map(b=>b.taskId));

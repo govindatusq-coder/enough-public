@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {apiGet} from '@/lib/bear/client';
+import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
 import type {BoardTask,BoardView} from '@/lib/bear/board/service';
 import type {BrainItem} from '@/lib/bear/rre/service';
@@ -20,7 +20,7 @@ import {ListProgressCard} from '@/components/bear/list-progress';
 import type {ListProgress} from '@/lib/bear/lists/progress';
 import {rhythmWords} from '@/lib/bear/understand/rhythm';
 
-interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null}[]}
+interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
@@ -31,7 +31,7 @@ export default function BearBrain(){
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
  const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const sb=useShareBear();
- const [searching,setSearching]=useState(false);
+ const [searching,setSearching]=useState(false);const [finishedOpen,setFinishedOpen]=useState(false);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -106,6 +106,12 @@ export default function BearBrain(){
     {isOpen&&c.progress&&<ListProgressCard listId={c.id} title={c.title} progress={c.progress} openIds={items.map(i=>i.id).join(',')} onAdded={load} say={say}/>}
     {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><TaskRow key={i.id} task={{...byId.get(i.id)!,listId:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
    </section>;})}
+   {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
+   {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">
+    <button type="button" className="v2-fold-head" aria-expanded={finishedOpen} onClick={()=>setFinishedOpen(o=>!o)}><span id="fl-h">Finished lists ({brain.finished.length})</span><span className={`v2-chev${finishedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
+    {finishedOpen&&<ul className="v2-plist">{brain.finished.map(f=><li key={f.id} className="lp-finished"><span aria-hidden="true">{f.icon}</span><span className="lp-finished-title"><b>{f.title}</b><span className="faint">{f.done} done · archived {formatAU(f.archivedAt.slice(0,10),'short')}</span></span>
+     <button type="button" className="lp-btn ghost" onClick={()=>apiSend('/api/bear/lists/restore',{listId:f.id}).then(()=>{say(`${f.title} is back in your lists.`);load();}).catch(e=>say((e as Error).message))}>Bring back</button></li>)}</ul>}
+   </section>}
   </>}
   {toast&&<div key={toast.key} className="undo-toast glass-strong" role="status"><span>{toast.text}</span>{toast.undo&&<button type="button" onClick={()=>{toast.undo!();setToast(null);}}>Undo</button>}</div>}
  </main>;
