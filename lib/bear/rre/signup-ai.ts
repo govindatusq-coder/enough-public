@@ -12,6 +12,9 @@ import {kindOf} from './model.ts';
 import {isPaperwork,isSignUp,signUpKey} from './signup.ts';
 import {flags} from '../flags.ts';
 
+// A yes/no question about one short note: a small, fast, cheap model is plenty. BEAR_SIGNUP_MODEL changes it.
+export const SIGNUP_AI_MODEL=()=>process.env.BEAR_SIGNUP_MODEL||'claude-haiku-5-5';
+
 // Only jobs the rules would plan as shopping, a plain to-do, a chore, a someday goal or a form are worth asking about.
 const MAY_BE=new Set(['acquire','general','chore','aspiration','form']);
 // Someone it could be for, or a word about doing something regularly. "Buy milk" and "Clean the gutters" have neither.
@@ -67,7 +70,7 @@ export async function judgeSignUp(store:BearStore,provider:StructuredModelProvid
  const started=Date.now();
  try{
   const capitals=[task.title,task.sorted?.originalInput||''].flatMap(x=>x.split(/[^A-Za-z’'-]+/).filter(w=>/^[A-Z][a-z’'-]+$/.test(w)));
- const r=await provider.extract({schema:SIGNUP_AI_SCHEMA,system:SIGNUP_AI_PROMPT,text,images:[],documents:[],maxOutputTokens:2000,effort:'low',timeoutMs:opts.timeoutMs??15000,maxRetries:0});
+ const r=await provider.extract({schema:SIGNUP_AI_SCHEMA,system:SIGNUP_AI_PROMPT,text,images:[],documents:[],maxOutputTokens:2000,effort:'low',timeoutMs:opts.timeoutMs??15000,maxRetries:0,model:SIGNUP_AI_MODEL()});
   const o=(r.output||{}) as {isSignUp?:unknown;activity?:unknown;forWhom?:unknown};
   if(typeof o.isSignUp!=='boolean')throw new Error('invalid_output');
   const verdict={is:o.isSignUp,activity:o.isSignUp?safeActivity(clip(o.activity,40),[...(opts.names||[]),...whoWords(clip(o.forWhom,40))],capitals):null,forWhom:o.isSignUp?clip(o.forWhom,40):null,for:signUpKey(task),at:now.toISOString(),model:r.model};
@@ -77,7 +80,7 @@ export async function judgeSignUp(store:BearStore,provider:StructuredModelProvid
   return await store.update('tasks',task.id,{signUp:verdict});
  }catch(e){
   const err=e as {kind?:string;name?:string};
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'SignUpCheck',provider:provider.name,model:provider.model,promptHash:'signup-ai-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:`signup_check_failed: ${err.kind||err.name||'error'}`})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'SignUpCheck',provider:provider.name,model:SIGNUP_AI_MODEL(),promptHash:'signup-ai-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:`signup_check_failed: ${err.kind||err.name||'error'}`})).catch(()=>null);
   return null;
  }
 }
