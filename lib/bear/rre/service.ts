@@ -27,7 +27,7 @@ import {allProgress,archiveFinished,progressFor,recentlyDone} from '../lists/pro
 import {toDone,toItem,type ListProgress} from '../lists/progress.ts';
 import {coachList,dismissStep} from '../lists/coach-ai.ts';
 import {attributesOf} from '../adaptive/attributes.ts';
-import {learnedList,learnStrategy,mayAskFeedback} from '../adaptive/learning.ts';
+import {delegationFrom,learnedList,learnStrategy,mayAskFeedback} from '../adaptive/learning.ts';
 import {recordRelief} from '../adaptive/relief.ts';
 import {isKnownList,ruleSuggestion} from '../adaptive/lists.ts';
 import {adaptiveMoment} from '../adaptive/strategy.ts';
@@ -89,7 +89,7 @@ export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<ty
  const s=suggestList(t.title,lists,learning)?.listId;
  if(s&&ids.has(s))return {id:s,by:'bear'};
  // Lists from one of the suggested sets: place by what the responsibility is (its attributes), not its wording.
- if(attrs&&lists.some(l=>isKnownList(l.id)&&!byKindIds.has(l.id))){const r=ruleSuggestion(attrs,lists,adaptive!.profile.temporal?.dims.delegationAccess??.5,adaptive!.profile.listStyle??null);if(r)return {id:r,by:'bear'};}
+ if(attrs&&lists.some(l=>isKnownList(l.id)&&!byKindIds.has(l.id))){const r=ruleSuggestion(attrs,lists,delegationFrom(adaptive!.profile.temporal?.dims.delegationAccess??.5,adaptive!.profile.adaptive),adaptive!.profile.listStyle??null);if(r)return {id:r,by:'bear'};}
  // Buying something is Night Time in Bear's originals (ordering online once the kids are in bed), unless her own words say
  // it's done in person ("pick up the prescription", "on the way home"): then it's an errand, never Night Time.
  const k=p.kind==='acquire'&&IN_PERSON.test(t.title)?'spare':byKind[p.kind];

@@ -65,7 +65,7 @@ function features(x:PoolItem,a:Attributes|undefined,ctx:AdaptiveContext,window:n
   dependency:(x.f.oppLevel/2)+(a?.pattern==='followup'?.5:0),
   context:(x.f.fit?1:0)+(a?.requiresBusinessHours&&open?.5:0)+(hours.includes(ctx.hourLocal)?.3:0),
   readiness:x.f.ready?1:0,
-  relief:(x.needsBear?.7:0)+(a?.delegationEligible?.3*(p?.dims.delegationAccess??.5):0),
+  relief:(x.needsBear?.7:0)+(a?.delegationEligible?.3*delegationFrom(p?.dims.delegationAccess??.5,ctx.learning):0),
   preference:strategyPreference(ctx.learning,strategyOf(x,a,ctx,open)),
   effort:Math.min(2,x.f.minutes/Math.max(1,window)),
   interruption:(a?.interruptibility==='low'?1:a?.interruptibility==='medium'?.5:0)*(1-(p?.dims.interruptionTolerance??.55)),
@@ -132,7 +132,7 @@ export function adaptiveMoment(items:Candidate[],ctx:AdaptiveContext):AdaptiveRe
  if(!top){
   // Nothing fits. Offer the most useful alternative: let Bear prepare or hand on a bigger thing; protect time for it; or rest.
   const bigger=items.map(c=>({c,a:ctx.attrs.get(c.taskId)})).filter(({c,a})=>c.status==='open'&&a&&a.readiness!=='waiting'&&a.readiness!=='completed'&&!considered.find(k=>k.taskId===c.taskId&&k.excluded&&/waiting|marked|handed/.test(k.excluded)));
-  const prep=bigger.find(({a})=>a!.agentPreparationAvailable);const hand=bigger.find(({a})=>a!.delegationEligible&&profile.dims.delegationAccess>=.4);
+  const prep=bigger.find(({a})=>a!.agentPreparationAvailable);const hand=bigger.find(({a})=>a!.delegationEligible&&delegationFrom(profile.dims.delegationAccess,ctx.learning)>=.4);
   const shortest=tooLong.length?Math.min(...tooLong):null;const long=shortest?bigger.find(({a})=>a!.humanMinutes===shortest)||null:null;
   const alternative=prep?{kind:'offload' as const,taskId:prep.c.taskId,title:prep.c.title,minutes:null,text:'Nothing fits that time, but Bear could get this ready for later.'}
    :hand?{kind:'offload' as const,taskId:hand.c.taskId,title:hand.c.title,minutes:null,text:'Nothing fits that time. Someone else could take this one, if you’d like to ask.'}
@@ -145,7 +145,7 @@ export function adaptiveMoment(items:Candidate[],ctx:AdaptiveContext):AdaptiveRe
  const s=strategyOf(top.x,top.a,{profile,unsure:ctx.unsure},open);
  // Offer handing it on (as the note, beside Let's do it) when she has help, the step is a real effort for this window,
  // and Bear's rule says it's the kind of thing someone else could do.
- const share=!!top.a?.delegationEligible&&profile.dims.delegationAccess>=.5&&(profile.mix.oncall+profile.mix.juggler)>=.5&&top.x.f.minutes>=window*.5;
+ const share=!!top.a?.delegationEligible&&delegationFrom(profile.dims.delegationAccess,ctx.learning)>=.5&&(profile.mix.oncall+profile.mix.juggler)>=.5&&top.x.f.minutes>=window*.5;
  const confidence=Math.round(Math.min(1,.5+.5*(profile.confidence.autonomy+profile.confidence.predictability)/2)*100)/100;
  const rec:AdaptiveRecommendation={taskId:top.x.c.taskId,title:top.x.title,label,minutes:top.x.f.minutes,why,needsBear:top.x.needsBear,alternative:scored[1]?{taskId:scored[1].x.c.taskId,title:scored[1].x.title}:null,confidence,
   strategy:s,primary:primaryFor(top.x,top.a),note:noteFor(s,top.x,top.a,ctx,share),humanMinutes:top.a?.humanMinutes??top.x.f.minutes,window,share};
@@ -169,7 +169,8 @@ export function reliefMoment(items:Candidate[],ctx:AdaptiveContext):AdaptiveResu
  if(!pool.length){const b=chooseMoment(items,{...ctx,minutes:window});
   const bigger=items.map(c=>({c,a:ctx.attrs.get(c.taskId)})).filter(({c,a})=>c.status==='open'&&a&&a.readiness!=='waiting'&&a.readiness!=='completed'&&!considered.find(k=>k.taskId===c.taskId&&k.excluded&&/waiting|marked|handed|skipped|asked for something else|nothing for you/.test(k.excluded))&&!(isSuppressed(ctx.learning,a)));
   const prep=bigger.find(({c,a})=>a!.agentPreparationAvailable&&pctx.canPrepare({c} as PoolItem));
-  const hand=profile?bigger.find(({c,a})=>a!.delegationEligible&&profile.dims.delegationAccess>=.4&&ctx.tasks.get(c.taskId)?.delegation?.status!=='DECLINED'):undefined;
+  // How readily she hands things on: what she said at the start, blended with how her hand-overs have actually gone.
+  const hand=profile?bigger.find(({c,a})=>a!.delegationEligible&&pctx.delegationAccess>=.4&&ctx.tasks.get(c.taskId)?.delegation?.status!=='DECLINED'):undefined;
   const alternative=prep?{kind:'offload' as const,taskId:prep.c.taskId,title:prep.c.title,minutes:null,text:'Nothing fits that time, but Bear could get this ready for later.'}
    :hand?{kind:'offload' as const,taskId:hand.c.taskId,title:hand.c.title,minutes:null,text:'Nothing fits that time. Someone else could take this one, if you’d like to ask.'}:null;
   return {...b,recommendation:null,message:alternative?.text??b.message,adaptive:true,alternative,scores:[],weights:weightsFor(profile),weightsVersion:RELIEF_POLICY_VERSION};}
