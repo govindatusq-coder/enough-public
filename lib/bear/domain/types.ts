@@ -312,6 +312,9 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  rre?:import('../rre/plan.ts').Plan|null;rreChoice?:string|null;
  // One-tap send: the plan as it was just before she sent Bear's draft, so "I didn't send it" can put it back (a few hours only).
  rreUndo?:{plan:import('../rre/plan.ts').Plan;at:string}|null;
+ // A routine started from onboarding's "What keeps coming round?" (lib/bear/understand/routines.ts): no day yet. Set aside
+ // once she tells Drop Bear the detail, so it is never kept twice.
+ routineStarter?:string|null;
  sharedOut?:{shareId:Id;mode:'info'|'action'|'transfer';to:string;
   /** Their answer as last seen on her side (set when her board or Shared screen syncs). Missing on older rows. */
   status?:'invited'|'accepted'|'discussing'|'declined'|'done'}|null;

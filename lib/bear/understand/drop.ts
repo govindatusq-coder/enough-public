@@ -27,6 +27,7 @@ import {flags} from '../flags.ts';
 import {answerFrom,askedFact,factIn,factName,keepFact} from './facts.ts';
 import {loadOf} from './load-type.ts';
 import {firstDue,rhythmIn,rhythmWords,withoutRhythm} from './rhythm.ts';
+import {fillStarter} from './routines.ts';
 
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
@@ -121,7 +122,9 @@ async function applyRhythm(store:BearStore,id:string,said:string,today:string,rh
  await updateTask(store,id,{...(title!==cur.title?{title}:{}),...(due!==cur.dueAt?{dueAt:due}:{}),...(r.time&&due&&!cur.dueTime?{dueTime:r.time}:{})});
  await store.update('tasks',id,{repeat:r.repeat,...(due&&cur.timingBy!=='user'?{timing:'time_sensitive' as const}:{}),...(cur.understood?{understood:{...cur.understood,load:'recurring' as const}}:{})});
  const words=rhythmWords(r.repeat,due);
- rhythms.push(`${quote(title)} repeats: ${/^(?:Every|Weekdays|The)\b/.test(words)?words.charAt(0).toLowerCase()+words.slice(1):words}. Tick it off and the next one is there.`);
+ // The routine she started when she joined, now with its detail: this one takes its place.
+ const starter=await fillStarter(store,{id,title}).catch(()=>null);
+ rhythms.push(`${quote(title)} repeats: ${/^(?:Every|Weekdays|The)\b/.test(words)?words.charAt(0).toLowerCase()+words.slice(1):words}. Tick it off and the next one is there.${!starter?'':starter.title.toLowerCase()===title.toLowerCase()?' That fills in the one you started with.':` It takes the place of ${quote(starter.title)} from when you started.`}`);
 }
 
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{

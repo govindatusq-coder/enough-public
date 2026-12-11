@@ -9,15 +9,16 @@ import {Art} from './art';
 import {HowBearWorks} from './how-bear-works';
 import {AboutYou} from './about-you';
 import {CATEGORIES,HOUSEHOLD,WEEKS,WINDOWS} from '@/lib/bear/systems/types';
+import {ROUTINE_CHIPS} from '@/lib/bear/understand/routine-chips';
+import {rhythmWords} from '@/lib/bear/understand/rhythm';
 
 type One={key:string;label:string};
-type ProId='p_categories'|'p_household'|'p_week'|'p_windows';
+type ProId='p_routines'|'p_categories'|'p_household'|'p_week'|'p_windows';
 type Q={id:'control'|'howDone'|'barriers'|'assist'|'helpers'|'comms'|'country'|ProId;q:string;sub?:string;why?:string;multi?:boolean;options:One[];art:string};
 const QUESTIONS:Q[]=[
  {id:'control',why:'so Bear suggests things when you can actually do them, not on a schedule you don’t have.',art:'ob-q-control',q:'How much control do you usually have over your day?',options:[{key:'plan_own',label:'I can usually plan my own time.'},{key:'fixed_routine',label:'My day follows a fairly fixed routine.'},{key:'flexible_changing',label:'I have flexibility, but things change constantly.'},{key:'depends_others',label:'My time mostly depends on other people.'},{key:'depends_day',label:'It really depends on the day.'}]},
  {id:'howDone',why:'so Bear helps in the way you already get things done.',art:'ob-q-how-done',q:'When you get something done, how does it usually happen?',options:[{key:'in_advance',label:'I make time for it in advance.'},{key:'routine',label:'I fit it into my usual routine.'},{key:'grab_moment',label:'I grab a moment when I can.'},{key:'when_urgent',label:'Usually when it becomes urgent.'},{key:'someone_helps',label:'Someone else helps me get it done.'}]},
  {id:'barriers',why:'so Bear can work around what usually gets in your way.',art:'ob-q-barriers',q:'What tends to get in your way?',sub:'Pick as many as you like.',multi:true,options:[{key:'competing',label:'Too many things competing for my attention.'},{key:'not_enough_time',label:'Not enough time.'},{key:'interruptions',label:'Constant interruptions.'},{key:'exhausted',label:'Feeling mentally exhausted.'},{key:'depend_on_others',label:'Having to depend on other people.'},{key:'remembering',label:'Remembering everything that needs doing.'},{key:'getting_started',label:'Getting started.'},{key:'following_up',label:'Having to follow things up.'}]},
- {id:'assist',why:'so Bear focuses on what you want help with, and leaves the rest alone.',art:'ob-q-assist',q:'What would you most like Bear to help you with?',sub:'Pick as many as you like.',multi:true,options:[{key:'organise',label:'Organise everything on my mind.'},{key:'what_needs_attention',label:'Help me work out what needs attention.'},{key:'find_moments',label:'Find things I can do when I have a moment.'},{key:'prepare',label:'Prepare things so I can just finish them.'},{key:'share',label:'Help me share responsibilities with others.'},{key:'take_off_plate',label:'Take things off my plate.'}]},
  {id:'helpers',why:'so Bear knows whether to suggest handing things to someone else.',art:'ob-q-helpers',q:'Can other people help with some of your responsibilities?',options:[{key:'regularly',label:'Yes, regularly.'},{key:'sometimes_if_organised',label:'Sometimes, if I organise it.'},{key:'rarely',label:'Rarely.'},{key:'independent',label:'I’d rather work independently.'},{key:'depends',label:'It depends on the responsibility.'}]},
  {id:'comms',why:'so Bear only gets in touch the way you want it to.',art:'ob-q-comms',q:'How would you like Bear to help you throughout the day?',sub:'You can change this any time. Notifications stay off until you turn them on.',options:[{key:'only_when_open',label:'Only when I open the app.'},{key:'daily_checkin',label:'A gentle daily check-in.'},{key:'important_only',label:'When something important needs attention.'},{key:'as_i_go',label:'Help me decide as I go.'}]},
  {id:'country',why:'so dates, money and public holidays are right for where you live.',art:'ob-q-country',q:'Where do you live?',options:[{key:'AU',label:'Australia'},{key:'CA',label:'Canada'},{key:'US',label:'United States'},{key:'Other',label:'Somewhere else'}]},
@@ -25,6 +26,8 @@ const QUESTIONS:Q[]=[
 // Proactive Help (onboarding only): four quick taps, each skippable. Saved to /api/bear/proactive, not scored with the above.
 const opts=(a:readonly {key:string;label:string}[])=>a.map(x=>({key:x.key,label:x.label}));
 const PRO:Q[]=[
+ // Not Proactive Help itself: each tap starts a routine (lib/bear/understand/routines.ts), filled in later from Drop Bear.
+ {id:'p_routines',art:'strength-routines',q:'What keeps coming round?',sub:'Pick as many as you like. Bear starts each one as a routine. Tell Drop Bear the day any time, like “bins go out every Tuesday”.',multi:true,why:'so the jobs that keep coming back are kept going for you, without you holding them in your head.',options:ROUTINE_CHIPS.map(c=>({key:c.key,label:c.label}))},
  {id:'p_categories',art:'ob-q-assist',q:'What would you like Bear to help with?',sub:'Pick as many as you like.',multi:true,why:'so Bear only offers help with the things you care about.',options:opts(CATEGORIES)},
  {id:'p_household',art:'ob-q-helpers',q:'Who’s at home?',sub:'Pick as many as you like.',multi:true,why:'so Bear never suggests school lists without children, or pet reminders without pets.',options:opts(HOUSEHOLD)},
  {id:'p_week',art:'ob-q-control',q:'What does your usual week look like?',why:'so Bear’s help fits the days you’re busiest.',options:opts(WEEKS)},
@@ -40,7 +43,7 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
  // -2: the three-screen "How Bear works" (first time only); -1: the welcome; 0+: one question per screen.
  const [step,setStep]=useState(mode==='onboarding'?-1:0);const [pro,setPro]=useState<Q[]>(PRO);const [a,setA]=useState<Answers>({});const [name,setName]=useState('');const [hadName,setHadName]=useState(false);
  const [view,setView]=useState<View|null>(null);const [pick,setPick]=useState<string|null>(null);const [choosing,setChoosing]=useState(false);
- const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);
+ const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);const [started,setStarted]=useState<{title:string;repeat:string}[]>([]);
  useEffect(()=>{apiGet<{profile:{name:string;tourSeenAt?:string|null;temporal?:{answers:Answers}|null;country?:string|null};user?:{name?:string|null}}>('/api/bear/profile').then(({profile,user})=>{const n=profile.name?.trim()||user?.name?.trim()||'';setName(n);setHadName(!!n);
   // The three screens on what Bear does come before signing up; only someone who hasn't seen them gets them here.
   if(mode==='onboarding'&&!profile.tourSeenAt){let seen=false;try{seen=localStorage.getItem('bear-intro-seen')==='1';}catch{/* not available */}
@@ -59,7 +62,8 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   try{const answers=Object.fromEntries(Object.entries(a).filter(([k,v])=>v!==undefined&&!k.startsWith('p_')));
    // Proactive Help is on for anyone who came through onboarding; anything skipped stays unanswered.
    if(mode==='onboarding'){const a2={...a,...(skipped?{[skipped]:null}:{})};const list=(v:unknown)=>Array.isArray(v)&&v.length?v:null;
-    await apiSend('/api/bear/proactive',{on:true,via:'onboarding',categories:list(a2.p_categories),household:list(a2.p_household),week:typeof a2.p_week==='string'?a2.p_week:null,windows:list(a2.p_windows)},'PUT').catch(()=>null);}
+    await apiSend('/api/bear/proactive',{on:true,via:'onboarding',categories:list(a2.p_categories),household:list(a2.p_household),week:typeof a2.p_week==='string'?a2.p_week:null,windows:list(a2.p_windows)},'PUT').catch(()=>null);
+    const keys=list(a2.p_routines);if(keys)await apiSend<{started:{title:string;repeat:string}[]}>('/api/bear/board/routines',{keys}).then(r=>setStarted(r.started)).catch(()=>null);}
    const v=await apiSend<View>('/api/bear/adaptive',{answers,...(mode==='onboarding'&&!hadName&&name.trim()?{name:name.trim()}:{})});setView(v);setPick(v.recommended);setStep(total);window.scrollTo({top:0});}
   catch(e){setErr((e as Error).message||'That didn’t save. Try again.');}finally{setBusy(false);}}
  const next=()=>{if(step+1>=total)submit();else{setStep(step+1);window.scrollTo({top:0});}};
@@ -107,6 +111,9 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    <Art file="ob-done" className="ob-art ob-hero"/>
    <h1 className="ob-h">{name.trim()?`Thanks, ${name.trim()}.`:'Thanks.'}</h1>
    {view.explanation&&<p className="ob-explain">{view.explanation}</p>}
+   {started.length>0&&<div className="ob-routines"><p className="ob-p">Bear has started your routines:</p>
+    <ul className="ob-lists">{started.map(r=><li key={r.title}><span aria-hidden="true">🔁</span>{r.title} <span className="muted">· {rhythmWords(r.repeat as never,null)}</span></li>)}</ul>
+    <p className="ob-small">They’re in Bear Brain under Routines. Tell Drop Bear the day any time and Bear fills it in.</p></div>}
    {!choosing&&pick==='custom'&&<>
     <p className="ob-p">You’ll name your own lists next: as many as you like, called whatever makes sense to you. Bear learns what goes where as you move things.</p>
     <div className="gm-actions">
