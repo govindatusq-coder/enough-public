@@ -25,5 +25,8 @@ export const flags={
  // Mental Load Relief: when she drops something Bear can get ready with rules alone (call notes, a draft, a checklist), it
  // does so straight away instead of waiting for "Give it to Bear". Nothing is sent. Off with BEAR_PREPARE_ON_DROP=off.
  prepareOnDrop:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PREPARE_ON_DROP!=='off',
+ // Facts she drops ("Ava's shoe size is 3") are kept as things Bear remembers, not to-dos, and "what's …?" is answered
+ // from them. On unless BEAR_FACTS=off.
+ facts:(env:Record<string,string|undefined>=process.env)=>env.BEAR_FACTS!=='off',
  bearIdeasIntelligenceV2:()=>on('BEAR_IDEAS_V2'),                                        // one curated feed; recommendations live in Bear Ideas, not My Bear
 };
