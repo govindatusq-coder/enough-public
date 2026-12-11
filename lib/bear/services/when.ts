@@ -68,9 +68,10 @@ async function remindAsAsked(store:BearStore,id:string,when:Pick<When,'date'|'ti
 
 // A repeating task, ticked off: the next one is there straight away, with the same time, urgency and early reminder.
 export async function repeatNext(store:BearStore,done:Task,now=new Date()):Promise<Task|null>{
- if(!done.repeat||!done.dueAt)return null;
+ if(!done.repeat)return null;
  const tz=(await ensureProfile(store)).lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);
- let next=nextDate(done.dueAt.slice(0,10),done.repeat);
+ // One with no day ("change the sheets every fortnight"): the next is one round on from when she did it.
+ let next=nextDate((done.dueAt||today).slice(0,10),done.repeat);
  // Ticked off late: the next one is the first still ahead, never a run of ones already missed.
  for(let i=0;i<400&&next<today;i++)next=nextDate(next,done.repeat);
  const old=await store.get('projects',done.projectId);

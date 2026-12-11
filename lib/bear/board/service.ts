@@ -1,4 +1,5 @@
 // Brain Dump Board: storage side. Unload, see, sort, share, do. Any step can be the last one; nothing is lost between them.
+import type {Repeat} from '../services/when.ts';
 import {refineArea} from '../domain/area-learning.ts';
 import {z} from 'zod';
 import {whenSchema} from '../services/when.ts';
@@ -17,7 +18,7 @@ import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
 import {archiveFinished} from '../lists/progress-service.ts';
 import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
-export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string}
+export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null}
 export interface BoardView{name:string;lists:BearList[];inbox:BoardTask[];byList:Record<string,BoardTask[]>;resume:{taskId:string;title:string;next:string|null;savedAt:string}|null;doneToday:{id:string;title:string}[];timeZone:string}
 
 const MAX_ITEMS=40;
@@ -35,7 +36,7 @@ function view(t:Task,billIds:Set<string>,suggestFor:(title:string)=>{listId:stri
  return {id:t.id,title:String(t.title||'Untitled'),listId:typeof t.listId==='string'?t.listId:null,rank:t.rank??Number.MAX_SAFE_INTEGER,dueAt:t.dueAt,dueTime:t.dueTime??null,light:(t.light&&typeof t.light==='object'?t.light.level:null)||t.sorted?.urgency||null,minutes:minutesFor(t),readiness:readinessOf(t),
   // Tasks from before lists existed have no suggestion stored (undefined): Bear works one out when it shows them.
   suggestion:t.listId?null:sug===undefined?suggestFor(String(t.title||'')):!sug||sug.ignored?null:{listId:sug.listId,by:sug.by==='learned'?'learned':'bear'},notes:t.notes??null,hasWork:!!(t.progress?.draft?.body||t.progress?.notes||t.progress?.steps?.length||t.prepared),
-  shared:t.sharedOut?{mode:t.sharedOut.mode,who:t.sharedOut.to,direction:'out'}:t.sharedIn?{mode:t.sharedIn.mode,who:t.sharedIn.from,direction:'in'}:null,isBill:billIds.has(t.id),createdAt:String(t.createdAt||'')};
+  shared:t.sharedOut?{mode:t.sharedOut.mode,who:t.sharedOut.to,direction:'out'}:t.sharedIn?{mode:t.sharedIn.mode,who:t.sharedIn.from,direction:'in'}:null,isBill:billIds.has(t.id),createdAt:String(t.createdAt||''),repeat:t.repeat??null};
 }
 const byRank=(a:BoardTask,b:BoardTask)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt));
 

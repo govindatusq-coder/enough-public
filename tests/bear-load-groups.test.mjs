@@ -1,0 +1,48 @@
+// Lighten Load's four groups: each job in one group only, a wait first, then what Bear has ready, then what's due, then what
+// someone else could take. Built from what Bear already knows; nothing is sent.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {groupOf,groupLoad} from '../lib/bear/rre/load-groups.ts';
+import {loadGroups} from '../lib/bear/rre/load-groups.ts';
+import {dropBear} from '../lib/bear/understand/drop.ts';
+import {person,NOW} from '../scripts/relief-benchmark.mjs';
+
+const item=(o={})=>({id:o.id||'t1',title:o.title||'A job',category:'x',categoryBy:'bear',domain:'Me',when:o.when??null,dot:'green',status:o.status||'ready',statusLabel:o.statusLabel||'Ready',reason:o.reason??null,minutes:null,rank:0,createdAt:o.at||'2026-12-01T00:00:00Z'});
+const task=(o={})=>({id:o.id||'t1',title:'A job',status:'open',...o});
+const email={email:{to:null,subject:'Hi',body:'Hello'},sms:null,calendar_hold:null,shopping_list:null,steps:null};
+
+test('a wait wins: nothing for her to do until they come back',()=>{
+ assert.equal(groupOf(item({status:'waiting',reason:'Needed today'}),task())?.key,'waiting');
+ assert.deepEqual(groupOf(item(),task({understood:{condition:'the school replies'},readiness:'waiting'})),{key:'waiting',line:'Waiting for: the school replies',who:null});
+ assert.equal(groupOf(item(),task({delegation:{id:'d',to:'Sam',status:'SENT',at:''}}))?.line,'Asked Sam');
+ assert.equal(groupOf(item(),task({delegation:{id:'d',to:'Sam',status:'DRAFT',at:''}})),null,'a draft that was never sent is not a wait');
+ assert.equal(groupOf(item(),task({sharedOut:{shareId:'s',mode:'action',to:'Jo',status:'declined'}})),null,'a no is not a wait');
+});
+
+test('ready: Bear has done its part; due: past, today or tomorrow; hand it off: someone else could',()=>{
+ assert.equal(groupOf(item({status:'awaiting_approval'}),task())?.key,'ready');
+ assert.equal(groupOf(item({reason:'Needed today'}),task({prepared:{actionType:'email',member:null,work:'',blocker:null,confidence:1,payload:email}}))?.key,'ready');
+ assert.equal(groupOf(item({reason:'Needed tomorrow'}),task())?.key,'due');
+ assert.equal(groupOf(item({reason:'Coming up'}),task()),null,'coming up later is not due now');
+ assert.deepEqual(groupOf(item(),task({understood:{owner:{who:'Sam',kind:'proposed'}}})),{key:'handoff',line:'Sam could take this',who:'Sam'});
+ assert.equal(groupOf(item(),task({understood:{owner:{who:'Ava',kind:'child'}}})),null,'a child’s own job is not handed off');
+ assert.equal(groupOf(item(),task({understood:{load:'coordinative'}}))?.line,'Someone else could do this');
+ assert.equal(groupOf(item({status:'completed',reason:'Needed today'}),task()),null);
+});
+
+test('groups come in order, each job once, empty groups left out, due soonest first',()=>{
+ const items=[item({id:'a',reason:'Needed tomorrow',when:'2026-12-10'}),item({id:'b',reason:'Past its date',when:'2026-12-01'}),item({id:'c',status:'waiting'}),item({id:'a',reason:'Needed tomorrow'})];
+ const g=groupLoad(items,new Map());
+ assert.deepEqual(g.map(x=>x.key),['due','waiting']);
+ assert.deepEqual(g[0].items.map(i=>i.id),['b','a']);
+ assert.equal(g[0].count,2);
+});
+
+test('from real drops: due, hand it off and still waiting',async()=>{
+ const s=await person();
+ for(const text of ['pay the water bill today','Sam could take the bins out','once the school replies about camp, book the bus'])await dropBear(s,null,{text,via:'text'},{},NOW);
+ const g=Object.fromEntries((await loadGroups(s,NOW)).map(x=>[x.key,x]));
+ assert.ok(g.due?.items.some(i=>/water bill/i.test(i.title)),JSON.stringify(g.due));
+ assert.ok(g.handoff?.items.some(i=>/bins/i.test(i.title)&&i.who==='Sam'),JSON.stringify(g.handoff));
+ assert.ok(g.waiting?.items.some(i=>/bus/i.test(i.title)),JSON.stringify(g.waiting));
+});

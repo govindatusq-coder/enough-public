@@ -23,6 +23,10 @@ import {doneHistory,alreadyDone,pastContext,noteHeld,overrideOf,notHeldKeys,NOT_
 import {KEEP_DAYS,forgetExpired} from '../memory/context.ts';
 import {recordRelief} from '../adaptive/relief.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
+import {flags} from '../flags.ts';
+import {answerFrom,askedFact,factIn,factName,keepFact} from './facts.ts';
+import {loadOf} from './load-type.ts';
+import {firstDue,rhythmIn,rhythmWords,withoutRhythm} from './rhythm.ts';
 
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
@@ -76,7 +80,7 @@ export function summaryOf(u:Understanding):NonNullable<Capture['understood']>{
  return {schema:u.schema,labels:u.labels,segments:u.segments.map(s=>({mode:s.mode,labels:[...new Set(s.labels)]})),changes:u.changes.map(c=>c.kind)};
 }
 // The facts kept with each new task: on the task itself, in plain words in its notes, and as labels for learning.
-async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding,today:string){
+async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding,today:string,rhythms:string[]=[]){
  const tasks=(await Promise.all(added.map(a=>store.get('tasks',a.id)))).filter((t):t is Task=>!!t);
  const used=new Set<string>();const out:{seg:Seg;task:Task}[]=[];
  for(const seg of segs){
@@ -92,13 +96,32 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
   if(seg.uncertainDate)lines.push('Due date unconfirmed: you weren’t sure of it.');
   const notes=[t.notes||'',...lines.filter(l=>!(t.notes||'').includes(l))].filter(Boolean).join('\n').slice(0,1000)||null;
   await store.update('tasks',t.id,{notes,...(seg.condition?{readiness:'waiting' as const}:{}),
-   understood:{schema:u.schema,labels:[...new Set(seg.labels)],condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative,repeats:0}});
+   understood:{schema:u.schema,labels:[...new Set(seg.labels)],condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative,repeats:0,
+    load:loadOf({...t,understood:{schema:u.schema,labels:seg.labels,condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative}},today)}});
   // A day she stated that the general reader missed ("by the 14th", "due February 7"): filed as she said it.
   const said=!t.dueAt&&!seg.uncertainDate&&!seg.tentative&&!seg.condition?statedDate(seg.text,today):null;
   // Filed as a date she gave, so it's time-sensitive, just as it would be had the general reader caught it.
-  if(said){await updateTask(store,t.id,{dueAt:said});if(t.timingBy!=='user')await store.update('tasks',t.id,{timing:'time_sensitive'});}
+  if(said){await updateTask(store,t.id,{dueAt:said});if(t.timingBy!=='user')await store.update('tasks',t.id,{timing:'time_sensitive'});
+   const now=await store.get('tasks',t.id);if(now?.understood)await store.update('tasks',t.id,{understood:{...now.understood,load:loadOf(now,today)}});}
+  if(!seg.tentative&&!seg.condition)await applyRhythm(store,t.id,seg.text,today,rhythms);
  }}
+ // One sentence the list router split into a list and a job ("milk, bread and bins go out every Tuesday"): the job's own words.
+ // Only words that are this job's alone: never a whole dump that also holds another job.
+ for(const t of tasks){if(used.has(t.id))continue;const own=t.sorted?.originalInput||'';
+  const shared=!!own&&tasks.some(x=>x.id!==t.id&&!!norm(x.title)&&norm(own).includes(norm(x.title)));
+  await applyRhythm(store,t.id,own&&!shared?own:t.title,today,rhythms);}
  return out;
+}
+
+// Her rhythm ("bins go out every Tuesday"): it repeats by itself, without the repeat words in its title.
+async function applyRhythm(store:BearStore,id:string,said:string,today:string,rhythms:string[]){
+ const r=flags.rhythm()?rhythmIn(said):null;if(!r)return;
+ const cur=await store.get('tasks',id);if(!cur||cur.repeat||cur.status!=='open'||cur.items?.length)return;
+ const due=firstDue(r,today)??cur.dueAt??null;const title=withoutRhythm(cur.title,r);
+ await updateTask(store,id,{...(title!==cur.title?{title}:{}),...(due!==cur.dueAt?{dueAt:due}:{}),...(r.time&&due&&!cur.dueTime?{dueTime:r.time}:{})});
+ await store.update('tasks',id,{repeat:r.repeat,...(due&&cur.timingBy!=='user'?{timing:'time_sensitive' as const}:{}),...(cur.understood?{understood:{...cur.understood,load:'recurring' as const}}:{})});
+ const words=rhythmWords(r.repeat,due);
+ rhythms.push(`${quote(title)} repeats: ${/^(?:Every|Weekdays|The)\b/.test(words)?words.charAt(0).toLowerCase()+words.slice(1):words}. Tick it off and the next one is there.`);
 }
 
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
@@ -114,6 +137,28 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  // "Wait" on its own: nothing is answered, approved or changed (not even a pending question).
  if(segs.length===1&&segs[0].mode==='hold')return nothing({...sayFor(segs[0]),taskId:null,action:null,question:null,heading:null});
  let tasks=segs.filter(s=>s.mode==='task');
+ // "I need to remember this": a fact she states is kept as something Bear remembers (not a to-do), and a question about
+ // something she kept is answered from it. Anything Bear can't answer from what she kept goes on as before.
+ const known=new Set<Seg>();const remembered:string[]=[];
+ if(flags.facts()){
+  let facts=profile.facts||[];let kept=0;
+  for(const s of segs){
+   if(!['task','note','question'].includes(s.mode))continue;
+   const f=factIn(s.source);
+   if(f){facts=keepFact(facts,f,now);kept++;known.add(s);remembered.push(`Kept: ${factName(f.subject,f.label)} is ${f.value}. Ask Bear any time.`);continue;}
+   // A fact said first, then jobs ("Ava's shoe size is 3, buy milk and book the dentist"): the fact is kept, the rest filed.
+   const lead=s.mode==='task'?/^(.+?),\s+(?:and\s+|then\s+|also\s+)?(.+)$/.exec(s.source):null;const lf=lead?factIn(lead[1]):null;
+   if(lead&&lf&&!factIn(lead[2])){facts=keepFact(facts,lf,now);kept++;remembered.push(`Kept: ${factName(lf.subject,lf.label)} is ${lf.value}.`);s.source=lead[2];s.text=lead[2].replace(/^./,c=>c.toUpperCase());continue;}
+   const q=askedFact(s.source);if(!q)continue;
+   const hit=answerFrom(facts,q);
+   const own=!q.subject&&(q.key==='address'||q.key==='phone'||q.key==='email')?(q.key==='phone'?profile.formFacts?.phone:profile.formFacts?.[q.key])||null:null;
+   if(hit||own){known.add(s);remembered.push(`${factName(hit?hit.subject:null,q.label).replace(/^./,c=>c.toUpperCase())} is ${hit?hit.value:own}.`);continue;}
+   // Asked, and Bear has nothing kept for it: said plainly, and how to keep it next time. Not a to-do.
+   known.add(s);remembered.push(`Bear doesn’t have ${factName(q.subject,q.label)} saved yet. When you have it, drop it in (like “${factName(q.subject,q.label).replace(/^your /,'my ').replace(/^./,c=>c.toUpperCase())} is …”) and Bear will keep it.`);
+  }
+  if(kept){await store.update('profiles',profile.id,{facts}).catch(()=>null);await recordBehaviour(store,'memory',{event:'fact_kept',count:kept},now).catch(()=>null);}
+  tasks=tasks.filter(s=>!known.has(s));
+ }
  // Already done: a one-off she ticked off in the last three weeks isn't added again (she can say "another …").
  const asides:string[]=[];
  const fmt=(iso:string)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:tz}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.weekday} ${p.day} ${p.month}`;};
@@ -138,15 +183,16 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  // would otherwise let go ("no", "thanks") still reaches it, so a short answer to a question isn't lost.
  const single=segs.length===1?segs[0]:null;
  // The agent and the list rules read her own words (tidied, never reworded); the clearer wording is for the sorter only.
- const agentText=single?(['sensitive','hold','safety'].includes(single.mode)||gone.has(single)?'':u.normalised):tasks.map(s=>s.source).join('\n');
+ const agentText=single?(['sensitive','hold','safety'].includes(single.mode)||gone.has(single)||known.has(single)?'':u.normalised):tasks.map(s=>s.source).join('\n');
  let ag:Intake|null=null;
  if(agentText&&agentText.length<=1500)ag=await agentIntake(store,agentText,{via:input.via,deps},now);
  if(ag&&input.when&&ag.created&&ag.taskId)await applyWhen(store,[ag.taskId],input.when);
  let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;let changed=false;const updated:string[]=[];
  // Everything that isn't a task, in order.
  const open=await openTasks(store);
+ asides.unshift(...remembered);
  for(const s of segs){
-  if(s.mode==='task')continue;
+  if(s.mode==='task'||known.has(s))continue;
   if(ag&&single)break;   // the agent already answered the one thing she said
   // News about something on her list: added to it (dated), never a second copy. Nothing on the list → a chase is added.
   if(s.mode==='update'){
@@ -204,7 +250,10 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
- await enrich(store,tasks,r.added,u,today);
+ const rhythms:string[]=[];await enrich(store,tasks,r.added,u,today,rhythms);
+ // A title Bear tidied (the repeat words taken out) shows as it now reads.
+ if(rhythms.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(t)a.title=t.title;}
+ asides.push(...rhythms);
  // What last time was ("another check-up"): kept with the new one so she doesn't have to remember it.
  if(hist.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(!t)continue;
   const past=pastContext(t.title,hist,[...children,...(profile.people||[]).map(p=>p.name).filter(Boolean)]);if(!past)continue;

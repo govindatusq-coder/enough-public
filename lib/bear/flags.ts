@@ -25,6 +25,11 @@ export const flags={
  // Mental Load Relief: when she drops something Bear can get ready with rules alone (call notes, a draft, a checklist), it
  // does so straight away instead of waiting for "Give it to Bear". Nothing is sent. Off with BEAR_PREPARE_ON_DROP=off.
  prepareOnDrop:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PREPARE_ON_DROP!=='off',
+ // Facts she drops ("Ava's shoe size is 3") are kept as things Bear remembers, not to-dos, and "what's …?" is answered
+ // from them. On unless BEAR_FACTS=off.
+ facts:(env:Record<string,string|undefined>=process.env)=>env.BEAR_FACTS!=='off',
+ // Her rhythm read from her words ("bins go out every Tuesday") so the job repeats by itself. On unless BEAR_RHYTHM=off.
+ rhythm:(env:Record<string,string|undefined>=process.env)=>env.BEAR_RHYTHM!=='off',
  // Bear's AI asked whether a job the rules don't recognise is a sign-up (lib/bear/rre/signup-ai.ts). Off with BEAR_SIGNUP_AI=off.
  signUpAI:(env:Record<string,string|undefined>=process.env)=>env.BEAR_SIGNUP_AI!=='off',
  // Bear's AI looks over a list of related jobs: which one next and why, and what usually comes next (lib/bear/lists/coach-ai.ts).

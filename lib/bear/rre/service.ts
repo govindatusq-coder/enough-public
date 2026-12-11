@@ -394,7 +394,7 @@ export async function brainView(store:BearStore,now=new Date()){
  const priority=items.filter(i=>i.reason).sort((a,b)=>rank(a)-rank(b)||(a.when||'9999').localeCompare(b.when||'9999'));
  // A list of related jobs keeps track: what's done, what's left, and the one thing to do next.
  const progress=await allProgress(store,ctx.lists,r.map(({task,status})=>({task,waiting:status==='waiting'})),ctx.profile,ctx.today,now).catch(()=>({} as Record<string,ListProgress>));
- return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt))),progress:progress[l.id]??null})),lists:ctx.lists,
+ return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,items,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt))),progress:progress[l.id]??null})),lists:ctx.lists,
   finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done}))};
 }
 

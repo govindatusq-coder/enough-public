@@ -1,5 +1,5 @@
 'use client';
-// Lighten Load: three choices, nothing else. Take a break or celebrate your wins (an idea just for her, or My Wins), Talk It Out (Bear listens), Finish or share
+// Lighten Load: three choices, and her load at a glance under them (Ready for you, Due now, Hand it off, Still waiting). Take a break or celebrate your wins (an idea just for her, or My Wins), Talk It Out (Bear listens), Finish or share
 // a task (one realistic thing from Bear Brain: do it with Bear's help, or ask someone). She chooses; Bear doesn't guess what
 // she needs. Sharing adds no extra question: the task card offers both, and "No time? Hand something off" skips the time.
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -11,6 +11,7 @@ import {MomentChat} from './moment-chat';
 import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
 import {HereCard} from './here-card';
+import {LoadGroups} from './load-groups';
 import {Spotlight,type SpotStep} from './spotlight';
 import {FOLLOW_UPS,type FollowUp,type Help} from '@/lib/bear/services/break-followup';
 const GET_IT_DONE_TOUR:SpotStep[]=[
@@ -144,6 +145,7 @@ export function MomentFlow(){
     {([['break_time',Ico.cup,'Recharge','Take a break or celebrate your wins'],['talk',Ico.talk,'Talk it out','Get something off your chest'],['task_time',Ico.check,'Get it Done','Finish or share a task']] as const).map(([to,icon,t,sub])=>
      <li key={to}><button type="button" className="gm-choice" onClick={()=>go(to)}><span className="gm-choice-icon">{icon}</span><span className="gm-choice-text"><strong>{t}</strong><span>{sub}</span></span><span className="gm-chev" aria-hidden="true">{Ico.chevron}</span></button></li>)}
    </ul>
+   <LoadGroups/>
   </>}
 
   {cur==='break_time'&&<>{backBtn}<h1 className="gm-h">Let’s find you a little breathing room.</h1><p className="gm-q">How much time have you got?</p>{times('break')}

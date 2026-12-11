@@ -294,7 +294,9 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
  // How Drop Bear understood what she said (lib/bear/understand): what it waits for, who could own it (never assumed accepted),
  // a date she wasn't sure of, a "probably", how often she has said it. Labels are the taxonomy's ids, never shown.
- understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'|'standing'}|null;unsureDate:boolean;tentative:boolean;repeats?:number}|null;
+ understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'|'standing'}|null;unsureDate:boolean;tentative:boolean;repeats?:number;
+  /** Which kind of mental load it is (lib/bear/understand/load-type.ts), as read when she dropped it. */
+  load?:import('../understand/load-type.ts').LoadType}|null;
  // A parcel or order waiting to be picked up: actionable (and worth a location prompt) only once it's confirmed ready.
  collection?:import('../places/errands.ts').Collection|null;
  // Reminders are her choice, and only for something with a deadline. When on, Bear picks the time from what it depends on and

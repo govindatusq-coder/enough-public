@@ -117,10 +117,14 @@ export function groceryRun(t:string):string[]|null{
  const items:string[]=[];for(let i=0;i<raw.length;i++){const two=raw[i]+' '+(raw[i+1]||'');if(COMPOUND.has(two)){items.push(two);i++;}else items.push(raw[i]);}
  return items.length>=2?items.map(w=>cap(w)):null;
 }
+// "Tuesday and Thursday" is one when, never two things.
+const DAY_PAIR=/\b((?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?)\s+(?:and|&)\s+(?=(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?\b)/gi;
 export function splitMembers(s:string):string[]{
- return s.replace(/[.!?]+$/,'').split(/\s*(?:,|;|\s&\s|\band\b|\bplus\b|\balso\b)\s*/i).map(x=>x.trim().replace(/^(?:and|also|then)\s+/i,'').replace(/^(?:some|a|an)\s+(?=\w)/i,'')).filter(Boolean);
+ return s.replace(/[.!?]+$/,'').replace(DAY_PAIR,'$1\u0002').split(/\s*(?:,|;|\s&\s|\band\b|\bplus\b|\balso\b)\s*/i).map(x=>x.trim().replace(/^(?:and|also|then)\s+/i,'').replace(/^(?:some|a|an)\s+(?=\w)/i,'')).map(x=>x.replace(/\u0002/g,' and ')).filter(Boolean);
 }
-const nounLike=(m:string)=>isExample(m)||!ACTION.test(m)&&m.split(/\s+/).length<=5&&!/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
+// Something that comes round again ("bins go out every Tuesday") is a job with a rhythm, not a thing on a list.
+const RHYTHMIC=/\b(?:every|each)\s+(?:other\s+)?(?:day|week|fortnight|month|year|morning|night|evening|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i;
+const nounLike=(m:string)=>isExample(m)||!ACTION.test(m)&&!RHYTHMIC.test(m)&&m.split(/\s+/).length<=5&&!/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
 // "Stop" is a negation only as the instruction ("stop buying juice"), not a noun ("highway stop", "meal stop").
 const negated=(s:string)=>/\b(don[’']?t|do not|never|no more|not any|no need)\b/i.test(s)||/(?:^|[,;]\s*)stop\s+(?!\s*$)\w+ing\b/i.test(s);
 const conditional=(s:string)=>/^\s*(if|unless|when|once|in case|whenever)\b/i.test(s);
@@ -333,7 +337,10 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
    }
   }
   // A plain collection: "Milk, eggs, bread." Two or more things, no action of their own, one kind of list.
-  const ms=splitMembers(body.replace(LEAD,''));
+  let ms=splitMembers(body.replace(LEAD,''));
+  // "Milk, bread and bins go out every Tuesday": the bins are a job of their own with a rhythm, the rest is the list.
+  const timed=ms.length>=2?ms.filter(m=>RHYTHMIC.test(m)):[];
+  if(timed.length&&timed.length<ms.length){for(const m of timed)loose.push({text:cap(m),listId:null,whole:true});ms=ms.filter(m=>!timed.includes(m));}
   const exact=exactType(ms);
   // Groceries are her grocery list (Groceries, Woolies…), whatever catalogue type they also happen to be examples of.
   const groc=ms.filter(groceryHits).length;

@@ -510,10 +510,12 @@
     }
     return items.length >= 2 ? items.map((w) => cap2(w)) : null;
   }
+  var DAY_PAIR = /\b((?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?)\s+(?:and|&)\s+(?=(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?\b)/gi;
   function splitMembers(s) {
-    return s.replace(/[.!?]+$/, "").split(/\s*(?:,|;|\s&\s|\band\b|\bplus\b|\balso\b)\s*/i).map((x) => x.trim().replace(/^(?:and|also|then)\s+/i, "").replace(/^(?:some|a|an)\s+(?=\w)/i, "")).filter(Boolean);
+    return s.replace(/[.!?]+$/, "").replace(DAY_PAIR, "$1").split(/\s*(?:,|;|\s&\s|\band\b|\bplus\b|\balso\b)\s*/i).map((x) => x.trim().replace(/^(?:and|also|then)\s+/i, "").replace(/^(?:some|a|an)\s+(?=\w)/i, "")).map((x) => x.replace(/\u0002/g, " and ")).filter(Boolean);
   }
-  var nounLike = (m) => isExample(m) || !ACTION.test(m) && m.split(/\s+/).length <= 5 && !/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
+  var RHYTHMIC = /\b(?:every|each)\s+(?:other\s+)?(?:day|week|fortnight|month|year|morning|night|evening|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i;
+  var nounLike = (m) => isExample(m) || !ACTION.test(m) && !RHYTHMIC.test(m) && m.split(/\s+/).length <= 5 && !/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
   var negated = (s) => /\b(don[’']?t|do not|never|no more|not any|no need)\b/i.test(s) || /(?:^|[,;]\s*)stop\s+(?!\s*$)\w+ing\b/i.test(s);
   var conditional = (s) => /^\s*(if|unless|when|once|in case|whenever)\b/i.test(s);
   function occasionTitle(p) {
@@ -733,7 +735,12 @@
           continue;
         }
       }
-      const ms = splitMembers(body.replace(LEAD2, ""));
+      let ms = splitMembers(body.replace(LEAD2, ""));
+      const timed = ms.length >= 2 ? ms.filter((m) => RHYTHMIC.test(m)) : [];
+      if (timed.length && timed.length < ms.length) {
+        for (const m of timed) loose.push({ text: cap2(m), listId: null, whole: true });
+        ms = ms.filter((m) => !timed.includes(m));
+      }
       const exact = exactType(ms);
       const groc = ms.filter(groceryHits).length;
       if (exact && (GROCERIES.listRe.test(exact.title) || groc >= 2 && groc >= Math.ceil(ms.length * 0.6)) && !scopedList(body, lists, recent)) {

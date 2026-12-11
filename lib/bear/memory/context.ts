@@ -11,6 +11,7 @@
 //  - a job she showed comes round more often (she added "another" after Bear held one back): a year
 //  - finished jobs, read back for "last time" details: two years (they're her own jobs; this only limits the look-back)
 import type {Profile} from '../domain/types.ts';
+import {factName} from '../understand/facts.ts';
 import type {BearStore} from '../store/store.ts';
 import {formatAU} from '../domain/dates.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
@@ -35,7 +36,7 @@ const FOR_KIND:Record<string,string>={APPOINTMENT:'appointments',REPAIR_PROBLEM:
 /** The label and value a system fact is shown with (shared with the Proactive Help settings). */
 export function describeFact(f:Fact):{label:string;value:string;from:string}{
  const q=f.system?systemById(f.system)?.ask.find(x=>x.fact===f.key):null;
- return {label:q?fill(q.text,{person:f.subject,activity:f.subject,day:null}).replace(/\?$/,''):f.key.replace(/_/g,' '),
+ return {label:q?fill(q.text,{person:f.subject,activity:f.subject,day:null}).replace(/\?$/,''):f.subject?factName(f.subject,f.key.replace(/_/g,' ')).replace(/^./,c=>c.toUpperCase()):f.key.replace(/_/g,' '),
   value:/^\d{4}-\d{2}-\d{2}$/.test(f.value)?formatAU(f.value):f.value,
   from:f.level==='confirmed'?'You told Bear':f.level==='observed'?'From what you added':'Bear’s guess'};
 }
