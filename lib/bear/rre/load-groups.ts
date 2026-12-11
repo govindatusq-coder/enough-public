@@ -22,6 +22,9 @@ const SHOWN=5;
 const asked=(t:Task)=>t.sharedOut&&!['declined','done'].includes(t.sharedOut.status||'invited')?t.sharedOut.to
  :t.delegation&&['SENT','ACCEPTED'].includes(t.delegation.status)?t.delegation.to:null;  // sent and not answered no, or said yes
 const hasPrepared=(t:Task)=>{const p=t.prepared?.payload;return !!p&&!!(p.email||p.sms||p.calendar_hold||p.shopping_list?.length||p.steps?.length);};
+// Bear's generic "could you take care of …" message (made for any job someone else could do) is a way to hand it on, not work
+// done for her to check: it never puts a job in Ready for you on its own.
+const handOnDraft=(t:Task|undefined)=>/^A message (?:to hand it on|asking someone to do it)$/.test(t?.rre?.execution?.prepared?.title||'');
 
 /** Which group a job is in, and the line that says why, or null when it's in none. Pure. */
 export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;line:string;who:string|null}|null{
@@ -29,11 +32,13 @@ export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;li
  const cond=task?.understood?.condition||null;const to=task?asked(task):null;
  if(item.status==='waiting'||task?.readiness==='waiting'||to)
   return {key:'waiting',line:to?`Asked ${to}`:cond?`Waiting for: ${cond}`:item.statusLabel||'Waiting',who:to};
- if(item.status==='awaiting_approval'||(task&&hasPrepared(task)))return {key:'ready',line:'Bear has got this ready for you to check',who:null};
+ const handOn=handOnDraft(task);
+ if((item.status==='awaiting_approval'&&!handOn)||(task&&hasPrepared(task)))return {key:'ready',line:'Bear has got this ready for you to check',who:null};
  if(item.reason&&DUE.has(item.reason))return {key:'due',line:item.reason,who:null};
  const owner=task?.understood?.owner;
- if(owner&&owner.kind!=='child')return {key:'handoff',line:`${owner.who} could take this`,who:owner.who};
- if(task?.understood?.load==='coordinative')return {key:'handoff',line:'Someone else could do this',who:null};
+ const ready=handOn?'. Bear has the message ready':'';
+ if(owner&&owner.kind!=='child')return {key:'handoff',line:`${owner.who} could take this${ready}`,who:owner.who};
+ if(task?.understood?.load==='coordinative')return {key:'handoff',line:`Someone else could do this${ready}`,who:null};
  return null;
 }
 

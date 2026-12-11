@@ -28,6 +28,10 @@ test('ready: Bear has done its part; due: past, today or tomorrow; hand it off: 
  assert.equal(groupOf(item(),task({understood:{owner:{who:'Ava',kind:'child'}}})),null,'a child’s own job is not handed off');
  assert.equal(groupOf(item(),task({understood:{load:'coordinative'}}))?.line,'Someone else could do this');
  assert.equal(groupOf(item({status:'completed',reason:'Needed today'}),task()),null);
+ const handOn={rre:{execution:{prepared:{title:'A message to hand it on'}}}};
+ assert.equal(groupOf(item({status:'awaiting_approval'}),task(handOn)),null,'a generic hand-on message is not work for her to check');
+ assert.equal(groupOf(item({status:'awaiting_approval',reason:'Needed today'}),task(handOn))?.key,'due');
+ assert.equal(groupOf(item({status:'awaiting_approval'}),task({...handOn,understood:{owner:{who:'Sam',kind:'proposed'}}}))?.line,'Sam could take this. Bear has the message ready');
 });
 
 test('groups come in order, each job once, empty groups left out, due soonest first',()=>{
