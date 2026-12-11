@@ -18,6 +18,7 @@ import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
 import {ListProgressCard} from '@/components/bear/list-progress';
 import type {ListProgress} from '@/lib/bear/lists/progress';
+import {rhythmWords} from '@/lib/bear/understand/rhythm';
 
 interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
@@ -29,7 +30,7 @@ export default function BearBrain(){
  const [brain,setBrain]=useState<Brain|null>(null);const [board,setBoard]=useState<BoardView|null>(null);const [err,setErr]=useState<string|null>(null);
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
- const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const sb=useShareBear();
+ const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const sb=useShareBear();
  const [searching,setSearching]=useState(false);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
@@ -59,6 +60,9 @@ export default function BearBrain(){
  const counts={all:all.length,attention:brain.priority.filter(i=>byId.has(i.id)).length,waiting:all.filter(i=>i.status==='waiting').length,check:all.filter(i=>i.status==='awaiting_approval').length};
  const listed=filter==='attention'?brain.priority.filter(i=>byId.has(i.id)):filter==='waiting'?all.filter(i=>i.status==='waiting'):filter==='check'?all.filter(i=>i.status==='awaiting_approval'):all;
  const prio=brain.priority.filter(i=>byId.has(i.id));
+ // Her routines: what comes round again, by how often.
+ const routines=[...byId.values()].filter(t=>t.repeat);
+ const rhythm=([['Every day',['day','weekday']],['Every week',['week','fortnight']],['Every month',['month']],['Every year',['year']]] as const).map(([h,ks])=>({h,items:routines.filter(t=>(ks as readonly string[]).includes(t.repeat!)).sort((a,b)=>(a.dueAt||'9').localeCompare(b.dueAt||'9'))})).filter(g=>g.items.length);
  const catOf=new Map(brain.categories.flatMap(c=>c.items.map(i=>[i.id,c] as const)));
  const row=(i:BrainItem,withCat=false)=><Swipe key={i.id} label={i.title} onDelete={()=>{const t=byId.get(i.id);if(t)actions.remove(t);}}><Link href={`/bear/brain/${i.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour[i.dot]}} aria-hidden="true"/><span className="v2-prow-main"><strong>{i.title}</strong><span>{withCat&&catOf.get(i.id)?`${catOf.get(i.id)!.icon} ${catOf.get(i.id)!.title} · `:''}{whenText(i)}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></Swipe>;
  return <main id="main" className="bear-screen v2-screen brain-screen">
@@ -82,6 +86,11 @@ export default function BearBrain(){
    <section className="v2-card v2-fold" aria-labelledby="pa-h">
     <button type="button" className="v2-fold-head" aria-expanded={prioOpen} onClick={()=>setPrioOpen(o=>!o)}><span id="pa-h">Priority Actions{prio.length?` (${prio.length})`:''}</span><span className={`v2-chev${prioOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {prioOpen&&(prio.length?<ul className="v2-plist">{prio.map(i=>row(i))}</ul>:<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing needs your attention right now.</p>)}
+   </section>
+   <section className="v2-card v2-fold" aria-labelledby="rh-h">
+    <button type="button" className="v2-fold-head" aria-expanded={rhythmOpen} onClick={()=>setRhythmOpen(o=>!o)}><span id="rh-h">Routines{routines.length?` (${routines.length})`:''}</span><span className={`v2-chev${rhythmOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
+    {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><li key={t.id}><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{rhythmWords(t.repeat!,t.dueAt)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul></div>)
+     :<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
    </section>
    {!!sb.state?.requests.length&&<section className="v2-card v2-fold" aria-labelledby="sw-h">
     <button type="button" className="v2-fold-head" aria-expanded={sharedOpen} onClick={()=>setSharedOpen(o=>!o)}><span id="sw-h">Shared with others ({sb.state.requests.filter(r=>!['CANCELLED'].includes(r.status)).length})</span><span className={`v2-chev${sharedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>

@@ -26,6 +26,7 @@ import {recordBehaviour} from '../services/behaviour.ts';
 import {flags} from '../flags.ts';
 import {answerFrom,askedFact,factIn,factName,keepFact} from './facts.ts';
 import {loadOf} from './load-type.ts';
+import {firstDue,rhythmIn,rhythmWords,withoutRhythm} from './rhythm.ts';
 
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
@@ -79,7 +80,7 @@ export function summaryOf(u:Understanding):NonNullable<Capture['understood']>{
  return {schema:u.schema,labels:u.labels,segments:u.segments.map(s=>({mode:s.mode,labels:[...new Set(s.labels)]})),changes:u.changes.map(c=>c.kind)};
 }
 // The facts kept with each new task: on the task itself, in plain words in its notes, and as labels for learning.
-async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding,today:string){
+async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[],u:Understanding,today:string,rhythms:string[]=[]){
  const tasks=(await Promise.all(added.map(a=>store.get('tasks',a.id)))).filter((t):t is Task=>!!t);
  const used=new Set<string>();const out:{seg:Seg;task:Task}[]=[];
  for(const seg of segs){
@@ -102,8 +103,25 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
   // Filed as a date she gave, so it's time-sensitive, just as it would be had the general reader caught it.
   if(said){await updateTask(store,t.id,{dueAt:said});if(t.timingBy!=='user')await store.update('tasks',t.id,{timing:'time_sensitive'});
    const now=await store.get('tasks',t.id);if(now?.understood)await store.update('tasks',t.id,{understood:{...now.understood,load:loadOf(now,today)}});}
+  if(!seg.tentative&&!seg.condition)await applyRhythm(store,t.id,seg.text,today,rhythms);
  }}
+ // One sentence the list router split into a list and a job ("milk, bread and bins go out every Tuesday"): the job's own words.
+ // Only words that are this job's alone: never a whole dump that also holds another job.
+ for(const t of tasks){if(used.has(t.id))continue;const own=t.sorted?.originalInput||'';
+  const shared=!!own&&tasks.some(x=>x.id!==t.id&&!!norm(x.title)&&norm(own).includes(norm(x.title)));
+  await applyRhythm(store,t.id,own&&!shared?own:t.title,today,rhythms);}
  return out;
+}
+
+// Her rhythm ("bins go out every Tuesday"): it repeats by itself, without the repeat words in its title.
+async function applyRhythm(store:BearStore,id:string,said:string,today:string,rhythms:string[]){
+ const r=flags.rhythm()?rhythmIn(said):null;if(!r)return;
+ const cur=await store.get('tasks',id);if(!cur||cur.repeat||cur.status!=='open'||cur.items?.length)return;
+ const due=firstDue(r,today)??cur.dueAt??null;const title=withoutRhythm(cur.title,r);
+ await updateTask(store,id,{...(title!==cur.title?{title}:{}),...(due!==cur.dueAt?{dueAt:due}:{}),...(r.time&&due&&!cur.dueTime?{dueTime:r.time}:{})});
+ await store.update('tasks',id,{repeat:r.repeat,...(due&&cur.timingBy!=='user'?{timing:'time_sensitive' as const}:{}),...(cur.understood?{understood:{...cur.understood,load:'recurring' as const}}:{})});
+ const words=rhythmWords(r.repeat,due);
+ rhythms.push(`${quote(title)} repeats: ${/^(?:Every|Weekdays|The)\b/.test(words)?words.charAt(0).toLowerCase()+words.slice(1):words}. Tick it off and the next one is there.`);
 }
 
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
@@ -232,7 +250,10 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
- await enrich(store,tasks,r.added,u,today);
+ const rhythms:string[]=[];await enrich(store,tasks,r.added,u,today,rhythms);
+ // A title Bear tidied (the repeat words taken out) shows as it now reads.
+ if(rhythms.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(t)a.title=t.title;}
+ asides.push(...rhythms);
  // What last time was ("another check-up"): kept with the new one so she doesn't have to remember it.
  if(hist.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(!t)continue;
   const past=pastContext(t.title,hist,[...children,...(profile.people||[]).map(p=>p.name).filter(Boolean)]);if(!past)continue;
