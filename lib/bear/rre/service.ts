@@ -18,10 +18,11 @@ import {advance,buildPlan,currentStep,RULES_VERSION,resolveWait,selectedPath,sta
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
-import {isSearching,isSignUp,isSignUpMiss,searchingPrepared,searchSignUp,searchStalled,signUpHints,signUpPrepared,signUpQuestion,SIGNUP_TITLE} from './signup.ts';
+import {aiSignUp,isSearching,isSignUpTask,isSignUpMiss,searchingPrepared,searchSignUp,searchStalled,signUpHints,signUpPrepared,signUpQuestion,SIGNUP_TITLE} from './signup.ts';
 import type {Researcher} from '../services/lookup.ts';
 import type {Research} from '../research/model.ts';
 import {chooseShare} from './share-pick.ts';
+import {judgeSignUp,judgeSignUps} from './signup-ai.ts';
 import {attributesOf} from '../adaptive/attributes.ts';
 import {learnedList,learnStrategy,mayAskFeedback} from '../adaptive/learning.ts';
 import {recordRelief} from '../adaptive/relief.ts';
@@ -40,7 +41,9 @@ async function ctxOf(store:BearStore,now:Date){
  return {profile,tz,today:todayISO(tz,now),children:family.filter(f=>f.relation==='child').map(f=>f.name),family,lists:listsOf(profile)};
 }
 type Ctx=Awaited<ReturnType<typeof ctxOf>>;
-const basisOf=(t:Task)=>`${t.title}|${t.dueAt||''}|${t.listId||''}|${t.rreChoice||''}`;
+// A sign-up read by Bear's AI changes the plan, so it's part of what the plan was built from (only when it said yes, so every
+// other plan keeps the basis it had).
+const basisOf=(t:Task)=>`${t.title}|${t.dueAt||''}|${t.listId||''}|${t.rreChoice||''}${aiSignUp(t)?'|sign-up':''}`;
 
 // Bear's plan for a task, built the first time it's needed and rebuilt when the task changes. Progress already made
 // (a step done, something prepared, a delivery being waited on) is carried over, never thrown away.
@@ -49,9 +52,9 @@ export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Pro
  if(cur&&cur.rules===RULES_VERSION&&cur.basis===basisOf(task)){
   const fresh=await freshen(store,task,cur,ctx,now);if(fresh!==cur)await store.update('tasks',task.id,{rre:fresh});return fresh;}
  const pref=purchasePreference(ctx.profile.preferences);
- let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,minutesGuess:minutesFor(task),prefer:{method:IN_PERSON.test(task.title)?'in_person':pref.method},chosen:task.rreChoice??cur?.selected??null},now);
+ let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,aiSignUp:aiSignUp(task)?{activity:task.signUp?.activity??null,forWhom:task.signUp?.forWhom??null}:null,minutesGuess:minutesFor(task),prefer:{method:IN_PERSON.test(task.title)?'in_person':pref.method},chosen:task.rreChoice??cur?.selected??null},now);
  // A sign-up still holding the old generic form checklist starts again, so Bear looks for the club's page instead.
- const oldSignUp=plan.kind==='form'&&isSignUp(task.title,task.sorted?.originalInput||'')&&!!cur?.execution.prepared&&cur.execution.prepared.title!==SIGNUP_TITLE;
+ const oldSignUp=plan.kind==='form'&&isSignUpTask(task)&&!!cur?.execution.prepared&&cur.execution.prepared.title!==SIGNUP_TITLE;
  if(cur&&!oldSignUp&&cur.kind===plan.kind&&(cur.stepIndex>0||cur.execution.prepared||cur.dismissed.length)&&plan.pathways.some(p=>p.id===cur.selected)){
   // Notes prepared before Bear kept their basis: worked out from the plan they were carried over from.
   const old=cur.execution.prepared,was=cur.basis?.split('|');
@@ -185,7 +188,7 @@ export function staleReason(p:Prepared,t:Pick<Task,'title'|'dueAt'>,plan:Pick<Pl
  return null;
 }
 async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared|null>{
- if(plan.kind==='form'&&isSignUp(t.title,t.sorted?.originalInput||''))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
+ if(plan.kind==='form'&&isSignUpTask(t))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
  // What Bear found on the web for this job takes the place of a rules-made starter.
  if(t.research?.state==='found'&&RESEARCH_KINDS.has(plan.kind))return {...researchPrepared(t.research,plan.kind,now),basis:contentBasis(t,plan)};
  const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
@@ -225,7 +228,7 @@ async function signUpFor(store:BearStore,t:Task,ctx:Ctx,now:Date,researcher:Rese
 }
 async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean;researcher?:Researcher|null;approx?:string|null}={}):Promise<Plan|null>{
  // Dropped in: a sign-up waits for a search (in the background, or when she gives it to Bear), never a rules-only guess.
- if(opts.only&&plan.kind==='form'&&isSignUp(t.title,t.sorted?.originalInput||''))return null;
+ if(opts.only&&plan.kind==='form'&&isSignUpTask(t))return null;
  const prepared=await makePrepared(store,provider,t,plan,ctx,now,opts.openTasks,opts.researcher,opts.approx);
  if(!prepared||opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
  if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
@@ -249,10 +252,14 @@ const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now
 // Give it to Bear on a sign-up that needs a web search: the search can take a couple of minutes, longer than a phone will
 // wait on one request. So Bear marks it as looking and answers straight away; the caller runs giveToBear after answering
 // and the page checks back. 'running' means a search is already under way (a second tap doesn't start another).
-export async function startSignUpSearch(store:BearStore,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null}={}):Promise<{start:boolean;detail:ReturnType<typeof detailFrom>|null}>{
- const t=await store.get('tasks',taskId);if(!t||t.status!=='open'||!deps.researcher)return {start:false,detail:null};
- const ctx=await ctxOf(store,now);const plan=await ensurePlan(store,t,ctx,now);
- if(plan.kind!=='form'||!isSignUp(t.title,t.sorted?.originalInput||''))return {start:false,detail:null};
+// Asks Bear's AI whether a job the rules don't see as a sign-up is one, if it hasn't been asked about this wording yet.
+async function judged(store:BearStore,provider:StructuredModelProvider|null|undefined,t:Task,ctx:Ctx,now:Date):Promise<Task>{
+ return (await judgeSignUp(store,provider??null,t,now,{children:ctx.children,names:ctx.family.map(f=>f.name)}))||t;
+}
+export async function startSignUpSearch(store:BearStore,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null;provider?:StructuredModelProvider|null}={}):Promise<{start:boolean;detail:ReturnType<typeof detailFrom>|null}>{
+ let t=await store.get('tasks',taskId);if(!t||t.status!=='open'||!deps.researcher)return {start:false,detail:null};
+ const ctx=await ctxOf(store,now);t=await judged(store,deps.provider,t,ctx,now);const plan=await ensurePlan(store,t,ctx,now);
+ if(plan.kind!=='form'||!isSignUpTask(t))return {start:false,detail:null};
  const p=plan.execution.prepared;
  if(isSearching(p,now))return {start:false,detail:detailFrom(t,plan,ctx)};
  const wouldSearch=isSignUpMiss(p)||!p&&currentStep(plan)?.who==='bear';
@@ -266,8 +273,8 @@ export async function startSignUpSearch(store:BearStore,taskId:string,now=new Da
  await store.update('tasks',t.id,{rre:next});return {start:true,detail:detailFrom(t,next,ctx)};
 }
 export async function giveToBear(store:BearStore,provider:StructuredModelProvider|null,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null}={}){
- const t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
- const ctx=await ctxOf(store,now);let plan=await ensurePlan(store,t,ctx,now);
+ let t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
+ const ctx=await ctxOf(store,now);t=await judged(store,provider,t,ctx,now);let plan=await ensurePlan(store,t,ctx,now);
  // A sign-up Bear couldn't find last time: look again (she may have added the club or her suburb since).
  if(isSignUpMiss(plan.execution.prepared)){
   const p=await makePrepared(store,provider,t,plan,ctx,now,undefined,deps.researcher,deps.approx);
@@ -384,8 +391,12 @@ export async function removePreference(store:BearStore,id:string){const p=await 
 export const preferenceSchema=z.object({dimension:z.enum(['purchase_method']),value:z.enum(['online','in_person'])}).strict();
 export async function setPreference(store:BearStore,input:z.infer<typeof preferenceSchema>,now=new Date()){const p=await ensureProfile(store);await store.update('profiles',p.id,{preferences:learn(p.preferences,input.dimension,input.value as Method,'explicit',now)});}
 // After Drop Bear: plans for what was just added, and the one thing worth knowing straight away (if anything).
-export async function afterDrop(store:BearStore,ids:string[],now=new Date(),env:Record<string,string|undefined>=process.env){
- const ctx=await ctxOf(store,now);let tip:{taskId:string;text:string;ready?:boolean}|null=null;
+export async function afterDrop(store:BearStore,ids:string[],now=new Date(),env:Record<string,string|undefined>=process.env,provider:StructuredModelProvider|null=null){
+ const ctx=await ctxOf(store,now);
+ // Before planning: sign-ups the rules don't recognise, asked about side by side so the wait is one answer long.
+ if(provider){const fresh=(await Promise.all(ids.map(id=>store.get('tasks',id)))).filter((t):t is Task=>!!t);
+  // At most 10 seconds: she's waiting. If it's slower, the rules stand and Bear asks again at Give it to Bear.
+  await judgeSignUps(store,provider,fresh,now,{children:ctx.children,names:ctx.family.map(f=>f.name),timeoutMs:10000}).catch(()=>0);}let tip:{taskId:string;text:string;ready?:boolean}|null=null;
  const early=flags.prepareOnDrop(env);let open:Task[]|undefined;const ready:{t:Task;what:string}[]=[];
  for(const id of ids){const t=await store.get('tasks',id);if(!t)continue;let plan=await ensurePlan(store,t,ctx,now);
   // Prepare before presenting: Bear's own first step done now, so what she opens is ready (rules only; nothing sent).

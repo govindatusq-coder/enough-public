@@ -52,7 +52,7 @@ const GET_INTO=new RegExp(`\\b[Gg]et(?:ting)?\\s+(?:[\\w’'-]+\\s+){0,3}?(?:int
 const LOOK_INTO=new RegExp(`\\b(?:[Ll]ook(?:ing)?\\s+(?:into|at|for)|[Cc]heck(?:ing)?\\s+out|[Ff]ind(?:ing)?\\s+out\\s+about|[Ee]nquir(?:e|ing)\\s+about|[Ii]nquir(?:e|ing)\\s+about|[Rr]esearch(?:ing)?)\\s+${BEFORE}${ANY_ACT}${AFTER}`);
 // The whole note is just the activity and who it's for: "Netball for Ava", "swimming lessons for the kids next term".
 const WHO=`(?:my|our|the)\\s+(?:daughter|son|kids|children|child|girls|boys|girl|boy|twins|eldest|youngest|little one)|her|him|them|([A-Z][a-z’'-]+(?:\\s+(?:and|&)\\s+[A-Z][a-z’'-]+)?)`;
-const BARE=new RegExp(`^\\s*(?:(?:[Aa]|[Aa]n|[Ss]ome|[Tt]he)\\s+)?((?:(?:[Uu]nder[- ]?\\d+s?|U\\d+s?|u\\d+s?|junior|juniors|girls[’']?|boys[’']?|kids[’']?|winter|summer|[A-Z][\\w’'&.-]*)\\s+){0,2})${ANY_ACT}(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?(?:\\s*(?:,|and|&|or)\\s*${ANY_ACT}(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?)?\\s+for\\s+(?:${WHO})(?:\\s+(?:this|next)\\s+(?:season|term|year|winter|summer))?\\s*[.!]?\\s*$`);
+const BARE=new RegExp(`^\\s*(?:(?:[Aa]|[Aa]n|[Ss]ome|[Tt]he)\\s+)?((?:(?:[Uu]nder[- ]?\\d+s?|U\\d+s?|u\\d+s?|junior|juniors|girls[’']?|boys[’']?|kids[’']?|winter|summer|[A-Z][\\w’'&.-]*)\\s+){0,2})${ANY_ACT}(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?(?:\\s*(?:,|and|&|or)\\s*${ANY_ACT}(?:\\s+(?:club|team|lessons|classes|class|squad|program(?:me)?))?)?\\s+for\\s+(?:${WHO})(?:\\s+(?:this|next)\\s+(?:season|term|year|winter|summer))?\\s*[.!?]*\\s*$`);
 const MONTHS=new Set(['January','February','March','April','May','June','July','August','September','October','November','December']);
 function justForSomeone(text:string):boolean{
  const m=BARE.exec(actLower(text));if(!m)return false;
@@ -60,6 +60,15 @@ function justForSomeone(text:string):boolean{
  const words=[...(m[1]||'').split(/\s+/),...(m[2]||'').split(/\s+/)].filter(Boolean);
  return !words.some(w=>COMMON.has(w)||MONTHS.has(w));
 }
+
+export const isPaperwork=(text:string)=>NOT.test(text);
+// The wording a judgement is about: her title and her own words. Change either and Bear asks again.
+export const signUpKey=(t:{title:string;sorted?:{originalInput?:string}|null})=>`${t.title}|${t.sorted?.originalInput||''}`;
+type Judged={title:string;sorted?:{originalInput?:string}|null;signUp?:Task['signUp']};
+// Bear's AI read this wording as a sign-up (lib/bear/rre/signup-ai.ts).
+export const aiSignUp=(t:Judged)=>!!t.signUp?.is&&t.signUp.for===signUpKey(t);
+// A sign-up by the rules, or by Bear's AI for the wording as it stands. Every caller that has the task uses this.
+export const isSignUpTask=(t:Judged)=>isSignUp(t.title,t.sorted?.originalInput||'')||aiSignUp(t);
 
 // Pass the title and what she originally said separately when there are both: "Netball for Ava" has to be the whole of one.
 export function isSignUp(...parts:string[]):boolean{
@@ -129,10 +138,11 @@ function finish(m:RegExpExecArray):string|null{
  return `${suburb} ${m[2].toUpperCase().length<=3?m[2].toUpperCase():m[2]}${m[3]?` ${m[3]}`:''}`;
 }
 
-export function signUpHints(task:Pick<Task,'title'|'notes'|'location'>&{sorted?:{originalInput?:string}|null},profile:Pick<Profile,'family'|'formFacts'|'places'>,otherText:string[]=[],approx:string|null=null):SignUpHints{
+export function signUpHints(task:Pick<Task,'title'|'notes'|'location'>&{sorted?:{originalInput?:string}|null;signUp?:Task['signUp']},profile:Pick<Profile,'family'|'formFacts'|'places'>,otherText:string[]=[],approx:string|null=null):SignUpHints{
  // Kept as separate sentences: run together, "Netball for Ava" + "netball for Ava" would read as a club called "Ava Netball".
  const own=[task.title,task.sorted?.originalInput,task.notes].filter(Boolean).join('; ');
- const activity=activityIn(own);
+ // The activity in her words, else what Bear's AI read it as ("Ava wants to try kendo" -> kendo).
+ const activity=activityIn(own)||(aiSignUp(task)?task.signUp?.activity||null:null);
  const fam=profile.family||[];const names=fam.map(f=>f.name);
  // The club: named in this job first, then anywhere else she mentioned the same activity.
  let club=clubIn(own,activity,names);
@@ -178,8 +188,8 @@ export function signUpQuestion(h:SignUpHints):string|null{
  const sport=what.replace(/\s+(?:clubs?|teams?|squads?)$/i,'');// "footy team" -> the local footy association
  const near=h.place?` near ${h.place}`:h.school?` near ${h.school}`:'';
  const who=h.age?`, for a ${h.age}-year-old${h.gender?` ${h.gender}`:''}`:h.gender?`, for a ${h.gender}`:'';
- return `Find out how to join ${h.club?h.club:joinable(what)}${h.club&&h.activity&&!new RegExp(h.activity,'i').test(h.club)?` (${what})`:''}${near}, Australia${who}`
-  +`${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}. Search the way a local parent would: the club's name and suburb, and ${SAYS_WHAT.test(sport)?`any local listing of ${what} providers`:`the local ${sport} association`}, `
+ return `Find out how to join ${h.club?h.club:h.activity?joinable(what):'a local club or activity that suits'}${h.club&&h.activity&&!new RegExp(esc(h.activity),'i').test(h.club)?` (${what})`:''}${near}, Australia${who}`
+  +`${h.said?` (the person said: "${h.said.replace(/"/g,"'")}")`:''}. Search the way a local parent would: the club's name and suburb, and ${!h.activity?'the local council\'s list of sport and activity clubs':SAYS_WHAT.test(sport)?`any local listing of ${what} providers`:`the local ${sport} association`}, `
   +`which usually lists its clubs with contact details. Open the most useful pages (up to three): the association's club list or contacts page, the club's own website, the club's Facebook page.\n`
   +`Best is the club's own online registration (their website, or PlayHQ, MySideline, TeamApp). If there isn't one, a direct way to contact the club counts: `
   +`the club's email, phone, or its Facebook page to message. ${h.club?'Only answer about that club.':`Only clubs in that area; give the closest one or two.`} `

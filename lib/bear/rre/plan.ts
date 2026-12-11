@@ -1,7 +1,7 @@
 // RRE part 2: the plan Bear keeps for each responsibility, its status, and the execution state machine.
 // The plan is stored with the task (validated shape, versioned); the task stays the single record of the responsibility.
 import {addDays,daysBetween} from '../domain/dates.ts';
-import {deadlinesFor,opportunitiesFor,pathwaysFor,rankPathways,understand,type Deadlines,type Dependency,type Kind,type Method,type Opportunity,type Pathway,type Step} from './model.ts';
+import {deadlinesFor,opportunitiesFor,pathwaysFor,rankPathways,understand,type AISignUp,type Deadlines,type Dependency,type Kind,type Method,type Opportunity,type Pathway,type Step} from './model.ts';
 
 export type ExecState='not_started'|'preparing'|'ready_for_review'|'awaiting_approval'|'approved'|'executing'|'waiting_external'|'completed'|'failed'|'cancelled';
 export type RStatus='captured'|'planning'|'ready'|'awaiting_approval'|'in_progress'|'waiting'|'completed'|'blocked';
@@ -20,9 +20,11 @@ export interface Plan{v:1;rules:string;kind:Kind;outcome:string;people:string[];
  dismissed:string[];builtAt:string;basis?:string}
 export const RULES_VERSION='rre-4';
 
-export interface PlanInput{id:string;title:string;original:string;dueAt:string|null;listId:string|null;today:string;children?:string[];minutesGuess:number;prefer?:{method?:Method|null;avoid?:Method|null};chosen?:string|null}
+export interface PlanInput{id:string;title:string;original:string;dueAt:string|null;listId:string|null;today:string;children?:string[];minutesGuess:number;prefer?:{method?:Method|null;avoid?:Method|null};chosen?:string|null;
+ /** Bear's AI read it as a sign-up the rules didn't (lib/bear/rre/signup-ai.ts). */
+ aiSignUp?:AISignUp|null}
 export function buildPlan(i:PlanInput,now=new Date()):Plan{
- const u=understand({title:i.title,original:i.original,dueAt:i.dueAt,listId:i.listId,today:i.today,children:i.children});
+ const u=understand({title:i.title,original:i.original,dueAt:i.dueAt,listId:i.listId,today:i.today,children:i.children,aiSignUp:i.aiSignUp??null});
  const paths=pathwaysFor(u,{title:i.title,original:i.original,today:i.today,minutesGuess:i.minutesGuess});
  const ranked=rankPathways(paths,i.prefer||{});const chosen=i.chosen&&paths.find(p=>p.id===i.chosen&&p.feasibility!=='infeasible');
  const sel=chosen||ranked[0];

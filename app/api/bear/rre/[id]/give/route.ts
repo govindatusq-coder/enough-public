@@ -11,7 +11,7 @@ export const dynamic='force-dynamic';export const maxDuration=180;// a web searc
 export const POST=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store,provider})=>{const {id}=await params;
  const approx=approxPlace(req.headers);const researcher=researcherFromEnv();
  // A sign-up search can take a couple of minutes: Bear answers now ("looking") and searches after answering; the page checks back.
- const s=await startSignUpSearch(store,id,new Date(),{researcher,approx});
+ const s=await startSignUpSearch(store,id,new Date(),{researcher,approx,provider});
  if(s.detail){
   if(s.start)after(async()=>{await giveToBear(store,provider,id,new Date(),{researcher,approx}).catch(()=>null);});
   return json(s.detail);

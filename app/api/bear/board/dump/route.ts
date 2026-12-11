@@ -24,7 +24,8 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  // doesn't prepare it for her. Nothing is sent until she taps, and they still say yes to each one.
  let theirs:Awaited<ReturnType<typeof routeStanding>>=[];try{theirs=await routeStanding(store,await ensureProfile(store),afterIds);}catch{/* hers as usual */}
  if(theirs.length)tip=standingTip(theirs[0]);
- else{try{tip=await afterDrop(store,afterIds);}catch{/* planning can happen later; nothing is lost */}}
+ // Bear's AI is asked about sign-ups the rules don't recognise before they're planned (lib/bear/rre/signup-ai.ts).
+ else{try{tip=await afterDrop(store,afterIds,new Date(),process.env,provider);}catch{/* planning can happen later; nothing is lost */}}
  // Proactive Help: at most one quiet suggestion about a system this could start (Bear's own rules; no AI). Never alongside a tip.
  let suggestion=null;
  if(!tip){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}

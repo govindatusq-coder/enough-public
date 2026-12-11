@@ -25,5 +25,7 @@ export const flags={
  // Mental Load Relief: when she drops something Bear can get ready with rules alone (call notes, a draft, a checklist), it
  // does so straight away instead of waiting for "Give it to Bear". Nothing is sent. Off with BEAR_PREPARE_ON_DROP=off.
  prepareOnDrop:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PREPARE_ON_DROP!=='off',
+ // Bear's AI asked whether a job the rules don't recognise is a sign-up (lib/bear/rre/signup-ai.ts). Off with BEAR_SIGNUP_AI=off.
+ signUpAI:(env:Record<string,string|undefined>=process.env)=>env.BEAR_SIGNUP_AI!=='off',
  bearIdeasIntelligenceV2:()=>on('BEAR_IDEAS_V2'),                                        // one curated feed; recommendations live in Bear Ideas, not My Bear
 };

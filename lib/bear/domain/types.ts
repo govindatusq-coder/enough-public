@@ -251,6 +251,9 @@ export const taskKinds=['pay_bill','check_balance','confirm_discount','confirm_d
 export type TaskKind=typeof taskKinds[number];
 export interface ShoppingItem{id:string;name:string;quantity:string|null;estimatedCents:number|null;done:boolean;doneAt:ISODateTime|null}
 export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;status:'open'|'done'|'dropped'|'archived';dueAt:ISODate|null;dueTime?:string|null;location?:string|null;
+ // Whether Bear's AI read this as signing someone up for a sport, lesson, club or care (lib/bear/rre/signup-ai.ts), and for
+ // which wording ("for"): asked once, and again only if the wording changes. Absent when the rules alone decided.
+ signUp?:{is:boolean;activity:string|null;forWhom:string|null;for:string;at:string;model:string}|null;
  // What Bear found on the web for this job (lib/bear/research): only kept when real pages stand behind it.
  research?:import('../research/model.ts').Research|null;notes?:string|null;estimatedMinutes:number;cognitiveEffort:'low'|'medium'|'high';forPerson:string|null;isDemo:boolean;items?:ShoppingItem[];estimatedCents?:number|null;setupBy?:'bear'|'user';part?:{of:Id;index:number;total:number}|null;timing?:'time_sensitive'|'flexible';size?:'one_go'|'bigger';nudge?:{every:'week'|'fortnight'|'month'}|null;nudgeChoice?:'none'|'nudge'|'day'|null;buyWhen?:'now'|null;wishlist?:{since:ISODate;checkBackAt:ISODate|null}|null;load?:LoadGraph|null;order?:number;
  // Priority Engine state: "Not today" snoozes, how often it was put off, and the person's own say on importance.
