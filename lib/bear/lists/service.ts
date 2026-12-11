@@ -8,6 +8,7 @@ import {sortOne,type Sorted} from '../services/sorter.ts';
 import {listsOf,STARTER_LISTS,type BearList} from '../board/logic.ts';
 import {isKnownList} from '../adaptive/lists.ts';
 import type {Group,RecentRoute,RouteDecision,RouteList} from './router.ts';
+import {finishedNamed,restoreList} from './archive.ts';
 
 const MAX_LISTS=40;
 const norm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -54,7 +55,11 @@ export async function applyRoute(store:BearStore,decision:Extract<RouteDecision,
   if(g.action==='create'||!listId){
    // A retry, or the same title said again, finds the list it already made rather than starting a second one.
    const same=lists.find(l=>norm(l.title)===norm(g.title));
+   // New jobs for a list that finished and put itself away bring it back, with what was done before.
+   const finished=same?null:finishedNamed(await ensureProfile(store),g.title);
+   const back=!same&&finished&&lists.length<MAX_LISTS?await restoreList(store,finished.id):null;
    if(same)listId=same.id;
+   else if(back){listId=back.id;lists=[...lists,back];}
    else if(lists.length<MAX_LISTS){
     listId=newId();isNew=true;lists=[...lists,{id:listId,title:g.title.slice(0,40),icon:g.icon,order:(lists.length?Math.max(...lists.map(l=>l.order)):0)+1}];
     await store.update('profiles',profile.id,{lists});created.push(listId);

@@ -14,6 +14,7 @@ import {completeTask} from './completion.ts';
 import {ensureProfile} from './profile.ts';
 import {ConfirmError} from './task-inference.ts';
 import {acceptPlan,recommendPlan} from './reminder-planning.ts';
+import {restoreList} from '../lists/archive.ts';
 
 // Editing a task (open or done), ticking list items off across several trips, estimating the
 // cost of a list, splitting a large list into several purchases, and reopening a done task.
@@ -305,6 +306,8 @@ export async function wishlistView(store:BearStore):Promise<WishlistView>{
 export async function reopenTask(store:BearStore,taskId:string){
  const task=await store.get('tasks',taskId);if(!task)throw new Error('not_found');
  if(task.status!=='done')throw new ConfirmError("That one isn't marked done.",400,'not_done');
+ // Ticking a job back to not done brings back its list, if the list had finished and put itself away.
+ if(task.listId)await restoreList(store,task.listId).catch(()=>null);
  const {completion,win}=await winFor(store,task.id);
  if(win)await store.remove('wins',win.id);
  if(completion)await store.remove('completions',completion.id);

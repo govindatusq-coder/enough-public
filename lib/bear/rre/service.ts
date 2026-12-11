@@ -23,7 +23,7 @@ import type {Researcher} from '../services/lookup.ts';
 import type {Research} from '../research/model.ts';
 import {chooseShare} from './share-pick.ts';
 import {judgeSignUp,judgeSignUps} from './signup-ai.ts';
-import {allProgress,progressFor,recentlyDone} from '../lists/progress-service.ts';
+import {allProgress,archiveFinished,progressFor,recentlyDone} from '../lists/progress-service.ts';
 import {toDone,toItem,type ListProgress} from '../lists/progress.ts';
 import {coachList,dismissStep} from '../lists/coach-ai.ts';
 import {attributesOf} from '../adaptive/attributes.ts';
@@ -374,6 +374,8 @@ export async function detailView(store:BearStore,taskId:string,now=new Date()){
 }
 export interface BrainItem{id:string;title:string;category:string;categoryBy:'you'|'bear';domain:string;when:string|null;dot:'red'|'amber'|'green'|'grey';status:RStatus;statusLabel:string;reason:string|null;minutes:number|null;rank:number;createdAt:string}
 export async function brainView(store:BearStore,now=new Date()){
+ // Lists whose jobs are all done put themselves away first, so what she sees is what's still going.
+ await archiveFinished(store,now).catch(()=>[]);
  const {ctx,rows:r}=await rows(store,now);
  const projects=new Map((await store.list('projects')).map(p=>[p.id,p.areaKey]));
  const items:BrainItem[]=r.filter(x=>!(x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')).map(({task,plan,status})=>{
@@ -392,7 +394,8 @@ export async function brainView(store:BearStore,now=new Date()){
  const priority=items.filter(i=>i.reason).sort((a,b)=>rank(a)-rank(b)||(a.when||'9999').localeCompare(b.when||'9999'));
  // A list of related jobs keeps track: what's done, what's left, and the one thing to do next.
  const progress=await allProgress(store,ctx.lists,r.map(({task,status})=>({task,waiting:status==='waiting'})),ctx.profile,ctx.today,now).catch(()=>({} as Record<string,ListProgress>));
- return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt))),progress:progress[l.id]??null})),lists:ctx.lists};
+ return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt))),progress:progress[l.id]??null})),lists:ctx.lists,
+  finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done}))};
 }
 
 // ---------- A list of related jobs, looked over ----------

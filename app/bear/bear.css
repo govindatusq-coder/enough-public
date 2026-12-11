@@ -1517,3 +1517,8 @@
 .bear .lp-done li{font-size:14px;color:var(--ink-3);text-decoration:line-through;text-decoration-color:rgba(16,42,67,.25);}
 .bear .lp-done li span{color:var(--teal);text-decoration:none;display:inline-block;margin-right:4px;}
 .bear .lp-more{font-size:14px;font-weight:700;color:var(--ink-2);margin-top:4px;}
+.bear .lp-finished{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line);}
+.bear .lp-finished:first-child{border-top:0;}
+.bear .lp-finished>span:first-child{font-size:20px;}
+.bear .lp-finished-title{flex:1;display:grid;}
+.bear .lp-finished-title .faint{font-size:14px;}

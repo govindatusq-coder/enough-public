@@ -211,7 +211,10 @@ export function useBoardActions(board:BoardView|null,setBoard:(f:(b:BoardView|nu
  const actions:RowActions={
   say,refresh:()=>{reload();},
   complete(t){local(a=>a.filter(x=>x.id!==t.id));setBoard(b=>b?{...b,doneToday:[{id:t.id,title:t.title},...b.doneToday]}:b);
-   apiSend(`/api/bear/tasks/${t.id}/complete`,{method:null}).then(()=>say(`Done: ${t.title}`,()=>apiSend(`/api/bear/tasks/${t.id}/reopen`,{}).then(()=>reload()).catch(fail))).catch(fail);},
+   apiSend<{archived?:{id:string;title:string}[]}>(`/api/bear/tasks/${t.id}/complete`,{method:null}).then(r=>{const undo=()=>apiSend(`/api/bear/tasks/${t.id}/reopen`,{}).then(()=>reload()).catch(fail);
+    // The last job on a list: the list is finished and puts itself away. Undo brings back the job and the list.
+    const gone=r.archived||[];if(!gone.length){say(`Done: ${t.title}`,undo);return;}
+    say(gone.length===1?`${gone[0].title} is all done, so Bear has archived it.`:`${gone.map(g=>g.title).join(' and ')} are all done, so Bear has archived them.`,undo);reload();}).catch(fail);},
   rename(t,title){local(a=>a.map(x=>x.id===t.id?{...x,title}:x));apiSend(`/api/bear/tasks/${t.id}`,{title},'PATCH').catch(fail);},
   move(t,listId,index){
    onMove?.(t,listId,index);
