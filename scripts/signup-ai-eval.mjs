@@ -1,6 +1,6 @@
 // How well Bear recognises sign-ups end to end: its rules first, then its AI for what the rules miss (lib/bear/rre/signup-ai.ts).
 // Each note below is labelled sign-up or not. Uses the real AI, so it needs ANTHROPIC_API_KEY and costs a little (about 60 short,
-// low-effort calls on Claude Haiku 5.5: well under 5 cents).
+// medium-effort calls on Claude Haiku 5.5: well under 5 cents).
 //   node scripts/signup-ai-eval.mjs          the real AI (BEAR_SIGNUP_MODEL, default claude-haiku-5-5)
 //   node scripts/signup-ai-eval.mjs --dry    no AI: which notes the rules decide and which would be asked about
 import {register} from 'node:module';
@@ -42,7 +42,7 @@ async function judge([text,want]){
  if(isSignUp(text,text))return {text,want,got:true,by:'rules'};
  if(!worthAsking(task(text)))return {text,want,got:false,by:'not asked'};
  if(dry)return {text,want,got:null,by:'would ask AI'};
- try{const r=await provider.extract({schema:SIGNUP_AI_SCHEMA,system:SIGNUP_AI_PROMPT,text,images:[],documents:[],maxOutputTokens:2000,effort:'low',timeoutMs:30000,maxRetries:1,model:SIGNUP_AI_MODEL()});
+ try{const r=await provider.extract({schema:SIGNUP_AI_SCHEMA,system:SIGNUP_AI_PROMPT,text,images:[],documents:[],maxOutputTokens:4000,effort:'medium',timeoutMs:30000,maxRetries:1,model:SIGNUP_AI_MODEL()});
   return {text,want,got:r.output.isSignUp,by:'AI',activity:r.output.activity,usage:r.raw?.usage};}
  catch(e){return {text,want,got:null,by:`AI failed (${e.kind||e.message})`};}
 }

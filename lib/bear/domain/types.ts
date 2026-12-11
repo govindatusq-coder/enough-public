@@ -99,6 +99,8 @@ export interface Profile extends Owned{
  areaLearning?:{word:string;area:AreaKey;n:number;at:ISODateTime}[];
  // The list her last capture went to, so "oh, and bananas" finds it.
  lastRoute?:{listId:string;at:ISODateTime}|null;
+ // Per list of related jobs: next steps she said she doesn't need, and Bear's AI advice for the list as it last stood.
+ listCoach?:Record<string,{dismissed?:string[];advice?:import('../lists/progress.ts').Advice|null}>;
  // People and facts she told Bear ("Gavin is my discipline lead", "I go on leave on 21 Dec"), kept privately with where each came
  // from, so a later capture can use them without asking again. Never guessed: an address is only stored when she gave it.
  knownPeople?:{name:string;role:string;email:string|null;source:'said'|'answer'|'calendar';at:ISODateTime}[];

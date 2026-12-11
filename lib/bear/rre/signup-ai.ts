@@ -70,7 +70,7 @@ export async function judgeSignUp(store:BearStore,provider:StructuredModelProvid
  const started=Date.now();
  try{
   const capitals=[task.title,task.sorted?.originalInput||''].flatMap(x=>x.split(/[^A-Za-z’'-]+/).filter(w=>/^[A-Z][a-z’'-]+$/.test(w)));
- const r=await provider.extract({schema:SIGNUP_AI_SCHEMA,system:SIGNUP_AI_PROMPT,text,images:[],documents:[],maxOutputTokens:2000,effort:'low',timeoutMs:opts.timeoutMs??15000,maxRetries:0,model:SIGNUP_AI_MODEL()});
+ const r=await provider.extract({schema:SIGNUP_AI_SCHEMA,system:SIGNUP_AI_PROMPT,text,images:[],documents:[],maxOutputTokens:4000,effort:'medium',timeoutMs:opts.timeoutMs??15000,maxRetries:0,model:SIGNUP_AI_MODEL()});
   const o=(r.output||{}) as {isSignUp?:unknown;activity?:unknown;forWhom?:unknown};
   if(typeof o.isSignUp!=='boolean')throw new Error('invalid_output');
   const verdict={is:o.isSignUp,activity:o.isSignUp?safeActivity(clip(o.activity,40),[...(opts.names||[]),...whoWords(clip(o.forWhom,40))],capitals):null,forWhom:o.isSignUp?clip(o.forWhom,40):null,for:signUpKey(task),at:now.toISOString(),model:r.model};

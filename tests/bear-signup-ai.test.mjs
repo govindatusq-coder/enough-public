@@ -42,7 +42,7 @@ test('who gets asked: only what the rules miss and could be a sign-up',()=>{
 test('the AI says it is a sign-up: planned as one, Bear finds the page, and the search never carries a name',async()=>{
  const s=await withAddress();const p=yes();
  const t=await drop(s,'Ava wants to try kendo',p);
- assert.equal(p.calls.length,1);assert.match(p.calls[0].text,/Ava wants to try kendo/);assert.equal(p.calls[0].effort,'low');assert.equal(p.calls[0].model,'claude-haiku-5-5','a small, cheap model for a yes/no');
+ assert.equal(p.calls.length,1);assert.match(p.calls[0].text,/Ava wants to try kendo/);assert.equal(p.calls[0].effort,'medium');assert.equal(p.calls[0].model,'claude-haiku-5-5','a small, cheap model for a yes/no');
  assert.ok(isSignUpTask(await s.get('tasks',t.id)));
  const v=await detailView(s,t.id,NOW);
  assert.equal(v.kind,'form');assert.equal(v.current.text,'Find the sign-up page');assert.equal(v.current.who,'bear');assert.equal(v.outcome,'Signed up: kendo for Ava');

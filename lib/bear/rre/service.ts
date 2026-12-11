@@ -23,6 +23,9 @@ import type {Researcher} from '../services/lookup.ts';
 import type {Research} from '../research/model.ts';
 import {chooseShare} from './share-pick.ts';
 import {judgeSignUp,judgeSignUps} from './signup-ai.ts';
+import {allProgress,progressFor,recentlyDone} from '../lists/progress-service.ts';
+import {toDone,toItem,type ListProgress} from '../lists/progress.ts';
+import {coachList,dismissStep} from '../lists/coach-ai.ts';
 import {attributesOf} from '../adaptive/attributes.ts';
 import {learnedList,learnStrategy,mayAskFeedback} from '../adaptive/learning.ts';
 import {recordRelief} from '../adaptive/relief.ts';
@@ -382,7 +385,39 @@ export async function brainView(store:BearStore,now=new Date()){
  const also=new Map(r.map(({task})=>[task.id,task.alsoIn||[]]));
  const rank=(i:BrainItem)=>(i.dot==='red'?0:1)+(i.when?0:0.5);
  const priority=items.filter(i=>i.reason).sort((a,b)=>rank(a)-rank(b)||(a.when||'9999').localeCompare(b.when||'9999'));
- return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt)))})),lists:ctx.lists};
+ // A list of related jobs keeps track: what's done, what's left, and the one thing to do next.
+ const progress=await allProgress(store,ctx.lists,r.map(({task,status})=>({task,waiting:status==='waiting'})),ctx.profile,ctx.today,now).catch(()=>({} as Record<string,ListProgress>));
+ return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt))),progress:progress[l.id]??null})),lists:ctx.lists};
+}
+
+// ---------- A list of related jobs, looked over ----------
+async function listRows(store:BearStore,ctx:Awaited<ReturnType<typeof ctxOf>>,now:Date,listId:string|null){
+ const out:{task:Task;waiting:boolean}[]=[];
+ for(const t of (await openTasks(store)).filter(t=>t.listId&&(listId===null||t.listId===listId))){
+  try{const plan=await ensurePlan(store,t,ctx,now);out.push({task:t,waiting:statusOf(plan,t.status,ctx.today)==='waiting'});}catch{/* one odd record never stops the rest */}}
+ return out;
+}
+export const coachSchema=z.object({listId:z.string().min(1).max(60),dismiss:z.string().trim().min(1).max(120).optional()}).strict();
+// One list's progress, with Bear's AI asked to look it over when the list has changed since it last did (at most 12 seconds:
+// she's looking at it; if it's slower, the rules' answer stands). "Not needed" on a suggestion is remembered for that list.
+export async function coachView(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof coachSchema>,now=new Date()):Promise<ListProgress|null>{
+ const ctx=await ctxOf(store,now);const list=ctx.lists.find(l=>l.id===input.listId);if(!list)return null;
+ if(input.dismiss)await dismissStep(store,list.id,input.dismiss);
+ const open=await listRows(store,ctx,now,list.id);const done=(await recentlyDone(store,now)).filter(t=>t.listId===list.id);
+ let profile=await ensureProfile(store);let p=progressFor(list,open,done,profile,ctx.today);
+ if(p.tracks&&!p.fresh&&provider&&!input.dismiss){
+  const a=await coachList(store,provider,list,open.map(o=>toItem(o.task,o.waiting)),done.map(toDone),now,{timeoutMs:12000,profile}).catch(()=>null);
+  if(a){profile=await ensureProfile(store);p=progressFor(list,open,done,profile,ctx.today);}}
+ return p;
+}
+// In the background (Prepare ahead): the lists that changed since Bear last looked them over, a few at a time.
+export async function coachLists(store:BearStore,provider:StructuredModelProvider|null,now=new Date(),max=3):Promise<number>{
+ if(!provider)return 0;const ctx=await ctxOf(store,now);const rows=await listRows(store,ctx,now,null);const done=await recentlyDone(store,now);
+ let asked=0;
+ for(const l of ctx.lists){if(asked>=max)break;const profile=await ensureProfile(store);const p=progressFor(l,rows,done,profile,ctx.today);
+  if(!p.tracks||p.fresh||p.allDone&&!p.suggest.length&&!done.some(t=>t.listId===l.id))continue;
+  asked++;await coachList(store,provider,l,rows.filter(r=>r.task.listId===l.id).map(r=>toItem(r.task,r.waiting)),done.filter(t=>t.listId===l.id).map(toDone),now,{profile}).catch(()=>null);}
+ return asked;
 }
 
 // ---------- What Bear has learned ----------

@@ -11,7 +11,7 @@ import type {Task} from '../domain/types.ts';
 import type {Researcher} from './lookup.ts';
 import {addDays,todayISO} from '../domain/dates.ts';
 import {ensureProfile} from './profile.ts';
-import {giveToBear} from '../rre/service.ts';
+import {coachLists,giveToBear} from '../rre/service.ts';
 import {isSignUpTask} from '../rre/signup.ts';
 import {judgeSignUps} from '../rre/signup-ai.ts';
 
@@ -34,7 +34,9 @@ export async function prepareAhead(store:BearStore,deps:{provider:StructuredMode
  // rules missed is found and got ready too.
  const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
  if(deps.provider){const children=(profile.family||[]).filter(f=>f.relation==='child').map(f=>f.name);
-  await judgeSignUps(store,deps.provider,open.filter(t=>!t.isDemo),now,{children,names:[...(profile.family||[]).map(f=>f.name),...(profile.people||[]).map(p=>p.name)].filter(Boolean),max:PREP_PER_RUN*2}).catch(()=>0);}
+  await judgeSignUps(store,deps.provider,open.filter(t=>!t.isDemo),now,{children,names:[...(profile.family||[]).map(f=>f.name),...(profile.people||[]).map(p=>p.name)].filter(Boolean),max:PREP_PER_RUN*2}).catch(()=>0);
+  // Her lists of related jobs that changed since Bear last looked them over: which job next, and what usually comes next.
+  await coachLists(store,deps.provider,now,PREP_PER_RUN).catch(()=>0);}
  const tasks=dueForPrep(await store.list('tasks',{where:[{column:'status',value:'open'}]}),today,now,tried);
  const out:string[]=[];let lookedUp=0;
  // Each one is looked at once a day at most, whatever comes of it.

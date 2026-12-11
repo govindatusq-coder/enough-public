@@ -568,6 +568,47 @@
     }
     return { action: "create", listId: null, title: f.title, icon: f.icon, members, explicit: false, why };
   }
+  var JOB_VERBS = "buy|get|grab|pick up|borrow|ring|call|phone|email|e-mail|text|message|book|order|pay|ask|return|take|bring|pack|send|make|find out|find|check|organise|organize|sort out|sort|clean|fix|wash|drop off|drop|collect|post|print|sign\\s+(?:[\\w’'-]+\\s+){0,2}up|sign|fill in|fill|renew|cancel|remind|tell|see|visit|confirm|chase|register|enrol|enroll|join|look into|look at|look for|look up|research|arrange|plan|choose|decide|work out|follow up|apply|label|iron|mend|practise|practice|enquire|inquire|google|investigate|read|reply|respond|write|update|change|swap|try|get in touch with|contact|organise for|pick|compare|measure|hire|install|download|prepare|cook|bake|wrap|get quotes for|quote|ring around|shop for|ask about|talk to|speak to|let\\s+\\w+\\s+know";
+  var JOB = new RegExp(`^(?:${JOB_VERBS})\\b`, "i");
+  var JOB_LEAD = /^(?:(?:and|also|then|plus)\s+)*(?:(?:i|we)\s+(?:also\s+)?)?(?:(?:need|have|got|must|should|want)\s+to\s+|must\s+|gotta\s+|remember\s+to\s+|don[’']?t forget to\s+)?/i;
+  var JOB_SPLIT = new RegExp(`\\s*(?:[,;]\\s*(?:(?:and|then|also|plus)\\s+)*|\\s+(?:and|then|plus)\\s+(?:(?:also|then)\\s+)?)(?=(?:(?:i|we)\\s+(?:also\\s+)?(?:need|have|got|must|should)\\s+to\\s+)?(?:${JOB_VERBS})\\b)`, "i");
+  var NOT_A_SUBJECT = new Set(("mum mums mother dad dads father parent parents nan nana grandma grandpa pop aunty auntie uncle kids kid children child son daughter boy boys girl girls baby she he her him his hers them they their its who what when where which whether how about sure time times day days week weeks today tomorrow tonight morning afternoon evening night weekend month year term thing things something anything everything stuff details info information question questions back again soon later first last next one two number bill form appointment payment invoice email call booking order list note reminder quote present gift card guy lady people person " + JOB_VERBS.replace(/\\[swS]\S*|[()?:{}0-9,\\]/g, " ").replace(/\|/g, " ")).split(/\s+/).filter(Boolean));
+  var stem = (w) => w.length > 4 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w;
+  function subjectWords(job) {
+    const names = new Set(job.split(/\s+/).slice(1).filter((w) => /^[A-Z][a-z’'-]+/.test(w)).map((w) => w.toLowerCase().replace(/[’']s$/, "").replace(/[^a-z]/g, "")));
+    return new Set(tokens(job.replace(JOB_LEAD, "").replace(JOB, "")).filter((w) => !NOT_A_SUBJECT.has(w) && !names.has(w) && !DAYS2.test(w) && !/^\d/.test(w)).map(stem));
+  }
+  function splitJobs(text) {
+    return text.replace(/[.!?]+$/, "").split(JOB_SPLIT).map((x) => x.trim().replace(JOB_LEAD, "").replace(/[.;,]+$/, "")).filter(Boolean);
+  }
+  function subjectTitle(job, shared) {
+    const words = job.split(/\s+/);
+    const key = (w) => stem(w.toLowerCase().replace(/[’']s$/, "").replace(/[^a-z0-9]/g, ""));
+    const i = words.findIndex((w) => shared.has(key(w)));
+    if (i < 0) return "";
+    let a = i, b = i;
+    while (a > 0 && shared.has(key(words[a - 1]))) a--;
+    while (b < words.length - 1 && shared.has(key(words[b + 1]))) b++;
+    return cap2(words.slice(a, b + 1).join(" ").replace(/[^\w’' -]+$/, "").toLowerCase());
+  }
+  function relatedJobs(texts, lists, today) {
+    const jobs = texts.flatMap(splitJobs);
+    const doing = jobs.filter((j2) => JOB.test(j2));
+    if (doing.length < 2) return null;
+    const words = doing.map(subjectWords);
+    const count = /* @__PURE__ */ new Map();
+    for (const ws of words) for (const w of ws) count.set(w, (count.get(w) || 0) + 1);
+    const best = [...count.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0];
+    if (!best) return null;
+    const members = doing.filter((_, i) => words[i].has(best[0]));
+    if (new Set(members.map((m) => (JOB.exec(m)?.[0] || "").toLowerCase().split(/\s+/)[0])).size < 2) return null;
+    const shared = new Set([...count.keys()].filter((w) => members.every((m) => subjectWords(m).has(w))));
+    const title = (subjectTitle(members[0], shared) || cap2(best[0])).slice(0, 40);
+    const own = occasionList(title, lists);
+    const ms = members.map((m) => member(m, today));
+    const group = own ? { action: "append", listId: own.id, title: own.title, icon: iconFor(own.title), members: ms, explicit: false, why: `all about ${title.toLowerCase()}` } : { action: "create", listId: null, title, icon: iconFor(title), members: ms, explicit: false, why: `all about ${title.toLowerCase()}` };
+    return { group, rest: jobs.filter((j2) => !members.includes(j2)) };
+  }
   function planCapture(text, lists, recentRoute, today, now = /* @__PURE__ */ new Date()) {
     const ctx = { lists, recent: recentRoute, today, now };
     const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
@@ -724,6 +765,14 @@
         }
       }
       loose.push({ text: s, listId: null, whole: false });
+    }
+    const open = loose.filter((l) => !l.whole);
+    if (open.length) {
+      const related = relatedJobs(open.map((l) => l.text), lists, today);
+      if (related) {
+        groups.push(related.group);
+        loose.splice(0, loose.length, ...loose.filter((l) => l.whole), ...related.rest.map((text2) => ({ text: text2, listId: null, whole: false })));
+      }
     }
     if (!groups.length) return { kind: "none" };
     const merged = [];

@@ -170,6 +170,59 @@ function forFamily(f:Family,members:Member[],ctx:Ctx,recent:RouteList|null,why:s
  return {action:'create',listId:null,title:f.title,icon:f.icon,members,explicit:false,why};
 }
 
+// ---------- related jobs ----------
+// Doing words a job starts with: the ones above, and signing up, finding out and arranging.
+const JOB_VERBS='buy|get|grab|pick up|borrow|ring|call|phone|email|e-mail|text|message|book|order|pay|ask|return|take|bring|pack|send|make|find out|find|check|organise|organize|sort out|sort|clean|fix|wash|drop off|drop|collect|post|print|sign\\s+(?:[\\w’\'-]+\\s+){0,2}up|sign|fill in|fill|renew|cancel|remind|tell|see|visit|confirm|chase|register|enrol|enroll|join|look into|look at|look for|look up|research|arrange|plan|choose|decide|work out|follow up|apply|label|iron|mend|practise|practice|enquire|inquire|google|investigate|read|reply|respond|write|update|change|swap|try|get in touch with|contact|organise for|pick|compare|measure|hire|install|download|prepare|cook|bake|wrap|get quotes for|quote|ring around|shop for|ask about|talk to|speak to|let\\s+\\w+\\s+know';
+const JOB=new RegExp(`^(?:${JOB_VERBS})\\b`,'i');
+// "I need to", "also", "then" before the doing word.
+const JOB_LEAD=/^(?:(?:and|also|then|plus)\s+)*(?:(?:i|we)\s+(?:also\s+)?)?(?:(?:need|have|got|must|should|want)\s+to\s+|must\s+|gotta\s+|remember\s+to\s+|don[’']?t forget to\s+)?/i;
+// Split only where a new job starts ("…for netball; and sign up…", "…netball and ask…"), so "shoes, socks and a bag" stays whole.
+const JOB_SPLIT=new RegExp(`\\s*(?:[,;]\\s*(?:(?:and|then|also|plus)\\s+)*|\\s+(?:and|then|plus)\\s+(?:(?:also|then)\\s+)?)(?=(?:(?:i|we)\\s+(?:also\\s+)?(?:need|have|got|must|should)\\s+to\\s+)?(?:${JOB_VERBS})\\b)`,'i');
+// Words that don't make two jobs about the same thing: people, pronouns, time, and the doing words themselves.
+const NOT_A_SUBJECT=new Set(('mum mums mother dad dads father parent parents nan nana grandma grandpa pop aunty auntie uncle kids kid children child son '+
+ 'daughter boy boys girl girls baby she he her him his hers them they their its who what when where which whether how about sure '+
+ 'time times day days week weeks today tomorrow tonight morning afternoon evening night weekend month year term thing things something '+
+ 'anything everything stuff details info information question questions back again soon later first last next one two '+
+ // The kind of job, not what it's about: two bills or two forms aren't one thing.
+ 'number bill form appointment payment invoice email call booking order list note reminder quote present gift card guy lady people person'+
+ ' '+JOB_VERBS.replace(/\\[swS]\S*|[()?:{}0-9,\\]/g,' ').replace(/\|/g,' ')).split(/\s+/).filter(Boolean));
+const stem=(w:string)=>w.length>4&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w;
+function subjectWords(job:string):Set<string>{
+ // A word she capitalised mid-sentence is a name ("Tess"): never what the jobs are about.
+ const names=new Set(job.split(/\s+/).slice(1).filter(w=>/^[A-Z][a-z’'-]+/.test(w)).map(w=>w.toLowerCase().replace(/[’']s$/,'').replace(/[^a-z]/g,'')));
+ return new Set(tokens(job.replace(JOB_LEAD,'').replace(JOB,'')).filter(w=>!NOT_A_SUBJECT.has(w)&&!names.has(w)&&!DAYS.test(w)&&!/^\d/.test(w)).map(stem));
+}
+// Is this a job (something to do), rather than a thing (milk, a tent)?
+export const isJob=(title:string)=>JOB.test(title.trim().replace(JOB_LEAD,''));
+export function splitJobs(text:string):string[]{
+ return text.replace(/[.!?]+$/,'').split(JOB_SPLIT).map(x=>x.trim().replace(JOB_LEAD,'').replace(/[.;,]+$/,'')).filter(Boolean);
+}
+// What they're about, as she wrote it: the shared word, with its neighbour when that's shared too ("little athletics").
+function subjectTitle(job:string,shared:Set<string>):string{
+ const words=job.split(/\s+/);const key=(w:string)=>stem(w.toLowerCase().replace(/[’']s$/,'').replace(/[^a-z0-9]/g,''));
+ const i=words.findIndex(w=>shared.has(key(w)));if(i<0)return '';
+ let a=i,b=i;while(a>0&&shared.has(key(words[a-1])))a--;while(b<words.length-1&&shared.has(key(words[b+1])))b++;
+ return cap(words.slice(a,b+1).join(' ').replace(/[^\w’' -]+$/,'').toLowerCase());
+}
+export function relatedJobs(texts:string[],lists:RouteList[],today:string):{group:Group;rest:string[]}|null{
+ const jobs=texts.flatMap(splitJobs);
+ const doing=jobs.filter(j=>JOB.test(j));if(doing.length<2)return null;
+ const words=doing.map(subjectWords);
+ // The word the most jobs share (two at least); the first said wins a tie.
+ const count=new Map<string,number>();for(const ws of words)for(const w of ws)count.set(w,(count.get(w)||0)+1);
+ const best=[...count.entries()].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1])[0];if(!best)return null;
+ const members=doing.filter((_,i)=>words[i].has(best[0]));
+ // Different jobs (buy, sign up, ask), not the same one over and over ("ring plumber 1, ring plumber 2…").
+ if(new Set(members.map(m=>(JOB.exec(m)?.[0]||'').toLowerCase().split(/\s+/)[0])).size<2)return null;
+ // Its neighbours count when every one of these jobs has them too.
+ const shared=new Set([...count.keys()].filter(w=>members.every(m=>subjectWords(m).has(w))));
+ const title=(subjectTitle(members[0],shared)||cap(best[0])).slice(0,40);
+ const own=occasionList(title,lists);const ms=members.map(m=>member(m,today));
+ const group:Group=own?{action:'append',listId:own.id,title:own.title,icon:iconFor(own.title),members:ms,explicit:false,why:`all about ${title.toLowerCase()}`}
+  :{action:'create',listId:null,title,icon:iconFor(title),members:ms,explicit:false,why:`all about ${title.toLowerCase()}`};
+ return {group,rest:jobs.filter(j=>!members.includes(j))};
+}
+
 // ---------- the decision ----------
 export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRoute|null,today:string,now=new Date()):RouteDecision{
  const ctx:Ctx={lists,recent:recentRoute,today,now};
@@ -302,6 +355,12 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
   }
   loose.push({text:s,listId:null,whole:false});
  }
+ // 7. Related jobs: two or more things to do about the same thing ("buy the netball uniform, sign up for netball and ask Tess's
+ // mum if she's in the team") become a list of their own, named for it, or join her list for it if she has one. Anything
+ // else she said stays loose.
+ const open=loose.filter(l=>!l.whole);
+ if(open.length){const related=relatedJobs(open.map(l=>l.text),lists,today);
+  if(related){groups.push(related.group);loose.splice(0,loose.length,...loose.filter(l=>l.whole),...related.rest.map(text=>({text,listId:null,whole:false})));}}
  if(!groups.length)return {kind:'none'};
  // Two parts of one capture headed for the same list travel together.
  const merged:Group[]=[];

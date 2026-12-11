@@ -27,5 +27,8 @@ export const flags={
  prepareOnDrop:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PREPARE_ON_DROP!=='off',
  // Bear's AI asked whether a job the rules don't recognise is a sign-up (lib/bear/rre/signup-ai.ts). Off with BEAR_SIGNUP_AI=off.
  signUpAI:(env:Record<string,string|undefined>=process.env)=>env.BEAR_SIGNUP_AI!=='off',
+ // Bear's AI looks over a list of related jobs: which one next and why, and what usually comes next (lib/bear/lists/coach-ai.ts).
+ // Off with BEAR_LIST_COACH_AI=off; the rules still keep track and suggest.
+ listCoachAI:(env:Record<string,string|undefined>=process.env)=>env.BEAR_LIST_COACH_AI!=='off',
  bearIdeasIntelligenceV2:()=>on('BEAR_IDEAS_V2'),                                        // one curated feed; recommendations live in Bear Ideas, not My Bear
 };
