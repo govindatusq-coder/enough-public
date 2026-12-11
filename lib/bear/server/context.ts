@@ -25,7 +25,10 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
  const write=options.write??req.method!=='GET';
  if(write&&!trustedWrite(req))return json({error:'Request origin is not allowed.'},403);
  try{
+  // Server-Timing (visible in the browser's network panel): how long checking who she is took, and the work itself.
+  const t0=performance.now();
   const session=await bearSession(req);
+  const tAuth=performance.now()-t0;
   if(!session)return json({error:'Sign in to give things to Bear.',signIn:'/bear/signin'},401);
   const provider=providerFromEnv();
   // Bear follows the clock of the device she is using: when it reports a different time zone (she travelled, or last used a
@@ -33,7 +36,9 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
   const path0=new URL(req.url).pathname;
   const tz=req.headers.get('x-bear-time-zone');
   if(tz&&isValidTimeZone(tz)&&(write||ZONE_READS.has(path0)))await setTimeZone(session.store,tz).catch(()=>null);
+  const t1=performance.now();
   const response=await handler({store:session.store,provider,user:session.user,aiAvailable:!!provider});
+  try{response.headers.set('Server-Timing',`auth;dur=${tAuth.toFixed(0)}, work;dur=${(performance.now()-t1).toFixed(0)}`);}catch{/* a response with fixed headers: no timing */}
   // After the person changes something (or opens the main screen), refresh what the reminder job will send for them.
   const path=new URL(req.url).pathname;
   if(response.status<400&&(req.method!=='GET'||path==='/api/bear/home'||path==='/api/bear/board')&&!path.startsWith('/api/bear/me/data')){
