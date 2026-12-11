@@ -15,10 +15,13 @@ import {rhythmWords} from '@/lib/bear/understand/rhythm';
 type One={key:string;label:string};
 type ProId='p_routines'|'p_categories'|'p_household'|'p_week'|'p_windows';
 type Q={id:'control'|'howDone'|'barriers'|'assist'|'helpers'|'comms'|'country'|ProId;q:string;sub?:string;why?:string;multi?:boolean;options:One[];art:string};
+// Onboarding asks only what Bear can't learn from what she drops and does; the rest stay in Settings ("How your days work").
+const LEARNED=new Set<Q['id']>(['control','howDone','barriers','assist','helpers']);
 const QUESTIONS:Q[]=[
  {id:'control',why:'so Bear suggests things when you can actually do them, not on a schedule you don’t have.',art:'ob-q-control',q:'How much control do you usually have over your day?',options:[{key:'plan_own',label:'I can usually plan my own time.'},{key:'fixed_routine',label:'My day follows a fairly fixed routine.'},{key:'flexible_changing',label:'I have flexibility, but things change constantly.'},{key:'depends_others',label:'My time mostly depends on other people.'},{key:'depends_day',label:'It really depends on the day.'}]},
  {id:'howDone',why:'so Bear helps in the way you already get things done.',art:'ob-q-how-done',q:'When you get something done, how does it usually happen?',options:[{key:'in_advance',label:'I make time for it in advance.'},{key:'routine',label:'I fit it into my usual routine.'},{key:'grab_moment',label:'I grab a moment when I can.'},{key:'when_urgent',label:'Usually when it becomes urgent.'},{key:'someone_helps',label:'Someone else helps me get it done.'}]},
  {id:'barriers',why:'so Bear can work around what usually gets in your way.',art:'ob-q-barriers',q:'What tends to get in your way?',sub:'Pick as many as you like.',multi:true,options:[{key:'competing',label:'Too many things competing for my attention.'},{key:'not_enough_time',label:'Not enough time.'},{key:'interruptions',label:'Constant interruptions.'},{key:'exhausted',label:'Feeling mentally exhausted.'},{key:'depend_on_others',label:'Having to depend on other people.'},{key:'remembering',label:'Remembering everything that needs doing.'},{key:'getting_started',label:'Getting started.'},{key:'following_up',label:'Having to follow things up.'}]},
+ {id:'assist',why:'so Bear focuses on what you want help with, and leaves the rest alone.',art:'ob-q-assist',q:'What would you most like Bear to help you with?',sub:'Pick as many as you like.',multi:true,options:[{key:'organise',label:'Organise everything on my mind.'},{key:'what_needs_attention',label:'Help me work out what needs attention.'},{key:'find_moments',label:'Find things I can do when I have a moment.'},{key:'prepare',label:'Prepare things so I can just finish them.'},{key:'share',label:'Help me share responsibilities with others.'},{key:'take_off_plate',label:'Take things off my plate.'}]},
  {id:'helpers',why:'so Bear knows whether to suggest handing things to someone else.',art:'ob-q-helpers',q:'Can other people help with some of your responsibilities?',options:[{key:'regularly',label:'Yes, regularly.'},{key:'sometimes_if_organised',label:'Sometimes, if I organise it.'},{key:'rarely',label:'Rarely.'},{key:'independent',label:'I’d rather work independently.'},{key:'depends',label:'It depends on the responsibility.'}]},
  {id:'comms',why:'so Bear only gets in touch the way you want it to.',art:'ob-q-comms',q:'How would you like Bear to help you throughout the day?',sub:'You can change this any time. Notifications stay off until you turn them on.',options:[{key:'only_when_open',label:'Only when I open the app.'},{key:'daily_checkin',label:'A gentle daily check-in.'},{key:'important_only',label:'When something important needs attention.'},{key:'as_i_go',label:'Help me decide as I go.'}]},
  {id:'country',why:'so dates, money and public holidays are right for where you live.',art:'ob-q-country',q:'Where do you live?',options:[{key:'AU',label:'Australia'},{key:'CA',label:'Canada'},{key:'US',label:'United States'},{key:'Other',label:'Somewhere else'}]},
@@ -51,8 +54,9 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   setA({...(profile.temporal?.answers||{}),country:profile.temporal?.answers?.country??profile.country??guessCountry()});}).catch(e=>{if((e as {status?:number}).status===401)router.replace('/bear/signin');});},[router,mode]);
  // Onboarding adds two "about you" screens after the questions: her work, and who she looks after (with names).
  // Then the four Proactive Help taps.
- const EXTRA=mode==='onboarding'?2+pro.length:0;const total=QUESTIONS.length+EXTRA;const PRO_AT=QUESTIONS.length+2;
- const q=step>=0&&step<QUESTIONS.length?QUESTIONS[step]:mode==='onboarding'&&step>=PRO_AT&&step<total?pro[step-PRO_AT]:null;
+ const QS=mode==='onboarding'?QUESTIONS.filter(x=>!LEARNED.has(x.id)):QUESTIONS;
+ const EXTRA=mode==='onboarding'?2+pro.length:0;const total=QS.length+EXTRA;const PRO_AT=QS.length+2;
+ const q=step>=0&&step<QS.length?QS[step]:mode==='onboarding'&&step>=PRO_AT&&step<total?pro[step-PRO_AT]:null;
  useEffect(()=>{if(mode!=='onboarding'||step!==PRO_AT)return;
   // Already answered on the "people" and "work" screens: those two taps aren't asked again (the answers she gave are used).
   apiGet<{derived?:{household:string[]|null;week:string|null}}>('/api/bear/proactive').then(r=>{const h=r.derived?.household,w=r.derived?.week;
@@ -105,8 +109,8 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    {q.multi&&<button type="button" className="btn coral wide ob-go" disabled={busy} onClick={next}>{busy?'One moment…':'Next'}</button>}
    {err&&<p className="note coral" role="alert">{err}</p>}
   </section>}
-  {EXTRA>0&&step===QUESTIONS.length&&<AboutYou step="work" onNext={next}/>}
-  {EXTRA>0&&step===QUESTIONS.length+1&&<AboutYou step="people" onNext={next}/>}
+  {EXTRA>0&&step===QS.length&&<AboutYou step="work" onNext={next}/>}
+  {EXTRA>0&&step===QS.length+1&&<AboutYou step="people" onNext={next}/>}
   {step===total&&view&&<section className="ob-done" aria-live="polite">
    <Art file="ob-done" className="ob-art ob-hero"/>
    <h1 className="ob-h">{name.trim()?`Thanks, ${name.trim()}.`:'Thanks.'}</h1>
