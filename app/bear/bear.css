@@ -1492,3 +1492,28 @@
 .bear .ready-links{margin:4px 0;overflow-wrap:anywhere}
 .bear .ready-actions{margin-top:12px;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .bear .ready-tune{margin:10px 0 0}
+/* A list of related jobs: progress, the one thing next, what usually comes next, what's done */
+.bear .lp{background:rgba(255,255,255,.8);border-radius:14px;margin:0 -4px 8px;padding:10px 12px;display:grid;gap:10px;}
+.bear .lp-bar-row{display:flex;align-items:center;gap:10px;}
+.bear .lp-count{font-size:14px;font-weight:700;color:var(--ink-2);white-space:nowrap;}
+.bear .lp-bar{flex:1;height:8px;border-radius:999px;background:rgba(16,42,67,.08);overflow:hidden;}
+.bear .lp-bar i{display:block;height:100%;border-radius:999px;background:var(--teal);transition:width .3s ease;}
+.bear .lp-label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);}
+.bear .lp-next{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--teal-tint);color:var(--ink);text-decoration:none;}
+.bear .lp-next .lp-label{color:#0E7A71;}
+.bear .lp-next-title{font-weight:700;font-size:16px;color:var(--navy);}
+.bear .lp-why{display:block;font-size:14px;color:var(--ink-2);}
+.bear .lp-pad{padding:0 2px;}
+.bear .lp-waiting{font-size:14px;color:var(--ink-2);}
+.bear .lp-waiting .lp-label{display:inline;margin-right:4px;}
+.bear .lp-suggest{display:grid;gap:8px;}
+.bear .lp-step{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:var(--mustard-tint);}
+.bear .lp-step b{display:block;font-size:15px;color:var(--navy);}
+.bear .lp-step-actions{display:flex;flex-direction:column;gap:6px;flex:none;}
+.bear .lp-btn{min-height:36px;padding:0 14px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;}
+.bear .lp-btn.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line);}
+.bear .lp-btn:disabled{opacity:.5;}
+.bear .lp-done ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;}
+.bear .lp-done li{font-size:14px;color:var(--ink-3);text-decoration:line-through;text-decoration-color:rgba(16,42,67,.25);}
+.bear .lp-done li span{color:var(--teal);text-decoration:none;display:inline-block;margin-right:4px;}
+.bear .lp-more{font-size:14px;font-weight:700;color:var(--ink-2);margin-top:4px;}

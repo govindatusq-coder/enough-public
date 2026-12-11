@@ -16,8 +16,10 @@ import {DoneCard} from '@/components/bear/done-card';
 import {WeekCard} from '@/components/bear/week-card';
 import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
+import {ListProgressCard} from '@/components/bear/list-progress';
+import type {ListProgress} from '@/lib/bear/lists/progress';
 
-interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[]}[]}
+interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
@@ -91,6 +93,8 @@ export default function BearBrain(){
      <span className="v2-cat-icon" aria-hidden="true">{c.icon}</span><span className="v2-cat-title">{c.title}</span><span className="v2-cat-count">{items.length}</span><span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>
     </button>
     {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
+    {/* A list of related jobs keeps track: done, left, the one thing next and why. */}
+    {isOpen&&c.progress&&<ListProgressCard listId={c.id} title={c.title} progress={c.progress} openIds={items.map(i=>i.id).join(',')} onAdded={load} say={say}/>}
     {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><TaskRow key={i.id} task={{...byId.get(i.id)!,listId:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
    </section>;})}
   </>}

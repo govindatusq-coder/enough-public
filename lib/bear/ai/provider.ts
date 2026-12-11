@@ -6,7 +6,9 @@ export interface ExtractInput{schema:Record<string,unknown>;system:string;text:s
  // How hard the model works on it. Documents with tables and calendars need more than a short message.
  effort?:'low'|'medium'|'high';
  // A long reading (a 40-line list) needs longer than the default wait; retries count against the same time limit.
- timeoutMs?:number;maxRetries?:number}
+ timeoutMs?:number;maxRetries?:number;
+ // A different model for this one request (a small, cheap one for a simple yes/no), instead of Bear's main model.
+ model?:string}
 export interface ExtractResult{output:unknown;raw:unknown;provider:string;model:string;latencyMs:number;thinking?:string|null}
 export interface StructuredModelProvider{readonly name:string;readonly model:string;readonly supportsVision:boolean;extract(input:ExtractInput):Promise<ExtractResult>}
 export type ProviderErrorKind='unavailable'|'refused'|'invalid_output'|'rate_limited'|'network'|'unsupported';

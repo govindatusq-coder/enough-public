@@ -150,3 +150,10 @@ test('the benchmark is reproducible: same seed, same 10,000 cases in the stated 
  const a=generate(),b=generate();assert.equal(a.length,10000);assert.equal(JSON.stringify(a.slice(0,50)),JSON.stringify(b.slice(0,50)));
  assert.equal(a.filter(c=>c.group==='ordinary').length,1800);assert.equal(a.filter(c=>c.heldOut).length,300);
 });
+
+test('an age group is not a budget: "under 12s" stays out of the notes, "under $50" and "under 50" are still a budget',()=>{
+ const notes=t=>understand(t).segments.flatMap(s=>s.notes);
+ assert.deepEqual(notes('Get Ava into the under 12s footy team'),[]);assert.deepEqual(notes('Join the under 12s netball team'),[]);
+ assert.deepEqual(notes('Netball for the under 10 years girls'),[]);
+ assert.deepEqual(notes('Buy a present for Max under $50'),['Budget: under $50']);assert.deepEqual(notes('Buy a present for Max under 50'),['Budget: under $50']);
+});

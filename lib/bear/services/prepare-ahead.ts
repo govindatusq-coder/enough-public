@@ -11,8 +11,9 @@ import type {Task} from '../domain/types.ts';
 import type {Researcher} from './lookup.ts';
 import {addDays,todayISO} from '../domain/dates.ts';
 import {ensureProfile} from './profile.ts';
-import {giveToBear} from '../rre/service.ts';
-import {isSignUp} from '../rre/signup.ts';
+import {coachLists,giveToBear} from '../rre/service.ts';
+import {isSignUpTask} from '../rre/signup.ts';
+import {judgeSignUps} from '../rre/signup-ai.ts';
 
 const TZ='Australia/Sydney';
 export const PREP_PER_RUN=3;
@@ -22,13 +23,20 @@ export function dueForPrep(tasks:Task[],today:string,now:Date,tried:Record<strin
  return tasks.filter(t=>t.status==='open'&&tried[t.id]!==today&&!t.isDemo&&!t.agent&&!t.delegation
   &&!t.rre?.execution?.prepared&&(t.rre?.execution?.state??'not_started')==='not_started'
   // A sign-up is worth getting ready whenever it was added: finding the club's page is the hard part, and seasons fill up.
-  &&((t.timing!=='flexible'&&((t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=soon)||(t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)<=remindBy)))||isSignUp(`${t.title} ${t.sorted?.originalInput||''}`)))
+  &&((t.timing!=='flexible'&&((t.dueAt&&t.dueAt.slice(0,10)>=today&&t.dueAt.slice(0,10)<=soon)||(t.remind?.on&&t.remind.at&&Date.parse(t.remind.at)<=remindBy)))||isSignUpTask(t)))
   .sort((a,b)=>(a.dueAt||'9999').localeCompare(b.dueAt||'9999'));
 }
 
 export async function prepareAhead(store:BearStore,deps:{provider:StructuredModelProvider|null;researcher:Researcher|null;approx?:string|null},now=new Date()):Promise<{prepared:string[];lookedUp:number}>{
  const profile=await ensureProfile(store);const today=todayISO(profile.lifeRhythm?.timezone||TZ,now);
  const tried=Object.fromEntries(Object.entries(profile.prepTried||{}).filter(([,d])=>d===today));
+ // Jobs that came in some other way (chat, a list, an email) and haven't been asked about: a few each run, so a sign-up the
+ // rules missed is found and got ready too.
+ const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
+ if(deps.provider){const children=(profile.family||[]).filter(f=>f.relation==='child').map(f=>f.name);
+  await judgeSignUps(store,deps.provider,open.filter(t=>!t.isDemo),now,{children,names:[...(profile.family||[]).map(f=>f.name),...(profile.people||[]).map(p=>p.name)].filter(Boolean),max:PREP_PER_RUN*2}).catch(()=>0);
+  // Her lists of related jobs that changed since Bear last looked them over: which job next, and what usually comes next.
+  await coachLists(store,deps.provider,now,PREP_PER_RUN).catch(()=>0);}
  const tasks=dueForPrep(await store.list('tasks',{where:[{column:'status',value:'open'}]}),today,now,tried);
  const out:string[]=[];let lookedUp=0;
  // Each one is looked at once a day at most, whatever comes of it.

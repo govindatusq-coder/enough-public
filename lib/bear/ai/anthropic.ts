@@ -34,7 +34,7 @@ export class AnthropicProvider implements StructuredModelProvider{
   }
   // Neutral framing: calling everything a "bill" pushed the model to read ordinary to-dos as bills.
   content.push({type:'text',text:input.text?`What the person gave Bear:\n\n${input.text}`:'Read what is attached and return the structured fields.'});
-  const started=Date.now();
+  const started=Date.now();const model=input.model||this.model;
   try{
    const base={max_tokens:input.maxOutputTokens||8000,
     system:[{type:'text' as const,text:input.system,cache_control:{type:'ephemeral' as const}}],
@@ -45,11 +45,13 @@ export class AnthropicProvider implements StructuredModelProvider{
    // backup model; if that also declines (or the option is not accepted), Bear tries once more on a second model itself.
    let response:Anthropic.Message|Anthropic.Beta.BetaMessage;const declined:string[]=[];
    const opts={...(input.timeoutMs?{timeout:input.timeoutMs}:{}),...(input.maxRetries!==undefined?{maxRetries:input.maxRetries}:{})};
-   try{response=await this.client.beta.messages.create({...base,model:this.model,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'} as Anthropic.Beta.MessageCreateParamsNonStreaming,opts);}
-   catch(e){if(!(e instanceof Anthropic.BadRequestError))throw e;response=await this.client.messages.create({...base,model:this.model},opts);}
+   // Haiku models have no server-side fallback (a declined request just stays declined), so it isn't asked for there.
+   if(/haiku/i.test(model))response=await this.client.messages.create({...base,model},opts);
+   else try{response=await this.client.beta.messages.create({...base,model,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'} as Anthropic.Beta.MessageCreateParamsNonStreaming,opts);}
+   catch(e){if(!(e instanceof Anthropic.BadRequestError))throw e;response=await this.client.messages.create({...base,model},opts);}
    if(response.stop_reason==='refusal'){
     declined.push(`${response.model}:${(response as {stop_details?:{category?:string|null}}).stop_details?.category??'?'}`);
-    const second=this.model===BACKUP_MODEL?OTHER_BACKUP:BACKUP_MODEL;
+    const second=model===BACKUP_MODEL?OTHER_BACKUP:BACKUP_MODEL;
     response=await this.client.messages.create({...base,model:second},opts);
     if(response.stop_reason==='refusal')declined.push(`${response.model}:${(response as {stop_details?:{category?:string|null}}).stop_details?.category??'?'}`);
    }
