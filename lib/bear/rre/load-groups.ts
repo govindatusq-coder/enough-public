@@ -9,6 +9,9 @@ import type {Task} from '../domain/types.ts';
 import type {BearStore} from '../store/store.ts';
 import {openTasks} from '../board/service.ts';
 import {brainView,type BrainItem} from './service.ts';
+import {missedAll,type Missed} from './missed.ts';
+import {ensureProfile} from '../services/profile.ts';
+import {todayISO} from '../domain/dates.ts';
 
 export type LoadGroupKey='ready'|'due'|'handoff'|'waiting';
 export interface LoadItem{id:string;title:string;line:string;who:string|null;
@@ -56,7 +59,10 @@ export function groupLoad(items:BrainItem[],tasks:Map<string,Task>):LoadGroup[]{
   return {key:k,title:GROUP_TITLES[k],count:list.length,items:list.slice(0,SHOWN).map(({id,title,line,who,draft})=>({id,title,line,who,...(draft?{draft}:{})}))};});
 }
 
-export async function loadGroups(store:BearStore,now=new Date()):Promise<LoadGroup[]>{
- const [b,open]=await Promise.all([brainView(store,now),openTasks(store)]);
- return groupLoad(b.items,new Map(open.map(t=>[t.id,t])));
+export async function loadGroups(store:BearStore,now=new Date()):Promise<LoadGroup[]>{return (await loadView(store,now)).groups;}
+/** The groups, plus the routines with missed days Bear can skip in one tap (Skip missed days, lib/bear/rre/missed.ts). */
+export async function loadView(store:BearStore,now=new Date()):Promise<{groups:LoadGroup[];missed:Missed[]}>{
+ const [b,open,profile]=await Promise.all([brainView(store,now),openTasks(store),ensureProfile(store)]);
+ const today=todayISO(profile.lifeRhythm?.timezone||'Australia/Sydney',now);
+ return {groups:groupLoad(b.items,new Map(open.map(t=>[t.id,t]))),missed:missedAll(open,today)};
 }

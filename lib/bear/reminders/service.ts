@@ -55,7 +55,7 @@ async function schedule(store:BearStore,t:Task,at:string,label:string,rationale:
  const rs=await acceptPlan(store,{taskId:t.id,when:at,label:label.slice(0,80),rationale:rationale.slice(0,300),key:'bear',followUpIfUnpaid:false},now);
  return rs[0]||null;
 }
-async function cancel(store:BearStore,taskId:string){
+export async function cancel(store:BearStore,taskId:string){
  for(const r of await store.list('reminders',{where:[{column:'task_id',value:taskId},{column:'status',op:'in',value:['scheduled','snoozed']}]}))await store.update('reminders',r.id,{status:'cancelled'});
 }
 

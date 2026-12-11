@@ -312,6 +312,8 @@ export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;stat
  rre?:import('../rre/plan.ts').Plan|null;rreChoice?:string|null;
  // One-tap send: the plan as it was just before she sent Bear's draft, so "I didn't send it" can put it back (a few hours only).
  rreUndo?:{plan:import('../rre/plan.ts').Plan;at:string}|null;
+ // Skip missed days: where a routine was before its missed days were skipped, so Undo can put it back (a few hours only).
+ skipUndo?:{dueAt:string;dueTime:string|null;remind:Task['remind'];count:number;at:string}|null;
  // A routine started from onboarding's "What keeps coming round?" (lib/bear/understand/routines.ts): no day yet. Set aside
  // once she tells Drop Bear the detail, so it is never kept twice.
  routineStarter?:string|null;

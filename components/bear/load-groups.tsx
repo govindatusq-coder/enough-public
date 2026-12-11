@@ -5,8 +5,9 @@
 // never sends anything itself.
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {apiGet} from '@/lib/bear/client';
+import {apiGet,apiSend} from '@/lib/bear/client';
 import type {LoadGroup,LoadGroupKey} from '@/lib/bear/rre/load-groups';
+import type {Missed} from '@/lib/bear/rre/missed';
 import {Icon} from './v2';
 import {SendDraftButton,SentNote} from './send-draft';
 
@@ -15,11 +16,13 @@ const HINT:Record<LoadGroupKey,string>={ready:'Bear has done its part. You just 
 
 export function LoadGroups(){
  const [groups,setGroups]=useState<LoadGroup[]|null>(null);const [open,setOpen]=useState<LoadGroupKey|null>(null);const [sent,setSent]=useState<string|null>(null);
- const load=()=>apiGet<{groups:LoadGroup[]}>('/api/bear/rre/load').then(r=>setGroups(r.groups)).catch(()=>setGroups(g=>g||[]));
+ const [missed,setMissed]=useState<Missed[]>([]);
+ const load=()=>apiGet<{groups:LoadGroup[];missed?:Missed[]}>('/api/bear/rre/load').then(r=>{setGroups(r.groups);setMissed(r.missed||[]);}).catch(()=>setGroups(g=>g||[]));
  useEffect(()=>{void load();},[]);
- if(!groups?.length&&!sent)return null;
+ if(!groups?.length&&!sent&&!missed.length)return null;
  return <section className="gm-load" aria-label="Your load at a glance">
   {sent&&<SentNote taskId={sent} onUndone={()=>void load()} onClose={()=>setSent(null)}/>}
+  <SkipMissed missed={missed} onChange={()=>void load()}/>
   {(groups||[]).map(g=>{const on=open===g.key;return <div key={g.key} className="v2-card v2-fold">
    <button type="button" className="v2-fold-head" aria-expanded={on} onClick={()=>setOpen(on?null:g.key)}>
     <span><i className="v2-dot" style={{background:DOT[g.key],display:'inline-block',marginRight:10,verticalAlign:'middle'}} aria-hidden="true"/>{g.title} ({g.count})</span>
@@ -31,4 +34,24 @@ export function LoadGroups(){
     {g.count>g.items.length&&<Link href="/bear/brain" className="small" style={{display:'block',margin:'2px 4px 10px'}}>{g.count-g.items.length} more in Bear Brain</Link>}</>}
   </div>;})}
  </section>;
+}
+
+// Skip missed days: routines whose days went by while things were busy (a sick child, a trip). One tap moves each on to its
+// next day, so the next one stays and nothing counts as done. Bills, fees and forms aren't here: they're still owed.
+const UNIT:Record<Missed['repeat'],[string,string]>={day:['day','days'],weekday:['weekday','weekdays'],week:['week','weeks'],fortnight:['fortnight','fortnights'],month:['month','months'],year:['year','years']};
+const dayText=(d:string)=>new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'}).format(new Date(`${d}T12:00:00Z`));
+function SkipMissed({missed,onChange}:{missed:Missed[];onChange:()=>void}){
+ const [done,setDone]=useState<Missed[]|null>(null);const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);
+ async function skip(){setBusy(true);setErr(null);try{const r=await apiSend<{skipped:Missed[]}>('/api/bear/rre/skip-missed',{ids:missed.map(m=>m.id)});setDone(r.skipped);onChange();}
+  catch{setErr('That didn’t go through. Try again.');}finally{setBusy(false);}}
+ async function undo(){if(!done)return;setBusy(true);try{await apiSend('/api/bear/rre/skip-missed',{undo:done.map(m=>m.id)});setDone(null);onChange();}catch{setErr('Too late to undo that one.');}finally{setBusy(false);}}
+ if(done)return <div className="note teal skip-done" role="status"><p style={{margin:0}}>Skipped. {done.map(m=>`${m.title}: next ${dayText(m.next)}`).join(' · ')}.</p>
+  <button type="button" className="btn quiet sm" onClick={undo} disabled={busy}>Undo</button></div>;
+ if(!missed.length)return null;
+ return <div className="v2-card skip-missed"><h3 style={{margin:'0 0 4px'}}>Missed while things were busy</h3>
+  <p className="small muted" style={{margin:'0 0 10px'}}>Their days have passed. Skip them and Bear keeps the next one on. Nothing is marked done.</p>
+  <ul className="skip-list">{missed.slice(0,6).map(m=><li key={m.id}><Link href={`/bear/brain/${m.id}`}><strong>{m.title}</strong></Link> <span className="muted">· {m.count} missed {UNIT[m.repeat][m.count===1?0:1]} · next {dayText(m.next)}</span></li>)}</ul>
+  {missed.length>6&&<p className="small muted">And {missed.length-6} more.</p>}
+  <button type="button" className="btn coral wide" onClick={skip} disabled={busy}>{busy?'One moment…':'Skip missed days'}</button>
+  {err&&<p className="small" role="alert" style={{color:'var(--coral)',margin:'8px 0 0'}}>{err}</p>}</div>;
 }
