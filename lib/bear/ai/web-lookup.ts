@@ -8,31 +8,35 @@ export function researcherFromEnv():Researcher|null{
  const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off')return null;
  const model=process.env.BEAR_MODEL||'claude-opus-5-5';
  return async(question,today,opts)=>{
-  const client=new Anthropic({apiKey:key,maxRetries:1,timeout:80_000});
   const read=Math.max(0,Math.min(3,opts?.read||0));
+  // Reading pages is the long kind of search: one try with room to finish (a retry doubles the wait and the bill), on the
+  // quicker, cheaper search model unless the owner sets another.
+  const client=new Anthropic({apiKey:key,maxRetries:read?0:1,timeout:read?160_000:80_000});
+  const useModel=read?process.env.BEAR_SEARCH_MODEL||'claude-sonnet-5-5':model;
   // With `read`, it can also open a few pages it found (fetched on the service's side; long pages capped to keep the cost down).
   const tools:Anthropic.ToolUnion[]=[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country:'AU'}},
    ...(read?[{type:'web_fetch_20260209',name:'web_fetch',max_uses:read,max_content_tokens:12000} as Anthropic.ToolUnion]:[])];
   const messages:Anthropic.MessageParam[]=[{role:'user',content:question}];
-  const returned:Source[]=[];let text='';let searches=0;let input=0,output=0;let served=model;let container:string|undefined;
+  const returned:Source[]=[];let text='';let searches=0;let input=0,output=0;let served=useModel;let container:string|undefined;let pages='';
   // The service may pause a long search turn; it is resumed by sending back what it has so far (a few times at most). The
   // search tools filter results in a container of their own, so a resumed turn names the same container.
   for(let turn=0;turn<(read?4:3);turn++){
-   const r=await client.messages.create({model,max_tokens:4000,system:lookupSystemPrompt(today),output_config:{effort:'low'},tools,messages,...(container?{container}:{})});
+   const r=await client.messages.create({model:useModel,max_tokens:4000,system:lookupSystemPrompt(today),output_config:{effort:'low'},tools,messages,...(container?{container}:{})});
    served=r.model;container=r.container?.id||container;input+=r.usage.input_tokens;output+=r.usage.output_tokens;
    for(const b of r.content){
     if(b.type==='server_tool_use'&&b.name==='web_search')searches++;
     // A successful search is a list of pages; a failed one is a single error object, not an exception.
     else if(b.type==='web_search_tool_result'&&Array.isArray(b.content))for(const p of b.content)returned.push({title:p.title.slice(0,120),url:p.url});
     // A page it opened counts as a real source too (a failed fetch is an error object, not a page).
-    else if(b.type==='web_fetch_tool_result'&&b.content.type==='web_fetch_result')returned.push({title:(b.content.content.title||b.content.url).slice(0,120),url:b.content.url});
+    else if(b.type==='web_fetch_tool_result'&&b.content.type==='web_fetch_result'){returned.push({title:(b.content.content.title||b.content.url).slice(0,120),url:b.content.url});
+     const src=b.content.content.source;if(src.type==='text'&&pages.length<200_000)pages+=`\n${src.data}`;}
     else if(b.type==='text')text+=b.text;
    }
    if(r.stop_reason==='pause_turn'){messages.push({role:'assistant',content:r.content});text='';continue;}
    if(r.stop_reason==='refusal')return {finding:null,usage:{inputTokens:input,outputTokens:output},searches,model:served};
    break;
   }
-  return {finding:readFinding(text,returned,today),usage:{inputTokens:input,outputTokens:output},searches,model:served};
+  return {finding:readFinding(text,returned,today),pages,usage:{inputTokens:input,outputTokens:output},searches,model:served};
  };
 }
 

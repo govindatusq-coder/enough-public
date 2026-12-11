@@ -161,13 +161,21 @@ test('no sign-up form: the club’s email or Facebook page counts, with an enqui
  const t=await dropAndFind(s,'Sign my daughter up for Rebels netball');
  const fb={title:'Rebels Netball Club Ipswich | Facebook',url:'https://www.facebook.com/rebelsnetballipswich'};
  const assoc={title:'Club Contacts – Ipswich Netball Association',url:'https://ipswichnetball.com.au/club-contacts'};
- const opts=[];const r=async(q,today,o)=>{opts.push(o);return {finding:{answer:'Rebels Netball Club plays at Ipswich Netball Association. Email rebelsnetball@example.com or message their Facebook page.',subject:'Rebels Netball Club',date:null,sources:[fb,assoc]},usage:{inputTokens:1,outputTokens:1},searches:1,model:'m'};};
+ const opts=[];const r=async(q,today,o)=>{opts.push(o);return {finding:{answer:'Rebels Netball Club plays at Ipswich Netball Association. Email rebelsnetball@example.com or message their Facebook page.',subject:'Rebels Netball Club',date:null,sources:[fb,assoc]},pages:opts.length>1?'':'Club contacts … Rebels: rebelsnetball@example.com',usage:{inputTokens:1,outputTokens:1},searches:1,model:'m'};};
  const d=await giveToBear(s,null,t.id,NOW,{researcher:r});
  assert.deepEqual(opts,[{read:3}],'it may open a few pages, not just read search results');
  assert.deepEqual(d.prepared.links.map(l=>l.label),['Open: Facebook page','Also: Club Contacts – Ipswich Netball Association']);
  assert.equal(d.prepared.draft.to,'rebelsnetball@example.com');assert.match(d.prepared.draft.subject,/Rebels/);
  assert.match(d.prepared.draft.body,/sign my daughter up for netball/);assert.match(d.prepared.draft.body,/Jess$/);
  assert.match(d.prepared.note,/doesn’t send/);
+ assert.ok(!d.prepared.lines.some(l=>/couldn’t confirm/.test(l)),'confirmed on a page it opened');
+});
+
+test('an email address not seen on any page Bear opened is not filled in',async()=>{
+ const s=await person();await setUp(s,{formFacts:{address:'3 Lime St, Brassall QLD 4305'}});const t=await dropAndFind(s,'Sign my daughter up for Rebels netball');
+ const r=async()=>({finding:{answer:'Email info@rebels.example or message their Facebook page.',subject:'Rebels Netball Club',date:null,sources:[page]},pages:'',usage:{inputTokens:1,outputTokens:1},searches:1,model:'m'});
+ const d=await giveToBear(s,null,t.id,NOW,{researcher:r});
+ assert.equal(d.prepared.draft.to,'');assert.ok(d.prepared.lines.some(l=>/couldn’t confirm info@rebels\.example/.test(l)));
 });
 
 test('the search runs after Bear answers: "looking" first, the result when it is done, a stalled one said plainly',async()=>{
@@ -177,13 +185,15 @@ test('the search runs after Bear answers: "looking" first, the result when it is
  assert.equal(st.start,true);assert.ok(st.detail.prepared.searching);assert.match(st.detail.prepared.note,/Bear is looking/);assert.equal(r.asked.length,0,'answers before searching');
  // A second tap while it looks doesn't start another search.
  st=await startSignUpSearch(s,t.id,new Date(NOW.getTime()+30e3),{researcher:r});assert.equal(st.start,false);assert.ok(st.detail.prepared.searching);
- const d=await giveToBear(s,null,t.id,NOW,{researcher:r});assert.equal(r.asked.length,1);assert.equal(d.prepared.searching,undefined);assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url]);
+ // Another caller (the background, a second tap) leaves the running search alone; the one that started it finishes it.
+ let d=await giveToBear(s,null,t.id,NOW,{researcher:r});assert.equal(r.asked.length,0);assert.ok(d.prepared.searching);
+ d=await giveToBear(s,null,t.id,NOW,{researcher:r,resume:true});assert.equal(r.asked.length,1);assert.equal(d.prepared.searching,undefined);assert.deepEqual(d.prepared.links.map(l=>l.url),[page.url]);
  // Already found: nothing to start (Give goes the ordinary way).
  assert.equal((await startSignUpSearch(s,t.id,NOW,{researcher:r})).start,false);
  // A search the server never finished: after a few minutes it says so, and Give starts a new one.
  const s2=await person();await setUp(s2,{formFacts:{address:'12 Smith St, North Mackay QLD 4740'}});const t2=await dropAndFind(s2);
  await startSignUpSearch(s2,t2.id,NOW,{researcher:r});
- const later=new Date(NOW.getTime()+5*60e3);const v=await detailView(s2,t2.id,later);
+ const later=new Date(NOW.getTime()+6*60e3);const v=await detailView(s2,t2.id,later);
  assert.equal(v.prepared.searching,null);assert.match(v.prepared.note,/didn’t finish looking/);
  assert.equal((await startSignUpSearch(s2,t2.id,later,{researcher:r})).start,true);
  // Without web search switched on, or with nothing to go on, there is nothing to wait for.

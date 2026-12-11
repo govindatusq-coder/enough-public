@@ -201,9 +201,9 @@ export function signUpQuestion(h:SignUpHints):string|null{
 }
 
 // One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
-export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error';detail?:string};
+export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error';detail?:string;pages?:string};
 // It may open up to three pages as well, so it needs room for about three ordinary calls in today's limit.
-export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=140000):Promise<SearchOutcome>{
+export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=170000):Promise<SearchOutcome>{
  if(!researcher)return {finding:null,why:'off'};
  const since=now.getTime()-24*3600e3;
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
@@ -213,7 +213,7 @@ export async function searchSignUp(store:BearStore,researcher:Researcher|null,qu
   let timer:ReturnType<typeof setTimeout>|undefined;
   const r=await Promise.race([researcher(question,today,{read:3}),new Promise<null>(res=>{timer=setTimeout(()=>res(null),ms);})]).finally(()=>clearTimeout(timer));
   await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-2',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
-  return r?{finding:r.finding,why:r.finding?'found':'nothing'}:{finding:null,why:'error',detail:'it took too long'};
+  return r?{finding:r.finding,why:r.finding?'found':'nothing',pages:r.pages||''}:{finding:null,why:'error',detail:'it took too long'};
  }catch(e){
   // What went wrong, briefly (an error status and type, never the question or anything of hers), so she can pass it on.
   const err=e as {status?:number;name?:string;message?:string};
@@ -236,7 +236,10 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
  const found=outcome?.finding||null;
  if(found){
   const lines=[found.answer,found.date?`Registrations close: ${formatAU(found.date,'weekday')} ${formatAU(found.date,'short')} (check the page)`:''].filter(Boolean);
-  const email=EMAIL.exec(found.answer)?.[0].replace(/[.]+$/,'')||'';
+  const said=EMAIL.exec(found.answer)?.[0].replace(/[.]+$/,'')||'';
+  // An email address is only filled in when it is on a page Bear actually opened; otherwise she's told to check it first.
+  const email=said&&(outcome?.pages||'').toLowerCase().includes(said.toLowerCase())?said:'';
+  if(said&&!email)lines.push(`Bear couldn’t confirm ${said} on a page it opened, so check it on the club’s page before you send.`);
   const club=h.club||found.subject||null;
   const label=(s:{title:string;url:string})=>/facebook\.com/i.test(s.url)?'Facebook page':s.title.slice(0,48);
   return {kind:'form',title:SIGNUP_TITLE,at,lines,draft:enquiryFor(h,club,email,from),
@@ -246,15 +249,15 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
  const aWhat=h.activity?joinable(h.activity):'a club';const what=aWhat.replace(/^an? /,'');
  const where=`${h.club?` for ${h.club}`:''}${h.place?` near ${h.place}`:''}`;
  const note=!outcome?`Bear doesn’t know which ${what} or which area yet, so it hasn’t guessed.`
-  :outcome.why==='limit'?`Bear has done all the searching it can for today, so it hasn’t suggested anything yet. Give it to Bear again tomorrow.`
+  :outcome.why==='limit'?`Bear has reached today’s limit on web searching (it keeps your costs capped), so it hasn’t searched. Give it to Bear again tomorrow.`
   :outcome.why==='off'?`Searching the web isn’t switched on, so Bear hasn’t suggested anything.`
   :outcome.why==='error'?`Bear couldn’t search just now${outcome.detail?` (${outcome.detail})`:''}, so it hasn’t suggested anything. Give it to Bear again in a little while.`
   :`Bear looked for how to join ${aWhat}${where} (a sign-up page, or the club’s email or Facebook page) but didn’t find one it could stand behind, so it hasn’t suggested anything.`;
- return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note};
+ return {kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],note,...(outcome?.why==='limit'?{limit:true}:{})};
 }
 export const isSignUpMiss=(p:Prepared|null|undefined)=>!!p&&p.title===SIGNUP_TITLE&&!p.links.length;
 // The search runs after Bear has answered (a phone may give up on a request that takes minutes); this marks it as running.
-export const SEARCH_WINDOW_MS=4*60e3;
+export const SEARCH_WINDOW_MS=5*60e3;
 export const searchingPrepared=(at:string):Prepared=>({kind:'note',title:SIGNUP_TITLE,at,lines:[],links:[],searching:at,
  note:'Bear is looking for how to join: the club’s sign-up page, or its email or Facebook page. This can take a minute or two.'});
 export const isSearching=(p:Prepared|null|undefined,now:Date)=>!!p?.searching&&now.getTime()-Date.parse(p.searching)<SEARCH_WINDOW_MS;

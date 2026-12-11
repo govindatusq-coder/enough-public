@@ -46,6 +46,9 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   if(d.prepared&&arrived==='ready')queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));},[arrived,d,id]);
  // A sign-up search runs after Bear has answered: check back every few seconds until it's done (the page shows "Bear is looking").
  const searching=d?.prepared?.searching||null;
+ // How long it has been looking, so she can see it's still working.
+ const [looked,setLooked]=useState(0);
+ useEffect(()=>{if(!searching)return;const tick=()=>setLooked(Math.max(0,Math.round((Date.now()-Date.parse(searching))/1000)));queueMicrotask(tick);const t=setInterval(tick,1000);return ()=>clearInterval(t);},[searching]);
  useEffect(()=>{if(!searching)return;let n=0;const t=setInterval(()=>{if(++n>60){clearInterval(t);return;}
   void apiGet<Detail>(`/api/bear/rre/${id}`).then(x=>{setD(x);if(!x.prepared?.searching){clearInterval(t);queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));}}).catch(()=>{});},5000);
   return ()=>clearInterval(t);},[searching,id]);
@@ -137,13 +140,13 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {d.found.links.map((l,i)=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target="_blank" rel="noopener noreferrer">{i===0?'Open':'Also'}: {l.title.slice(0,48)}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>Bear found this online{d.found.areaFrom==='connection'&&d.found.area?` near ${d.found.area} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s right for you.</p>
   </section>}
-  {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{arrived==='ready'&&!done?`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`:'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
+  {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{searching?`Bear is looking${looked>=5?` (${looked<60?`${looked}s`:`${Math.floor(looked/60)}m ${looked%60}s`})`:'…'}`:arrived==='ready'&&!done?(d.prepared.kind==='note'&&!d.prepared.links.length?'Where Bear got to':`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`):'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
    {d.prepared.lines.length>0&&<ul className="v2-lines">{d.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
    {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<button type="button" className="btn ghost sm" onClick={()=>{const b=d.prepared?.draft?.body;if(b)void navigator.clipboard?.writeText(b).then(()=>setDraftCopied(true)).catch(()=>{});}}>{draftCopied?'Copied':'Copy'}</button><Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
    {/* A sign-up Bear couldn't place: one question, then it searches again. */}
-   {!done&&d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&<form style={{marginTop:10}} onSubmit={async e=>{e.preventDefault();const v=hint.trim();if(!v)return;setBusy('give');setErr(null);
+   {!done&&!searching&&!d.prepared.limit&&d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&<form style={{marginTop:10}} onSubmit={async e=>{e.preventDefault();const v=hint.trim();if(!v)return;setBusy('give');setErr(null);
      try{await apiSend(`/api/bear/tasks/${id}`,{notes:v},'PATCH');}catch(x){setErr((x as Error).message);setBusy(null);return;}setBusy(null);
      await act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared?.links.length?'Bear found the sign-up page.':null);}}>
     <label className="small" htmlFor="signup-hint">Which club, or your suburb?</label>
