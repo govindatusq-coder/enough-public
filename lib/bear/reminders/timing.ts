@@ -16,6 +16,7 @@ export interface TimingInput{
  prerequisites:string[];                         // titles of other open tasks this one needs first
  askedSomeone:string|null;                       // she asked someone to do it and they haven't said yes yet
  needsInfo:boolean;businessHours:boolean;reliance:'yes'|'little'|'no'|null;postpones:number;kind:string;
+ busyDays?:number[];                             // learned busy days of the week (0 Sunday … 6 Saturday), see settledDays
 }
 export interface Timing{at:string;due:string;leadHours:number;risk:Risk;reasons:string[];soon:boolean}
 
@@ -32,6 +33,7 @@ export function zoned(date:string,minute:number,tz:string):Date{
 const addDays=(date:string,n:number)=>{const d=new Date(`${date}T12:00:00Z`);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 const inQuiet=(q:TimingInput['quiet'],m:number)=>q.startMinute===q.endMinute?false:q.startMinute>q.endMinute?m>=q.startMinute||m<q.endMinute:m>=q.startMinute&&m<q.endMinute;
 const MORNING=8*60+30,EVENING=19*60+30,DEADLINE_DEFAULT=17*60;
+const WEEKDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const DAY_FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const plural=(n:number,w:string)=>`${n} ${w}${n===1?'':'s'}`;
 
 export function reminderTiming(i:TimingInput):Timing|null{
@@ -68,14 +70,18 @@ export function reminderTiming(i:TimingInput):Timing|null{
  const target=new Date(due.getTime()-leadHours*H);
  // A moment she can act: the latest 8:30 am (or 7:30 pm, unless it needs places open) at or before the target, on a weekday if
  // it needs business hours, not in quiet hours, and at least 15 minutes from now.
- const earliest=i.now.getTime()+15*60e3;let at:Date|null=null;
- const start=parts(target,i.tz).date;
- for(let back=0;back<30&&!at;back++){const day=addDays(start,-back);
+ // On a day she has shown is usually busy, it comes a day or two earlier instead, on a calmer day, when there is one in time.
+ const earliest=i.now.getTime()+15*60e3;let at:Date|null=null;let first:Date|null=null;let firstBack=0;
+ const start=parts(target,i.tz).date;const busy=new Set(i.busyDays||[]);const dayNo=(d:Date)=>WEEKDAYS.indexOf(parts(d,i.tz).weekday);
+ for(let back=0;back<30&&!at;back++){const day=addDays(start,-back);if(first&&back>firstBack+2)break;
   for(const m of i.businessHours?[MORNING]:[EVENING,MORNING]){const c=zoned(day,m,i.tz);
    if(c.getTime()>target.getTime()||c.getTime()<earliest)continue;
    if(i.businessHours&&['Sat','Sun'].includes(parts(c,i.tz).weekday))continue;
-   if(inQuiet(i.quiet,m))continue;at=c;break;}
+   if(inQuiet(i.quiet,m))continue;
+   if(busy.has(dayNo(c))){if(!first){first=c;firstBack=back;}continue;}
+   at=c;break;}
   if(day<parts(i.now,i.tz).date)break;}
+ let movedFrom:Date|null=null;if(at&&first)movedFrom=first;else if(!at&&first)at=first;
  let soon=false;
  if(!at){soon=true;let c=new Date(Math.max(earliest,Math.min(target.getTime(),due.getTime()-H)));if(c.getTime()<earliest)c=new Date(earliest);
   // Not inside quiet hours even when it's close: the moment they end, unless that's after the deadline.
@@ -83,6 +89,7 @@ export function reminderTiming(i:TimingInput):Timing|null{
   at=c;}
  const reasons=[...needs.filter(n=>n.why&&n.hours===base).map(n=>n.why),...needs.filter(n=>n.why&&n.hours!==base).map(n=>n.why),...riskWhy];
  if(soon)reasons.unshift('It’s close, so Bear reminds you soon.');
+ if(movedFrom&&!soon)reasons.unshift(`${DAY_FULL[dayNo(movedFrom)]} is usually a busy day for you, so Bear reminds you on ${DAY_FULL[dayNo(at)]} instead.`);
  if(!reasons.length)reasons.push(leadHours<=6?'It’s quick, so a reminder on the day is enough.':'This leaves you a comfortable margin.');
  return {at:at.toISOString(),due:due.toISOString(),leadHours,risk,reasons:[...new Set(reasons)].slice(0,3),soon};
 }

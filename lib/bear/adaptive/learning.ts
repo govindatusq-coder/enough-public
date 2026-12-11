@@ -16,6 +16,9 @@ export interface AdaptiveLearning{
  suppressed:{pattern:string;domain:string;at:string}[];lastFeedbackAskAt:string|null;
  /** How the people she hands jobs to have answered (yes / no), from the ownership relief events and declines. */
  handover?:{yes:number;no:number};
+ /** Settled days: the days of the week (0 Sunday … 6 Saturday) she finishes things on, and the ones she puts things off on
+  *  ("not now", "wrong moment", a snoozed reminder). Her local day. */
+ weekdays?:{done:number[];deferred:number[]};
 }
 export const emptyLearning=():AdaptiveLearning=>({category:[],corrections:[],strategy:{},timing:Array(24).fill(0),feedback:[],suppressed:[],lastFeedbackAskAt:null});
 const keysOf=(a:Pick<Attributes,'pattern'|'domain'|'contextTags'>)=>[`pd:${a.pattern}|${a.domain}`,`d:${a.domain}`,`p:${a.pattern}`,...a.contextTags.map(t=>`t:${t}`)];
@@ -71,8 +74,26 @@ export const mayAskFeedback=(l:AdaptiveLearning|null|undefined,now:Date)=>!l?.la
 export function resetLearning(l:AdaptiveLearning|null|undefined,what:'category'|'strategy'|'timing'|'feedback'|'all'):AdaptiveLearning{
  const x={...emptyLearning(),...(l||{})};const e=emptyLearning();
  if(what==='all')return e;if(what==='category')return {...x,category:[],corrections:[]};if(what==='strategy')return {...x,strategy:{},handover:{yes:0,no:0}};
- if(what==='timing')return {...x,timing:e.timing};return {...x,feedback:[],suppressed:[],lastFeedbackAskAt:null};
+ if(what==='timing')return {...x,timing:e.timing,weekdays:undefined};return {...x,feedback:[],suppressed:[],lastFeedbackAskAt:null};
 }
 // The hours she most often finishes things (for Synchronise), once there is enough to go on.
 export function usualHours(l:AdaptiveLearning|null|undefined):number[]{const t=l?.timing||[];const total=t.reduce((a,b)=>a+b,0);if(total<8)return [];
  return t.map((n,h)=>({n,h})).filter(x=>x.n>=Math.max(2,total*.12)).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>x.h);}
+// One more day of evidence: she finished something (done) or put something off (deferred) on this day of the week.
+export function learnWeekday(l:AdaptiveLearning|null|undefined,day:number,kind:'done'|'deferred'):AdaptiveLearning{
+ const x={...emptyLearning(),...(l||{})};const w=x.weekdays?.done?.length===7&&x.weekdays.deferred?.length===7?x.weekdays:{done:Array(7).fill(0),deferred:Array(7).fill(0)};
+ const next={done:[...w.done],deferred:[...w.deferred]};if(day<0||day>6)return x;next[kind][day]=Math.min((next[kind][day]||0)+1,999);return {...x,weekdays:next};
+}
+export const SETTLED_MIN_DONE=10;
+// Her settled days (she clearly gets more done than on an average day, and rarely puts things off) and her busy days (she puts
+// things off at least as often as she finishes them). Nothing until she has finished at least ten things. A day she simply
+// doesn't use Bear much is neither: quiet in the app says nothing about her day.
+export function settledDays(l:AdaptiveLearning|null|undefined):{settled:number[];busy:number[]}{
+ const w=l?.weekdays;if(!w||w.done?.length!==7||w.deferred?.length!==7)return {settled:[],busy:[]};
+ const total=w.done.reduce((a,b)=>a+b,0);if(total<SETTLED_MIN_DONE)return {settled:[],busy:[]};const mean=total/7;
+ const days=[0,1,2,3,4,5,6];
+ const settled=days.filter(d=>w.done[d]>=Math.max(2,mean*1.3)&&w.deferred[d]*3<=w.done[d]).sort((a,b)=>w.done[b]-w.done[a]).slice(0,3);
+ const busy=days.filter(d=>!settled.includes(d)&&w.deferred[d]>=2&&w.deferred[d]>=w.done[d]).sort((a,b)=>(w.deferred[b]-w.done[b])-(w.deferred[a]-w.done[a])).slice(0,3);
+ return {settled:settled.sort((a,b)=>a-b),busy:busy.sort((a,b)=>a-b)};
+}
+export const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] as const;

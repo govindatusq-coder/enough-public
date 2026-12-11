@@ -5,7 +5,7 @@
 import type {BearStore} from '../store/store.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {ensureProfile} from '../services/profile.ts';
-import {learnHandover,learnStrategy,learnTiming} from './learning.ts';
+import {learnHandover,learnStrategy,learnTiming,learnWeekday} from './learning.ts';
 import {dominant,type TemporalProfile} from './profile.ts';
 
 export const RELIEF_EVENTS=['responsibility_captured','information_prepared','decision_simplified','dependency_resolved','ownership_accepted',
@@ -22,12 +22,20 @@ export async function recordRelief(store:BearStore,d:ReliefDetail,now=new Date()
   // Finishing something also teaches Bear when she tends to get things done (timing learning, her local hour).
   if(d.event==='responsibility_completed'){const p=await ensureProfile(store);const tz=p.lifeRhythm.timezone||'Australia/Sydney';
    const hour=Number(new Intl.DateTimeFormat('en-AU',{timeZone:tz,hour:'numeric',hourCycle:'h23'}).format(now));
-   await store.update('profiles',p.id,{adaptive:learnTiming(p.adaptive,hour)});}
+   // ...and on which days of the week (settled days).
+   await store.update('profiles',p.id,{adaptive:learnWeekday(learnTiming(p.adaptive,hour),weekdayIn(tz,now),'done')});}
  // Someone said yes to a hand-over: handing on works for her (see learnHandover).
   if(d.event==='ownership_accepted')await noteHandover(store,true);
   // She chose rest over pushing on: Bear's "nothing right now" is right for her more often.
   if(d.event==='recovery_chosen'){const p=await ensureProfile(store);await store.update('profiles',p.id,{adaptive:learnStrategy(p.adaptive,'protect',true)});}
  }catch{/* recognising relief never blocks the thing itself */}
+}
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+/** Her local day of the week, 0 Sunday … 6 Saturday. */
+export const weekdayIn=(tz:string,now:Date)=>WD.indexOf(new Intl.DateTimeFormat('en-AU',{timeZone:tz,weekday:'short'}).format(now).slice(0,3));
+/** She put something off today ("not now", "wrong moment", a snoozed reminder): evidence for her busy days. Never blocks. */
+export async function noteDeferred(store:BearStore,now=new Date()){
+ try{const p=await ensureProfile(store);const tz=p.lifeRhythm?.timezone||'Australia/Sydney';await store.update('profiles',p.id,{adaptive:learnWeekday(p.adaptive,weekdayIn(tz,now),'deferred')});}catch{/* learning never blocks */}
 }
 /** A hand-over was answered. Yes comes through recordRelief (ownership_accepted); a no is noted straight from where it's seen. */
 export async function noteHandover(store:BearStore,accepted:boolean){

@@ -27,8 +27,8 @@ import {allProgress,archiveFinished,progressFor,recentlyDone} from '../lists/pro
 import {toDone,toItem,type ListProgress} from '../lists/progress.ts';
 import {coachList,dismissStep} from '../lists/coach-ai.ts';
 import {attributesOf} from '../adaptive/attributes.ts';
-import {delegationFrom,learnedList,learnStrategy,mayAskFeedback} from '../adaptive/learning.ts';
-import {recordRelief} from '../adaptive/relief.ts';
+import {delegationFrom,learnedList,learnStrategy,mayAskFeedback,settledDays} from '../adaptive/learning.ts';
+import {noteDeferred,recordRelief} from '../adaptive/relief.ts';
 import {isKnownList,ruleSuggestion} from '../adaptive/lists.ts';
 import {adaptiveMoment} from '../adaptive/strategy.ts';
 import {conditionFor} from '../adaptive/flags.ts';
@@ -135,7 +135,8 @@ export async function recommend(store:BearStore,input:z.infer<typeof momentSchem
  return {recommendation:res.recommendation,message:res.message,suggestMinutes:res.suggestMinutes,waiting:res.waiting,alternative:res.alternative,adaptive:res.adaptive,
   // Optional feedback is offered at most once a day, and only once she has told Bear how her days work.
   // Minimum viable interaction: optional questions are never asked on a day she's said is hard.
-  askFeedback:!!ctx.profile.temporal&&capacity==='normal'&&mayAskFeedback(ctx.profile.adaptive,now)};
+  // Nor on a day of the week she has shown is usually busy (settled days).
+  askFeedback:!!ctx.profile.temporal&&capacity==='normal'&&!settledDays(ctx.profile.adaptive).busy.includes(new Date(`${ctx.today}T12:00:00Z`).getUTCDay())&&mayAskFeedback(ctx.profile.adaptive,now)};
 }
 // "No time? Hand something off": one task someone else could do, or null (Bear says so honestly).
 export const sharePickSchema=z.object({exclude:z.array(z.string().uuid()).max(50).default([])}).strict();
@@ -151,6 +152,7 @@ export async function momentFeedback(store:BearStore,input:z.infer<typeof moment
  await recordBehaviour(store,accepted?'suggestion_accepted':'suggestion_rejected',{kind:`moment_${input.surface}`,response:input.response,taskId:input.taskId,strategy:input.strategy??null},now);
  // Which kinds of help she takes up (strategy learning). "Another" or "not now" is read gently: it counts, but says nothing about her.
  if(input.strategy){const p=await ensureProfile(store);await store.update('profiles',p.id,{adaptive:learnStrategy(p.adaptive,input.strategy,accepted)});}
+ if(input.response==='not_now')await noteDeferred(store,now);   // settled days: a day she puts things off
  if(accepted)await recordRelief(store,{event:'decision_simplified',taskId:input.taskId,source:'got_a_moment',verified:'user_confirmed',visible:false},now);
 }
 export async function skip(store:BearStore,taskId:string,now=new Date()){

@@ -8,6 +8,8 @@ import {ensureProfile} from '../services/profile.ts';
 import {todayISO} from '../domain/dates.ts';
 import {acceptPlan} from '../services/reminder-planning.ts';
 import {buildPlan,type Plan} from '../rre/plan.ts';
+import {noteDeferred} from '../adaptive/relief.ts';
+import {settledDays} from '../adaptive/learning.ts';
 import {describeTiming,reminderTiming,zoned,type Timing,type TimingInput} from './timing.ts';
 
 const TZ='Australia/Sydney';
@@ -31,7 +33,7 @@ export async function timingInput(store:BearStore,t:Task,now:Date):Promise<Timin
   minutes:t.estimatedMinutes||10,effort:t.cognitiveEffort||'unknown',leadDays:path?.leadDays||0,
   dependencies:p.dependencies.map(d=>({what:d.what,kind:d.kind,expectedBy:d.expectedBy,open:d.status==='open'})),prerequisites:prereq,
   askedSomeone:t.delegation&&['SENT','PENDING_SEND'].includes(t.delegation.status)?t.delegation.to:null,
-  needsInfo:t.readiness==='needs_info',businessHours,reliance:t.reliance??null,postpones:t.postpones||0,kind:p.kind};
+  needsInfo:t.readiness==='needs_info',businessHours,reliance:t.reliance??null,postpones:t.postpones||0,kind:p.kind,busyDays:settledDays(profile.adaptive).busy};
 }
 export async function suggest(store:BearStore,t:Task,now:Date){const i=await timingInput(store,t,now);return i?{timing:reminderTiming(i),tz:i.tz}:null;}
 
@@ -110,6 +112,7 @@ export async function setRemind(store:BearStore,taskId:string,input:RemindInput,
  const until=snoozeUntil(input.until,now,tz);
  const r=await schedule(store,t,until,'Snoozed','You snoozed it.',now);
  await save({at:until,snoozedUntil:until,reminderId:r?.id??null});
+ await noteDeferred(store,now);   // settled days: a snooze is a day she put something off
  return {view:await reminderView(store,taskId,now)};
 }
 

@@ -4,7 +4,7 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
-import type {AdaptiveLearning} from '@/lib/bear/adaptive/learning';
+import {DAY_NAMES,settledDays,type AdaptiveLearning} from '@/lib/bear/adaptive/learning';
 type View={temporal:{scoredAt:string}|null;lists:{id:string;title:string}[];learning:AdaptiveLearning|null};
 const HELP:Record<string,string>={offload:'Bear getting things ready first',synchronise:'Doing things while places are open',match:'Small things that fit a moment',
  prioritise:'What’s needed soonest',adapt:'Things you can stop part-way',allocate:'Setting time aside',protect:'Taking a break instead'};
@@ -20,6 +20,7 @@ export function AdaptiveLearned(){
  const places=(l?.category||[]).filter(c=>c.explicit&&c.key.startsWith('d:')&&c.n>=2).sort((a,b)=>b.n-a.n).slice(0,6);
  const help=Object.entries(l?.strategy||{}).filter(([,c])=>c&&c.yes+c.no>=3).sort((a,b)=>(b[1]!.yes-b[1]!.no)-(a[1]!.yes-a[1]!.no));
  const t=l?.timing||[];const total=t.reduce((a,b)=>a+b,0);const hours=total>=8?t.map((n,h)=>({n,h})).filter(x=>x.n>=Math.max(2,total*.12)).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>x.h):[];
+ const sd=settledDays(l);const dayList=(d:number[])=>d.map(x=>DAY_NAMES[x]).join(', ');
  return <section className="section" aria-labelledby="al-h"><p className="eyebrow" id="al-h">From how you use Bear</p>
   <div className="card al">
    <div className="row"><span className="grow"><span className="title">Where you put things</span><br/>
@@ -29,7 +30,8 @@ export function AdaptiveLearned(){
     {help.length?<span className="faint">{help.map(([k,c])=>`${HELP[k]||k}: ${c!.yes} yes, ${c!.no} not now`).join(' · ')}</span>:<span className="faint">Nothing yet.</span>}</span>
     {help.length>0&&<button type="button" className="btn quiet sm" onClick={()=>reset('strategy','Forgotten.')}>Reset</button>}</div>
    <div className="row"><span className="grow"><span className="title">When you usually get things done</span><br/>
-    <span className="faint">{hours.length?`Often around ${hours.map(hourText).join(', ')}`:'Not enough to go on yet.'}</span></span>
+    <span className="faint">{hours.length?`Often around ${hours.map(hourText).join(', ')}`:'Not enough to go on yet.'}</span>
+    {(sd.settled.length>0||sd.busy.length>0)&&<><br/><span className="faint">{[sd.settled.length?`Settled days: ${dayList(sd.settled)}`:'',sd.busy.length?`Busier: ${dayList(sd.busy)}`:''].filter(Boolean).join(' · ')}</span></>}</span>
     {total>0&&<button type="button" className="btn quiet sm" onClick={()=>reset('timing','Forgotten.')}>Reset</button>}</div>
    <div className="row"><span className="grow"><span className="title">Things you asked Bear not to suggest</span><br/>
     {l?.suppressed?.length?<span className="al-chips">{l.suppressed.map(x=><button key={x.pattern+x.domain} type="button" className="chip" onClick={()=>allow(x.pattern,x.domain)}>{nice(x.domain)} ({x.pattern}) · Allow again</button>)}</span>:<span className="faint">None.</span>}</span></div>

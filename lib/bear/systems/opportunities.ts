@@ -11,6 +11,7 @@ import {fill,systemById} from './catalogue.ts';
 import {matchTitles} from './match.ts';
 import {armOf} from './insights.ts';
 import {giftIdeas} from './gifts.ts';
+import {settledDays} from '../adaptive/learning.ts';
 import {repeatsIn,everyText,alreadyOpen,leadFor,type DoneJob} from '../understand/repeats.ts';
 import type {Engagement,Fact,Knowledge,OppState,Opportunity,Prepared,WindowKey} from './types.ts';
 
@@ -325,12 +326,14 @@ export function decide(i:OppInput,days=7):Decided[]{
  const used=new Set(past.filter(x=>now-Date.parse(x.at)<5*DAY).map(x=>familyOf(x.id)));   // nothing offered in the last five days again
  const hard=(p.dayMode==='wiped'||p.dayMode==='chaos')&&!!p.dayModeSetAt&&todayISO(c.tz,new Date(p.dayModeSetAt))===c.today;
  const value=(o:Opportunity)=>o.value+(o.prepared?0.1:0)+0.1*(p.systemHints?.[o.systemId]?.weight||0);
+ // Settled days: on a day she has shown is usually busy, only something already prepared (or that she asked for) comes unasked.
+ const busy=new Set(settledDays(p.adaptive).busy);
  for(let k=0;k<days;k++){const d=addDays(c.today,k);if(k===0&&hard)continue;
   const cands=candidatesOn(i,d).filter(o=>!allowed(p,o,i.now)&&!used.has(familyOf(o.id))&&(!pace.preparedOnly||!!o.prepared)).sort((a,b)=>value(b)-value(a));
   const gapOk=!lastDay||(daysBetween(lastDay,d)??0)>=pace.gap;
   // What she asked for, and the weekly plan she picked, have their own place (they aren't unsolicited).
   const weekly=cands.find(o=>o.requested)||(pace.gap<=4?cands.find(o=>o.systemId==='025'):undefined);
-  const pick=(gapOk?cands:weekly?[weekly]:[]).find(o=>slotFor(o,c.windows,d,learned));if(!pick)continue;   // the best that suits a window she chose
+  const pick=(gapOk?cands:weekly?[weekly]:[]).filter(o=>!busy.has(wdOf(d))||!!o.prepared||!!o.requested).find(o=>slotFor(o,c.windows,d,learned));if(!pick)continue;   // the best that suits a window she chose
   const slot=slotFor(pick,c.windows,d,learned)!;
   const at=zonedDateTime(d,WINDOW_MINUTE[slot]+(arm==='later'?60:0),c.tz);if(Date.parse(at)<=now)continue;
   out.push({...pick,at,why:pace.why||`best of ${cands.length} for ${d}`,engagement:pace.e,arm});lastDay=d;used.add(familyOf(pick.id));

@@ -8,7 +8,7 @@ import {apiGet,apiSend} from '@/lib/bear/client';
 import {Art} from './art';
 import {HowBearWorks} from './how-bear-works';
 import {AboutYou} from './about-you';
-import {CATEGORIES,HOUSEHOLD,WEEKS,WINDOWS} from '@/lib/bear/systems/types';
+import {CATEGORIES,HOUSEHOLD,WINDOWS} from '@/lib/bear/systems/types';
 import {ROUTINE_CHIPS} from '@/lib/bear/understand/routine-chips';
 import {rhythmWords} from '@/lib/bear/understand/rhythm';
 
@@ -33,7 +33,8 @@ const PRO:Q[]=[
  {id:'p_routines',art:'strength-routines',q:'What keeps coming round?',sub:'Pick as many as you like. Bear starts each one as a routine. Tell Drop Bear the day any time, like “bins go out every Tuesday”.',multi:true,why:'so the jobs that keep coming back are kept going for you, without you holding them in your head.',options:ROUTINE_CHIPS.map(c=>({key:c.key,label:c.label}))},
  {id:'p_categories',art:'ob-q-assist',q:'What would you like Bear to help with?',sub:'Pick as many as you like.',multi:true,why:'so Bear only offers help with the things you care about.',options:opts(CATEGORIES)},
  {id:'p_household',art:'ob-q-helpers',q:'Who’s at home?',sub:'Pick as many as you like.',multi:true,why:'so Bear never suggests school lists without children, or pet reminders without pets.',options:opts(HOUSEHOLD)},
- {id:'p_week',art:'ob-q-control',q:'What does your usual week look like?',why:'so Bear’s help fits the days you’re busiest.',options:opts(WEEKS)},
+ // Not asked: Bear learns her settled and busy days from what she finishes and puts off (settledDays). Her work answer still
+ // gives a usual week when it can (prefilled below), and Settings › Bear Helps keeps the choice.
  {id:'p_windows',art:'ob-q-comms',q:'When is help most welcome?',sub:'Pick as many as you like.',multi:true,why:'so Bear only offers help at times that suit you.',options:opts(WINDOWS)},
 ];
 type Answers=Partial<Record<Q['id'],string|string[]|null>>;
