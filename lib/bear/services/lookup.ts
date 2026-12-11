@@ -73,7 +73,7 @@ export function readFinding(text:string,returned:Source[],today:string):Finding|
  return {answer:p.data.answer,subject:p.data.subject||'',date,sources};
 }
 /** `read`: how many pages it may open after searching (a club's site, an association's club-contacts page, a Facebook page). */
-export type Researcher=(question:string,today:string,opts?:{read?:number})=>Promise<{finding:Finding|null;usage:{inputTokens:number;outputTokens:number}|null;searches:number;model:string}>;
+export type Researcher=(question:string,today:string,opts?:{read?:number})=>Promise<{finding:Finding|null;/** Text of the pages it opened (when it read any), to check details such as an email address against. */pages?:string;usage:{inputTokens:number;outputTokens:number}|null;searches:number;model:string}>;
 export const DAILY_LOOKUPS=20;
 
 // ---------- a link to a page ----------

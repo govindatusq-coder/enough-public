@@ -126,7 +126,7 @@ export function signUpQuestion(h:SignUpHints):string|null{
 }
 
 // One search, within the same daily allowance as every other lookup, recorded (counts and token use only).
-export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error';detail?:string};
+export type SearchOutcome={finding:Finding|null;why:'found'|'nothing'|'limit'|'off'|'error';detail?:string;pages?:string};
 // It may open up to three pages as well, so it needs room for about three ordinary calls in today's limit.
 export async function searchSignUp(store:BearStore,researcher:Researcher|null,question:string,today:string,now:Date,ms=170000):Promise<SearchOutcome>{
  if(!researcher)return {finding:null,why:'off'};
@@ -138,7 +138,7 @@ export async function searchSignUp(store:BearStore,researcher:Researcher|null,qu
   let timer:ReturnType<typeof setTimeout>|undefined;
   const r=await Promise.race([researcher(question,today,{read:3}),new Promise<null>(res=>{timer=setTimeout(()=>res(null),ms);})]).finally(()=>clearTimeout(timer));
   await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-2',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
-  return r?{finding:r.finding,why:r.finding?'found':'nothing'}:{finding:null,why:'error',detail:'it took too long'};
+  return r?{finding:r.finding,why:r.finding?'found':'nothing',pages:r.pages||''}:{finding:null,why:'error',detail:'it took too long'};
  }catch(e){
   // What went wrong, briefly (an error status and type, never the question or anything of hers), so she can pass it on.
   const err=e as {status?:number;name?:string;message?:string};
@@ -161,7 +161,10 @@ export function signUpPrepared(h:SignUpHints,outcome:SearchOutcome|null,at:strin
  const found=outcome?.finding||null;
  if(found){
   const lines=[found.answer,found.date?`Registrations close: ${formatAU(found.date,'weekday')} ${formatAU(found.date,'short')} (check the page)`:''].filter(Boolean);
-  const email=EMAIL.exec(found.answer)?.[0].replace(/[.]+$/,'')||'';
+  const said=EMAIL.exec(found.answer)?.[0].replace(/[.]+$/,'')||'';
+  // An email address is only filled in when it is on a page Bear actually opened; otherwise she's told to check it first.
+  const email=said&&(outcome?.pages||'').toLowerCase().includes(said.toLowerCase())?said:'';
+  if(said&&!email)lines.push(`Bear couldn’t confirm ${said} on a page it opened, so check it on the club’s page before you send.`);
   const club=h.club||found.subject||null;
   const label=(s:{title:string;url:string})=>/facebook\.com/i.test(s.url)?'Facebook page':s.title.slice(0,48);
   return {kind:'form',title:SIGNUP_TITLE,at,lines,draft:enquiryFor(h,club,email,from),
