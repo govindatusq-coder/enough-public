@@ -11,7 +11,9 @@ import {openTasks} from '../board/service.ts';
 import {brainView,type BrainItem} from './service.ts';
 
 export type LoadGroupKey='ready'|'due'|'handoff'|'waiting';
-export interface LoadItem{id:string;title:string;line:string;who:string|null}
+export interface LoadItem{id:string;title:string;line:string;who:string|null;
+ /** Ready for you: Bear's draft, to send from her own Mail or Messages in one tap. */
+ draft?:{to:string;subject:string;body:string}|null}
 export interface LoadGroup{key:LoadGroupKey;title:string;count:number;items:LoadItem[]}
 
 export const GROUP_TITLES:Record<LoadGroupKey,string>={ready:'Ready for you',due:'Due now',handoff:'Hand it off',waiting:'Still waiting'};
@@ -47,10 +49,11 @@ export function groupLoad(items:BrainItem[],tasks:Map<string,Task>):LoadGroup[]{
  const by:Record<LoadGroupKey,(LoadItem&{when:string|null;at:string})[]>={ready:[],due:[],handoff:[],waiting:[]};
  const seen=new Set<string>();
  for(const i of items){if(seen.has(i.id))continue;seen.add(i.id);
-  const g=groupOf(i,tasks.get(i.id));if(g)by[g.key].push({id:i.id,title:i.title,line:g.line,who:g.who,when:i.when,at:i.createdAt});}
+  const t=tasks.get(i.id);const g=groupOf(i,t);
+  if(g)by[g.key].push({id:i.id,title:i.title,line:g.line,who:g.who,when:i.when,at:i.createdAt,draft:g.key==='ready'&&t?.rre?.execution?.prepared?.draft?.body?t.rre.execution.prepared.draft:null});}
  return ORDER.filter(k=>by[k].length).map(k=>{
   const list=by[k].sort((a,b)=>k==='due'?(a.when||'9999').localeCompare(b.when||'9999'):String(b.at).localeCompare(String(a.at)));
-  return {key:k,title:GROUP_TITLES[k],count:list.length,items:list.slice(0,SHOWN).map(({id,title,line,who})=>({id,title,line,who}))};});
+  return {key:k,title:GROUP_TITLES[k],count:list.length,items:list.slice(0,SHOWN).map(({id,title,line,who,draft})=>({id,title,line,who,...(draft?{draft}:{})}))};});
 }
 
 export async function loadGroups(store:BearStore,now=new Date()):Promise<LoadGroup[]>{

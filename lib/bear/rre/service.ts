@@ -306,10 +306,26 @@ const PREPARE_ON_DROP=new Set(['appointment','call','form','bill','followup']);
 export const PREPARE_ON_DROP_MAX=5;
 
 // ---------- Her steps ----------
-export const stepSchema=z.object({action:z.enum(['done','arrived','not_arrived','replied','switch']),pathway:z.string().max(40).optional(),explicit:z.boolean().optional()}).strict();
+// How long after a one-tap send "I didn't send it" can still put things back.
+const UNDO_MS=6*3600000;
+export const stepSchema=z.object({action:z.enum(['done','arrived','not_arrived','replied','switch','sent','unsend']),pathway:z.string().max(40).optional(),explicit:z.boolean().optional()}).strict();
 export async function stepAction(store:BearStore,taskId:string,input:z.infer<typeof stepSchema>,now=new Date()){
  const t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
- const ctx=await ctxOf(store,now);let plan=await ensurePlan(store,t,ctx,now);const s=currentStep(plan);
+ const ctx=await ctxOf(store,now);
+ // "Didn't send it": back to just before the one-tap send, within a few hours of it, and Bear stops checking back for a reply.
+ if(input.action==='unsend'){
+  const u=t.rreUndo;if(!u||now.getTime()-Date.parse(u.at)>UNDO_MS)throw new Error('already_done');
+  for(const r of await store.list('reminders',{where:[{column:'task_id',value:t.id},{column:'status',op:'in',value:['scheduled','snoozed']}]}))
+   if(r.createdAt>=u.at&&r.plan?.label==='Bear checks back')await store.update('reminders',r.id,{status:'cancelled'});
+  await store.update('tasks',t.id,{rre:u.plan,rreUndo:null});
+  const {replanReminder}=await import('../reminders/service.ts');await replanReminder(store,t.id).catch(()=>null);
+  const fresh=(await store.get('tasks',t.id))||t;return detailFrom(fresh,u.plan,ctx);
+ }
+ let plan=await ensurePlan(store,t,ctx,now);const s=currentStep(plan);
+ // One-tap send: she sent Bear's draft from her own Mail or Messages. Only for a draft Bear has ready; kept so she can undo it.
+ const sentDraft=input.action==='sent'?plan.execution.prepared?.draft||null:null;
+ if(input.action==='sent'&&(!sentDraft||!s))throw new Error('already_done');
+ if(input.action==='sent')await store.update('tasks',t.id,{rreUndo:{plan,at:now.toISOString()}});
  if(input.action==='switch'){
   if(!input.pathway)throw new Error('not_found');const target=plan.pathways.find(p=>p.id===input.pathway);if(!target||target.feasibility==='infeasible')throw new Error('not_found');
   plan=switchPathway(plan,input.pathway,now,`You chose: ${target.label}`,'you');
@@ -327,13 +343,14 @@ export async function stepAction(store:BearStore,taskId:string,input:z.infer<typ
   if(input.action==='arrived'&&currentStep(plan)?.kind==='confirm')plan=advance(plan,now,ctx.today,'Outcome confirmed');
  }else{
   if(!s)throw new Error('already_done');
-  plan=advance(plan,now,ctx.today,`Done: ${s.text}`);
+  plan=advance(plan,now,ctx.today,sentDraft?`Sent from your phone${sentDraft.to?` to ${sentDraft.to}`:''}`:`Done: ${s.text}`);
   const nxt=currentStep(plan);
   // Waiting on a delivery or a reply: a real reminder (the durable reminder job) brings it back on the expected day.
   if(nxt?.kind==='wait'&&plan.deadlines.followUp)await recordRelief(store,{event:'monitoring_established',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
   if(nxt?.kind==='wait'&&plan.deadlines.followUp){try{await acceptPlan(store,{taskId:t.id,when:zonedDateTime(plan.deadlines.followUp,9*60,ctx.tz),label:'Bear checks back',rationale:nxt.text,key:'custom',followUpIfUnpaid:false},now);}catch{/* still shown in Bear Brain on the day */}}
  }
- await store.update('tasks',t.id,{rre:plan});
+ // Anything else she does after a send ends its undo: it would put back more than the send.
+ await store.update('tasks',t.id,{rre:plan,...(input.action!=='sent'&&t.rreUndo?{rreUndo:null}:{})});
  // Only when the outcome itself is confirmed is the responsibility complete (an order placed isn't "it's here").
  if(!currentStep(plan)){await completeTask(store,completeSchema.parse({taskId:t.id,method:null}),now);}
  const fresh=(await store.get('tasks',t.id))||t;return detailFrom(fresh,plan,ctx);

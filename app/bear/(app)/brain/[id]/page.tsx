@@ -7,6 +7,7 @@ import {formatAU} from '@/lib/bear/domain/dates';
 import {areaKeys,type AreaKey} from '@/lib/bear/domain/types';
 import {areaLabels} from '@/lib/bear/domain/labels';
 import {mailtoFor,smsFor} from '@/lib/bear/board/help';
+import {SendDraftButton,SentNote} from '@/components/bear/send-draft';
 import type {BearList} from '@/lib/bear/board/logic';
 import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
 import {DelegationPanel,ShareBearSheet,useShareBear} from '@/components/bear/share-bear';
@@ -59,6 +60,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  async function untick(){try{await apiSend(`/api/bear/tasks/${id}/reopen`,{});await load();setCheck(null);}catch{setErr('That didn’t undo. Try again.');}}
  async function notYet(){apiSend('/api/bear/checkin',{taskId:id},'PUT').catch(()=>{});setCheck('later');}
  useEffect(()=>{if(check!=='done'||!d)return;const open=d.taskStatus!=='done'&&d.status!=='completed';queueMicrotask(()=>{if(open)void tickOff();else setCheck('ticked');});},[check,d,tickOff]);
+ const [sentNote,setSentNote]=useState(false);
  const [agentOn,setAgentOn]=useState(false);const [pkg,setPkg]=useState<string|null>(null);
  const sb=useShareBear();const [asking,setAsking]=useState<{preset:{name:string;phone:string}|null}|null>(null);
  // From Drop Bear's "Ask Tom": Share Bear opens with the person filled in. Nothing is sent until she sends it.
@@ -140,9 +142,10 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {d.found.links.map((l,i)=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target="_blank" rel="noopener noreferrer">{i===0?'Open':'Also'}: {l.title.slice(0,48)}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>Bear found this online{d.found.areaFrom==='connection'&&d.found.area?` near ${d.found.area} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s right for you.</p>
   </section>}
+  {sentNote&&<SentNote<Detail> taskId={id} onUndone={n=>setD(n)} onClose={()=>setSentNote(false)}/>}
   {d.prepared&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{searching?`Bear is looking${looked>=5?` (${looked<60?`${looked}s`:`${Math.floor(looked/60)}m ${looked%60}s`})`:'…'}`:arrived==='ready'&&!done?(d.prepared.kind==='note'&&!d.prepared.links.length?'Where Bear got to':`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`):'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
    {d.prepared.lines.length>0&&<ul className="v2-lines">{d.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
-   {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<button type="button" className="btn ghost sm" onClick={()=>{const b=d.prepared?.draft?.body;if(b)void navigator.clipboard?.writeText(b).then(()=>setDraftCopied(true)).catch(()=>{});}}>{draftCopied?'Copied':'Copy'}</button><Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
+   {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{!done&&!d.prepared.searching?<SendDraftButton<Detail> taskId={id} draft={d.prepared.draft} onSent={n=>{setD(n);setSentNote(true);}}/>:d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<button type="button" className="btn ghost sm" onClick={()=>{const b=d.prepared?.draft?.body;if(b)void navigator.clipboard?.writeText(b).then(()=>setDraftCopied(true)).catch(()=>{});}}>{draftCopied?'Copied':'Copy'}</button><Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
    {/* A sign-up Bear couldn't place: one question, then it searches again. */}

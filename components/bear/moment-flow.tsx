@@ -12,6 +12,7 @@ import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
 import {HereCard} from './here-card';
 import {LoadGroups} from './load-groups';
+import {SendDraftButton,SentNote} from './send-draft';
 import {Spotlight,type SpotStep} from './spotlight';
 import {FOLLOW_UPS,type FollowUp,type Help} from '@/lib/bear/services/break-followup';
 const GET_IT_DONE_TOUR:SpotStep[]=[
@@ -49,7 +50,7 @@ const breakIcon:Record<string,React.ReactNode>={tea:Ico.cup,music:svg(<><path d=
 
 export function MomentFlow(){
  const [s,setS]=useState<Saved>({stack:['home'],minutes:null,idea:null,rec:null,seen:[],done:[]});
- const [busy,setBusy]=useState(false);const [msg,setMsg]=useState<string|null>(null);
+ const [busy,setBusy]=useState(false);const [msg,setMsg]=useState<string|null>(null);const [sentFor,setSentFor]=useState<string|null>(null);
  const [none,setNone]=useState(false);const [detail,setDetail]=useState<Detail|null>(null);const [sharing,setSharing]=useState<{id:string;title:string;due:string|null;dueTime:string|null}|null>(null);const [enjoy,setEnjoy]=useState(false);
  const sb=useShareBear();const restored=useRef(false);const pushed=useRef(0);const cur=s.stack[s.stack.length-1];
  // Coming back to Lighten Load picks up where she was (except half-way through a task, which goes back to its suggestion).
@@ -204,8 +205,9 @@ export function MomentFlow(){
     {detail.next&&<p className="gm-card-line"><strong>Next:</strong> {detail.next.text}</p>}
     {detail.prepared&&<div className="gm-prepared"><p className="gm-kicker">Bear has got this ready for you</p><p className="gm-prep-title">{detail.prepared.title}</p>
      {detail.prepared.lines.length>0&&<ul className="gm-lines">{detail.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
-     {detail.prepared.draft&&<div className="gm-draft"><p>{detail.prepared.draft.body}</p><div className="gm-row">{detail.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(detail.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(detail.prepared.draft)}>Open in Messages</a>}<Link className="btn quiet sm" href={`/bear/help/${detail.id}`}>Edit it</Link></div><p className="gm-card-small">Nothing is sent until you send it.</p></div>}
+     {detail.prepared.draft&&<div className="gm-draft"><p>{detail.prepared.draft.body}</p><div className="gm-row"><SendDraftButton<Detail> taskId={detail.id} draft={detail.prepared.draft} onSent={n=>{setDetail(n);setSentFor(detail.id);}}/><Link className="btn quiet sm" href={`/bear/help/${detail.id}`}>Edit it</Link></div><p className="gm-card-small">Nothing is sent until you send it.</p></div>}
      {detail.prepared.links.map(l=><a key={l.url} className="btn ghost sm gm-link" href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}</div>}
+    {sentFor===detail.id&&<SentNote<Detail> taskId={detail.id} onUndone={n=>setDetail(n)} onClose={()=>setSentFor(null)}/>}
     <div className="gm-actions"><button type="button" className="btn coral wide" disabled={busy} onClick={markDone}>{busy?'Saving…':'Mark as done'}</button>
      <button type="button" className="btn ghost wide" onClick={()=>setSharing({id:detail.id,title:detail.title,due:detail.dueAt||detail.deadlines.outcome,dueTime:detail.dueTime})}>Ask someone to do it</button>
      <Link href={`/bear/brain/${detail.id}`} className="btn quiet wide">Open the full task</Link></div>
