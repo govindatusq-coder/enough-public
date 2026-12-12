@@ -23,7 +23,7 @@ test('tapped chips start routines with no day; only known chips; never twice',as
 });
 
 test('the detail she gives later fills in the starter: one routine, not two',async()=>{
- for(const [said,title,starter] of [['bins go out every Tuesday','Bins go out','Bins out'],['laundry every Monday','Laundry','Laundry'],['netball every Thursday at 4','Netball','Kids’ sport'],['big shop every Saturday morning','Big shop','Restock the basics']]){
+ for(const [said,title,starter] of [['bins go out every Tuesday','Bins go out','Bins out'],['laundry every Monday','Laundry','Laundry'],['netball every Thursday at 4','Netball','Kids’ sport'],['big shop every Saturday morning','Big shop','Grocery shopping']]){
   const s=await fresh();await startRoutines(s,ROUTINE_CHIPS.map(c=>c.key),NOW);const before=(await open(s)).length;
   const r=await dropBear(s,null,{text:said,via:'text'},NOW);
   const now=await open(s);assert.equal(now.length,before,`${said}: still one routine for it`);

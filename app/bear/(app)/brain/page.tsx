@@ -19,20 +19,35 @@ import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
 import {ListProgressCard} from '@/components/bear/list-progress';
 import type {ListProgress} from '@/lib/bear/lists/progress';
-import {rhythmWords} from '@/lib/bear/understand/rhythm';
+import {routineQuestion,routineWords} from '@/lib/bear/understand/routine-settings';
+import {RoutineAsk,RoutineEdit} from '@/components/bear/routine-ask';
+import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
 
 interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
 type Filter='all'|'attention'|'waiting'|'check';
+// "19:00" reads as "7 pm", "08:30" as "8:30 am".
+const clock=(hhmm:string)=>{const h=+hhmm.slice(0,2),m=hhmm.slice(3,5);return `${h%12||12}${m==='00'?'':`:${m}`} ${h<12?'am':'pm'}`;};
+// The first time she opens Bear Brain: what each part is for, and how to tick off, move, edit and hand a job to Bear.
+const BRAIN_TOUR:SpotStep[]=[
+ {target:'brain-all',title:'All your tasks',text:'Everything Bear is holding, in one list. Filter it to what needs attention, what’s ready for you to check, or what’s waiting on someone else.'},
+ {target:'brain-priority',title:'Priority Actions',text:'The few things that matter most right now, from due dates, who’s relying on you and how big each one is.'},
+ {target:'brain-routines',title:'Routines',text:'Things that come round again, like bins, lunches and bills. Bear asks which days and times suit you, and school lunches can skip the holidays. Tap ✎ to change one.'},
+ {target:'brain-lists',title:'Your lists',text:'My Brain Dump, groceries, calls to make and your other lists. Tap one to open it. New lists you make show here too.'},
+ {target:'brain-list',title:'Tick it off',text:'Open a list and tap the circle next to a task to mark it done. Swipe left on a task to delete it.'},
+ {target:'brain-list',title:'Move or edit',text:'Tap ⋯ on a task to edit it, move it to another list or set a reminder. Or hold the dotted handle and drag it.'},
+ {target:'brain-list',title:'Bear, help me',text:'Tap ⋯ then “Bear, help me with this” and Bear does its part: looks things up, finds the contact or gets a draft ready.'},
+ {target:'brain-search',title:'Search',text:'Find anything by a word or a due date, including things you’ve already finished.'},
+];
 export default function BearBrain(){
  const router=useRouter();
  const [brain,setBrain]=useState<Brain|null>(null);const [board,setBoard]=useState<BoardView|null>(null);const [err,setErr]=useState<string|null>(null);
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
  const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const sb=useShareBear();
- const [searching,setSearching]=useState(false);const [finishedOpen,setFinishedOpen]=useState(false);
+ const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);const [finishedOpen,setFinishedOpen]=useState(false);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -41,6 +56,8 @@ export default function BearBrain(){
    const o=new URLSearchParams(window.location.search).get('open');if(o){setOpen(x=>({...x,[o]:true}));setTimeout(()=>document.querySelector(`[data-drop="${CSS.escape(o)}"]`)?.scrollIntoView({block:'start'}),60);}setErr(null);})
   .catch(e=>{const x=e as {status?:number;message:string};if(x.status===401)router.replace('/bear/signin');else setErr(x.message);}),[router]);
  useEffect(()=>{load();},[load]);
+ // School names (Settings → family) help Bear guess the school type for school-day routines. Read once, when Routines opens.
+ useEffect(()=>{if(!rhythmOpen||schools)return;apiGet<{profile:{family?:{school?:string|null}[]}}>('/api/bear/profile').then(r=>setSchools((r.profile.family||[]).map(f=>f.school||'').filter(Boolean))).catch(()=>setSchools([]));},[rhythmOpen,schools]);
  // My Wins: just the count, as a small link at the bottom.
  const say:Say=useCallback((text,undo)=>{if(timer.current)clearTimeout(timer.current);setToast({text,undo,key:Date.now()});timer.current=setTimeout(()=>setToast(null),undo?6000:3500);},[]);
  // A move shows in the categories at once (they come from Bear Brain's own view, which otherwise only refreshes on reload).
@@ -64,13 +81,15 @@ export default function BearBrain(){
  // Her routines: what comes round again, by how often.
  const routines=[...byId.values()].filter(t=>t.repeat);
  const rhythm=([['Every day',['day','weekday']],['Every week',['week','fortnight']],['Every month',['month']],['Every year',['year']]] as const).map(([h,ks])=>({h,items:routines.filter(t=>(ks as readonly string[]).includes(t.repeat!)).sort((a,b)=>(a.dueAt||'9').localeCompare(b.dueAt||'9'))})).filter(g=>g.items.length);
+ // One question at a time across her routines: the first one Bear still needs to know about.
+ const asking=rhythm.flatMap(g=>g.items).find(t=>routineQuestion(t,{timeZone:board.timeZone,schools:schools||[]}))?.id||null;
  const catOf=new Map(brain.categories.flatMap(c=>c.items.map(i=>[i.id,c] as const)));
  const row=(i:BrainItem,withCat=false)=><Swipe key={i.id} label={i.title} onDelete={()=>{const t=byId.get(i.id);if(t)actions.remove(t);}}><Link href={`/bear/brain/${i.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour[i.dot]}} aria-hidden="true"/><span className="v2-prow-main"><strong>{i.title}</strong><span>{withCat&&catOf.get(i.id)?`${catOf.get(i.id)!.icon} ${catOf.get(i.id)!.title} · `:''}{whenText(i)}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></Swipe>;
  return <main id="main" className="bear-screen v2-screen brain-screen">
   <header className="v2-brain-head">
    <span className="v2-brain-icon" aria-hidden="true">{Icon.brain(28)}</span>
    <div className="v2-brain-titles"><h1>Bear Brain</h1><p>All your tasks, plans and progress.</p></div>
-   <button type="button" className="v2-icon-btn" aria-label="Search" aria-expanded={searching} onClick={()=>setSearching(s=>!s)}>{Icon.search()}</button>
+   <button type="button" className="v2-icon-btn" data-tour="brain-search" aria-label="Search" aria-expanded={searching} onClick={()=>setSearching(s=>!s)}>{Icon.search()}</button>
    <Link href="/bear/me" className="v2-icon-btn" aria-label="Settings and categories">{Icon.sliders()}</Link>
   </header>
   {/* Search: a word and/or a due date, across current or completed tasks (searched on the server, so completed ones are found too). */}
@@ -78,28 +97,30 @@ export default function BearBrain(){
    {week&&<WeekCard/>}
    <DoneCard say={say} onChanged={load}/>
    <RoomMade/>
-   <section className="v2-card v2-fold">
+   <section className="v2-card v2-fold" data-tour="brain-all">
     <button type="button" className="v2-fold-head" aria-expanded={allOpen} onClick={()=>setAllOpen(o=>!o)}><span>All Tasks ({counts.all})</span><span className={`v2-chev${allOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {allOpen&&<>
      <div className="v2-filters" role="radiogroup" aria-label="Show">{([['all',`All (${counts.all})`],['attention',`Needs attention (${counts.attention})`],['check',`Ready to check (${counts.check})`],['waiting',`Waiting (${counts.waiting})`]] as [Filter,string][]).map(([k,l])=><button key={k} type="button" role="radio" aria-checked={filter===k} className={`chip${filter===k?' on':''}`} onClick={()=>setFilter(k)}>{l}</button>)}</div>
      {listed.length?<ul className="v2-plist">{listed.map(i=>row(i,true))}</ul>:<p className="faint" style={{padding:'8px 4px 12px'}}>Nothing here right now.</p>}
     </>}
    </section>
-   <section className="v2-card v2-fold" aria-labelledby="pa-h">
+   <section className="v2-card v2-fold" aria-labelledby="pa-h" data-tour="brain-priority">
     <button type="button" className="v2-fold-head" aria-expanded={prioOpen} onClick={()=>setPrioOpen(o=>!o)}><span id="pa-h">Priority Actions{prio.length?` (${prio.length})`:''}</span><span className={`v2-chev${prioOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {prioOpen&&(prio.length?<ul className="v2-plist">{prio.map(i=>row(i))}</ul>:<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing needs your attention right now.</p>)}
    </section>
-   <section className="v2-card v2-fold" aria-labelledby="rh-h">
+   <section className="v2-card v2-fold" aria-labelledby="rh-h" data-tour="brain-routines">
     <button type="button" className="v2-fold-head" aria-expanded={rhythmOpen} onClick={()=>setRhythmOpen(o=>!o)}><span id="rh-h">Routines{routines.length?` (${routines.length})`:''}</span><span className={`v2-chev${rhythmOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><li key={t.id}><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{rhythmWords(t.repeat!,t.dueAt)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul></div>)
+    {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><li key={t.id}><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
+      <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
+      {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li>)}</ul></div>)
      :<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
    </section>
    {!!sb.state?.requests.length&&<section className="v2-card v2-fold" aria-labelledby="sw-h">
     <button type="button" className="v2-fold-head" aria-expanded={sharedOpen} onClick={()=>setSharedOpen(o=>!o)}><span id="sw-h">Shared with others ({sb.state.requests.filter(r=>!['CANCELLED'].includes(r.status)).length})</span><span className={`v2-chev${sharedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {sharedOpen&&<ul className="v2-plist">{sb.state.requests.filter(r=>r.status!=='CANCELLED').map(r=><li key={r.id}><Link href={`/bear/brain/${r.taskId}`} className="v2-prow"><i className="v2-dot" style={{background:r.status==='ACCEPTED'?'#3FA77A':r.status==='COMPLETED'?'#A9B4C2':['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'var(--coral)':'#F0A030'}} aria-hidden="true"/><span className="v2-prow-main"><strong>{r.to}</strong><span>{r.title} · {['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'Needs attention':r.label}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul>}
    </section>}
-   <h2 className="v2-h2 v2-h2-out">By Category</h2>
-   {brain.categories.map(c=>{const items=c.items.filter(i=>byId.has(i.id));const isOpen=!!open[c.id];return <section key={c.id} className="v2-cat" data-drop={c.id} style={{['--cat' as string]:tint[c.id]||'#EEF1F5'}}>
+   <h2 className="v2-h2 v2-h2-out" data-tour="brain-lists">By Category</h2>
+   {brain.categories.map((c,ci)=>{const items=c.items.filter(i=>byId.has(i.id));const isOpen=!!open[c.id];return <section key={c.id} className="v2-cat" data-drop={c.id} data-tour={ci===0?'brain-list':undefined} style={{['--cat' as string]:tint[c.id]||'#EEF1F5'}}>
     <button type="button" className="v2-cat-head" aria-expanded={isOpen} onClick={()=>setOpen(o=>({...o,[c.id]:!o[c.id]}))}>
      <span className="v2-cat-icon" aria-hidden="true">{c.icon}</span><span className="v2-cat-title">{c.title}</span><span className="v2-cat-count">{items.length}</span><span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>
     </button>
@@ -115,6 +136,7 @@ export default function BearBrain(){
      <button type="button" className="lp-btn ghost" onClick={()=>apiSend('/api/bear/lists/restore',{listId:f.id}).then(()=>{say(`${f.title} is back in your lists.`);load();}).catch(e=>say((e as Error).message))}>Bring back</button></li>)}</ul>}
    </section>}
   </>}
+  {!searching&&<Spotlight id="bear-brain" steps={BRAIN_TOUR}/>}
   {toast&&<div key={toast.key} className="undo-toast glass-strong" role="status"><span>{toast.text}</span>{toast.undo&&<button type="button" onClick={()=>{toast.undo!();setToast(null);}}>Undo</button>}</div>}
  </main>;
 }

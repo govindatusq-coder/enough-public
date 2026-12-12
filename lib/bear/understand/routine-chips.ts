@@ -10,6 +10,6 @@ export const ROUTINE_CHIPS:readonly RoutineChip[]=[
  {key:'laundry',label:'Laundry',title:'Laundry',repeat:'week',match:/\b(?:laundry|washing|sheets|towels)\b/i},
  {key:'sport',label:'Kids’ sport',title:'Kids’ sport',repeat:'week',match:/\b(?:sport|training|netball|footy|football|soccer|swimming|swim|cricket|basketball|dance|ballet|gymnastics|tennis|rugby|hockey|athletics|little athletics|karate|taekwondo)\b/i},
  {key:'bills',label:'Bills',title:'Pay the bills',repeat:'month',match:/\bbills?\b/i},
- {key:'restock',label:'Restocking',title:'Restock the basics',repeat:'week',match:/\b(?:restock|groceries|grocery|food shop|big shop|weekly shop|top ?up shop)\b/i},
+ {key:'restock',label:'Groceries',title:'Grocery shopping',repeat:'week',match:/\b(?:restock|groceries|grocery|food shop|big shop|weekly shop|top ?up shop|grocery shopping)\b/i},
  {key:'cleaning',label:'Cleaning',title:'Clean the house',repeat:'week',match:/\bclean(?:ing)? (?:the )?(?:house|home|bathrooms?|kitchen|toilets?)\b|\b(?:vacuum(?:ing)?|mop(?:ping)?|housework|tidy up)\b/i},
 ];

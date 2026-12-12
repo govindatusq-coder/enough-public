@@ -68,17 +68,17 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  // One box, like the design: type or talk, then the arrow. It grows as she writes more than a line.
  return <section className={card?'drop-card':`dump-box${text.includes('\n')||text.length>34?' tall':''}`} aria-label="Drop it here">
   <label htmlFor="dump-text" className="sr-only">What’s on your mind?</label>
-  <textarea id="dump-text" ref={box} value={text} rows={1} onChange={e=>{setText(e.target.value);if(!listening)via.current='text';}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();unload();}}}
+  <textarea id="dump-text" data-tour="drop-type" ref={box} value={text} rows={1} onChange={e=>{setText(e.target.value);if(!listening)via.current='text';}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();unload();}}}
    placeholder={listening?'Listening…':placeholder} disabled={busy} maxLength={12000}/>
   {withWhen&&isSet(when)&&<p className="when-chip"><button type="button" className="when-chip-text" onClick={()=>setWhen(NO_WHEN)} aria-label={`${summary(when)}. Remove`}><WhenChipIcon w={when}/> {summary(when)} <span aria-hidden="true" className="when-chip-x">✕</span></button></p>}
   {card&&<span className="drop-spacer" aria-hidden="true"/>}
   {withWhen&&<WhenButton value={when} onChange={setWhen} title={text.trim().split('\n')[0].slice(0,80)} disabled={busy}/>}
   {onFiles&&<><input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)onFiles(f);}}/>
-   <button type="button" className="dump-mic drop-attach" onClick={()=>fileRef.current?.click()} aria-label="Add a photo or PDF" disabled={busy||filesBusy}>
+   <button type="button" className="dump-mic drop-attach" data-tour="drop-photo" onClick={()=>fileRef.current?.click()} aria-label="Add a photo or PDF" disabled={busy||filesBusy}>
     {filesBusy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>}</button></>}
-  <button type="button" className={`dump-mic${listening?' on':''}`} onClick={talk} aria-pressed={canTalk?listening:undefined} aria-label={listening?'Stop listening':canTalk?'Speak instead':'Speak (uses your keyboard’s microphone)'} disabled={busy}>
+  <button type="button" className={`dump-mic${listening?' on':''}`} data-tour="drop-voice" onClick={talk} aria-pressed={canTalk?listening:undefined} aria-label={listening?'Stop listening':canTalk?'Speak instead':'Speak (uses your keyboard’s microphone)'} disabled={busy}>
    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button type="button" className="dump-go" onClick={unload} disabled={busy||!text.trim()} aria-label={busy?'Sorting it out':'Unload'}>
+  <button type="button" className="dump-go" data-tour="drop-go" onClick={unload} disabled={busy||!text.trim()} aria-label={busy?'Sorting it out':'Unload'}>
    {busy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
    <span className="sr-only">{busy?'Sorting it out…':'Unload'}</span></button>
   {(hint||listening)&&<p className="dump-hint small" role="status" aria-live="polite">{listening?'Listening… tap the microphone again when you’re done.':hint}</p>}

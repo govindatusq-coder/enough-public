@@ -27,8 +27,9 @@ export async function startRoutines(store:BearStore,keys:string[],now=new Date()
 }
 
 // A routine she has just given the detail for: the starter it fills in (same kind of job), set aside. Returns it, if any.
+// A starter she has already set up in Bear Brain (days, time, school terms) is hers now and is never set aside.
 export async function fillStarter(store:BearStore,routine:Pick<Task,'id'|'title'>):Promise<Task|null>{
- const starters=(await store.list('tasks')).filter(t=>t.status==='open'&&t.routineStarter&&t.id!==routine.id);
+ const starters=(await store.list('tasks')).filter(t=>t.status==='open'&&t.routineStarter&&!t.routine&&t.id!==routine.id);
  const hit=starters.find(t=>ROUTINE_CHIPS.find(c=>c.key===t.routineStarter)?.match.test(routine.title));
  if(!hit)return null;
  await store.update('tasks',hit.id,{status:'archived'});

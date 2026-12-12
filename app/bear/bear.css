@@ -1574,3 +1574,22 @@
 .bear .hs-made{padding:14px 16px;}
 .bear .hs-made-h{font-weight:600;margin:0 0 4px;}
 .bear .hs-made .small{margin:2px 0;}
+
+/* Bear Brain routines: the edit button beside each one, and the one-question-at-a-time box under it. */
+.bear .routine-row{display:flex;align-items:center;border-top:1px solid var(--line);}
+.bear .routine-row .v2-prow{flex:1;min-width:0;border-top:0;}
+.bear .v2-plist li:first-child .routine-row{border-top:0;}
+.bear .routine-edit{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink-2);font-size:17px;cursor:pointer;}
+.bear .routine-edit[aria-expanded="true"]{background:var(--line);}
+.bear .routine-ask{margin:0 4px 10px 26px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line);}
+.bear .routine-q{margin:2px 0 8px;font-weight:600;font-size:15px;color:var(--navy);}
+.bear .routine-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.bear .routine-chips .chip{min-height:36px;padding:0 12px;font-size:14px;}
+.bear .routine-chips .chip.on{background:var(--coral);border-color:var(--coral);color:#fff;}
+.bear .routine-chips .chip.suggested{border-color:var(--coral);}
+.bear .routine-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px;}
+.bear .routine-act select,.bear .routine-edit-panel select{min-height:36px;border-radius:10px;border:1px solid var(--line);padding:0 8px;background:#fff;font-size:14px;}
+.bear .routine-terms{display:grid;gap:8px;}
+.bear .routine-term{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:end;}
+.bear .routine-term input{min-height:34px;border-radius:8px;border:1px solid var(--line);padding:0 6px;font-size:13px;min-width:0;}
+.bear .routine-edit-panel .routine-q{margin-top:10px;}

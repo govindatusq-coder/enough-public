@@ -71,14 +71,16 @@ export async function repeatNext(store:BearStore,done:Task,now=new Date()):Promi
  if(!done.repeat)return null;
  const tz=(await ensureProfile(store)).lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);
  // One with no day ("change the sheets every fortnight"): the next is one round on from when she did it.
- let next=nextDate((done.dueAt||today).slice(0,10),done.repeat);
+ // On the days she chose, and only in school terms where she asked (understand/routine-settings.ts).
+ const {nextOccurrence}=await import('../understand/routine-settings.ts');const r=done.routine||null;
+ let next=nextOccurrence((done.dueAt||today).slice(0,10),done.repeat,r);
  // Ticked off late: the next one is the first still ahead, never a run of ones already missed.
- for(let i=0;i<400&&next<today;i++)next=nextDate(next,done.repeat);
+ for(let i=0;i<400&&next<today;i++)next=nextOccurrence(next,done.repeat,r);
  const old=await store.get('projects',done.projectId);
  const project=await store.insert('projects',stamp<Project>(store.userId,{areaKey:old?.areaKey||'me',title:done.title,status:'active',dueAt:null,resourceDocumentIds:[],billId:null,captureId:null,priority:null,order:done.rank??0}));
  const task=await store.insert('tasks',stamp<Task>(store.userId,{projectId:project.id,kind:done.kind,title:done.title,status:'open',dueAt:next,dueTime:done.dueTime??null,estimatedMinutes:done.estimatedMinutes,cognitiveEffort:done.cognitiveEffort,
   forPerson:done.forPerson,isDemo:done.isDemo,setupBy:'user',timing:'time_sensitive',size:done.size||'one_go',load:done.load??null,listId:done.listId??null,rank:done.rank,notes:done.notes??null,
-  repeat:done.repeat,early:done.early??null,...(done.light?.level==='red'?{light:{level:'red' as const,at:now.toISOString()}}:{}),sorted:done.sorted,confirmedFields:['dueAt']}));
+  repeat:done.repeat,early:done.early??null,...(done.routine?{routine:done.routine}:{}),...(done.routineStarter?{routineStarter:done.routineStarter}:{}),...(done.light?.level==='red'?{light:{level:'red' as const,at:now.toISOString()}}:{}),sorted:done.sorted,confirmedFields:['dueAt']}));
  await remindAsAsked(store,task.id,{date:next,time:done.dueTime??null,urgent:done.light?.level==='red',early:done.early??null},tz,now);
  return task;
 }

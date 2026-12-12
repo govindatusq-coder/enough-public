@@ -12,6 +12,16 @@ import {BrainDumpInput,type Say} from '@/components/bear/board';
 import {RoutedNote,type RoutedView} from '@/components/bear/routed-note';
 import {SystemHint,type SystemSuggestion} from '@/components/bear/system-hint';
 import {AppHeader,MamaBear,greetingV2} from '@/components/bear/v2';
+import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
+
+// The first time someone opens Drop Bear: each way in, one at a time (skippable, and only once on this device).
+const DROP_TOUR:SpotStep[]=[
+ {target:'drop-type',title:'Type it out',text:'Tell Bear what’s on your mind, just as it comes. One thing or lots at once: put each on its own line, or run them together and Bear splits them up.'},
+ {target:'drop-when',title:'Add a due date',text:'Tap here to set when it’s due, a time, a repeat or an early reminder. Or just say it: “dentist Tuesday 3pm”.'},
+ {target:'drop-photo',title:'Snap a photo',text:'Add a photo or PDF, like a school note, an invite or a bill. Bear reads it and pulls out what needs doing.'},
+ {target:'drop-voice',title:'Say it',text:'Tap the microphone and talk instead of typing.'},
+ {target:'drop-go',title:'Hand it over',text:'Tap the arrow. Bear sorts it into your lists, plans it and shows you everything it caught.'},
+];
 
 const WORDS=['','that','those two things','those three things','those four things','those five things','those six things','those seven things','those eight things','those nine things','those ten things'];
 type Due={reminderId:string;taskId:string;billId:string|null;message:string};
@@ -138,6 +148,7 @@ export default function DropBear(){
   {later.due.length+later.notices.length>0&&(showLater?<>{later.due.map(dueNote)}{later.notices.map(noticeNote)}</>:
    <button type="button" className="link-btn" style={{marginTop:10}} onClick={()=>{setShowLater(true);for(const d of later.due)apiSend('/api/bear/reminders/delivered',{reminderId:d.reminderId,via:'in_app'}).catch(()=>{});}}>
     {later.due.length+later.notices.length} more {later.due.length+later.notices.length===1?'thing':'things'} from Bear</button>)}
+  {!working&&!ack&&<Spotlight id="drop-bear" steps={DROP_TOUR}/>}
   {toast&&<div className="undo-toast glass-strong" role="status"><span>{toast}</span></div>}
  </main>;
 }

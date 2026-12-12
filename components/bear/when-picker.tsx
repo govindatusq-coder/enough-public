@@ -26,7 +26,7 @@ export function WhenButton({value,onChange,title,disabled}:{value:When;onChange:
  const p=presets();const pick=(date:string)=>{onChange({...value,date});setOpen(false);};
  const row=(label:string,icon:React.ReactNode,on:boolean,act:()=>void)=><li role="none"><button type="button" role="menuitemcheckbox" aria-checked={on} className="when-item" onClick={act}><span className="when-ico">{icon}</span><span className="grow">{label}</span>{on&&<span className="when-tick" aria-hidden="true">✓</span>}</button></li>;
  const n=(d:string)=>parse(d).getDate();
- return <div className="when-wrap" ref={wrap}>
+ return <div className="when-wrap" data-tour="drop-when" ref={wrap}>
   <button type="button" className={`dump-mic when-btn${open||isSet(value)?' on':''}`} aria-haspopup="menu" aria-expanded={open} aria-label={isSet(value)?`When: ${summary(value)}. Change`:'Add a date'} disabled={disabled} onClick={()=>setOpen(o=>!o)}><WhenGlyph/></button>
   {open&&<ul className="when-menu" role="menu" aria-label="When">
    {row('Custom',<span className="when-dots">•••</span>,false,()=>{setOpen(false);setCustom(true);})}

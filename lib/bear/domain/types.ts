@@ -339,6 +339,8 @@ export interface Task extends Owned{
  // A routine started from onboarding's "What keeps coming round?" (lib/bear/understand/routines.ts): no day yet. Set aside
  // once she tells Drop Bear the detail, so it is never kept twice.
  routineStarter?:string|null;
+ /** How a routine fits her week (days, time of day, school terms), from Bear Brain's Routines list. Absent on older rows. */
+ routine?:import('../understand/routine-settings.ts').RoutineSettings|null;
  sharedOut?:{shareId:Id;mode:'info'|'action'|'transfer';to:string;
   /** Their answer as last seen on her side (set when her board or Shared screen syncs). Missing on older rows. */
   status?:'invited'|'accepted'|'discussing'|'declined'|'done'}|null;
