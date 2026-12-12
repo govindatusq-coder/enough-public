@@ -44,5 +44,25 @@ export const flags={
  capacityResearch:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY!=='off'&&env.BEAR_CAPACITY_RESEARCH==='on',
  capacityCalibrated:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY_CALIBRATED==='on',
  employerReporting:(env:Record<string,string|undefined>=process.env)=>env.BEAR_EMPLOYER_REPORTING==='on',
+ // Purchase Intelligence (lib/bear/purchase, docs/purchase-intelligence). Phase 1 is silent: detection, decomposition and
+ // resource inference read her own tasks after they are saved and show nothing. BEAR_PURCHASE_INTELLIGENCE=off stops all of it.
+ // Everything that would show, research, share, earn or spend is OFF unless switched on, and live execution also needs
+ // BEAR_PURCHASE_EXTERNAL_KILL not to be "on" (the emergency stop for anything external).
+ purchaseIntelligence:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off',
+ purchaseDetection:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_DETECTION!=='off',
+ purchaseDecomposition:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_DECOMPOSITION!=='off',
+ purchaseResourceInference:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_RESOURCE_INFERENCE!=='off',
+ purchaseCombination:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_COMBINATION!=='off',
+ purchaseResearch:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_RESEARCH==='on',
+ purchaseLightenLoadCards:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_CARDS==='on',
+ purchaseForecasting:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_FORECASTING==='on',
+ purchaseLocationContext:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_LOCATION==='on',
+ purchaseSupplierHandoff:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_HANDOFF==='on'&&env.BEAR_PURCHASE_EXTERNAL_KILL!=='on',
+ purchaseFulfilmentTracking:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_FULFILMENT==='on',
+ purchaseCommercialAttribution:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_COMMERCIAL==='on',
+ purchaseCollectiveDemand:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_COLLECTIVE==='on',
+ purchaseCommunityPortal:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_COLLECTIVE==='on'&&env.BEAR_PURCHASE_COMMUNITY_PORTAL==='on',
+ purchaseLiveExecution:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_LIVE_EXECUTION==='on'&&env.BEAR_PURCHASE_EXTERNAL_KILL!=='on',
+ purchaseStandingAuthorisation:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_LIVE_EXECUTION==='on'&&env.BEAR_PURCHASE_STANDING_AUTH==='on'&&env.BEAR_PURCHASE_EXTERNAL_KILL!=='on',
  bearIdeasIntelligenceV2:()=>on('BEAR_IDEAS_V2'),                                        // one curated feed; recommendations live in Bear Ideas, not My Bear
 };

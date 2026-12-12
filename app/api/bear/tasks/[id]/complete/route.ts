@@ -6,6 +6,7 @@ import {reliefMessage} from '@/lib/bear/adaptive/relief';
 import {todayISO} from '@/lib/bear/domain/dates';
 import {sharesForRequest} from '@/lib/bear/server/robot-shares';
 import {pushToSender} from '@/lib/bear/server/share-push';
+import {purchaseAfter} from '@/lib/bear/server/purchase';
 export const dynamic='force-dynamic';
 export const POST=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store})=>{
  const {id}=await params;const input=completeSchema.parse({...await readJson(req),taskId:id});const res=await completeTask(store,input);
@@ -17,5 +18,6 @@ export const POST=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear
  const relief={message:reliefMessage('responsibility_completed',{profile:profile.temporal||null,early:!!task?.dueAt&&task.dueAt>today})};
  // The last job on a list of related jobs: the list is finished and puts itself away (Undo brings both back).
  const archived=await archiveFinished(store,new Date()).catch(()=>[]);
+ purchaseAfter(store,[id]);
  return json({...res,relief,archived},201);
 });

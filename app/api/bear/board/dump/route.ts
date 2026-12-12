@@ -9,6 +9,7 @@ import {dropBear} from '@/lib/bear/understand/drop';
 import {recordDrop,snapshotForUndo} from '@/lib/bear/understand/undo';
 import {flags} from '@/lib/bear/flags';
 import {after} from 'next/server';
+import {purchaseAfter} from '@/lib/bear/server/purchase';
 import {addCoveredEvents} from '@/lib/bear/calendar/service';
 import {calendarDeps} from '@/lib/bear/server/calendar';
 export const dynamic='force-dynamic';export const maxDuration=60;
@@ -24,6 +25,8 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  // Dates she said Bear can add without asking (a standing permission she gave): added after answering, so the drop isn't slowed.
  const newIds=[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added)].map(x=>x.id).filter((x):x is string=>!!x);
  if(newIds.length)after(async()=>{await addCoveredEvents(store,newIds,{...calendarDeps(),now:new Date()}).catch(()=>[]);});
+ // Purchase Intelligence reads the new jobs silently once the answer has gone (lib/bear/purchase). Nothing shows.
+ purchaseAfter(store,[...newIds,...(r.already||[]).map(x=>x.id).filter((x):x is string=>!!x)]);
  if(r.agent)return json({...r,tip:null,undoId:await undo()},201);
  let tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null=null;
  // A kind of job someone has taken on from now on (lib/bear/board/standing.ts): it's theirs, ready to send in one tap. Bear

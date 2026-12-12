@@ -158,6 +158,8 @@ export interface Profile extends Owned{
  // Headspace questions (lib/bear/capacity): she can turn them off for good and hide the numbers. Answers themselves are behaviour
  // events of type 'capacity'. Employer reporting consent is never set by the app until that feature exists and is reviewed.
  measure?:{enabled:boolean;hideScores:boolean;startedAt:ISODateTime|null;changedAt:ISODateTime}|null;
+ // Purchase Intelligence consent, one kind at a time (lib/bear/purchase/consent.ts). Absent = nothing past detection.
+ purchase?:{consent:import('../purchase/consent.ts').ConsentMap}|null;
  anticipations?:Record<string,{status:'watching'|'not_this_year';year:string;askOn:ISODate}>;
  ideaHistory?:Record<string,{status:'accepted'|'deferred'|'dismissed';at:ISODateTime;until?:ISODate|null}>;
  capacityToday?:{value:'5'|'15'|'30'|'block'|'none';date:ISODate}|null;
@@ -321,6 +323,9 @@ export interface Task extends Owned{
  // Work in progress, saved as it is typed so an interruption loses nothing.
  progress?:{draft?:{to:string;subject:string;body:string}|null;notes?:string|null;steps?:{text:string;done:boolean}[]|null;nextAction?:string|null;savedAt:ISODateTime}|null;
  // Share Bear: this task was handed to someone (out) or came from someone (in).
+ // Purchase Intelligence (lib/bear/purchase): what this responsibility might need, read silently after it was saved. Internal;
+ // never shown. Her corrections inside it outrank Bear's reading.
+ purchase?:import('../purchase/model.ts').PurchaseRecord|null;
  // Responsibility Resolution Engine: Bear's plan for this responsibility (outcome, ways to do it, deadlines, progress), and
  // the way she chose herself, which Bear never overrides.
  rre?:import('../rre/plan.ts').Plan|null;rreChoice?:string|null;
@@ -370,7 +375,7 @@ export type WealthReason='late_fee_avoided'|'early_discount_used'|'subscription_
 export interface ValueLedgerEntry extends Owned{kind:LedgerKind;reason:WealthReason|'care_task'|'protected_time';label:string;amountCents:number|null;minutes:number|null;occurredAt:ISODateTime;sourceTaskId:Id|null;sourceBillId:Id|null;defensible:boolean;isDemo:boolean;source?:'user'}
 
 // ---------- Behaviour ----------
-export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory','capacity'] as const;
+export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory','capacity','purchase'] as const;
 export type BehaviourType=typeof behaviourTypes[number];
 export interface BehaviourEvent extends Owned{type:BehaviourType;at:ISODateTime;hourLocal:number;weekday:Weekday;detail:Record<string,unknown>}
 

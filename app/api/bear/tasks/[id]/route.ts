@@ -2,6 +2,7 @@ import {json,readJson,withBear} from '@/lib/bear/server/context';
 import {recommendPlan} from '@/lib/bear/services/reminder-planning';
 import {readLoad} from '@/lib/bear/services/load';
 import {prioritiseOpen,priorityEnabled,priorityView} from '@/lib/bear/services/priority';
+import {purchaseAfter} from '@/lib/bear/server/purchase';
 import {deleteTask,updateTask,updateTaskSchema} from '@/lib/bear/services/task-edit';
 export const dynamic='force-dynamic';
 export const GET=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store})=>{
@@ -21,5 +22,5 @@ export const GET=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(
  const priority=pr?priorityView(pr,relAsk):null;
  return json({priority,task:(await store.get('tasks',task.id))||task,project,reminders,steps,plan,load:load.migrated?null:load.view,documentUrl:documentId?`/api/bear/documents/${documentId}`:null});
 });
-export const PATCH=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store})=>{const {id}=await params;return json({task:await updateTask(store,id,updateTaskSchema.parse(await readJson(req)))});});
+export const PATCH=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store})=>{const {id}=await params;const task=await updateTask(store,id,updateTaskSchema.parse(await readJson(req)));purchaseAfter(store,[id]);return json({task});});
 export const DELETE=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store})=>{const {id}=await params;await deleteTask(store,id);return json({ok:true});});
