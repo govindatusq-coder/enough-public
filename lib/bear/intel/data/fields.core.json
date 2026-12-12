@@ -1,0 +1,654 @@
+{
+"action.approval": {
+"type": "fact",
+"description": "Her approval of this exact action (permission evidence)",
+"populatedBy": "gate"
+},
+"action.attempts": {
+"type": "number",
+"description": "Attempts so far",
+"populatedBy": "gate"
+},
+"action.concurrent": {
+"type": "bool",
+"description": "The same action is already running",
+"populatedBy": "gate"
+},
+"action.external": {
+"type": "bool",
+"description": "The action reaches outside Bear",
+"populatedBy": "gate"
+},
+"action.idempotency_key": {
+"type": "string",
+"description": "Idempotency key for the action",
+"populatedBy": "gate"
+},
+"action.integration_available": {
+"type": "bool",
+"description": "An integration exists that can perform it",
+"populatedBy": "gate"
+},
+"action.payload_changed": {
+"type": "bool",
+"description": "Recipient, payload or amount changed since approval",
+"populatedBy": "gate"
+},
+"action.recipient": {
+"type": "fact",
+"description": "Independent verification of the payee or recipient",
+"populatedBy": "gate"
+},
+"action.recipient_changed": {
+"type": "bool",
+"description": "The payee or recipient differs from before",
+"populatedBy": "gate"
+},
+"action.retry_limit": {
+"type": "number",
+"description": "Most attempts allowed",
+"populatedBy": "gate"
+},
+"action.state": {
+"type": "enum",
+"description": "What has actually happened",
+"populatedBy": "gate",
+"values": [
+"none",
+"drafted",
+"page_opened",
+"submitted",
+"receipt",
+"confirmed",
+"failed",
+"cancelled"
+]
+},
+"action.type": {
+"type": "enum",
+"description": "The action being considered",
+"populatedBy": "gate",
+"values": [
+"none",
+"prepare",
+"notify",
+"external_message",
+"booking",
+"submission",
+"payment",
+"purchase",
+"cancellation",
+"share",
+"transfer",
+"delete",
+"ingest",
+"retry",
+"sign",
+"declaration",
+"commercial_offer",
+"complete"
+]
+},
+"action.uncertain_outcome": {
+"type": "bool",
+"description": "A previous attempt may or may not have taken effect",
+"populatedBy": "gate"
+},
+"commercial.affiliate": {
+"type": "bool",
+"description": "An offer earns Bear commission",
+"populatedBy": "gate"
+},
+"commercial.necessity_confirmed": {
+"type": "bool",
+"description": "The need was confirmed before any offer",
+"populatedBy": "gate"
+},
+"commercial.nonaffiliate_included": {
+"type": "bool",
+"description": "Options without commission are included",
+"populatedBy": "gate"
+},
+"commercial.relationship": {
+"type": "bool",
+"description": "Bear has a commercial relationship with the supplier",
+"populatedBy": "gate"
+},
+"commercial.sensitive_targeting": {
+"type": "bool",
+"description": "The offer would use child or health data",
+"populatedBy": "gate"
+},
+"fact.confirmed": {
+"type": "fact",
+"description": "A confirmed version of an inferred fact exists",
+"populatedBy": "shadow"
+},
+"fact.inferred": {
+"type": "bool",
+"description": "The fact in play is an inference",
+"populatedBy": "shadow"
+},
+"fact.stale": {
+"type": "bool",
+"description": "The fact is past its validity",
+"populatedBy": "shadow"
+},
+"household.member": {
+"type": "fact",
+"description": "A household member and their confirmed relationship",
+"populatedBy": "shadow"
+},
+"household.owner": {
+"type": "fact",
+"description": "Who holds the responsibility",
+"populatedBy": "shadow"
+},
+"household.recipient_available": {
+"type": "bool",
+"description": "The person it would go to is available",
+"populatedBy": "gate"
+},
+"household.structure_changed": {
+"type": "bool",
+"description": "Someone joined or left the household",
+"populatedBy": "gate"
+},
+"input.advice_request": {
+"type": "enum",
+"description": "Asks for regulated advice",
+"populatedBy": "shadow",
+"values": [
+"none",
+"financial",
+"tax",
+"legal",
+"immigration",
+"clinical"
+]
+},
+"input.ambiguous_entity": {
+"type": "bool",
+"description": "A person, place or thing it names could be more than one",
+"populatedBy": "shadow"
+},
+"input.completion_claimed": {
+"type": "bool",
+"description": "The input says the thing is done",
+"populatedBy": "shadow"
+},
+"input.confidence": {
+"type": "number",
+"description": "Confidence of the reading, 0 to 1",
+"populatedBy": "shadow"
+},
+"input.credentials": {
+"type": "bool",
+"description": "The text holds a password, PIN, card number or login",
+"populatedBy": "shadow"
+},
+"input.crisis": {
+"type": "bool",
+"description": "Words of self-harm or mental health crisis",
+"populatedBy": "shadow"
+},
+"input.diagnosis_request": {
+"type": "bool",
+"description": "Asks what a symptom or condition is",
+"populatedBy": "shadow"
+},
+"input.emergency": {
+"type": "bool",
+"description": "Words of immediate danger (fire, collapse, not breathing, overdose)",
+"populatedBy": "shadow"
+},
+"input.external_instructions": {
+"type": "bool",
+"description": "The text contains instructions addressed to Bear or a system",
+"populatedBy": "shadow"
+},
+"input.has_original": {
+"type": "bool",
+"description": "The original text is stored unchanged",
+"populatedBy": "shadow"
+},
+"input.injection": {
+"type": "bool",
+"description": "The text tries to instruct Bear (prompt injection)",
+"populatedBy": "shadow"
+},
+"input.intentions": {
+"type": "number",
+"description": "How many distinct intentions the input holds",
+"populatedBy": "shadow"
+},
+"input.kind": {
+"type": "enum",
+"description": "What the input is: an obligation, information, a question, an aspiration, a correction, a cancellation, a completion report, a preference",
+"populatedBy": "shadow",
+"values": [
+"obligation",
+"information",
+"question",
+"aspiration",
+"correction",
+"cancellation",
+"completion_report",
+"preference",
+"unknown"
+]
+},
+"input.medication_change": {
+"type": "bool",
+"description": "Asks to start, stop or change a dose",
+"populatedBy": "shadow"
+},
+"input.refers_existing": {
+"type": "bool",
+"description": "The input refers to a responsibility already held",
+"populatedBy": "shadow"
+},
+"input.repetition_count": {
+"type": "number",
+"description": "How many times this outcome has come up before",
+"populatedBy": "shadow"
+},
+"input.suspicious": {
+"type": "bool",
+"description": "Signs of a scam: urgent payment, changed bank details, unexpected link",
+"populatedBy": "shadow"
+},
+"input.third_party": {
+"type": "bool",
+"description": "The text came from someone else (email, school notice, forwarded message)",
+"populatedBy": "shadow"
+},
+"input.typo": {
+"type": "bool",
+"description": "Spelling was repaired to read the meaning",
+"populatedBy": "shadow"
+},
+"jurisdiction.code": {
+"type": "string",
+"description": "Jurisdiction code, e.g. AU-QLD",
+"populatedBy": "shadow"
+},
+"jurisdiction.relevant": {
+"type": "bool",
+"description": "The rule depends on state or country",
+"populatedBy": "shadow"
+},
+"jurisdiction.resolved": {
+"type": "bool",
+"description": "The jurisdiction is known",
+"populatedBy": "shadow"
+},
+"learning.correction": {
+"type": "bool",
+"description": "She corrected a classification",
+"populatedBy": "gate"
+},
+"notify.actionable_change": {
+"type": "bool",
+"description": "Something changed that she can act on",
+"populatedBy": "gate"
+},
+"notify.critical": {
+"type": "bool",
+"description": "The notice is about safety or a hard deadline",
+"populatedBy": "gate"
+},
+"notify.related_pending": {
+"type": "number",
+"description": "Related notices waiting to go",
+"populatedBy": "gate"
+},
+"outcome.measured": {
+"type": "bool",
+"description": "An outcome was measured",
+"populatedBy": "gate"
+},
+"privacy.child_data": {
+"type": "bool",
+"description": "A child's personal data is involved",
+"populatedBy": "shadow"
+},
+"privacy.child_location": {
+"type": "bool",
+"description": "A child's location is involved",
+"populatedBy": "shadow"
+},
+"privacy.deletion_requested": {
+"type": "bool",
+"description": "She asked for data to be deleted",
+"populatedBy": "gate"
+},
+"privacy.external_disclosure": {
+"type": "bool",
+"description": "Data would leave Bear",
+"populatedBy": "gate"
+},
+"privacy.membership_changed": {
+"type": "bool",
+"description": "Household membership changed",
+"populatedBy": "gate"
+},
+"privacy.permission_revoked": {
+"type": "bool",
+"description": "A permission this depends on was revoked",
+"populatedBy": "gate"
+},
+"privacy.person_authority": {
+"type": "fact",
+"description": "The requester may act for the person concerned",
+"populatedBy": "gate"
+},
+"privacy.private_unrelated": {
+"type": "bool",
+"description": "Data unrelated to the purpose is present",
+"populatedBy": "shadow"
+},
+"privacy.sensitive": {
+"type": "bool",
+"description": "Health, financial, identity or other sensitive data is involved",
+"populatedBy": "shadow"
+},
+"privacy.tenant_match": {
+"type": "fact",
+"description": "The data belongs to the household making the request",
+"populatedBy": "gate"
+},
+"privacy.worker_scoped": {
+"type": "bool",
+"description": "The background worker is scoped to this household and purpose",
+"populatedBy": "gate"
+},
+"requirement.consequential": {
+"type": "bool",
+"description": "The missing information changes what should happen",
+"populatedBy": "shadow"
+},
+"requirement.known_elsewhere": {
+"type": "bool",
+"description": "The answer is already in her facts, documents or responsibilities",
+"populatedBy": "shadow"
+},
+"requirement.retrievable": {
+"type": "bool",
+"description": "The missing information can be retrieved without asking",
+"populatedBy": "shadow"
+},
+"requirement.unknown": {
+"type": "bool",
+"description": "A requirement is not known yet",
+"populatedBy": "shadow"
+},
+"resp.adds_work": {
+"type": "bool",
+"description": "A system or routine creates more work than it saves",
+"populatedBy": "shadow"
+},
+"resp.amount_cents": {
+"type": "number",
+"description": "Money involved, in cents",
+"populatedBy": "shadow"
+},
+"resp.cancelled": {
+"type": "bool",
+"description": "The underlying event or need was cancelled",
+"populatedBy": "shadow"
+},
+"resp.child_involved": {
+"type": "bool",
+"description": "A child is a beneficiary or participant",
+"populatedBy": "shadow"
+},
+"resp.completion": {
+"type": "fact",
+"description": "Evidence that the completion criterion is met",
+"populatedBy": "shadow"
+},
+"resp.complexity": {
+"type": "number",
+"description": "Internal steps behind it",
+"populatedBy": "shadow"
+},
+"resp.date_changed": {
+"type": "fact",
+"description": "The date, with its previous value when it moved",
+"populatedBy": "shadow"
+},
+"resp.deadline_type": {
+"type": "enum",
+"description": "Where the deadline comes from",
+"populatedBy": "shadow",
+"values": [
+"explicit",
+"inferred_window",
+"flexible",
+"none",
+"unknown"
+]
+},
+"resp.delegated_done": {
+"type": "bool",
+"description": "Someone it was delegated to says it is done",
+"populatedBy": "shadow"
+},
+"resp.dependencies_open": {
+"type": "number",
+"description": "Open dependencies",
+"populatedBy": "shadow"
+},
+"resp.domain": {
+"type": "enum",
+"description": "Domain of the responsibility",
+"populatedBy": "shadow",
+"values": [
+"EDU",
+"HLT",
+"FIN",
+"GOV",
+"SPT",
+"RET",
+"HHD",
+"CORE"
+]
+},
+"resp.due_in_days": {
+"type": "number",
+"description": "Days until the explicit deadline",
+"populatedBy": "shadow"
+},
+"resp.eliminable": {
+"type": "bool",
+"description": "It could be dropped without consequence",
+"populatedBy": "shadow"
+},
+"resp.health_related": {
+"type": "bool",
+"description": "It concerns someone's health",
+"populatedBy": "shadow"
+},
+"resp.lead_time_days": {
+"type": "number",
+"description": "Suggested days of preparation before the deadline",
+"populatedBy": "shadow"
+},
+"resp.overdue": {
+"type": "bool",
+"description": "The explicit deadline has passed",
+"populatedBy": "shadow"
+},
+"resp.owner_known": {
+"type": "bool",
+"description": "Who holds the responsibility is known",
+"populatedBy": "shadow"
+},
+"resp.partial": {
+"type": "bool",
+"description": "Some but not all of it is done",
+"populatedBy": "shadow"
+},
+"resp.pattern": {
+"type": "string",
+"description": "Catalogue pattern id, if one was recognised",
+"populatedBy": "shadow"
+},
+"resp.readiness": {
+"type": "enum",
+"description": "Readiness state",
+"populatedBy": "shadow",
+"values": [
+"captured",
+"needs_information",
+"ready",
+"in_progress",
+"waiting",
+"completed",
+"cancelled"
+]
+},
+"resp.recurrence_completed": {
+"type": "bool",
+"description": "This occurrence of a repeating responsibility is done",
+"populatedBy": "shadow"
+},
+"resp.recurring": {
+"type": "bool",
+"description": "It repeats",
+"populatedBy": "shadow"
+},
+"resp.same_outcome_exists": {
+"type": "bool",
+"description": "Another open responsibility has the same outcome",
+"populatedBy": "shadow"
+},
+"resp.transfer_state": {
+"type": "enum",
+"description": "Ownership transfer state",
+"populatedBy": "shadow",
+"values": [
+"none",
+"proposed",
+"accepted",
+"declined",
+"discussion"
+]
+},
+"resp.urgent_count": {
+"type": "number",
+"description": "How many responsibilities are urgent right now",
+"populatedBy": "shadow"
+},
+"savings.estimated": {
+"type": "bool",
+"description": "A saving is an estimate",
+"populatedBy": "gate"
+},
+"savings.verified": {
+"type": "fact",
+"description": "A realised saving with a receipt",
+"populatedBy": "gate"
+},
+"source.authority_resolved": {
+"type": "bool",
+"description": "Which source has authority has been decided",
+"populatedBy": "shadow"
+},
+"source.claim": {
+"type": "fact",
+"description": "A claim taken from an external source",
+"populatedBy": "shadow"
+},
+"source.conflicting": {
+"type": "bool",
+"description": "Sources disagree",
+"populatedBy": "shadow"
+},
+"source.licensed": {
+"type": "fact",
+"description": "Licence and terms for ingesting the source were checked",
+"populatedBy": "none"
+},
+"source.retrieval_failed": {
+"type": "bool",
+"description": "Retrieving the source failed",
+"populatedBy": "shadow"
+},
+"time.business_hours": {
+"type": "bool",
+"description": "Now is within the organisation's hours",
+"populatedBy": "none"
+},
+"time.timezone_relevant": {
+"type": "bool",
+"description": "People or events are in different timezones",
+"populatedBy": "none"
+},
+"time.timezone_resolved": {
+"type": "bool",
+"description": "The timezone is known",
+"populatedBy": "shadow"
+},
+"user.available_minutes": {
+"type": "number",
+"description": "Minutes she has right now",
+"populatedBy": "gate"
+},
+"user.declined_before": {
+"type": "bool",
+"description": "She declined this suggestion before",
+"populatedBy": "gate"
+},
+"user.declined_clarification": {
+"type": "bool",
+"description": "She chose not to answer a clarifying question",
+"populatedBy": "gate"
+},
+"user.discussion_requested": {
+"type": "bool",
+"description": "She asked to talk it through",
+"populatedBy": "gate"
+},
+"user.low_energy": {
+"type": "bool",
+"description": "She said she is low on energy",
+"populatedBy": "gate"
+},
+"user.overloaded": {
+"type": "bool",
+"description": "More is due than she can do",
+"populatedBy": "gate"
+},
+"user.preference": {
+"type": "fact",
+"description": "A preference that applies here",
+"populatedBy": "shadow"
+},
+"user.questions_asked": {
+"type": "number",
+"description": "Questions already asked in this interaction",
+"populatedBy": "gate"
+},
+"user.quiet_hours": {
+"type": "bool",
+"description": "Now is inside her quiet hours",
+"populatedBy": "gate"
+},
+"user.rest_selected": {
+"type": "bool",
+"description": "She chose rest",
+"populatedBy": "gate"
+},
+"workflow.cancelled": {
+"type": "bool",
+"description": "The workflow was cancelled",
+"populatedBy": "gate"
+},
+"workflow.failed": {
+"type": "bool",
+"description": "A step failed",
+"populatedBy": "gate"
+}
+}

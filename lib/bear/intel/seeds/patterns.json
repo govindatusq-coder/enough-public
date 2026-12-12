@@ -1,0 +1,7058 @@
+[
+  {
+    "id": "EDU-01-001",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Research schools",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-002",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Check catchment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-003",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Arrange tour",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-004",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Prepare enrolment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-005",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Gather documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-006",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Attend interview",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-007",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Accept offer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-008",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Arrange orientation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-009",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Prepare Prep transition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-010",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Prepare high school transition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-011",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Transfer schools",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-01-012",
+    "domain": "EDU",
+    "category": "Enrolment",
+    "title": "Organise student records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-001",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Report absence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-002",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Explain lateness",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-003",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Arrange early collection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-004",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Arrange drop-off",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-005",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Arrange pickup",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-006",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Register bus",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-007",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Renew bus pass",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-008",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Arrange carpool",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-009",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Update collectors",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-010",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Plan alternative transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-011",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Resolve attendance notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-02-012",
+    "domain": "EDU",
+    "category": "Attendance",
+    "title": "Coordinate pupil-free days",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-001",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Pay fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-002",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Review notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-003",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Arrange payment plan",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-004",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Pay resource scheme",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-005",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Review voluntary contributions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-006",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Pay excursion",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-007",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Pay camp",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-008",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Pay activity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-009",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Request refund",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-010",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Investigate assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-011",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Reconcile payments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-03-012",
+    "domain": "EDU",
+    "category": "Fees",
+    "title": "Retain receipts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-001",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Purchase uniform",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-002",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Replace uniform",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-003",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Obtain sports uniform",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-004",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Obtain shoes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-005",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Obtain bag",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-006",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Prepare stationery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-007",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Complete booklist",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-008",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Arrange device",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-009",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Obtain calculator",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-010",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Label belongings",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-011",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Repair equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-04-012",
+    "domain": "EDU",
+    "category": "Equipment",
+    "title": "Obtain second-hand supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-001",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Review notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-002",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Provide excursion consent",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-003",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Provide camp consent",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-004",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Prepare packing list",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-005",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Organise equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-006",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Submit dietary requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-007",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Submit medical information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-008",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Coordinate departure",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-009",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Coordinate collection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-010",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Arrange spending money",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-011",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Prepare overnight requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-05-012",
+    "domain": "EDU",
+    "category": "Excursions",
+    "title": "Resolve cancellation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-001",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Review homework",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-002",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Prepare assignment materials",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-003",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Track assessments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-004",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Arrange tutoring",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-005",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Review report",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-006",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Book interview",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-007",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Organise study",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-008",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Prepare exam materials",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-009",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Coordinate reading",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-010",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Obtain resources",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-011",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Resolve missing assignment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-06-012",
+    "domain": "EDU",
+    "category": "Learning",
+    "title": "Discuss progress",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-001",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Update health information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-002",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Prepare medication paperwork",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-003",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Update emergency contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-004",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Arrange guidance meeting",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-005",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Respond to concern",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-006",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Arrange school support",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-007",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Review injury notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-008",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Coordinate return",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-009",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Prepare care instructions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-010",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Discuss peer difficulties",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-011",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Arrange follow-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-07-012",
+    "domain": "EDU",
+    "category": "Wellbeing",
+    "title": "Review health requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-001",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Request adjustments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-002",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Arrange support meeting",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-003",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Gather reports",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-004",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Prepare learning plan meeting",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-005",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Review adjustments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-006",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Coordinate assistive equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-007",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Arrange accessibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-008",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Communicate care needs",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-009",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Review transition supports",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-010",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Coordinate providers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-011",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Follow up request",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-08-012",
+    "domain": "EDU",
+    "category": "Inclusion",
+    "title": "Review barriers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-001",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Attend assembly",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-002",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Organise photos",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-003",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Prepare Book Week costume",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-004",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Organise sports day",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-005",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Prepare swimming carnival",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-006",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Attend concert",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-007",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Prepare graduation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-008",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Organise formal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-009",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Attend awards",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-010",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Coordinate open day",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-011",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Prepare fundraiser",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-09-012",
+    "domain": "EDU",
+    "category": "Events",
+    "title": "Organise class celebration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-001",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Register sport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-002",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Register music",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-003",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Arrange instrument hire",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-004",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Join club",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-005",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Register competition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-006",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Arrange rehearsal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-007",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Prepare performance equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-008",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Coordinate debating",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-009",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Register extension",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-010",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Arrange transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-011",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Manage clashes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-10-012",
+    "domain": "EDU",
+    "category": "Activities",
+    "title": "Withdraw activity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-001",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Research before-school care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-002",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Research after-school care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-003",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Register OSHC",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-004",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Book casual care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-005",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Arrange vacation care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-006",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Coordinate holidays",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-007",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Update booking",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-008",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Cancel booking",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-009",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Prepare documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-010",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Arrange alternative care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-011",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Review fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-11-012",
+    "domain": "EDU",
+    "category": "Childcare",
+    "title": "Coordinate subsidies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-001",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Read newsletter",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-002",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Interpret notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-003",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Respond to teacher",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-004",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Contact administration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-005",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Update portal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-006",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Join P&C",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-007",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Volunteer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-008",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Order tuckshop",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-009",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Organise contribution",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-010",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Complete survey",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-011",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Follow up enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "EDU-12-012",
+    "domain": "EDU",
+    "category": "Participation",
+    "title": "Update communication preferences",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-001",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Find GP",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-002",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Book GP",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-003",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Book dentist",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-004",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Book optometrist",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-005",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Book specialist",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-006",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Book allied health",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-007",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Reschedule",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-008",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Cancel",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-009",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Confirm",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-010",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Arrange telehealth",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-011",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Join waiting list",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-01-012",
+    "domain": "HLT",
+    "category": "Appointments",
+    "title": "Arrange transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-001",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Request referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-002",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Locate referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-003",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Send referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-004",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Check validity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-005",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Renew referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-006",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Follow up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-007",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Confirm acceptance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-008",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Obtain requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-009",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Coordinate specialist referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-010",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Coordinate allied health referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-011",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Transfer referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-02-012",
+    "domain": "HLT",
+    "category": "Referrals",
+    "title": "Track outcome",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-001",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Check Medicare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-002",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Update Medicare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-003",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Investigate rebate",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-004",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Submit claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-005",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Review invoice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-006",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Pay fee",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-007",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Obtain receipt",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-008",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Follow up reimbursement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-009",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Check bulk billing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-010",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Compare published fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-011",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Investigate safety net",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-03-012",
+    "domain": "HLT",
+    "category": "Payments",
+    "title": "Organise expenses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-001",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Collect prescription",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-002",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Arrange renewal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-003",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Locate pharmacy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-004",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Check availability",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-005",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Organise reminders",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-006",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Track supply",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-007",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Arrange delivery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-008",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Prepare travel requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-009",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Update authorised list",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-010",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Organise school paperwork",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-011",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Dispose expired medication appropriately",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-04-012",
+    "domain": "HLT",
+    "category": "Medication logistics",
+    "title": "Coordinate pharmacist enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-001",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Arrange check-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-002",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Review immunisation record",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-003",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Arrange vaccination",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-004",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Book dental check",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-005",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Arrange vision check",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-006",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Arrange hearing check",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-007",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Investigate screening eligibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-008",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Book recommended screening",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-009",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Arrange assessment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-010",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Track appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-011",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Organise records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-05-012",
+    "domain": "HLT",
+    "category": "Prevention",
+    "title": "Coordinate family checks",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-001",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Book pathology",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-002",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Locate request",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-003",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Arrange imaging",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-004",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Confirm preparation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-005",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Coordinate provider fasting instructions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-006",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Arrange transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-007",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Collect authorised results",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-008",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Follow up results",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-009",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Book results consultation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-010",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Organise previous results",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-011",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Pay invoice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-06-012",
+    "domain": "HLT",
+    "category": "Diagnostics",
+    "title": "Reschedule investigation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-001",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Research services",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-002",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Arrange developmental assessment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-003",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Arrange speech pathology",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-004",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Arrange occupational therapy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-005",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Arrange psychology",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-006",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Arrange paediatrician",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-007",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Collect school reports",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-008",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Complete questionnaires",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-009",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Coordinate appointments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-010",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Track report",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-011",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Arrange feedback",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-07-012",
+    "domain": "HLT",
+    "category": "Development",
+    "title": "Coordinate recommended supports",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-001",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Research supports",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-002",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Coordinate NDIS application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-003",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Arrange provider meeting",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-004",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Organise agreement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-005",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Review schedule",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-006",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Coordinate worker",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-007",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Arrange equipment assessment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-008",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Organise accessibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-009",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Prepare plan review",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-010",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Track invoices",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-011",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Coordinate respite",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-08-012",
+    "domain": "HLT",
+    "category": "Disability",
+    "title": "Follow up availability",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-001",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Prepare admission",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-002",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Confirm admission",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-003",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Arrange transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-004",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Prepare bag",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-005",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Coordinate family care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-006",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Organise discharge documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-007",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Arrange follow-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-008",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Coordinate recovery assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-009",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Organise leave documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-010",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Arrange equipment collection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-011",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Track invoices",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-09-012",
+    "domain": "HLT",
+    "category": "Hospital",
+    "title": "Coordinate return home",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-001",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Find provider",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-002",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Arrange initial appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-003",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Request referral",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-004",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Investigate fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-005",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Join waiting list",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-006",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Arrange telehealth",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-007",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Organise consent",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-008",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Coordinate attendance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-009",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Arrange follow-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-010",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Prepare enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-011",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Organise records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-10-012",
+    "domain": "HLT",
+    "category": "Mental health administration",
+    "title": "Coordinate transition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-001",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Locate record",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-002",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Request report",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-003",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Organise immunisation record",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-004",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Obtain certificate",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-005",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Update emergency information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-006",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Organise referrals",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-007",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Organise invoices",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-008",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Request transfer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-009",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Review permissions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-010",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Correct details",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-011",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Prepare authorised sharing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-11-012",
+    "domain": "HLT",
+    "category": "Records",
+    "title": "Archive expired records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-001",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Coordinate child appointments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-002",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Coordinate partner appointments with permission",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-003",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Arrange dependant care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-004",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Organise calendar",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-005",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Coordinate transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-006",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Arrange childcare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-007",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Prepare questions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-008",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Coordinate follow-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-009",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Track referrals",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-010",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Consolidate administration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-011",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Arrange authorised assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HLT-12-012",
+    "domain": "HLT",
+    "category": "Family coordination",
+    "title": "Review upcoming care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-001",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Obtain policy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-002",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Review renewal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-003",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Compare coverage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-004",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Update property",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-005",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Review inventory",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-006",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Update insured items",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-007",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Prepare claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-008",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Gather evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-009",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Track claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-010",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Review excess",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-011",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Confirm continuity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-01-012",
+    "domain": "FIN",
+    "category": "Home insurance",
+    "title": "Organise records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-001",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Review renewal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-002",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Obtain factual quotes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-003",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Update vehicle",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-004",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Update drivers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-005",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Review excess",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-006",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Prepare claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-007",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Organise assessment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-008",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Track repair",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-009",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Follow up claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-010",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Confirm replacement cover",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-011",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Cancel superseded policy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-02-012",
+    "domain": "FIN",
+    "category": "Motor insurance",
+    "title": "Retain documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-001",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Review health cover",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-002",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Investigate exclusions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-003",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Check waiting periods",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-004",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Organise claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-005",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Review life policy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-006",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Review income protection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-007",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Update authorised beneficiary",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-008",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Review premium",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-009",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Organise correspondence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-010",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Investigate reimbursement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-011",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Track renewal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-03-012",
+    "domain": "FIN",
+    "category": "Personal insurance",
+    "title": "Arrange advice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-001",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Pay electricity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-002",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Review usage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-003",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Compare energy plans",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-004",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Pay gas",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-005",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Pay water",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-006",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Investigate anomaly",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-007",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Update meter",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-008",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Arrange connection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-009",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Arrange disconnection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-010",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Investigate concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-011",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Organise payment plan",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-04-012",
+    "domain": "FIN",
+    "category": "Utilities",
+    "title": "Review renewal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-001",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Review internet",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-002",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Pay mobile",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-003",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Review mobile plan",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-004",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Review streaming",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-005",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Identify duplicates",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-006",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Cancel subscription",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-007",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Track trial",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-008",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Review price increase",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-009",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Update payment details",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-010",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Investigate dispute",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-011",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Arrange transfer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-05-012",
+    "domain": "FIN",
+    "category": "Subscriptions",
+    "title": "Confirm cancellation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-001",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Review correspondence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-002",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Organise statements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-003",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Update contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-004",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Identify unfamiliar transaction",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-005",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Investigate duplicate",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-006",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Arrange appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-007",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Review fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-008",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Organise records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-009",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Prepare authorised transfer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-010",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Track deposit",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-011",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Investigate missing payment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-06-012",
+    "domain": "FIN",
+    "category": "Banking",
+    "title": "Organise closure",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-001",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Track mortgage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-002",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Review rate notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-003",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Organise statements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-004",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Prepare lender enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-005",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Investigate refinancing information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-006",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Arrange mortgage advice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-007",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Pay rent",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-008",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Review increase",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-009",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Organise bond",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-010",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Track rates",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-011",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Review strata",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-07-012",
+    "domain": "FIN",
+    "category": "Housing",
+    "title": "Organise expenses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-001",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Track deadline",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-002",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Review card statement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-003",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Identify overdue account",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-004",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Organise schedule",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-005",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Prepare hardship enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-006",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Track instalments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-007",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Review correspondence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-008",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Investigate fee",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-009",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Prepare dispute",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-010",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Organise records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-011",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Arrange counselling",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-08-012",
+    "domain": "FIN",
+    "category": "Debt",
+    "title": "Confirm repayment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-001",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Organise receipts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-002",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Obtain income statement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-003",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Prepare accountant documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-004",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Track lodgement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-005",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Organise work expenses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-006",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Review payslip",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-007",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Investigate discrepancy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-008",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Organise super records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-009",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Update payment details",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-010",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Prepare reimbursement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-011",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Track reimbursement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-09-012",
+    "domain": "FIN",
+    "category": "Tax employment",
+    "title": "Organise employment documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-001",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Track school expenses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-002",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Track childcare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-003",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Track activities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-004",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Coordinate shared spending",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-005",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Prepare budget information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-006",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Review recurring expenses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-007",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Organise celebration budget",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-008",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Organise travel budget",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-009",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Investigate rebates",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-010",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Track dependant expenses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-011",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Reconcile shared payments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-10-012",
+    "domain": "FIN",
+    "category": "Family expenses",
+    "title": "Prepare expenditure review",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-001",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Request refund",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-002",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Request replacement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-003",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Request repair",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-004",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Review warranty",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-005",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Locate receipt",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-006",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Prepare complaint",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-007",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Follow up retailer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-008",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Investigate charge",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-009",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Track refund",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-010",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Escalate complaint",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-011",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Review cancellation terms",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-11-012",
+    "domain": "FIN",
+    "category": "Consumer",
+    "title": "Confirm resolution",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-001",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Organise documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-002",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Track bills",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-003",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Maintain renewal calendar",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-004",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Review recurring payments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-005",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Organise emergency information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-006",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Prepare moving administration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-007",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Coordinate records after life change",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-008",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Update providers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-009",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Identify missing statements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-010",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Archive documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-011",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Review workload",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "FIN-12-012",
+    "domain": "FIN",
+    "category": "Organisation",
+    "title": "Prepare professional appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-001",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Obtain birth certificate",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-002",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Replace certificate",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-003",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Update legal name",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-004",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Obtain identity document",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-005",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Replace identification",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-006",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Renew identification",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-007",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Obtain certified copy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-008",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Organise proof of address",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-009",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Correct record",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-010",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Update contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-011",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Organise evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-01-012",
+    "domain": "GOV",
+    "category": "Identity",
+    "title": "Report compromised identity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-001",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Establish myGov",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-002",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Link service",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-003",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Recover access officially",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-004",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Review inbox",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-005",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Respond to message",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-006",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Update contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-007",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Review notifications",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-008",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Organise documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-009",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Investigate access issue",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-010",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Arrange service appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-011",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Track enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-02-012",
+    "domain": "GOV",
+    "category": "Digital access",
+    "title": "Review security",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-001",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Investigate assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-002",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Prepare application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-003",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Review income estimate",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-004",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Update circumstances",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-005",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Investigate parental leave",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-006",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Organise documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-007",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Track application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-008",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Respond to evidence request",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-009",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Review payment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-010",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Investigate childcare subsidy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-011",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Update childcare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-03-012",
+    "domain": "GOV",
+    "category": "Family",
+    "title": "Review obligations",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-001",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Investigate income support",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-002",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Prepare documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-003",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Organise separation evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-004",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Review reporting",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-005",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Track reporting date",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-006",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Update employment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-007",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Investigate training assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-008",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Prepare appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-009",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Respond to request",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-010",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Track decision",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-011",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Review participation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-04-012",
+    "domain": "GOV",
+    "category": "Employment",
+    "title": "Investigate hardship",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-001",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Investigate disability support",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-002",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Prepare application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-003",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Organise functional evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-004",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Investigate carer assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-005",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Prepare carer documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-006",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Review eligibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-007",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Coordinate assessment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-008",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Respond to evidence request",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-009",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Track application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-010",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Prepare review",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-011",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Investigate respite",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-05-012",
+    "domain": "GOV",
+    "category": "Disability carers",
+    "title": "Update caring circumstances",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-001",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Enrol Medicare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-002",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Update enrolment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-003",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Replace card",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-004",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Investigate concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-005",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Investigate safety net",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-006",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Organise claim",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-007",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Review eligibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-008",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Investigate public dental",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-009",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Investigate patient travel",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-010",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Prepare documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-011",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Renew concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-06-012",
+    "domain": "GOV",
+    "category": "Health entitlements",
+    "title": "Update details",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-001",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Investigate rental assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-002",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Investigate housing support",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-003",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Prepare application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-004",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Investigate electricity concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-005",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Investigate water concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-006",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Investigate rates concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-007",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Review cost-of-living assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-008",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Organise tenancy evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-009",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Update circumstances",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-010",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Track application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-011",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Renew concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-07-012",
+    "domain": "GOV",
+    "category": "Housing",
+    "title": "Review decision",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-001",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Renew licence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-002",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Replace licence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-003",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Renew registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-004",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Transfer registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-005",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Update vehicle address",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-006",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Arrange appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-007",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Investigate concession",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-008",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Investigate school transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-009",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Organise documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-010",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Pay registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-011",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Review notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-08-012",
+    "domain": "GOV",
+    "category": "Transport",
+    "title": "Track application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-001",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Apply passport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-002",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Renew passport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-003",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Replace passport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-004",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Prepare child passport documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-005",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Arrange appointment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-006",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Organise travel identity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-007",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Investigate entry requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-008",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Organise citizenship documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-009",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Track citizenship application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-010",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Update travel documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-011",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Investigate consular assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-09-012",
+    "domain": "GOV",
+    "category": "Travel",
+    "title": "Prepare travel consent",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-001",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate school assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-002",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate student transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-003",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate education subsidy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-004",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate sporting voucher",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-005",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate community program",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-006",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate library membership",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-007",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate family services",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-008",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Prepare application",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-009",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Investigate training subsidy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-010",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Organise evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-011",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Track assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-10-012",
+    "domain": "GOV",
+    "category": "Education community",
+    "title": "Renew assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-001",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Obtain TFN officially",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-002",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Update tax details",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-003",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Organise return documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-004",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Track lodgement",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-005",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Review assessment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-006",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Organise business registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-007",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Investigate fee",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-008",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Prepare enquiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-009",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Respond to correspondence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-010",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Arrange payment discussion",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-011",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Prepare professional advice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-11-012",
+    "domain": "GOV",
+    "category": "Tax statutory",
+    "title": "Track obligation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-001",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Pay rates",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-002",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Arrange waste collection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-003",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Request service",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-004",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Report infrastructure",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-005",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Investigate permit",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-006",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Prepare permit",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-007",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Track request",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-008",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Update property",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-009",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Prepare complaint",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-010",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Request review",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-011",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Investigate ombudsman",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "GOV-12-012",
+    "domain": "GOV",
+    "category": "Council",
+    "title": "Confirm resolution",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-001",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Find sport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-002",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Find dance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-003",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Find music",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-004",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Find swimming",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-005",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Find martial arts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-006",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Find recreation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-007",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Compare schedules",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-008",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Compare fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-009",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Investigate age",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-010",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Investigate accessibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-011",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Arrange trial",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-01-012",
+    "domain": "SPT",
+    "category": "Discovery",
+    "title": "Shortlist activities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-001",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Register participant",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-002",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Renew registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-003",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Complete form",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-004",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Submit consent",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-005",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Provide emergency contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-006",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Provide documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-007",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Select age group",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-008",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Select competition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-009",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Arrange trial registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-010",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Track confirmation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-011",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Transfer club",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-02-012",
+    "domain": "SPT",
+    "category": "Registration",
+    "title": "Withdraw registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-001",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Pay registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-002",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Pay membership",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-003",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Review invoice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-004",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Arrange payment plan",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-005",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Pay competition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-006",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Pay lesson",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-007",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Pay grading",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-008",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Investigate sibling discount",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-009",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Request refund",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-010",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Track expiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-011",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Reconcile payments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-03-012",
+    "domain": "SPT",
+    "category": "Fees",
+    "title": "Retain receipts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-001",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Import fixtures",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-002",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Review timetable",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-003",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Confirm location",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-004",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Confirm date",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-005",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Track change",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-006",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Track cancellation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-007",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Coordinate sessions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-008",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Resolve clash",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-009",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Review holiday timetable",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-010",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Organise make-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-011",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Track competition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-04-012",
+    "domain": "SPT",
+    "category": "Fixtures",
+    "title": "Update calendar",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-001",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Prepare bag",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-002",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Prepare bottle",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-003",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Organise clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-004",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Prepare equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-005",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Review coach instructions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-006",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Arrange practice materials",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-007",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Coordinate arrival",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-008",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Prepare post-training arrangements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-009",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Track attendance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-010",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Communicate absence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-011",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Organise private lesson",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-05-012",
+    "domain": "SPT",
+    "category": "Preparation",
+    "title": "Review commitment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-001",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Obtain uniform",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-002",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Obtain clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-003",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Obtain footwear",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-004",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Obtain protection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-005",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Obtain equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-006",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Check sizing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-007",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Replace damage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-008",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Check condition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-009",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Arrange hire",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-010",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Investigate second-hand",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-011",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Label equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-06-012",
+    "domain": "SPT",
+    "category": "Equipment",
+    "title": "Return borrowed equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-001",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Arrange training transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-002",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Arrange competition transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-003",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Coordinate carpool",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-004",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Confirm access",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-005",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Arrange parking",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-006",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Organise sibling care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-007",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Coordinate pickup",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-008",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Coordinate drop-off",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-009",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Prepare travel time",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-010",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Arrange alternative driver",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-011",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Update collectors",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-07-012",
+    "domain": "SPT",
+    "category": "Transport",
+    "title": "Coordinate missed session",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-001",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Discover subsidy",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-002",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Check availability",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-003",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Review eligibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-004",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Gather evidence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-005",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Prepare voucher",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-006",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Check provider",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-007",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Track expiry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-008",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Submit voucher",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-009",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Confirm redemption",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-010",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Investigate hardship",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-011",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Track decision",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-08-012",
+    "domain": "SPT",
+    "category": "Subsidies",
+    "title": "Reconcile fees",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-001",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Review requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-002",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Provide authorised medical information",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-003",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Prepare emergency contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-004",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Check protection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-005",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Review weather notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-006",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Review heat guidance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-007",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Review injury notice",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-008",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Arrange healthcare follow-up",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-009",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Coordinate return documentation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-010",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Review safeguarding",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-011",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Update care instructions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-09-012",
+    "domain": "SPT",
+    "category": "Safety",
+    "title": "Track cancellation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-001",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Review roster",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-002",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Accept duty",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-003",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Arrange swap",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-004",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Coordinate canteen",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-005",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Coordinate scoring",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-006",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Coordinate management",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-007",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Organise fundraiser",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-008",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Prepare documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-009",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Investigate screening",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-010",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Organise setup",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-011",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Communicate absence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-10-012",
+    "domain": "SPT",
+    "category": "Volunteering",
+    "title": "Verify completion",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-001",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Register competition",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-002",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Prepare schedule",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-003",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Organise accommodation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-004",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Coordinate travel",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-005",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Prepare packing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-006",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Organise meal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-007",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Pay tournament",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-008",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Coordinate spectators",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-009",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Prepare documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-010",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Organise overnight care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-011",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Review changes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-11-012",
+    "domain": "SPT",
+    "category": "Competition",
+    "title": "Coordinate return",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-001",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Review next season",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-002",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Renew participation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-003",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Review suitability",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-004",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Update preferences",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-005",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Arrange end event",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-006",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Return equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-007",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Organise coach gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-008",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Archive calendar",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-009",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Assess age group",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-010",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Coordinate timetable",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-011",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Cancel activity",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "SPT-12-012",
+    "domain": "SPT",
+    "category": "Season",
+    "title": "Review commitments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-001",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish milk",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-002",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish bread",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-003",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish produce",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-004",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish protein",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-005",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish staples",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-006",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish lunchbox supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-007",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish frozen food",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-008",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Replenish beverages",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-009",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Obtain ingredients",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-010",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Obtain dietary alternatives",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-011",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Consolidate list",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-01-012",
+    "domain": "RET",
+    "category": "Groceries",
+    "title": "Coordinate fulfilment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-001",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish toilet paper",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-002",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish cleaning products",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-003",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish laundry products",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-004",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish dishwasher supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-005",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish toiletries",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-006",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish hygiene products",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-007",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish rubbish bags",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-008",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish batteries",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-009",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish stationery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-010",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish kitchen consumables",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-011",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish pet supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-02-012",
+    "domain": "RET",
+    "category": "Consumables",
+    "title": "Replenish emergency supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-001",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain everyday clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-002",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain work clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-003",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain child clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-004",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain footwear",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-005",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain seasonal clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-006",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain formal clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-007",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Replace damaged clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-008",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Replace outgrown clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-009",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain underwear",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-010",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Obtain weather protection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-011",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Arrange repair",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-03-012",
+    "domain": "RET",
+    "category": "Clothing",
+    "title": "Arrange alterations",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-001",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain stationery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-002",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain textbooks",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-003",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain bag",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-004",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain lunchbox",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-005",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain bottle",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-006",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain uniform",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-007",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain shoes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-008",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain calculator",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-009",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain device",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-010",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain art supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-011",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain project materials",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-04-012",
+    "domain": "RET",
+    "category": "School",
+    "title": "Obtain labels",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-001",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain footwear",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-002",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain protection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-003",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain uniform",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-004",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain training clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-005",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain ball or racquet",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-006",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain swimming equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-007",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain bag",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-008",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain exercise equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-009",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Obtain accessories",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-010",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Replace damage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-011",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Arrange rental",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-05-012",
+    "domain": "RET",
+    "category": "Sport",
+    "title": "Investigate repair",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-001",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain refrigerator",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-002",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain washer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-003",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain dryer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-004",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain dishwasher",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-005",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain cooking appliance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-006",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain vacuum",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-007",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain air conditioner",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-008",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain small appliance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-009",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Obtain accessory",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-010",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Arrange installation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-011",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Arrange repair",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-06-012",
+    "domain": "RET",
+    "category": "Appliances",
+    "title": "Arrange disposal",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-001",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain computer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-002",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain tablet",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-003",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain phone",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-004",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain television",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-005",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain printer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-006",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain charger",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-007",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain case",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-008",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain cables",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-009",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain storage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-010",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Obtain networking equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-011",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Arrange repair",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-07-012",
+    "domain": "RET",
+    "category": "Electronics",
+    "title": "Replace incompatible accessory",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-001",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain cleaning equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-002",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain garden supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-003",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain paint supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-004",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain hardware",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-005",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain plumbing materials",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-006",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain electrical accessories",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-007",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain storage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-008",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain furniture",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-009",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain safety equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-010",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain parts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-011",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Arrange tool hire",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-08-012",
+    "domain": "RET",
+    "category": "Home",
+    "title": "Obtain renovation materials",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-001",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain birthday gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-002",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain Christmas gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-003",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain teacher gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-004",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain thank-you gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-005",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain anniversary gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-006",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain decorations",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-007",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain party supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-008",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain wrapping",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-009",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain card",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-010",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain celebration food",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-011",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Obtain personalised gift",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-09-012",
+    "domain": "RET",
+    "category": "Gifts",
+    "title": "Arrange delivery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-001",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain first aid",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-002",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain hygiene supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-003",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain approved mobility aid",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-004",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain care equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-005",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain infant supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-006",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain incontinence supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-007",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain sun protection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-008",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain hydration supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-009",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain storage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-010",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Obtain prescribed equipment through appropriate pathway",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-011",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Arrange rental",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-10-012",
+    "domain": "RET",
+    "category": "Care",
+    "title": "Replace damage",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-001",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find cleaner",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-002",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find gardener",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-003",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find plumber",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-004",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find electrician",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-005",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find handyman",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-006",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find pest control",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-007",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find removalist",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-008",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find repairer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-009",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find laundry service",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-010",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find pet care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-011",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find delivery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-11-012",
+    "domain": "RET",
+    "category": "Services",
+    "title": "Find installer",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-001",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Compare offers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-002",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Verify stock",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-003",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Verify total cost",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-004",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Check delivery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-005",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Prepare purchase",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-006",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Arrange collection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-007",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Track order",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-008",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Report missing delivery",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-009",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Arrange return",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-010",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Request exchange",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-011",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Claim warranty",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "RET-12-012",
+    "domain": "RET",
+    "category": "Fulfilment",
+    "title": "Confirm refund",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-001",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Plan dinners",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-002",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Prepare lunchboxes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-003",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Plan breakfasts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-004",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Maintain anchor meals",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-005",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Review pantry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-006",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Prepare grocery list",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-007",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Coordinate shopping",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-008",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Prepare batch meals",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-009",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Manage leftovers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-010",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Accommodate dietary requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-011",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Prepare emergency meals",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-01-012",
+    "domain": "HHD",
+    "category": "Meals",
+    "title": "Reduce waste",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-001",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Clean kitchen",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-002",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Clean bathrooms",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-003",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Vacuum",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-004",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Mop",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-005",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Change linen",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-006",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Organise clutter",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-007",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Manage rubbish",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-008",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Manage recycling",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-009",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Clean appliances",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-010",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Prepare for visitors",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-011",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Coordinate deep cleaning",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-02-012",
+    "domain": "HHD",
+    "category": "Cleaning",
+    "title": "Arrange assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-001",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Wash laundry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-002",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Dry laundry",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-003",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Fold clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-004",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Prepare uniforms",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-005",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Prepare work clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-006",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Wash sporting equipment",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-007",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Sort outgrown clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-008",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Organise wardrobes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-009",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Repair clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-010",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Manage dry cleaning",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-011",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Replenish supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-03-012",
+    "domain": "HHD",
+    "category": "Laundry",
+    "title": "Prepare event clothing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-001",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Coordinate morning",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-002",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Prepare bags",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-003",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Coordinate drop-off",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-004",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Coordinate collection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-005",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Prepare snacks",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-006",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Coordinate homework",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-007",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Prepare bedtime",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-008",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Coordinate hygiene",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-009",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Prepare next day",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-010",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Manage holidays",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-011",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Coordinate siblings",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-04-012",
+    "domain": "HHD",
+    "category": "Children",
+    "title": "Review independence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-001",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Coordinate calendars",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-002",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Review commitments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-003",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Allocate responsibilities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-004",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Arrange childcare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-005",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Coordinate partner availability",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-006",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Coordinate extended family",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-007",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Resolve conflicts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-008",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Arrange transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-009",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Prepare weekly review",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-010",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Coordinate decisions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-011",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Manage changes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-05-012",
+    "domain": "HHD",
+    "category": "Family",
+    "title": "Transfer responsibility",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-001",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Maintain birthdays",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-002",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Plan child birthday",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-003",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Plan adult birthday",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-004",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Purchase gifts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-005",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Arrange invitations",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-006",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Plan Christmas",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-007",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Plan cultural celebrations",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-008",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Plan anniversaries",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-009",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Coordinate gatherings",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-010",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Arrange food",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-011",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Prepare thanks",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-06-012",
+    "domain": "HHD",
+    "category": "Celebrations",
+    "title": "Manage spending",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-001",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Maintain appliance schedule",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-002",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Arrange repairs",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-003",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Maintain garden",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-004",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Maintain air conditioning",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-005",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Check smoke alarm maintenance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-006",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Coordinate pest inspections",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-007",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Maintain plumbing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-008",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Maintain electrical infrastructure",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-009",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Manage warranties",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-010",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Prepare seasonal maintenance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-011",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Maintain emergency supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-07-012",
+    "domain": "HHD",
+    "category": "Maintenance",
+    "title": "Coordinate improvements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-001",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Organise documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-002",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Manage correspondence",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-003",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Track enquiries",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-004",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Review subscriptions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-005",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Manage accounts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-006",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Maintain contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-007",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Organise receipts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-008",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Maintain records",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-009",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Prepare forms",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-010",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Track renewals",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-011",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Review providers",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-08-012",
+    "domain": "HHD",
+    "category": "Administration",
+    "title": "Archive responsibilities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-001",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Coordinate sick-child care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-002",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Arrange alternative childcare",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-003",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Coordinate elderly parent support",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-004",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Prepare instructions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-005",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Coordinate respite",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-006",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Maintain contacts",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-007",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Arrange transport",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-008",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Prepare supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-009",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Coordinate medical logistics",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-010",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Manage changes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-011",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Share caring responsibilities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-09-012",
+    "domain": "HHD",
+    "category": "Caring",
+    "title": "Review support",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-001",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Plan holiday",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-002",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Prepare packing",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-003",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Coordinate documents",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-004",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Arrange accommodation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-005",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Coordinate pet care",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-006",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Prepare home",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-007",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Coordinate return",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-008",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Plan relocation",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-009",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Arrange utilities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-010",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Update addresses",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-011",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Coordinate school transitions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-10-012",
+    "domain": "HHD",
+    "category": "Travel",
+    "title": "Prepare major changes",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-001",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Coordinate feeding",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-002",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Maintain food",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-003",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Arrange vet",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-004",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Track vaccination requirements",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-005",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Coordinate grooming",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-006",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Maintain hygiene",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-007",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Arrange exercise",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-008",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Arrange boarding",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-009",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Maintain registration",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-010",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Prepare travel",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-011",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Maintain instructions",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-11-012",
+    "domain": "HHD",
+    "category": "Pets",
+    "title": "Coordinate supplies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-001",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Protect downtime",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-002",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Coordinate exercise",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-003",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Plan restorative activities",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-004",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Maintain appointments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-005",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Identify overload",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-006",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Review commitments",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-007",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Arrange assistance",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-008",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Create contingencies",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-009",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Review aspirations",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-010",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Protect connection",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-011",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Review systems",
+    "verification": "reconstructed_seed"
+  },
+  {
+    "id": "HHD-12-012",
+    "domain": "HHD",
+    "category": "Sustainable living",
+    "title": "Simplify recurring responsibilities",
+    "verification": "reconstructed_seed"
+  }
+]

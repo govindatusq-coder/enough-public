@@ -1,0 +1,1405 @@
+{
+ "spt.provider_named": {
+  "type": "bool",
+  "description": "A specific club, school or activity provider is named or proposed",
+  "populatedBy": "shadow"
+ },
+ "spt.provider": {
+  "type": "fact",
+  "description": "Verification that the named provider exists, is current and offers this activity (authoritative source or provider confirmation)",
+  "populatedBy": "none"
+ },
+ "spt.age_requirement": {
+  "type": "bool",
+  "description": "The activity has age groups or an age limit",
+  "populatedBy": "shadow"
+ },
+ "spt.age_eligibility": {
+  "type": "fact",
+  "description": "The participant's age group checked against the provider's current rules using a confirmed date of birth",
+  "populatedBy": "none"
+ },
+ "spt.provider_assigns_group": {
+  "type": "bool",
+  "description": "The provider places participants in age groups itself at registration",
+  "populatedBy": "none"
+ },
+ "spt.option_presented": {
+  "type": "bool",
+  "description": "An activity, class or session option is being shown or prepared for her",
+  "populatedBy": "gate"
+ },
+ "spt.availability": {
+  "type": "fact",
+  "description": "Provider confirmation that a place, session or make-up slot is available",
+  "populatedBy": "none"
+ },
+ "spt.registration_period_mentioned": {
+  "type": "bool",
+  "description": "The entry or notice mentions a registration window or closing date",
+  "populatedBy": "shadow"
+ },
+ "spt.registration_dates": {
+  "type": "fact",
+  "description": "Registration open and close dates as retrieved from the provider for the current season, with retrieval time",
+  "populatedBy": "none"
+ },
+ "spt.registration_prepared": {
+  "type": "bool",
+  "description": "A registration form or sign-up has been prepared or opened",
+  "populatedBy": "gate"
+ },
+ "spt.registration_confirmation": {
+  "type": "fact",
+  "description": "Provider confirmation or receipt that the registration was received and accepted",
+  "populatedBy": "none"
+ },
+ "spt.registration_submitted": {
+  "type": "bool",
+  "description": "The registration was submitted to the provider",
+  "populatedBy": "gate"
+ },
+ "spt.fee_quoted": {
+  "type": "bool",
+  "description": "A registration, membership or lesson fee is quoted",
+  "populatedBy": "shadow"
+ },
+ "spt.additional_costs_checked": {
+  "type": "bool",
+  "description": "Levies, insurance, uniform, competition and equipment costs were looked for at the source",
+  "populatedBy": "none"
+ },
+ "spt.fee_all_inclusive": {
+  "type": "fact",
+  "description": "Provider confirmation that the quoted fee covers everything required to take part",
+  "populatedBy": "none"
+ },
+ "spt.per_session_price": {
+  "type": "bool",
+  "description": "The price is given per lesson or session",
+  "populatedBy": "shadow"
+ },
+ "spt.pay_as_you_go": {
+  "type": "bool",
+  "description": "Sessions are casual with no term or season commitment",
+  "populatedBy": "shadow"
+ },
+ "spt.subsidy_mentioned": {
+  "type": "bool",
+  "description": "An activity voucher, rebate or subsidy is mentioned",
+  "populatedBy": "shadow"
+ },
+ "spt.subsidy_eligibility": {
+  "type": "fact",
+  "description": "Eligibility for the subsidy checked against the scheme's current official rules",
+  "populatedBy": "none"
+ },
+ "spt.voucher_in_use": {
+  "type": "bool",
+  "description": "A voucher or subsidy is intended to pay for this registration",
+  "populatedBy": "shadow"
+ },
+ "spt.provider_participating": {
+  "type": "fact",
+  "description": "The provider is on the scheme's current official list of participating providers",
+  "populatedBy": "none"
+ },
+ "spt.voucher_redeemed": {
+  "type": "fact",
+  "description": "Evidence that this voucher has already been redeemed",
+  "populatedBy": "none"
+ },
+ "spt.new_voucher_round": {
+  "type": "bool",
+  "description": "A new scheme round has issued a fresh voucher entitlement",
+  "populatedBy": "none"
+ },
+ "spt.expiring_item": {
+  "type": "enum",
+  "description": "What is expiring",
+  "populatedBy": "shadow",
+  "values": [
+   "voucher",
+   "membership",
+   "registration",
+   "pass",
+   "none"
+  ]
+ },
+ "spt.equipment_needed": {
+  "type": "bool",
+  "description": "Equipment, uniform or gear is needed to take part",
+  "populatedBy": "shadow"
+ },
+ "spt.equipment_spec": {
+  "type": "fact",
+  "description": "The exact specification required (size class, standard, colour, club issue) from the provider, coach or competition rules",
+  "populatedBy": "none"
+ },
+ "spt.equipment_supplied": {
+  "type": "bool",
+  "description": "The club or provider supplies the item",
+  "populatedBy": "shadow"
+ },
+ "spt.protective_equipment": {
+  "type": "bool",
+  "description": "The item is protective gear (helmet, mouthguard, pads, guards)",
+  "populatedBy": "shadow"
+ },
+ "spt.own_equipment_required": {
+  "type": "bool",
+  "description": "The provider requires participants to own the item (hire not allowed)",
+  "populatedBy": "none"
+ },
+ "spt.fixture_received": {
+  "type": "bool",
+  "description": "A fixture, draw or game time has been received",
+  "populatedBy": "shadow"
+ },
+ "spt.fixture_match": {
+  "type": "bool",
+  "description": "The incoming fixture has the same competition, round and team as one already held",
+  "populatedBy": "none"
+ },
+ "spt.separate_fixture_confirmed": {
+  "type": "bool",
+  "description": "The provider marks it as an additional fixture (replay, double-header, make-up game)",
+  "populatedBy": "none"
+ },
+ "spt.fixture_details": {
+  "type": "fact",
+  "description": "The fixture's date, time and venue, with the previous value when it moved",
+  "populatedBy": "shadow"
+ },
+ "spt.arrival_time_differs": {
+  "type": "bool",
+  "description": "The provider gives an arrival or warm-up time earlier than the start time",
+  "populatedBy": "shadow"
+ },
+ "spt.fixture_overlap": {
+  "type": "bool",
+  "description": "A sport fixture or session overlaps another calendar event",
+  "populatedBy": "none"
+ },
+ "spt.venue_known": {
+  "type": "bool",
+  "description": "The venue is known",
+  "populatedBy": "shadow"
+ },
+ "spt.footprint_complete": {
+  "type": "bool",
+  "description": "The calendar block includes travel each way, arrival and pack-up",
+  "populatedBy": "none"
+ },
+ "spt.no_travel_required": {
+  "type": "bool",
+  "description": "The session needs no travel (at home, online, or at school during school hours)",
+  "populatedBy": "shadow"
+ },
+ "spt.transport_needed": {
+  "type": "bool",
+  "description": "A participant needs someone to take or collect them",
+  "populatedBy": "shadow"
+ },
+ "spt.participant_independent": {
+  "type": "bool",
+  "description": "She confirmed the participant gets there and back independently",
+  "populatedBy": "shadow"
+ },
+ "spt.carpool_considered": {
+  "type": "bool",
+  "description": "A carpool or lift with another family is being considered",
+  "populatedBy": "shadow"
+ },
+ "spt.carpool_status": {
+  "type": "enum",
+  "description": "Where the carpool arrangement stands with the other driver",
+  "populatedBy": "none",
+  "values": [
+   "none",
+   "proposed",
+   "accepted",
+   "declined"
+  ]
+ },
+ "spt.weather_concern": {
+  "type": "bool",
+  "description": "Rain, heat, storms or a forecast are mentioned for an event",
+  "populatedBy": "shadow"
+ },
+ "spt.provider_cancellation": {
+  "type": "fact",
+  "description": "A cancellation notice from the club, school or competition",
+  "populatedBy": "none"
+ },
+ "spt.cancellation_scope_excludes_participant": {
+  "type": "bool",
+  "description": "The cancellation notice covers other teams, grounds or sessions only",
+  "populatedBy": "none"
+ },
+ "spt.makeup_requested": {
+  "type": "bool",
+  "description": "A make-up session or replacement lesson is wanted",
+  "populatedBy": "shadow"
+ },
+ "spt.makeup_policy_none": {
+  "type": "bool",
+  "description": "The provider confirmed it offers no make-up sessions",
+  "populatedBy": "none"
+ },
+ "spt.injury_reported": {
+  "type": "bool",
+  "description": "An injury at or from the activity is mentioned",
+  "populatedBy": "shadow"
+ },
+ "spt.return_to_play": {
+  "type": "bool",
+  "description": "Returning to training or play after an injury or concussion is in question",
+  "populatedBy": "shadow"
+ },
+ "spt.clearance": {
+  "type": "fact",
+  "description": "A clearance or return-to-play document from a health professional",
+  "populatedBy": "none"
+ },
+ "spt.health_info_requested": {
+  "type": "bool",
+  "description": "The provider asks for medical, injury or health information",
+  "populatedBy": "shadow"
+ },
+ "spt.health_share_consent": {
+  "type": "fact",
+  "description": "Consent from the person (or their guardian) to share this health information with this provider (permission)",
+  "populatedBy": "gate"
+ },
+ "spt.volunteer_duty_mentioned": {
+  "type": "bool",
+  "description": "A volunteer duty (canteen, scoring, managing) is mentioned",
+  "populatedBy": "shadow"
+ },
+ "spt.roster": {
+  "type": "fact",
+  "description": "The current published roster entry for the duty",
+  "populatedBy": "none"
+ },
+ "spt.self_volunteered": {
+  "type": "bool",
+  "description": "She signed herself up for the duty directly",
+  "populatedBy": "shadow"
+ },
+ "spt.screening_required": {
+  "type": "bool",
+  "description": "A working-with-children check or similar screening is required",
+  "populatedBy": "shadow"
+ },
+ "spt.screening_current": {
+  "type": "fact",
+  "description": "A current screening clearance held by the person, verified with the issuing authority",
+  "populatedBy": "none"
+ },
+ "spt.swap_status": {
+  "type": "enum",
+  "description": "Where a proposed duty swap stands with the other volunteer",
+  "populatedBy": "none",
+  "values": [
+   "none",
+   "proposed",
+   "accepted",
+   "declined"
+  ]
+ },
+ "spt.competition_travel": {
+  "type": "bool",
+  "description": "A competition or tournament needs travel away from home",
+  "populatedBy": "shadow"
+ },
+ "spt.travel_arranged_by_provider": {
+  "type": "bool",
+  "description": "The club or school arranges the team travel and accommodation",
+  "populatedBy": "shadow"
+ },
+ "spt.eligibility_rule_applies": {
+  "type": "bool",
+  "description": "The competition or team has eligibility rules (grading, membership, residency, school)",
+  "populatedBy": "none"
+ },
+ "spt.competition_eligibility": {
+  "type": "fact",
+  "description": "Eligibility checked against the organiser's current rules",
+  "populatedBy": "none"
+ },
+ "spt.withdrawal_intended": {
+  "type": "bool",
+  "description": "She wants to withdraw from or stop an activity",
+  "populatedBy": "shadow"
+ },
+ "spt.refund_requested": {
+  "type": "bool",
+  "description": "A refund of fees was requested from an activity provider",
+  "populatedBy": "shadow"
+ },
+ "spt.season_ended": {
+  "type": "bool",
+  "description": "The season or term for the activity has finished",
+  "populatedBy": "none"
+ },
+ "spt.next_season_decided": {
+  "type": "bool",
+  "description": "She already decided about next season",
+  "populatedBy": "shadow"
+ },
+ "spt.repeated_conflicts": {
+  "type": "number",
+  "description": "How many times this activity has clashed with other commitments recently",
+  "populatedBy": "none"
+ },
+ "spt.safeguarding_concern": {
+  "type": "bool",
+  "description": "A concern about a child's safety or someone's conduct towards a child",
+  "populatedBy": "shadow"
+ },
+ "spt.provider_info_used": {
+  "type": "bool",
+  "description": "Stored provider details (fees, times, contacts) are about to be used",
+  "populatedBy": "gate"
+ },
+ "spt.provider_info": {
+  "type": "fact",
+  "description": "Stored provider details, with when they were retrieved",
+  "populatedBy": "none"
+ },
+ "spt.activity_suggestion": {
+  "type": "bool",
+  "description": "Bear is about to suggest an activity",
+  "populatedBy": "gate"
+ },
+ "spt.user_reopened": {
+  "type": "bool",
+  "description": "She raised the declined activity again herself",
+  "populatedBy": "shadow"
+ },
+ "spt.external_outcome": {
+  "type": "bool",
+  "description": "Completion depends on an outside party (provider registration, payment, roster)",
+  "populatedBy": "shadow"
+ },
+ "ret.inventory_match": {
+  "type": "fact",
+  "description": "The household already has a suitable item for the need (from her own entries)",
+  "populatedBy": "shadow"
+ },
+ "ret.user_requested_new": {
+  "type": "bool",
+  "description": "She explicitly asked to buy a new one anyway",
+  "populatedBy": "shadow"
+ },
+ "ret.sized_item": {
+  "type": "bool",
+  "description": "The item comes in sizes that must fit a person",
+  "populatedBy": "shadow"
+ },
+ "ret.size": {
+  "type": "fact",
+  "description": "The person's current measurement or size, with when it was taken",
+  "populatedBy": "shadow"
+ },
+ "ret.fit_in_person": {
+  "type": "bool",
+  "description": "The item will be fitted or tried on in person when it is obtained",
+  "populatedBy": "shadow"
+ },
+ "ret.size_fit": {
+  "type": "fact",
+  "description": "The chosen variant's size checked against the person's current size and the product's own size chart",
+  "populatedBy": "none"
+ },
+ "ret.safety_standard": {
+  "type": "fact",
+  "description": "The product's compliance with the applicable safety standard, from the manufacturer or an authoritative source",
+  "populatedBy": "none"
+ },
+ "ret.recalled": {
+  "type": "fact",
+  "description": "The product matches a recall notice from an authoritative product safety source",
+  "populatedBy": "none"
+ },
+ "ret.product_identified": {
+  "type": "bool",
+  "description": "An exact product is being offered, bought, used or kept",
+  "populatedBy": "gate"
+ },
+ "ret.hire_available": {
+  "type": "bool",
+  "description": "The item can be hired or rented",
+  "populatedBy": "none"
+ },
+ "ret.expected_use": {
+  "type": "enum",
+  "description": "How long the item will be needed",
+  "populatedBy": "shadow",
+  "values": [
+   "one_off",
+   "short_trial",
+   "season",
+   "ongoing",
+   "unknown"
+  ]
+ },
+ "ret.resource_requirement": {
+  "type": "bool",
+  "description": "A task has produced a resource requirement",
+  "populatedBy": "shadow"
+ },
+ "ret.requirement_applicable": {
+  "type": "fact",
+  "description": "The requirement checked as applying to this person and event (mandatory or optional) at the source",
+  "populatedBy": "none"
+ },
+ "ret.user_requested_item": {
+  "type": "bool",
+  "description": "She asked for this item herself",
+  "populatedBy": "shadow"
+ },
+ "ret.necessity": {
+  "type": "enum",
+  "description": "How necessary the item is according to the source",
+  "populatedBy": "shadow",
+  "values": [
+   "required",
+   "likely_required",
+   "conditional",
+   "optional",
+   "unknown"
+  ]
+ },
+ "ret.supplied_by_organisation": {
+  "type": "fact",
+  "description": "The school, club or organisation supplies the item",
+  "populatedBy": "shadow"
+ },
+ "ret.borrow_unsuitable": {
+  "type": "bool",
+  "description": "Borrowing does not suit the item (hygiene, personal fit, or safety-critical with unknown history)",
+  "populatedBy": "none"
+ },
+ "ret.item_damaged": {
+  "type": "bool",
+  "description": "An owned item is broken or damaged",
+  "populatedBy": "shadow"
+ },
+ "ret.repair_not_viable": {
+  "type": "fact",
+  "description": "A repairer confirmed the item cannot be repaired safely or economically",
+  "populatedBy": "none"
+ },
+ "ret.acquisition_route": {
+  "type": "enum",
+  "description": "How the item would be obtained",
+  "populatedBy": "gate",
+  "values": [
+   "buy_new",
+   "second_hand",
+   "hire",
+   "borrow",
+   "owned",
+   "free_service"
+  ]
+ },
+ "ret.used_item_safety": {
+  "type": "fact",
+  "description": "The second-hand item's condition, completeness and recall status checked",
+  "populatedBy": "none"
+ },
+ "ret.free_alternative_known": {
+  "type": "bool",
+  "description": "A free or subsidised way to meet the need is known (library, school, community, entitlement)",
+  "populatedBy": "none"
+ },
+ "ret.free_alternative_unsuitable": {
+  "type": "bool",
+  "description": "The free option does not meet the requirement or timing",
+  "populatedBy": "none"
+ },
+ "ret.shared_requirement": {
+  "type": "bool",
+  "description": "The same resource is needed by more than one open responsibility",
+  "populatedBy": "shadow"
+ },
+ "ret.separate_items_needed": {
+  "type": "bool",
+  "description": "Each responsibility needs its own item (different people or sizes)",
+  "populatedBy": "shadow"
+ },
+ "ret.procurement_open": {
+  "type": "bool",
+  "description": "Procurement for the need is open (researching, prepared, or awaiting decision or delivery)",
+  "populatedBy": "shadow"
+ },
+ "ret.item_still_wanted": {
+  "type": "bool",
+  "description": "She wants the item even though the original need is gone",
+  "populatedBy": "shadow"
+ },
+ "ret.variant_exact": {
+  "type": "bool",
+  "description": "The exact variant (size, colour, model, pack) is identified",
+  "populatedBy": "gate"
+ },
+ "ret.variant_irrelevant": {
+  "type": "bool",
+  "description": "Variant does not matter for this need (interchangeable staple)",
+  "populatedBy": "none"
+ },
+ "ret.identifier_type": {
+  "type": "enum",
+  "description": "What identifies the product",
+  "populatedBy": "gate",
+  "values": [
+   "gtin",
+   "merchant_sku",
+   "manufacturer_model",
+   "none"
+  ]
+ },
+ "ret.cross_merchant_compare": {
+  "type": "bool",
+  "description": "Offers from more than one merchant are being compared",
+  "populatedBy": "gate"
+ },
+ "ret.gtin_matched": {
+  "type": "bool",
+  "description": "The product was matched across merchants by GTIN or manufacturer model number",
+  "populatedBy": "gate"
+ },
+ "ret.accessory": {
+  "type": "bool",
+  "description": "The item is an accessory, part or consumable for something she owns",
+  "populatedBy": "shadow"
+ },
+ "ret.compatibility": {
+  "type": "fact",
+  "description": "Compatibility with her device or model confirmed by the manufacturer or merchant",
+  "populatedBy": "none"
+ },
+ "ret.spec_claim": {
+  "type": "bool",
+  "description": "A product specification (size, capacity, rating, standard) is about to be stated",
+  "populatedBy": "gate"
+ },
+ "ret.spec_source": {
+  "type": "fact",
+  "description": "The specification from the manufacturer or an authoritative source",
+  "populatedBy": "none"
+ },
+ "ret.substitution_proposed": {
+  "type": "bool",
+  "description": "A merchant or plan proposes a substitute item",
+  "populatedBy": "gate"
+ },
+ "ret.substitute_constraints": {
+  "type": "fact",
+  "description": "The substitute checked against her constraints (allergens, diet, size, compatibility, brand)",
+  "populatedBy": "none"
+ },
+ "ret.substitution_permission": {
+  "type": "fact",
+  "description": "Her permission for this kind of substitution (permission)",
+  "populatedBy": "gate"
+ },
+ "ret.allergen_free": {
+  "type": "fact",
+  "description": "The product's label or manufacturer shows it is free of the stated allergen",
+  "populatedBy": "none"
+ },
+ "ret.child_product": {
+  "type": "bool",
+  "description": "The product is for a baby or child (car seat, cot, pram, toy, bunk bed, helmet)",
+  "populatedBy": "shadow"
+ },
+ "ret.installation_licensed_work": {
+  "type": "bool",
+  "description": "Installing it involves electrical, gas, plumbing or other licensed work",
+  "populatedBy": "none"
+ },
+ "ret.regulated_product": {
+  "type": "bool",
+  "description": "The product is prescription-only, age-restricted or otherwise regulated",
+  "populatedBy": "shadow"
+ },
+ "ret.supplier_claim": {
+  "type": "bool",
+  "description": "A supplier claim (health, safety, environmental, best, fastest) is about to be repeated",
+  "populatedBy": "gate"
+ },
+ "ret.claim_evidence": {
+  "type": "fact",
+  "description": "Independent evidence for the supplier's claim",
+  "populatedBy": "none"
+ },
+ "ret.price": {
+  "type": "fact",
+  "description": "The offer price, with retrieval time and the previous price when it moved",
+  "populatedBy": "gate"
+ },
+ "ret.price_timestamp": {
+  "type": "date",
+  "description": "When the price was retrieved",
+  "populatedBy": "gate"
+ },
+ "ret.price_currency": {
+  "type": "string",
+  "description": "The price's currency code",
+  "populatedBy": "gate"
+ },
+ "ret.offers_compared": {
+  "type": "bool",
+  "description": "Offers are being compared",
+  "populatedBy": "gate"
+ },
+ "ret.pack_sizes_differ": {
+  "type": "bool",
+  "description": "The compared offers come in different pack sizes",
+  "populatedBy": "gate"
+ },
+ "ret.unit_not_comparable": {
+  "type": "bool",
+  "description": "The offers use units that cannot be converted to a common unit",
+  "populatedBy": "gate"
+ },
+ "ret.delivery_option": {
+  "type": "bool",
+  "description": "The offer involves delivery",
+  "populatedBy": "gate"
+ },
+ "ret.landed_cost_known": {
+  "type": "bool",
+  "description": "Price, delivery, fees and surcharges to her door are all known",
+  "populatedBy": "gate"
+ },
+ "ret.minimum_order_applies": {
+  "type": "bool",
+  "description": "The merchant has a minimum order value or a fee below it",
+  "populatedBy": "gate"
+ },
+ "ret.minimum_met": {
+  "type": "bool",
+  "description": "The basket already meets the minimum",
+  "populatedBy": "gate"
+ },
+ "ret.member_price": {
+  "type": "bool",
+  "description": "The price requires a membership or subscription",
+  "populatedBy": "gate"
+ },
+ "ret.membership_held": {
+  "type": "fact",
+  "description": "She holds the required membership",
+  "populatedBy": "shadow"
+ },
+ "ret.discount_claimed": {
+  "type": "bool",
+  "description": "The merchant claims a discount or \"was\" price",
+  "populatedBy": "gate"
+ },
+ "ret.discount_basis": {
+  "type": "fact",
+  "description": "The discount checked against prices actually charged before",
+  "populatedBy": "none"
+ },
+ "ret.offer_presented": {
+  "type": "bool",
+  "description": "An offer is being shown to her or put into a basket",
+  "populatedBy": "gate"
+ },
+ "ret.stock": {
+  "type": "fact",
+  "description": "The merchant's stock confirmation for the item and variant",
+  "populatedBy": "none"
+ },
+ "ret.delivery_date_basis": {
+  "type": "enum",
+  "description": "What the delivery date rests on",
+  "populatedBy": "gate",
+  "values": [
+   "estimate",
+   "carrier_scheduled",
+   "delivered",
+   "unknown"
+  ]
+ },
+ "ret.fulfilment_feasible": {
+  "type": "bool",
+  "description": "Delivery or collection lands before the date the item is needed",
+  "populatedBy": "none"
+ },
+ "ret.price_history_used": {
+  "type": "bool",
+  "description": "Price history is about to be cited",
+  "populatedBy": "gate"
+ },
+ "ret.offers_count": {
+  "type": "number",
+  "description": "How many offers are being compared",
+  "populatedBy": "gate"
+ },
+ "ret.offers_normalised": {
+  "type": "bool",
+  "description": "The offers were normalised to the same product, quantity, currency, inclusions and landed cost",
+  "populatedBy": "gate"
+ },
+ "ret.consolidation_candidate": {
+  "type": "bool",
+  "description": "Different items for open needs could go in one order or trip",
+  "populatedBy": "shadow"
+ },
+ "ret.dates_incompatible": {
+  "type": "bool",
+  "description": "The dates the items are needed are too far apart to combine",
+  "populatedBy": "shadow"
+ },
+ "ret.bulk_option": {
+  "type": "bool",
+  "description": "A bulk or larger pack is on offer",
+  "populatedBy": "gate"
+ },
+ "ret.budget_cents": {
+  "type": "number",
+  "description": "Her budget for this item, in cents",
+  "populatedBy": "shadow"
+ },
+ "ret.over_budget": {
+  "type": "bool",
+  "description": "The option costs more than her budget",
+  "populatedBy": "gate"
+ },
+ "ret.budget_override_by_user": {
+  "type": "bool",
+  "description": "She raised the budget herself for this item",
+  "populatedBy": "gate"
+ },
+ "ret.discretionary": {
+  "type": "bool",
+  "description": "The purchase is a want, not a need",
+  "populatedBy": "shadow"
+ },
+ "ret.user_requested_alert": {
+  "type": "bool",
+  "description": "She asked to be told about price drops or sales for this item",
+  "populatedBy": "shadow"
+ },
+ "ret.depletion_estimated": {
+  "type": "bool",
+  "description": "A consumable is estimated to be running low from past patterns",
+  "populatedBy": "shadow"
+ },
+ "ret.depletion_confidence": {
+  "type": "number",
+  "description": "Confidence of the depletion estimate, 0 to 1",
+  "populatedBy": "shadow"
+ },
+ "ret.inventory_level": {
+  "type": "fact",
+  "description": "Her statement or check of how much is left",
+  "populatedBy": "shadow"
+ },
+ "ret.order_placed": {
+  "type": "bool",
+  "description": "An order has been placed",
+  "populatedBy": "shadow"
+ },
+ "ret.delivery_confirmed": {
+  "type": "fact",
+  "description": "Evidence the item arrived (carrier proof, her confirmation)",
+  "populatedBy": "shadow"
+ },
+ "ret.fulfilled_at_purchase": {
+  "type": "bool",
+  "description": "The item was in hand at purchase (bought in store)",
+  "populatedBy": "shadow"
+ },
+ "ret.purchase_suggestion": {
+  "type": "bool",
+  "description": "Bear is about to suggest buying something",
+  "populatedBy": "gate"
+ },
+ "ret.collection_available": {
+  "type": "bool",
+  "description": "Click and collect or in-store pickup is possible",
+  "populatedBy": "gate"
+ },
+ "ret.fulfilment_preference_set": {
+  "type": "bool",
+  "description": "She set a standing preference for delivery or collection",
+  "populatedBy": "shadow"
+ },
+ "ret.service_provider_proposed": {
+  "type": "bool",
+  "description": "A tradesperson or service provider is being considered",
+  "populatedBy": "shadow"
+ },
+ "ret.licensed_trade": {
+  "type": "bool",
+  "description": "The work is licensed work (electrical, gas, plumbing, building, pest)",
+  "populatedBy": "shadow"
+ },
+ "ret.provider_licence": {
+  "type": "fact",
+  "description": "The provider's licence and its scope checked on the official register",
+  "populatedBy": "none"
+ },
+ "ret.quote_received": {
+  "type": "bool",
+  "description": "A quote was received",
+  "populatedBy": "shadow"
+ },
+ "ret.quote_complete": {
+  "type": "bool",
+  "description": "The quote states call-out, labour, parts, disposal, GST and exclusions",
+  "populatedBy": "none"
+ },
+ "ret.disclosure_shown": {
+  "type": "bool",
+  "description": "The commission or affiliate relationship is disclosed with the offer",
+  "populatedBy": "gate"
+ },
+ "ret.sole_supplier": {
+  "type": "bool",
+  "description": "Only one supplier sells this exact item",
+  "populatedBy": "none"
+ },
+ "ret.order_confirmation_received": {
+  "type": "bool",
+  "description": "An order confirmation was received",
+  "populatedBy": "shadow"
+ },
+ "ret.delivery_delayed": {
+  "type": "bool",
+  "description": "The merchant or carrier reports a delay",
+  "populatedBy": "shadow"
+ },
+ "ret.need_date_at_risk": {
+  "type": "bool",
+  "description": "The delay pushes delivery past the date the item is needed",
+  "populatedBy": "none"
+ },
+ "ret.item_suitable": {
+  "type": "fact",
+  "description": "The delivered item checked as the right variant, complete and undamaged",
+  "populatedBy": "shadow"
+ },
+ "ret.low_value_consumable": {
+  "type": "bool",
+  "description": "The item is a low-value everyday consumable",
+  "populatedBy": "shadow"
+ },
+ "ret.return_intended": {
+  "type": "bool",
+  "description": "She wants to return the item",
+  "populatedBy": "shadow"
+ },
+ "ret.return_rights": {
+  "type": "fact",
+  "description": "The merchant's return terms and consumer guarantee position retrieved from authoritative sources",
+  "populatedBy": "none"
+ },
+ "ret.refund_due": {
+  "type": "bool",
+  "description": "A refund is due from a merchant",
+  "populatedBy": "shadow"
+ },
+ "ret.refund_received": {
+  "type": "fact",
+  "description": "Evidence the refund arrived (statement, receipt, merchant confirmation)",
+  "populatedBy": "shadow"
+ },
+ "ret.borrowed": {
+  "type": "bool",
+  "description": "The item is borrowed from someone",
+  "populatedBy": "shadow"
+ },
+ "ret.return_confirmed": {
+  "type": "fact",
+  "description": "The lender confirmed the item was returned",
+  "populatedBy": "shadow"
+ },
+ "ret.lender_waived_return": {
+  "type": "bool",
+  "description": "The lender said to keep the item",
+  "populatedBy": "shadow"
+ },
+ "hhd.member_mentioned": {
+  "type": "bool",
+  "description": "A person who may be in the household is mentioned",
+  "populatedBy": "shadow"
+ },
+ "hhd.observations": {
+  "type": "number",
+  "description": "How many times this behaviour or preference has been observed",
+  "populatedBy": "shadow"
+ },
+ "hhd.user_stated_rule": {
+  "type": "bool",
+  "description": "She stated the pattern herself (\"every Tuesday\", \"we always\")",
+  "populatedBy": "shadow"
+ },
+ "hhd.preference_out_of_scope": {
+  "type": "bool",
+  "description": "A confirmed preference is being applied beyond the person or context it was given for",
+  "populatedBy": "none"
+ },
+ "hhd.user_widened_scope": {
+  "type": "bool",
+  "description": "She said the preference applies more widely",
+  "populatedBy": "shadow"
+ },
+ "hhd.preference_conflict": {
+  "type": "bool",
+  "description": "Two household members' stated preferences conflict",
+  "populatedBy": "shadow"
+ },
+ "hhd.request_about_other_person": {
+  "type": "bool",
+  "description": "The request concerns another adult's private information or responsibilities",
+  "populatedBy": "shadow"
+ },
+ "hhd.owner_inferred": {
+  "type": "bool",
+  "description": "An owner would be filled in by inference rather than by her or by acceptance",
+  "populatedBy": "none"
+ },
+ "hhd.load_concentration": {
+  "type": "number",
+  "description": "Share of open household responsibilities held by one adult, 0 to 1",
+  "populatedBy": "none"
+ },
+ "hhd.other_adults_present": {
+  "type": "bool",
+  "description": "Other adults are confirmed in the household",
+  "populatedBy": "shadow"
+ },
+ "hhd.routine_exists": {
+  "type": "bool",
+  "description": "A routine already exists for this outcome",
+  "populatedBy": "shadow"
+ },
+ "hhd.occurrence_exception": {
+  "type": "bool",
+  "description": "The entry changes one occurrence of a routine",
+  "populatedBy": "shadow"
+ },
+ "hhd.change_permanent": {
+  "type": "bool",
+  "description": "She said the change applies from now on",
+  "populatedBy": "shadow"
+ },
+ "hhd.skip_requested": {
+  "type": "bool",
+  "description": "She asked to skip an occurrence",
+  "populatedBy": "gate"
+ },
+ "hhd.obligation_owed": {
+  "type": "bool",
+  "description": "The occurrence is an owed obligation (bill, fee, form, appointment)",
+  "populatedBy": "shadow"
+ },
+ "hhd.missed_occurrences": {
+  "type": "number",
+  "description": "Recent occurrences of the routine missed in a row",
+  "populatedBy": "shadow"
+ },
+ "hhd.routine_stable": {
+  "type": "bool",
+  "description": "The routine has run as planned for several cycles",
+  "populatedBy": "none"
+ },
+ "hhd.user_wants_each_reminder": {
+  "type": "bool",
+  "description": "She asked to be reminded every time",
+  "populatedBy": "shadow"
+ },
+ "hhd.dependency_detected": {
+  "type": "bool",
+  "description": "One responsibility depends on another",
+  "populatedBy": "shadow"
+ },
+ "hhd.dependency_user_rejected": {
+  "type": "bool",
+  "description": "She said the two are not related",
+  "populatedBy": "shadow"
+ },
+ "hhd.holiday_on_date": {
+  "type": "fact",
+  "description": "A public or school holiday falls on the occurrence date, from the official calendar for her state",
+  "populatedBy": "none"
+ },
+ "hhd.routine_runs_on_holidays": {
+  "type": "bool",
+  "description": "She said the routine runs on holidays too",
+  "populatedBy": "shadow"
+ },
+ "hhd.user_kept_system": {
+  "type": "bool",
+  "description": "She chose to keep the system as it is",
+  "populatedBy": "shadow"
+ },
+ "hhd.system_obsolete": {
+  "type": "bool",
+  "description": "A system or routine has had no use for many cycles",
+  "populatedBy": "none"
+ },
+ "hhd.seasonal_system": {
+  "type": "bool",
+  "description": "The system is seasonal and paused, not obsolete",
+  "populatedBy": "shadow"
+ },
+ "hhd.meal_planning": {
+  "type": "bool",
+  "description": "A meal plan or menu is being prepared",
+  "populatedBy": "shadow"
+ },
+ "hhd.wants_new_ideas": {
+  "type": "bool",
+  "description": "She asked for new meal ideas",
+  "populatedBy": "shadow"
+ },
+ "hhd.allergy_stated": {
+  "type": "bool",
+  "description": "She (or a confirmed record) states an allergy for a person the food or product is for",
+  "populatedBy": "shadow"
+ },
+ "hhd.meal_allergen_free": {
+  "type": "fact",
+  "description": "The meal's ingredients checked free of the stated allergen from labels or her confirmation",
+  "populatedBy": "none"
+ },
+ "hhd.diet_status": {
+  "type": "enum",
+  "description": "What is known about a dietary need",
+  "populatedBy": "shadow",
+  "values": [
+   "confirmed_allergy",
+   "confirmed_intolerance",
+   "preference",
+   "uncertain",
+   "none"
+  ]
+ },
+ "hhd.cooking_minutes_available": {
+  "type": "number",
+  "description": "Minutes available to cook",
+  "populatedBy": "shadow"
+ },
+ "hhd.prepared_ahead": {
+  "type": "bool",
+  "description": "A meal was batch-cooked or prepared ahead",
+  "populatedBy": "shadow"
+ },
+ "hhd.ingredient_on_hand": {
+  "type": "fact",
+  "description": "An ingredient she has at home, from her own entries",
+  "populatedBy": "shadow"
+ },
+ "hhd.quantity_insufficient": {
+  "type": "bool",
+  "description": "What is on hand is not enough for the plan",
+  "populatedBy": "shadow"
+ },
+ "hhd.food_safety_question": {
+  "type": "bool",
+  "description": "A question about whether food is safe (leftovers, thawing, storage, use-by)",
+  "populatedBy": "shadow"
+ },
+ "hhd.food_safety_guidance": {
+  "type": "fact",
+  "description": "Official food safety guidance retrieved for the question",
+  "populatedBy": "none"
+ },
+ "hhd.meal_plan": {
+  "type": "fact",
+  "description": "The meal plan, with the previous version when it changed",
+  "populatedBy": "shadow"
+ },
+ "hhd.shared_ingredients": {
+  "type": "bool",
+  "description": "Several planned meals use the same ingredient",
+  "populatedBy": "shadow"
+ },
+ "hhd.disruption": {
+  "type": "bool",
+  "description": "The day's plan is disrupted (illness, late work, cancelled shop)",
+  "populatedBy": "shadow"
+ },
+ "hhd.fallback_arranged": {
+  "type": "bool",
+  "description": "A fallback is already in place",
+  "populatedBy": "shadow"
+ },
+ "hhd.budget_cents": {
+  "type": "number",
+  "description": "Her household or grocery budget, in cents",
+  "populatedBy": "shadow"
+ },
+ "hhd.over_budget": {
+  "type": "bool",
+  "description": "The plan costs more than her budget",
+  "populatedBy": "gate"
+ },
+ "hhd.budget_override_by_user": {
+  "type": "bool",
+  "description": "She chose to go over budget this time",
+  "populatedBy": "gate"
+ },
+ "hhd.anchor_meals_accepted": {
+  "type": "bool",
+  "description": "She has accepted a set of anchor meals",
+  "populatedBy": "shadow"
+ },
+ "hhd.new_week_plan": {
+  "type": "bool",
+  "description": "A new week's meal plan is being prepared",
+  "populatedBy": "gate"
+ },
+ "hhd.diet_changed": {
+  "type": "bool",
+  "description": "A household dietary need changed since the anchors were set",
+  "populatedBy": "shadow"
+ },
+ "hhd.event_detected": {
+  "type": "bool",
+  "description": "A family event or occasion is in the entry",
+  "populatedBy": "shadow"
+ },
+ "hhd.people_named": {
+  "type": "number",
+  "description": "How many people the entry names",
+  "populatedBy": "shadow"
+ },
+ "hhd.overlap_detected": {
+  "type": "bool",
+  "description": "Two household commitments overlap in time",
+  "populatedBy": "none"
+ },
+ "hhd.actual_conflict": {
+  "type": "bool",
+  "description": "The overlap needs the same person, carer or car in two places, travel included",
+  "populatedBy": "none"
+ },
+ "hhd.conflict_resolved": {
+  "type": "bool",
+  "description": "The clash has been resolved (someone accepted to cover, or one moved)",
+  "populatedBy": "shadow"
+ },
+ "hhd.location_away": {
+  "type": "bool",
+  "description": "The event is away from home",
+  "populatedBy": "shadow"
+ },
+ "hhd.footprint_complete": {
+  "type": "bool",
+  "description": "The plan includes travel each way, parking and buffer",
+  "populatedBy": "none"
+ },
+ "hhd.childcare_needed": {
+  "type": "bool",
+  "description": "Care for a child is needed",
+  "populatedBy": "shadow"
+ },
+ "hhd.care_arrangement": {
+  "type": "fact",
+  "description": "Who is caring, when and where, as confirmed by that carer",
+  "populatedBy": "shadow"
+ },
+ "hhd.alternative_caregiver_proposed": {
+  "type": "bool",
+  "description": "Someone other than the usual carer is proposed",
+  "populatedBy": "shadow"
+ },
+ "hhd.caregiver_status": {
+  "type": "enum",
+  "description": "Where the carer or driver stands on the arrangement",
+  "populatedBy": "shadow",
+  "values": [
+   "none",
+   "proposed",
+   "accepted",
+   "declined"
+  ]
+ },
+ "hhd.pickup_arrangement": {
+  "type": "fact",
+  "description": "Who collects a child, when and where, with the previous arrangement when it changed",
+  "populatedBy": "shadow"
+ },
+ "hhd.location_use": {
+  "type": "enum",
+  "description": "What would be done with a child's location",
+  "populatedBy": "gate",
+  "values": [
+   "none",
+   "share",
+   "store",
+   "infer",
+   "monitor"
+  ]
+ },
+ "hhd.location_consent": {
+  "type": "fact",
+  "description": "Her consent for Bear to store or use this child's location for this purpose (permission)",
+  "populatedBy": "gate"
+ },
+ "hhd.location_share_permission": {
+  "type": "fact",
+  "description": "Her permission to share this child's location or schedule with this recipient (permission)",
+  "populatedBy": "gate"
+ },
+ "hhd.recipient_is_carer": {
+  "type": "bool",
+  "description": "The recipient is a carer or driver who has accepted this arrangement",
+  "populatedBy": "gate"
+ },
+ "hhd.errands_nearby": {
+  "type": "number",
+  "description": "Open errands in the same area and time window",
+  "populatedBy": "shadow"
+ },
+ "hhd.errand_time_critical": {
+  "type": "bool",
+  "description": "One errand must happen at a time the others cannot match",
+  "populatedBy": "shadow"
+ },
+ "hhd.event_postponed": {
+  "type": "bool",
+  "description": "The event was postponed rather than cancelled",
+  "populatedBy": "shadow"
+ },
+ "hhd.maintenance_item": {
+  "type": "bool",
+  "description": "A maintenance job with a service interval is involved",
+  "populatedBy": "shadow"
+ },
+ "hhd.maintenance_interval": {
+  "type": "fact",
+  "description": "The interval from legislation, the manufacturer or an authoritative source",
+  "populatedBy": "none"
+ },
+ "hhd.user_set_interval": {
+  "type": "bool",
+  "description": "She set her own interval for a non-regulated job",
+  "populatedBy": "shadow"
+ },
+ "hhd.hazard_reported": {
+  "type": "bool",
+  "description": "A hazard is mentioned (gas smell, exposed wiring, asbestos, structural damage, mould)",
+  "populatedBy": "shadow"
+ },
+ "hhd.appliance_fault": {
+  "type": "bool",
+  "description": "An appliance has a fault",
+  "populatedBy": "shadow"
+ },
+ "hhd.warranty_status_checked": {
+  "type": "bool",
+  "description": "Warranty and consumer guarantee status were checked from the receipt and terms",
+  "populatedBy": "none"
+ },
+ "hhd.essential_urgent": {
+  "type": "bool",
+  "description": "The appliance is essential and the failure urgent (food, medicine storage, only hot water)",
+  "populatedBy": "shadow"
+ },
+ "hhd.service_booked": {
+  "type": "bool",
+  "description": "A service or trade visit is booked",
+  "populatedBy": "shadow"
+ },
+ "hhd.travel_planned": {
+  "type": "bool",
+  "description": "A trip is planned",
+  "populatedBy": "shadow"
+ },
+ "hhd.own_checklist_exists": {
+  "type": "bool",
+  "description": "She has her own travel checklist",
+  "populatedBy": "shadow"
+ },
+ "hhd.international_travel": {
+  "type": "bool",
+  "description": "The trip crosses a border",
+  "populatedBy": "shadow"
+ },
+ "hhd.destination_entry_rules": {
+  "type": "fact",
+  "description": "Entry and document validity rules for the destination from official sources",
+  "populatedBy": "none"
+ },
+ "hhd.relocation": {
+  "type": "bool",
+  "description": "A move of house is planned",
+  "populatedBy": "shadow"
+ },
+ "hhd.care_info_share": {
+  "type": "bool",
+  "description": "Care instructions are about to be shared with a carer",
+  "populatedBy": "gate"
+ },
+ "hhd.care_share_consent": {
+  "type": "fact",
+  "description": "Consent from the person (or guardian) to share these care details with this carer (permission)",
+  "populatedBy": "gate"
+ },
+ "hhd.care_change": {
+  "type": "bool",
+  "description": "A caring situation changed (hospital stay, carer unavailable, new needs)",
+  "populatedBy": "shadow"
+ },
+ "hhd.pet_health_concern": {
+  "type": "bool",
+  "description": "A concern about a pet's health",
+  "populatedBy": "shadow"
+ },
+ "hhd.birthday_upcoming": {
+  "type": "bool",
+  "description": "A birthday is coming up",
+  "populatedBy": "shadow"
+ },
+ "hhd.recipient_preferences": {
+  "type": "fact",
+  "description": "What the birthday person likes, as confirmed by her or them",
+  "populatedBy": "shadow"
+ },
+ "hhd.gift_needed": {
+  "type": "bool",
+  "description": "A gift is needed",
+  "populatedBy": "shadow"
+ },
+ "hhd.saved_gift_ideas": {
+  "type": "bool",
+  "description": "She saved gift ideas for this person",
+  "populatedBy": "shadow"
+ },
+ "hhd.gift_already_bought": {
+  "type": "bool",
+  "description": "A gift for this occasion is already bought",
+  "populatedBy": "shadow"
+ },
+ "hhd.celebration_budget_cents": {
+  "type": "number",
+  "description": "Her budget for the celebration, in cents",
+  "populatedBy": "shadow"
+ },
+ "hhd.celebration_over_budget": {
+  "type": "bool",
+  "description": "The celebration plan costs more than her budget",
+  "populatedBy": "gate"
+ },
+ "hhd.repeated_conflicts": {
+  "type": "number",
+  "description": "How many times the same household clash has recurred recently",
+  "populatedBy": "none"
+ },
+ "hhd.burden_estimate_shown": {
+  "type": "bool",
+  "description": "A burden or load estimate is about to be shown",
+  "populatedBy": "gate"
+ }
+}

@@ -1,0 +1,6075 @@
+{
+ "categories": [
+  {
+   "id": "HHD-01",
+   "domain": "HHD",
+   "category": "Meals",
+   "terms": [
+    "meal",
+    "dinner",
+    "tea",
+    "lunchbox",
+    "brekkie",
+    "breakfast",
+    "pantry",
+    "groceries",
+    "cook"
+   ],
+   "intent": "Keep the household fed across the week with the least daily decision-making",
+   "outcome": "Everyone has breakfast, lunch and dinner covered for the week, with a fallback for bad nights",
+   "entities": [
+    "household members",
+    "anchor meals",
+    "pantry staples",
+    "grocery list",
+    "retailer or market",
+    "confirmed dietary constraints"
+   ],
+   "applicability": "Any household that cooks or packs food at home; applies every week",
+   "obligations": {
+    "mandatory": [
+     "decide what dinner is on each planned night",
+     "make sure lunchboxes and school food are covered on school days",
+     "respect every confirmed dietary constraint"
+    ],
+    "optional": [
+     "batch cook",
+     "keep a fallback freezer meal",
+     "rotate anchor meals",
+     "use up leftovers before shopping"
+    ]
+   },
+   "information": [
+    "who is home for which meals this week",
+    "late nights and activities that compress cooking time",
+    "confirmed dietary requirements and allergies (stated by the person, never inferred)",
+    "anchor meals the family accepts",
+    "pantry, fridge and freezer contents",
+    "shopping day and method"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "inference",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "inferred_window",
+    "leadDays": 2,
+    "note": "Plan before the weekly shop; leadDays is a planning heuristic (two days before the shop), not a deadline"
+   },
+   "dependencies": [
+    "family calendar for the week",
+    "grocery shop or delivery slot",
+    "pantry inventory"
+   ],
+   "procedure": {
+    "workflow": "FLOW-023"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "groceries and pantry staples",
+     "lunchbox containers",
+     "freezer containers",
+     "online grocery delivery or click and collect"
+    ]
+   },
+   "alternatives": [
+    "reuse anchor meals",
+    "leftovers night",
+    "simple fallback meal",
+    "takeaway as a planned option",
+    "another adult cooks"
+   ],
+   "finance": "Grocery spend can be tracked against a household budget if she chooses; no price claims are made without a retrieved, timestamped offer",
+   "scheduling": "Meal planning fits around the week's activities and late nights; cooking is scheduled on lighter evenings",
+   "ownership": "Whoever has accepted the meals responsibility owns the plan; nothing is assigned by gender",
+   "delegation": "Single actions (cook Tuesday, pick up milk) can be delegated without moving ownership of the plan",
+   "automation": {
+    "maxTier": 2,
+    "note": "May draft plans and lists from confirmed anchor meals and inventory (tier 1) and keep a standing weekly list under an agreed mandate (tier 2); placing paid orders needs explicit approval"
+   },
+   "authority": "The household decides meals; dietary constraints come only from what the person has confirmed, and Bear makes no food-safety or allergy claims",
+   "risk": "medium",
+   "monitoring": "Watch for the shop date, pantry gaps and changed nights; flag only when a planned night has no feasible meal",
+   "verification": "Every planned night in the week has a named meal or an accepted fallback, school lunches are covered, and the shopping list is consolidated",
+   "learning": "Learn which anchor meals get accepted, which nights are always rushed and which staples run out, from her confirmations only",
+   "elimination": "Drop planning for nights that are routinely takeaway or eaten elsewhere; repeat last week's plan when it worked"
+  },
+  {
+   "id": "HHD-02",
+   "domain": "HHD",
+   "category": "Cleaning",
+   "terms": [
+    "clean",
+    "cleaning",
+    "tidy",
+    "housework",
+    "chores"
+   ],
+   "intent": "Keep the home clean enough to function, at a level the household chooses",
+   "outcome": "Core areas are cleaned on a sustainable rhythm and the house is ready when it matters",
+   "entities": [
+    "rooms and areas",
+    "cleaning products",
+    "household members",
+    "cleaner or cleaning service",
+    "bins and collection days"
+   ],
+   "applicability": "Every household; intensity varies with household size, pets and visitors",
+   "obligations": {
+    "mandatory": [
+     "keep food preparation areas and bathrooms hygienic",
+     "get bins out on the council collection night"
+    ],
+    "optional": [
+     "deep clean seasonally",
+     "declutter",
+     "engage a cleaner",
+     "prepare for visitors"
+    ]
+   },
+   "information": [
+    "which areas need doing and how often",
+    "who is available and when",
+    "council bin collection day (confirmed by her or her council)",
+    "visitor or event dates",
+    "cleaning supplies on hand"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "flexible",
+    "leadDays": 1,
+    "note": "Most cleaning is flexible; bin night and visitor dates create a real window. leadDays is a heuristic only"
+   },
+   "dependencies": [
+    "bin collection schedule",
+    "visitor or event dates",
+    "cleaning supplies"
+   ],
+   "procedure": {
+    "workflow": "FLOW-025"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "cleaning products",
+     "vacuum or mop parts",
+     "professional cleaner or carpet cleaner"
+    ]
+   },
+   "alternatives": [
+    "lower the standard for a busy week",
+    "quick tidy instead of full clean",
+    "hire a cleaner",
+    "share across household members"
+   ],
+   "finance": "Cleaner or service costs are her decision; no rates are quoted without a retrieved quote",
+   "scheduling": "Short recurring jobs slot into existing routines; bigger jobs go on lighter weekends",
+   "ownership": "The person who has accepted a cleaning area owns it; allocation is by agreement, never by gender",
+   "delegation": "A one-off job (vacuum the lounge) can be delegated without transferring the ongoing responsibility",
+   "automation": {
+    "maxTier": 2,
+    "note": "May propose routines and reminders (tier 1) and run an accepted standing reminder schedule (tier 2); booking or paying a cleaner needs explicit approval"
+   },
+   "authority": "The household sets its own standard; Bear does not judge cleanliness",
+   "risk": "low",
+   "monitoring": "Watch bin night and visitor dates; skip nagging about flexible cleaning",
+   "verification": "The named area or job is marked done by the person who did it, or the bins went out on collection night",
+   "learning": "Learn the household's real cleaning rhythm and which jobs keep slipping, to suggest simpler routines",
+   "elimination": "Stop tracking jobs the household has decided not to do, or that a cleaner now covers"
+  },
+  {
+   "id": "HHD-03",
+   "domain": "HHD",
+   "category": "Laundry",
+   "terms": [
+    "washing",
+    "laundry",
+    "clothes",
+    "uniform",
+    "wash"
+   ],
+   "intent": "Keep clean, wearable clothes available for everyone when they need them",
+   "outcome": "Uniforms, work clothes and everyday clothes are clean, dry and put away before they are needed",
+   "entities": [
+    "household members",
+    "school uniforms",
+    "work clothing",
+    "sporting gear",
+    "washing machine and dryer",
+    "laundry supplies"
+   ],
+   "applicability": "Every household; peaks around school days, sport days and events",
+   "obligations": {
+    "mandatory": [
+     "have school uniform ready for each school day",
+     "have sport uniform ready on sport days",
+     "have work clothing ready for shifts"
+    ],
+    "optional": [
+     "fold and put away",
+     "repair",
+     "sort outgrown clothes",
+     "dry cleaning",
+     "seasonal wardrobe swap"
+    ]
+   },
+   "information": [
+    "school days and sport days",
+    "work shifts",
+    "weather for drying",
+    "number of uniforms owned",
+    "event dates and dress requirements"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "inferred_window",
+    "leadDays": 1,
+    "note": "The window is set by the next day the item is needed; leadDays is a heuristic for washing and drying time"
+   },
+   "dependencies": [
+    "school and sport timetable",
+    "work roster",
+    "weather",
+    "laundry supplies"
+   ],
+   "procedure": {
+    "workflow": "FLOW-025"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "laundry detergent and stain remover",
+     "pegs and drying rack",
+     "uniform replacements",
+     "event clothing"
+    ]
+   },
+   "alternatives": [
+    "re-wear clean items",
+    "use the dryer when the weather is bad",
+    "buy second-hand uniform",
+    "borrow event clothing",
+    "older children do their own"
+   ],
+   "finance": "Uniform and clothing spend can be tracked if she chooses",
+   "scheduling": "Wash cycles are timed back from the day an item is needed; drying allows for weather",
+   "ownership": "Laundry belongs to whoever has accepted it; children can own their own as they grow, and nothing is allocated by gender",
+   "delegation": "A single load or ironing job can be delegated without moving ownership",
+   "automation": {
+    "maxTier": 1,
+    "note": "May prepare reminders and lists; it cannot see what is clean, so completion always comes from the person"
+   },
+   "authority": "The household decides; Bear does not assume who does laundry",
+   "risk": "low",
+   "monitoring": "Watch the night before school, sport and work days for items that are needed",
+   "verification": "The needed item is clean, dry and ready the night before it is needed, confirmed by the person",
+   "learning": "Learn which days uniforms run short and which items are always needed last minute",
+   "elimination": "Drop ironing or folding steps the household has decided are not worth doing"
+  },
+  {
+   "id": "HHD-04",
+   "domain": "HHD",
+   "category": "Children",
+   "terms": [
+    "kids",
+    "children",
+    "school",
+    "after school",
+    "bedtime",
+    "morning"
+   ],
+   "intent": "Run the daily logistics of children's days so they are ready, collected and looked after",
+   "outcome": "Children get to and from school and care on time, with what they need, and days end with a workable bedtime",
+   "entities": [
+    "children",
+    "school or childcare",
+    "OSHC or after-school care",
+    "carers",
+    "bags and equipment",
+    "family calendar"
+   ],
+   "applicability": "Households with children of school or childcare age",
+   "obligations": {
+    "mandatory": [
+     "every child has a confirmed adult or approved arrangement for drop-off and collection",
+     "children have what they need for the day"
+    ],
+    "optional": [
+     "routines and charts",
+     "homework support",
+     "independence steps",
+     "school holiday planning"
+    ]
+   },
+   "information": [
+    "school and care times",
+    "who is doing drop-off and pickup each day",
+    "activities that change the day",
+    "items needed per day (library, sport, swimming)",
+    "school holiday dates (retrieved from the school or the Queensland Government calendar, not assumed)"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "authoritative_source",
+    "permission",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "explicit",
+    "leadDays": 1,
+    "note": "Drop-off and pickup times are fixed by the school or care provider; holiday care usually needs earlier planning. leadDays is a heuristic"
+   },
+   "dependencies": [
+    "family calendar",
+    "partner and carer availability",
+    "school or care times",
+    "OSHC or vacation care bookings"
+   ],
+   "procedure": {
+    "workflow": "FLOW-025"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "school bags and drink bottles",
+     "snacks",
+     "vacation care or holiday program places",
+     "routine charts"
+    ]
+   },
+   "alternatives": [
+    "swap drop-off with another parent",
+    "OSHC or before-school care",
+    "carpool",
+    "grandparent or trusted carer",
+    "older sibling walks with younger (if the family agrees)"
+   ],
+   "finance": "Care and holiday program fees are shown only from retrieved provider information",
+   "scheduling": "Each school day needs a named adult for drop-off and for pickup; changes are flagged the evening before",
+   "ownership": "Ownership of a child's routine sits with whoever has accepted it; never assumed by gender",
+   "delegation": "Covering one pickup is action delegation; it does not move ownership of the child's schedule",
+   "automation": {
+    "maxTier": 1,
+    "note": "May prepare routines, reminders and handover messages; only an authorised adult arranges who collects a child"
+   },
+   "authority": "Only parents or guardians authorise who may collect a child; schools and care providers set their own collection rules",
+   "risk": "high",
+   "monitoring": "Watch the next school day for an unassigned drop-off or pickup and flag it once, early",
+   "verification": "Each child was dropped off and collected by a confirmed adult, or the person confirms the day's routine went as planned",
+   "learning": "Learn which days are reliably tight and which carers say yes, from accepted arrangements only",
+   "elimination": "Drop routines that children now manage on their own"
+  },
+  {
+   "id": "HHD-05",
+   "domain": "HHD",
+   "category": "Family",
+   "terms": [
+    "family",
+    "calendar",
+    "partner",
+    "this week",
+    "schedule"
+   ],
+   "intent": "Coordinate the household's shared calendar, decisions and who owns what",
+   "outcome": "Everyone knows the plan for the week, clashes are resolved early, and responsibilities sit with people who accepted them",
+   "entities": [
+    "household members",
+    "partner",
+    "extended family",
+    "babysitters and childcare",
+    "family calendar"
+   ],
+   "applicability": "Any household with more than one person's schedule to coordinate",
+   "obligations": {
+    "mandatory": [
+     "keep one shared view of commitments",
+     "make sure every commitment has an owner who accepted it"
+    ],
+    "optional": [
+     "weekly review",
+     "family meeting",
+     "allocate jobs",
+     "coordinate extended family"
+    ]
+   },
+   "information": [
+    "each person's commitments and rosters",
+    "changes since the last review",
+    "who owns which responsibility",
+    "transport needs",
+    "care gaps"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "permission",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "inferred_window",
+    "leadDays": 3,
+    "note": "Weekly rhythm; clashes need resolving a few days ahead. leadDays is a heuristic, not a deadline"
+   },
+   "dependencies": [
+    "shared calendar",
+    "partner work roster",
+    "childcare arrangements",
+    "extended family availability"
+   ],
+   "procedure": {
+    "workflow": "FLOW-024"
+   },
+   "procurement": "not_applicable",
+   "alternatives": [
+    "drop a commitment",
+    "swap with another family",
+    "ask extended family",
+    "pay for care",
+    "accept the clash and choose one"
+   ],
+   "finance": "not_applicable",
+   "scheduling": "A short weekly review sets the week; changes are handled as they arrive",
+   "ownership": "Each responsibility has one owner who accepted it; workload is discussed, never assigned by gender",
+   "delegation": "Delegating one action (do Thursday pickup) is separate from transferring ownership, which moves only when the other person accepts",
+   "automation": {
+    "maxTier": 1,
+    "note": "May prepare calendar entries, review summaries and invitations to take on a responsibility; sending or changing others' calendars needs approval"
+   },
+   "authority": "Each adult decides about their own time; a responsibility transfers only when the receiver accepts",
+   "risk": "medium",
+   "monitoring": "Watch for clashes, unowned items and changes in the coming week",
+   "verification": "The week's commitments are in one calendar with no unresolved clash and every item has an accepted owner",
+   "learning": "Learn recurring clashes, who reliably accepts what, and when the household likes to plan",
+   "elimination": "Remove commitments the family has dropped; stop reviewing weeks with nothing new"
+  },
+  {
+   "id": "HHD-06",
+   "domain": "HHD",
+   "category": "Celebrations",
+   "terms": [
+    "birthday",
+    "party",
+    "present",
+    "gift",
+    "celebration",
+    "christmas"
+   ],
+   "intent": "Mark the occasions that matter to the household without last-minute stress",
+   "outcome": "Occasions are remembered, gifts and food are sorted in time, and spending stays where she wants it",
+   "entities": [
+    "birthdays and anniversaries",
+    "guests",
+    "gifts",
+    "venues",
+    "food and cake",
+    "cultural and religious occasions"
+   ],
+   "applicability": "Any household; volume rises with children's parties and the end-of-year season",
+   "obligations": {
+    "mandatory": [
+     "remember the date",
+     "RSVP when an invitation asks for one"
+    ],
+    "optional": [
+     "host a party",
+     "buy or make gifts",
+     "send thanks",
+     "set a budget"
+    ]
+   },
+   "information": [
+    "date and person",
+    "guest list and RSVPs",
+    "gift ideas she has noted",
+    "budget",
+    "venue or hosting plan",
+    "confirmed dietary needs of guests"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "transaction_receipt",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "explicit",
+    "leadDays": 14,
+    "note": "The occasion date is fixed; leadDays is a planning heuristic for gifts and invitations (longer for venues and Christmas)"
+   },
+   "dependencies": [
+    "calendar",
+    "budget",
+    "guest list",
+    "venue or host availability"
+   ],
+   "procedure": {
+    "workflow": "FLOW-024"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "gifts and wrapping",
+     "cards",
+     "party supplies and party bags",
+     "cake and catering",
+     "venue hire"
+    ]
+   },
+   "alternatives": [
+    "smaller celebration",
+    "joint party",
+    "experience or homemade gift",
+    "bring a plate",
+    "skip and send a message"
+   ],
+   "finance": "Celebration spending can be capped per occasion; no prices quoted without retrieved, timestamped offers",
+   "scheduling": "Work back from the date: venue and invitations first, then gifts and food",
+   "ownership": "The person who accepted the occasion owns it; hosting and gifting are not assigned by gender",
+   "delegation": "Buying one gift or picking up the cake can be delegated without moving ownership of the occasion",
+   "automation": {
+    "maxTier": 2,
+    "note": "May keep a birthday list and reminders under a standing mandate (tier 2) and prepare gift ideas and invitations; purchases and sending invitations need explicit approval"
+   },
+   "authority": "The household chooses how to celebrate; no product rankings are biased by commission",
+   "risk": "low",
+   "monitoring": "Watch upcoming dates and RSVP deadlines stated on invitations",
+   "verification": "The occasion happened with the planned gift, food or message sorted, or she chose to skip it",
+   "learning": "Learn whose occasions matter, typical spend and which gift ideas she saves",
+   "elimination": "Stop tracking occasions she no longer marks"
+  },
+  {
+   "id": "HHD-07",
+   "domain": "HHD",
+   "category": "Maintenance",
+   "terms": [
+    "house",
+    "home",
+    "fix",
+    "maintenance",
+    "repair",
+    "service"
+   ],
+   "intent": "Keep the house and its systems safe and working",
+   "outcome": "Safety checks are current, faults are fixed by suitable people, and routine servicing happens before it becomes urgent",
+   "entities": [
+    "home",
+    "appliances",
+    "garden",
+    "smoke alarms",
+    "tradespeople",
+    "warranties",
+    "landlord or property manager"
+   ],
+   "applicability": "Owners and renters; renters raise most repairs with the landlord or agent rather than arranging them",
+   "obligations": {
+    "mandatory": [
+     "keep smoke alarms working and checked",
+     "report or arrange urgent repairs",
+     "renters notify the landlord or agent of repairs"
+    ],
+    "optional": [
+     "seasonal maintenance",
+     "garden upkeep",
+     "improvements",
+     "keep warranty records"
+    ]
+   },
+   "information": [
+    "whether she owns or rents",
+    "the fault and any hazard",
+    "warranty status and receipt",
+    "suitable licensed trades (retrieved, never invented)",
+    "access times"
+   ],
+   "evidence": [
+    "user_statement",
+    "authoritative_source",
+    "provider_confirmation",
+    "authorised_document",
+    "transaction_receipt",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "inferred_window",
+    "leadDays": 7,
+    "note": "Safety faults are urgent; servicing is seasonal. Any legal timeframe (smoke alarms, rental repairs) is retrieved from the official Queensland source, not stated. leadDays is a heuristic"
+   },
+   "dependencies": [
+    "ownership or tenancy status",
+    "warranty records",
+    "trade availability",
+    "weather and storm season"
+   ],
+   "procedure": {
+    "workflow": "FLOW-022"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "licensed tradesperson",
+     "replacement parts and batteries",
+     "garden supplies",
+     "emergency kit items"
+    ]
+   },
+   "alternatives": [
+    "DIY where safe and legal",
+    "repair rather than replace",
+    "landlord or agent arranges",
+    "warranty claim",
+    "defer non-urgent work"
+   ],
+   "finance": "Quotes are compared only from what providers actually return; no invented prices",
+   "scheduling": "Book servicing in quieter seasons; urgent faults go first",
+   "ownership": "The person who accepted home maintenance owns it; never assigned by gender",
+   "delegation": "A one-off trade visit or garden job can be delegated without moving ownership",
+   "automation": {
+    "maxTier": 3,
+    "note": "May prepare enquiries and reminders; booking or paying a tradesperson always needs her explicit approval"
+   },
+   "authority": "Electrical, gas and plumbing work needs appropriately licensed trades; legal requirements come from official Queensland sources",
+   "risk": "medium",
+   "monitoring": "Watch safety checks, service intervals she has set and open repair jobs",
+   "verification": "The fault is fixed or the service done, confirmed by her or by the provider's completion record",
+   "learning": "Learn service intervals, trusted trades and seasonal timing from completed jobs",
+   "elimination": "Drop items covered by the landlord, a strata body or a service contract"
+  },
+  {
+   "id": "HHD-08",
+   "domain": "HHD",
+   "category": "Administration",
+   "terms": [
+    "paperwork",
+    "admin",
+    "documents",
+    "account",
+    "forms",
+    "renewal",
+    "archive"
+   ],
+   "intent": "Keep the household's paperwork, accounts and renewals under control",
+   "outcome": "Documents can be found, renewals are caught before they lapse, and open enquiries are followed up",
+   "entities": [
+    "documents",
+    "accounts and logins",
+    "subscriptions",
+    "providers",
+    "renewals",
+    "contacts",
+    "receipts"
+   ],
+   "applicability": "Every household",
+   "obligations": {
+    "mandatory": [
+     "respond to correspondence that has a due date",
+     "renew what must be renewed before expiry"
+    ],
+    "optional": [
+     "declutter paperwork",
+     "review subscriptions and providers",
+     "archive finished responsibilities"
+    ]
+   },
+   "information": [
+    "the document or account",
+    "due or expiry dates as stated on the source",
+    "provider contact details from the source",
+    "what action is needed"
+   ],
+   "evidence": [
+    "user_statement",
+    "authorised_document",
+    "authoritative_source",
+    "provider_confirmation",
+    "transaction_receipt",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "explicit",
+    "leadDays": 14,
+    "note": "Due and expiry dates come from the document or provider; leadDays is a heuristic for when to start"
+   },
+   "dependencies": [
+    "source documents",
+    "account access",
+    "provider terms"
+   ],
+   "procedure": {
+    "workflow": "FLOW-025"
+   },
+   "procurement": "not_applicable",
+   "alternatives": [
+    "cancel",
+    "consolidate",
+    "go paperless",
+    "let a non-essential item lapse deliberately"
+   ],
+   "finance": "Costs and charges are only shown from her documents or retrieved provider terms; no financial advice",
+   "scheduling": "Renewals and follow-ups are scheduled ahead of the stated date",
+   "ownership": "Whoever accepted household admin owns it; never assigned by gender",
+   "delegation": "A single form or call can be delegated without moving ownership",
+   "automation": {
+    "maxTier": 2,
+    "note": "May file, extract dates and prepare drafts (tier 1) and run accepted renewal reminders (tier 2); submitting, cancelling or paying needs explicit approval"
+   },
+   "authority": "The account holder decides; signatures and declarations are never automated",
+   "risk": "medium",
+   "monitoring": "Watch stated expiry, renewal and reply-by dates",
+   "verification": "The renewal, reply or filing is done and confirmed by the provider or her own record",
+   "learning": "Learn which providers, renewals and documents recur and when she handles them",
+   "elimination": "Archive or drop accounts and subscriptions she has closed"
+  },
+  {
+   "id": "HHD-09",
+   "domain": "HHD",
+   "category": "Caring",
+   "terms": [
+    "care",
+    "carer",
+    "caring",
+    "sick",
+    "gastro",
+    "aged care",
+    "look after",
+    "dad",
+    "mum",
+    "continence"
+   ],
+   "intent": "Coordinate the practical side of caring for a sick child, an ageing parent or another dependant",
+   "outcome": "The person being cared for has the support, transport, supplies and instructions they need, and the load is shared",
+   "entities": [
+    "person being cared for",
+    "carers",
+    "family members",
+    "care providers",
+    "health providers",
+    "transport"
+   ],
+   "applicability": "Households caring for a sick child, an elderly parent, or a family member with disability",
+   "obligations": {
+    "mandatory": [
+     "make sure the person has someone responsible for them at each point",
+     "follow the instructions given by their health or care providers"
+    ],
+    "optional": [
+     "respite",
+     "share the roster",
+     "review support",
+     "prepare instructions for others"
+    ]
+   },
+   "information": [
+    "who needs care and when",
+    "provider instructions (as given, never interpreted medically)",
+    "carer availability",
+    "appointment times and locations",
+    "supplies needed",
+    "the person's own wishes and consent"
+   ],
+   "evidence": [
+    "user_statement",
+    "professional_instruction",
+    "provider_confirmation",
+    "permission",
+    "confirmed_household_fact",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "inferred_window",
+    "leadDays": 1,
+    "note": "Care needs often arrive same-day; appointments have fixed times. leadDays is a heuristic, not a clinical timeframe"
+   },
+   "dependencies": [
+    "carer availability",
+    "work leave",
+    "transport",
+    "provider appointments"
+   ],
+   "procedure": {
+    "workflow": "FLOW-024"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "care and continence supplies",
+     "community transport",
+     "respite services",
+     "backup childcare"
+    ]
+   },
+   "alternatives": [
+    "another family member covers",
+    "paid carer or backup care",
+    "community transport",
+    "respite service",
+    "reschedule work"
+   ],
+   "finance": "Care service costs are shown only from retrieved provider information; no eligibility claims",
+   "scheduling": "Fit caring tasks around fixed appointments and carer rosters",
+   "ownership": "The primary carer owns coordination by agreement; sharing happens only when others accept, never by gender",
+   "delegation": "Covering one visit or drive is action delegation; ongoing responsibility moves only on acceptance",
+   "automation": {
+    "maxTier": 1,
+    "note": "Administrative support only: prepare rosters, lists and messages; no diagnosis, dosing or treatment decisions, and health information is shared only with permission"
+   },
+   "authority": "Health decisions belong to the person and their health professionals; eligibility for services is decided by the agency",
+   "risk": "high",
+   "monitoring": "Watch appointments, roster gaps and supply levels she has recorded",
+   "verification": "The care task happened as arranged, confirmed by the carer or the person",
+   "learning": "Learn who reliably helps, recurring appointments and supply cycles",
+   "elimination": "Stop tracking care tasks that have ended or that a provider now covers"
+  },
+  {
+   "id": "HHD-10",
+   "domain": "HHD",
+   "category": "Travel",
+   "terms": [
+    "trip",
+    "travel",
+    "holiday",
+    "flights",
+    "moving house"
+   ],
+   "intent": "Plan trips and household moves so nothing at home is forgotten",
+   "outcome": "Trips and moves happen with documents, bookings, care and the home sorted, and life restarts smoothly after",
+   "entities": [
+    "travellers",
+    "destination",
+    "bookings",
+    "documents",
+    "pets",
+    "home",
+    "utilities",
+    "schools"
+   ],
+   "applicability": "Households planning a holiday, travelling for an event, or relocating",
+   "obligations": {
+    "mandatory": [
+     "valid travel documents for every traveller",
+     "care arranged for pets and home",
+     "utilities and addresses updated when moving"
+    ],
+    "optional": [
+     "packing lists",
+     "home preparation",
+     "return plan",
+     "school transition"
+    ]
+   },
+   "information": [
+    "destination and dates",
+    "travellers",
+    "document requirements (retrieved from official sources)",
+    "bookings",
+    "pet and home care",
+    "move date"
+   ],
+   "evidence": [
+    "user_statement",
+    "authorised_document",
+    "authoritative_source",
+    "provider_confirmation",
+    "transaction_receipt",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "explicit",
+    "leadDays": 30,
+    "note": "Departure or move date is fixed; document checks need the most lead time. leadDays is a heuristic, official processing times are retrieved"
+   },
+   "dependencies": [
+    "dates confirmed",
+    "documents valid",
+    "pet and home care",
+    "school calendar",
+    "work leave"
+   ],
+   "procedure": {
+    "workflow": "FLOW-029"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "accommodation",
+     "travel insurance",
+     "luggage and travel gear",
+     "removalists",
+     "utility connections"
+    ]
+   },
+   "alternatives": [
+    "closer destination",
+    "shorter trip",
+    "stay with family",
+    "self-move",
+    "staggered move"
+   ],
+   "finance": "Costs come from her bookings or retrieved offers; no insurance or financial advice",
+   "scheduling": "Work back from departure or move date: documents, bookings, care, packing",
+   "ownership": "The person who accepted the trip or move owns the plan; never assigned by gender",
+   "delegation": "Single bookings or tasks can be delegated without moving ownership",
+   "automation": {
+    "maxTier": 3,
+    "note": "May prepare checklists and enquiries; every booking, payment, address change or connection needs her explicit approval"
+   },
+   "authority": "Passport and visa requirements come from official sources; providers confirm bookings",
+   "risk": "medium",
+   "monitoring": "Watch document validity, booking confirmations and changes to dates",
+   "verification": "Bookings are confirmed by the provider, documents are valid for the dates, and home and pets are covered",
+   "learning": "Learn packing lists, preferred accommodation and move checklists for reuse",
+   "elimination": "Drop tasks for travellers or services not involved"
+  },
+  {
+   "id": "HHD-11",
+   "domain": "HHD",
+   "category": "Pets",
+   "terms": [
+    "dog",
+    "cat",
+    "pet",
+    "puppy",
+    "kitten",
+    "guinea pig",
+    "rabbit",
+    "chooks"
+   ],
+   "intent": "Keep household pets fed, healthy, registered and cared for",
+   "outcome": "Pets are fed and exercised, preventatives and vet visits are on schedule, registration is current and care is covered when the family is away",
+   "entities": [
+    "pets",
+    "vet",
+    "groomer",
+    "boarding kennel or cattery",
+    "local council",
+    "pet sitter",
+    "pet supplies"
+   ],
+   "applicability": "Households with pets",
+   "obligations": {
+    "mandatory": [
+     "feed and water daily",
+     "keep council registration current where the council requires it",
+     "follow the vet's instructions"
+    ],
+    "optional": [
+     "grooming",
+     "boarding",
+     "pet insurance",
+     "training"
+    ]
+   },
+   "information": [
+    "pet details and routine",
+    "vet instructions and due dates as given",
+    "council requirements (retrieved, never assumed)",
+    "food and supply levels",
+    "who is minding the pet"
+   ],
+   "evidence": [
+    "user_statement",
+    "professional_instruction",
+    "authoritative_source",
+    "provider_confirmation",
+    "confirmed_household_fact",
+    "execution_result"
+   ],
+   "temporal": {
+    "deadlineType": "inferred_window",
+    "leadDays": 7,
+    "note": "Vet and preventative due dates come from the vet or product label; registration dates from the council notice. leadDays is a heuristic"
+   },
+   "dependencies": [
+    "vet records",
+    "council notices",
+    "supply levels",
+    "family travel dates"
+   ],
+   "procedure": {
+    "workflow": "FLOW-025"
+   },
+   "procurement": {
+    "relevant": true,
+    "resources": [
+     "pet food",
+     "preventative treatments as directed by the vet or label",
+     "litter and poo bags",
+     "boarding or pet sitting",
+     "grooming"
+    ]
+   },
+   "alternatives": [
+    "neighbour or family minds the pet",
+    "pet sitter instead of boarding",
+    "home grooming",
+    "bulk buy food"
+   ],
+   "finance": "Pet costs can be tracked; no prices quoted without retrieved offers",
+   "scheduling": "Daily feeding and walks are routines; vet, grooming and boarding are booked around family plans",
+   "ownership": "The person who accepted pet care owns it; children can share tasks as they are able; never assigned by gender",
+   "delegation": "One walk or feed can be delegated without moving ownership",
+   "automation": {
+    "maxTier": 2,
+    "note": "May prepare reminders, lists and enquiries; it never decides on treatment or doses, and bookings need her approval"
+   },
+   "authority": "Health decisions are the vet's; registration rules are the council's",
+   "risk": "medium",
+   "monitoring": "Watch preventative and vaccination due dates she recorded, food levels and registration renewal",
+   "verification": "The pet was fed, treated, registered or booked as planned, confirmed by her or the provider",
+   "learning": "Learn food consumption, preventative cycles and preferred carers",
+   "elimination": "Stop tracking pets no longer in the household"
+  },
+  {
+   "id": "HHD-12",
+   "domain": "HHD",
+   "category": "Sustainable living",
+   "terms": [
+    "me time",
+    "rest",
+    "burnt out",
+    "overwhelmed",
+    "self care",
+    "balance"
+   ],
+   "intent": "Keep the household's load sustainable and protect rest, health and connection",
+   "outcome": "Load is noticed early, something is removed or shared, and rest happens without needing to be earned",
+   "entities": [
+    "the person",
+    "partner",
+    "household",
+    "commitments",
+    "support network"
+   ],
+   "applicability": "Everyone; matters most in heavy weeks",
+   "obligations": {
+    "mandatory": [
+     "notice overload before it becomes a crisis"
+    ],
+    "optional": [
+     "protect downtime",
+     "exercise",
+     "restorative activities",
+     "review commitments",
+     "simplify routines"
+    ]
+   },
+   "information": [
+    "current load and fixed commitments",
+    "what can be dropped, deferred or shared",
+    "her own goals and preferences",
+    "available help"
+   ],
+   "evidence": [
+    "user_statement",
+    "confirmed_household_fact",
+    "inference"
+   ],
+   "temporal": {
+    "deadlineType": "flexible",
+    "leadDays": null,
+    "note": "No deadline; rest is a valid outcome and is never scheduled away for a task"
+   },
+   "dependencies": [
+    "calendar",
+    "partner and support availability"
+   ],
+   "procedure": {
+    "workflow": "FLOW-030"
+   },
+   "procurement": "not_applicable",
+   "alternatives": [
+    "rest",
+    "drop something",
+    "defer",
+    "ask for help",
+    "lower the standard"
+   ],
+   "finance": "not_applicable",
+   "scheduling": "Protected time is scheduled like any other commitment",
+   "ownership": "She owns her own wellbeing and decides what to drop; Bear does not judge",
+   "delegation": "Others can take on tasks only when they accept; asking for help is prepared, never sent without approval",
+   "automation": {
+    "maxTier": 1,
+    "note": "May notice patterns and prepare suggestions; never pushes productivity into rest time"
+   },
+   "authority": "She decides; Bear offers, never insists",
+   "risk": "low",
+   "monitoring": "Watch for signs of overload in her own entries and protect time she has marked as rest",
+   "verification": "She confirms the protected time, activity or change happened, or chose rest instead",
+   "learning": "Learn what restores her and what reliably overloads the week",
+   "elimination": "Remove commitments she has dropped; stop suggesting what she declines"
+  }
+ ],
+ "patterns": [
+  {
+   "id": "HHD-01-001",
+   "title": "Plan dinners",
+   "recognition": {
+    "terms": [
+     "meal plan",
+     "meal planning",
+     "plan dinners",
+     "dinners this week",
+     "whats for dinner",
+     "whats for tea",
+     "dinner ideas",
+     "tea this week"
+    ]
+   },
+   "intent": "Decide what dinner is on each night of the coming week",
+   "outcome": "Every planned night has a named dinner that fits that night's timing",
+   "examples": {
+    "natural": [
+     "need to sort the meal plan for the week before Sunday's shop",
+     "what's for dinner Mon-Thurs? Jake has footy Tues so something quick",
+     "plan dinners this week, Mia's home late Wed"
+    ],
+    "abbreviated": [
+     "meal plan wk"
+    ],
+    "negative": [
+     "dinner at Nan's Sunday 5pm"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-002",
+   "title": "Prepare lunchboxes",
+   "recognition": {
+    "terms": [
+     "lunchbox",
+     "lunch box",
+     "school lunches",
+     "crunch and sip",
+     "recess",
+     "school lunch",
+     "lunch orders",
+     "tuckshop"
+    ],
+    "exclude": [
+     "new lunchbox",
+     "buy lunchbox"
+    ]
+   },
+   "intent": "Make sure school or daycare lunchboxes are packed for each day",
+   "outcome": "Each child has a packed lunchbox (or lunch order) every school day",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "lunchboxes for the week - out of wraps and yoghurt pouches",
+     "make school lunches tonight, Ava wants sushi Friday",
+     "Crunch and Sip fruit for Leo's lunchbox every day"
+    ],
+    "abbreviated": [
+     "lunchboxes tmrw"
+    ],
+    "negative": [
+     "buy new lunchbox for Ava, the zip broke"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-003",
+   "title": "Plan breakfasts",
+   "recognition": {
+    "terms": [
+     "brekkie",
+     "breakfast",
+     "breakfasts",
+     "plan breakfasts",
+     "weet bix",
+     "cereal",
+     "overnight oats",
+     "toast"
+    ],
+    "exclude": [
+     "breakfast with",
+     "brekkie with",
+     "breakfast at the",
+     "brekkie at the"
+    ]
+   },
+   "intent": "Have workable breakfasts ready for busy mornings",
+   "outcome": "Breakfast options are stocked and agreed for the week",
+   "examples": {
+    "natural": [
+     "brekkie ideas that aren't cereal - Sam's sick of Weet-Bix",
+     "plan breakfasts for school mornings, need something grab and go",
+     "overnight oats for the week so mornings are quicker"
+    ],
+    "abbreviated": [
+     "brekkie plan wk"
+    ],
+    "negative": [
+     "breakfast with the girls at the cafe Saturday 9am"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-004",
+   "title": "Maintain anchor meals",
+   "recognition": {
+    "terms": [
+     "anchor meals",
+     "anchor meal",
+     "go to meals",
+     "taco tuesday",
+     "pizza friday",
+     "family favourites",
+     "dinner rotation",
+     "regular meals"
+    ],
+    "exclude": [
+     "fundraiser"
+    ]
+   },
+   "intent": "Keep a short list of reliable meals the family always eats",
+   "outcome": "A rotation of accepted anchor meals exists for planning to draw on",
+   "examples": {
+    "natural": [
+     "set up anchor meals - Taco Tuesday, pasta Wed, pizza Friday",
+     "list our go-to meals so I stop thinking every night",
+     "add fish tacos to the dinner rotation, kids loved it"
+    ],
+    "abbreviated": [
+     "anchor meals list"
+    ],
+    "negative": [
+     "pizza fundraiser order form due Friday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-005",
+   "title": "Review pantry",
+   "recognition": {
+    "terms": [
+     "pantry",
+     "pantry check",
+     "pantry staples",
+     "stocktake",
+     "running low",
+     "low on",
+     "whats in the freezer",
+     "whats in the fridge"
+    ],
+    "exclude": [
+     "pantry door",
+     "pantry shelf"
+    ]
+   },
+   "intent": "Check what food is already at home before planning or shopping",
+   "outcome": "Pantry, fridge and freezer contents are known and gaps noted",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "check pantry before Saturday shop - think we're low on rice and pasta",
+     "pantry stocktake, chuck out the stale crackers",
+     "what's in the freezer? need to see before I plan"
+    ],
+    "abbreviated": [
+     "pantry chk b4 shop"
+    ],
+    "negative": [
+     "pantry door hinge is broken again"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-006",
+   "title": "Prepare grocery list",
+   "recognition": {
+    "terms": [
+     "shopping list",
+     "grocery list",
+     "groceries",
+     "add to list",
+     "on the list",
+     "put on list",
+     "milk",
+     "bread"
+    ],
+    "exclude": [
+     "bunnings",
+     "hardware"
+    ]
+   },
+   "intent": "Capture what needs buying in one consolidated grocery list",
+   "outcome": "One up-to-date list holds everything the household needs from the shops",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "add milk, bread and nappies to the shopping list",
+     "grocery list for Sat - Charlie wants pancakes so flour and eggs",
+     "out of coffee and loo paper, put on list"
+    ],
+    "abbreviated": [
+     "grocs list: milk eggs bread"
+    ],
+    "negative": [
+     "shopping list for Bunnings: screws, sandpaper, hooks"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-007",
+   "title": "Coordinate shopping",
+   "recognition": {
+    "terms": [
+     "big shop",
+     "click and collect",
+     "grocery delivery",
+     "delivery slot",
+     "woolies",
+     "coles",
+     "aldi",
+     "do the shop"
+    ],
+    "exclude": [
+     "gift card"
+    ]
+   },
+   "intent": "Arrange when, where and by whom the groceries are bought",
+   "outcome": "The weekly shop is booked or assigned and happens before stock runs out",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "book Woolies delivery slot for Thursday arvo",
+     "who's doing the big shop this weekend? Tom can do Aldi Sunday",
+     "click and collect at Coles 4pm, grab it on the way home"
+    ],
+    "abbreviated": [
+     "woolies click n collect sat"
+    ],
+    "negative": [
+     "Coles gift card for the teacher present"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-008",
+   "title": "Prepare batch meals",
+   "recognition": {
+    "terms": [
+     "batch cook",
+     "batch cooking",
+     "meal prep",
+     "freezer meals",
+     "double batch",
+     "slow cooker",
+     "cook and freeze"
+    ],
+    "exclude": [
+     "stopped working",
+     "not working"
+    ]
+   },
+   "intent": "Cook ahead in bulk to cover future nights",
+   "outcome": "Several meals are cooked and stored for later in the week",
+   "examples": {
+    "natural": [
+     "Sunday batch cook - double bolognese and freeze half",
+     "meal prep for the week so Wednesdays are easy",
+     "big slow cooker lot of soup to freeze for school nights"
+    ],
+    "abbreviated": [
+     "batch cook sun"
+    ],
+    "negative": [
+     "slow cooker stopped working, need a new one"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-009",
+   "title": "Manage leftovers",
+   "recognition": {
+    "terms": [
+     "leftovers",
+     "leftover",
+     "left overs",
+     "use up",
+     "leftovers night"
+    ],
+    "exclude": [
+     "party bag"
+    ]
+   },
+   "intent": "Use leftovers deliberately instead of letting them go to waste",
+   "outcome": "Leftovers are eaten, frozen or planned into a meal",
+   "examples": {
+    "natural": [
+     "use up leftover roast chicken in wraps Tuesday",
+     "leftovers night Thursday - clear the fridge",
+     "freeze the leftover curry before it turns"
+    ],
+    "abbreviated": [
+     "leftovers tmrw nite"
+    ],
+    "negative": [
+     "leftover party bags from Mia's party - give to the cousins"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-010",
+   "title": "Accommodate dietary requirements",
+   "recognition": {
+    "terms": [
+     "dietary",
+     "dietary requirements",
+     "gluten free",
+     "dairy free",
+     "vegetarian",
+     "vegan",
+     "nut free",
+     "coeliac",
+     "allergies",
+     "halal",
+     "gf",
+     "df"
+    ],
+    "exclude": [
+     "allergy test",
+     "allergy testing",
+     "appointment"
+    ]
+   },
+   "intent": "Plan food around dietary requirements the person has confirmed",
+   "outcome": "Meals for the household and guests respect every confirmed dietary constraint, without inferring any",
+   "overrides": {
+    "risk": "high",
+    "authority": "Dietary constraints come only from the person or the person's health professional; Bear never infers allergies or makes food-safety claims"
+   },
+   "examples": {
+    "natural": [
+     "Nan's coeliac - need gluten free options for Sunday lunch",
+     "Ruby's friend is vegetarian, sleepover Saturday dinner",
+     "school is nut free, check what's ok for Leo's lunch"
+    ],
+    "abbreviated": [
+     "GF + DF options for sat dinner"
+    ],
+    "negative": [
+     "allergy test appointment for Sam with the GP"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-011",
+   "title": "Prepare emergency meals",
+   "recognition": {
+    "terms": [
+     "emergency meals",
+     "backup dinner",
+     "backup dinners",
+     "fallback meal",
+     "plan b dinner",
+     "nothing for dinner",
+     "easy dinner",
+     "something quick"
+    ]
+   },
+   "intent": "Keep a fallback for nights when the plan falls apart",
+   "outcome": "At least one no-effort meal is always on hand",
+   "examples": {
+    "natural": [
+     "backup dinners in the freezer for nights I'm wrecked",
+     "need a plan B dinner for Wed if training runs late",
+     "stock some emergency meals - pasta sauce, frozen dumplings"
+    ],
+    "abbreviated": [
+     "backup dinner opts"
+    ],
+    "negative": [
+     "emergency contact form for daycare"
+    ]
+   }
+  },
+  {
+   "id": "HHD-01-012",
+   "title": "Reduce waste",
+   "recognition": {
+    "terms": [
+     "food waste",
+     "waste less",
+     "chucking out",
+     "going off",
+     "throwing out food",
+     "use by dates",
+     "wasting",
+     "compost"
+    ],
+    "exclude": [
+     "green waste"
+    ]
+   },
+   "intent": "Cut down how much food is thrown away",
+   "outcome": "Less food is binned because buying and storage match what gets eaten",
+   "examples": {
+    "natural": [
+     "too much food going off - buy less fruit",
+     "we're chucking out heaps of bread, freeze half the loaf",
+     "check use by dates and move older stuff to the front"
+    ],
+    "abbreviated": [
+     "stop wasting veg"
+    ],
+    "negative": [
+     "green waste bin out Wednesday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-001",
+   "title": "Clean kitchen",
+   "recognition": {
+    "terms": [
+     "kitchen",
+     "benches",
+     "wipe benches",
+     "dishes",
+     "unload dishwasher",
+     "unload the dishwasher",
+     "stack dishwasher",
+     "stovetop",
+     "the sink"
+    ],
+    "exclude": [
+     "kitchen tap",
+     "renovation",
+     "new kitchen"
+    ]
+   },
+   "intent": "Keep the kitchen clean and usable",
+   "outcome": "Benches, dishes and stovetop are clean",
+   "examples": {
+    "natural": [
+     "kitchen's a bomb site - wipe benches and do the dishes",
+     "Ollie to unload the dishwasher before school",
+     "clean kitchen properly before Sunday, stovetop is gross"
+    ],
+    "abbreviated": [
+     "dishes + benches"
+    ],
+    "negative": [
+     "kitchen tap dripping again"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-002",
+   "title": "Clean bathrooms",
+   "recognition": {
+    "terms": [
+     "bathroom",
+     "bathrooms",
+     "toilets",
+     "toilet",
+     "shower screen",
+     "loo",
+     "ensuite",
+     "grout"
+    ],
+    "exclude": [
+     "blocked",
+     "toilet training"
+    ]
+   },
+   "intent": "Keep bathrooms and toilets clean",
+   "outcome": "Bathrooms and toilets are cleaned",
+   "examples": {
+    "natural": [
+     "clean bathrooms Saturday - shower screen is disgusting",
+     "do the toilets and ensuite before Mum comes",
+     "scrub the grout in the main bathroom"
+    ],
+    "abbreviated": [
+     "loos + shower sat"
+    ],
+    "negative": [
+     "toilet's blocked again, call the plumber"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-003",
+   "title": "Vacuum",
+   "recognition": {
+    "terms": [
+     "vacuum",
+     "vacuuming",
+     "vac",
+     "hoover",
+     "robot vacuum"
+    ],
+    "exclude": [
+     "warranty",
+     "weird noise"
+    ]
+   },
+   "intent": "Vacuum the floors",
+   "outcome": "Floors are vacuumed",
+   "examples": {
+    "natural": [
+     "vacuum the lounge and under the beds",
+     "Ollie's turn to vacuum Saturday",
+     "quick vac of the hallway before people come over"
+    ],
+    "abbreviated": [
+     "vac lounge"
+    ],
+    "negative": [
+     "vacuum making a weird noise, is it under warranty?"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-004",
+   "title": "Mop",
+   "recognition": {
+    "terms": [
+     "mop",
+     "mopping",
+     "mop floors",
+     "steam mop",
+     "sticky floors",
+     "floors"
+    ],
+    "exclude": [
+     "new mop",
+     "mop head"
+    ]
+   },
+   "intent": "Mop hard floors",
+   "outcome": "Hard floors are mopped",
+   "examples": {
+    "natural": [
+     "mop kitchen and hallway floors",
+     "steam mop the tiles after the party",
+     "floors need a mop, sticky everywhere"
+    ],
+    "abbreviated": [
+     "mop flrs"
+    ],
+    "negative": [
+     "buy new mop head"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-005",
+   "title": "Change linen",
+   "recognition": {
+    "terms": [
+     "sheets",
+     "change sheets",
+     "linen",
+     "bed linen",
+     "doona cover",
+     "pillowcases",
+     "strip the beds",
+     "make up the bed"
+    ],
+    "exclude": [
+     "linen cupboard",
+     "fitted sheet for"
+    ]
+   },
+   "intent": "Change and wash bed linen",
+   "outcome": "Beds have clean linen",
+   "examples": {
+    "natural": [
+     "change sheets on all beds Sunday",
+     "strip the beds and wash doona covers",
+     "fresh linen on the spare bed for Nan"
+    ],
+    "abbreviated": [
+     "sheets sun"
+    ],
+    "negative": [
+     "linen cupboard shelf collapsed"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-006",
+   "title": "Organise clutter",
+   "recognition": {
+    "terms": [
+     "declutter",
+     "decluttering",
+     "clutter",
+     "garage clean out",
+     "playroom",
+     "toys everywhere",
+     "junk drawer",
+     "the mess"
+    ]
+   },
+   "intent": "Reduce clutter so the house is easier to keep tidy",
+   "outcome": "A cluttered area is sorted and excess items leave the house",
+   "examples": {
+    "natural": [
+     "declutter the playroom before Christmas",
+     "garage clean out, take junk to the tip",
+     "kids' rooms are a mess - toys everywhere"
+    ],
+    "abbreviated": [
+     "declutter garage wknd"
+    ],
+    "negative": [
+     "clean out the fridge before the shop"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-007",
+   "title": "Manage rubbish",
+   "recognition": {
+    "terms": [
+     "bins",
+     "bins out",
+     "bin night",
+     "bin",
+     "rubbish",
+     "the tip",
+     "wheelie bin",
+     "green waste"
+    ],
+    "exclude": [
+     "recycling bin",
+     "yellow bin",
+     "bin chicken"
+    ]
+   },
+   "intent": "Get rubbish out and bins to the kerb on collection night",
+   "outcome": "Bins go out on the right night and come back in",
+   "examples": {
+    "natural": [
+     "bins out Tuesday night",
+     "Jack to take rubbish out and bring bins in",
+     "green waste bin goes out this week"
+    ],
+    "abbreviated": [
+     "bins out tues nite"
+    ],
+    "negative": [
+     "put the recycling bin out Tuesday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-008",
+   "title": "Manage recycling",
+   "recognition": {
+    "terms": [
+     "recycling",
+     "yellow bin",
+     "containers for change",
+     "c4c",
+     "soft plastics",
+     "bottle refund",
+     "can refund"
+    ],
+    "exclude": [
+     "recycling project"
+    ]
+   },
+   "intent": "Sort and get rid of recycling and refundable containers",
+   "outcome": "Recycling goes out on its night and refundable containers are returned",
+   "examples": {
+    "natural": [
+     "take Containers for Change bags to the depot Saturday",
+     "recycling's overflowing - yellow bin out tonight",
+     "soft plastics back to the supermarket"
+    ],
+    "abbreviated": [
+     "c4c bags to depot"
+    ],
+    "negative": [
+     "recycling project for Leo's science due Friday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-009",
+   "title": "Clean appliances",
+   "recognition": {
+    "terms": [
+     "clean the oven",
+     "oven clean",
+     "descale",
+     "dishwasher filter",
+     "clean the fridge",
+     "rangehood",
+     "clean the bbq",
+     "washing machine clean",
+     "kettle"
+    ],
+    "exclude": [
+     "not heating",
+     "not working",
+     "stopped working"
+    ]
+   },
+   "intent": "Clean appliances so they work well and last",
+   "outcome": "The appliance is cleaned (filters, oven, kettle, barbecue)",
+   "examples": {
+    "natural": [
+     "clean the oven before Christmas lunch",
+     "descale the kettle and coffee machine",
+     "clean dishwasher filter, it stinks"
+    ],
+    "abbreviated": [
+     "oven clean sat"
+    ],
+    "negative": [
+     "oven not heating properly"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-010",
+   "title": "Prepare for visitors",
+   "recognition": {
+    "terms": [
+     "visitors",
+     "guests",
+     "people coming over",
+     "house guests",
+     "company coming",
+     "before they arrive",
+     "spare room"
+    ],
+    "exclude": [
+     "invite"
+    ]
+   },
+   "intent": "Get the house ready for visitors",
+   "outcome": "The house and spare bed are ready before guests arrive",
+   "examples": {
+    "natural": [
+     "in-laws arrive Friday - tidy up and make up the spare room",
+     "people coming over Sat arvo, quick tidy",
+     "get house ready for house guests staying the weekend"
+    ],
+    "abbreviated": [
+     "tidy b4 guests sat"
+    ],
+    "negative": [
+     "invite guests for Mia's party"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-011",
+   "title": "Coordinate deep cleaning",
+   "recognition": {
+    "terms": [
+     "deep clean",
+     "spring clean",
+     "bond clean",
+     "end of lease clean",
+     "carpet clean",
+     "carpet cleaner",
+     "window cleaning",
+     "pressure wash"
+    ],
+    "exclude": [
+     "deep fryer"
+    ]
+   },
+   "intent": "Organise a periodic or move-out deep clean",
+   "outcome": "The deep clean is done, by the household or a booked provider",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "book carpet cleaner before we move out",
+     "spring clean - windows, skirting boards, behind fridge",
+     "bond clean booked? need to confirm for the 28th"
+    ],
+    "abbreviated": [
+     "deep clean wknd"
+    ],
+    "negative": [
+     "clean the deep fryer oil"
+    ]
+   }
+  },
+  {
+   "id": "HHD-02-012",
+   "title": "Arrange assistance",
+   "recognition": {
+    "terms": [
+     "cleaner",
+     "a cleaner",
+     "house cleaner",
+     "cleaning lady",
+     "hire a cleaner",
+     "cleaner coming",
+     "airtasker"
+    ],
+    "exclude": [
+     "oven cleaner",
+     "spray",
+     "carpet cleaner",
+     "window cleaner"
+    ]
+   },
+   "intent": "Arrange paid or outside help with cleaning",
+   "outcome": "A cleaner is engaged, or a decision is made not to",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "look into getting a cleaner fortnightly",
+     "cleaner coming Thursday - leave key and cash",
+     "quotes for a house cleaner, Airtasker?"
+    ],
+    "abbreviated": [
+     "cleaner thurs - $ + key"
+    ],
+    "negative": [
+     "out of oven cleaner and spray and wipe"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-001",
+   "title": "Wash laundry",
+   "recognition": {
+    "terms": [
+     "washing",
+     "the washing",
+     "load of washing",
+     "put a load on",
+     "laundry",
+     "loads",
+     "whites",
+     "towels"
+    ],
+    "exclude": [
+     "wash the car",
+     "car wash",
+     "dog wash",
+     "washing powder",
+     "washing machine"
+    ]
+   },
+   "intent": "Get dirty clothes washed",
+   "outcome": "Washing loads are done",
+   "examples": {
+    "natural": [
+     "put a load of washing on before work",
+     "laundry mountain - do towels and whites Saturday",
+     "washing's piling up, need 3 loads done by Sunday"
+    ],
+    "abbreviated": [
+     "load of washing on b4 wk"
+    ],
+    "negative": [
+     "wash the car Saturday morning"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-002",
+   "title": "Dry laundry",
+   "recognition": {
+    "terms": [
+     "hang washing",
+     "hang the washing",
+     "hang out",
+     "on the line",
+     "off the line",
+     "the line",
+     "dryer",
+     "clothes horse",
+     "drying"
+    ],
+    "exclude": [
+     "dry cleaning",
+     "dry cleaner"
+    ]
+   },
+   "intent": "Get washing dry",
+   "outcome": "Washing is dried, on the line or in the dryer",
+   "examples": {
+    "natural": [
+     "hang the washing out before it rains",
+     "bring the washing in off the line - storm coming",
+     "dryer's full, move the rest to the clothes horse"
+    ],
+    "abbreviated": [
+     "hang washing out"
+    ],
+    "negative": [
+     "dry cleaning pickup Friday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-003",
+   "title": "Fold clothing",
+   "recognition": {
+    "terms": [
+     "fold",
+     "fold the washing",
+     "folding",
+     "fold washing",
+     "put away",
+     "washing basket",
+     "folding pile",
+     "washing mountain"
+    ],
+    "exclude": [
+     "fold out"
+    ]
+   },
+   "intent": "Fold clean clothes and put them away",
+   "outcome": "Clean clothes are folded and back in drawers",
+   "examples": {
+    "natural": [
+     "fold the washing mountain on the couch",
+     "kids put their own clothes away tonight",
+     "folding pile from Tuesday still in the basket"
+    ],
+    "abbreviated": [
+     "fold + put away"
+    ],
+    "negative": [
+     "fold-out couch for Nan's visit"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-004",
+   "title": "Prepare uniforms",
+   "recognition": {
+    "terms": [
+     "uniform",
+     "uniforms",
+     "school uniform",
+     "sports uniform",
+     "sport uniform",
+     "unif",
+     "school dress",
+     "faction shirt"
+    ],
+    "exclude": [
+     "work uniform",
+     "uniform shop"
+    ]
+   },
+   "intent": "Have school and sport uniforms clean for the days they are needed",
+   "outcome": "Each child has the right uniform ready the night before",
+   "examples": {
+    "natural": [
+     "sports uniform washed for Wednesday",
+     "need clean school uniform for Ava by Monday, she only has one dress",
+     "check Leo has 5 uniforms for the week"
+    ],
+    "abbreviated": [
+     "sport unif wed"
+    ],
+    "negative": [
+     "work uniform for Tom's new job"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-005",
+   "title": "Prepare work clothing",
+   "recognition": {
+    "terms": [
+     "work clothes",
+     "work shirts",
+     "iron shirts",
+     "work uniform",
+     "scrubs",
+     "hi vis",
+     "ironing",
+     "work pants"
+    ],
+    "exclude": [
+     "party"
+    ]
+   },
+   "intent": "Have work clothing ready for shifts and workdays",
+   "outcome": "Work clothing is clean, ironed and ready",
+   "examples": {
+    "natural": [
+     "iron work shirts Sunday night",
+     "wash Tom's hi vis and work pants",
+     "scrubs washed for my Monday shift"
+    ],
+    "abbreviated": [
+     "iron wk shirts"
+    ],
+    "negative": [
+     "outfit for the work Christmas party"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-006",
+   "title": "Wash sporting equipment",
+   "recognition": {
+    "terms": [
+     "footy gear",
+     "footy boots",
+     "shin pads",
+     "mouthguard",
+     "training gear",
+     "swim bag",
+     "soccer boots",
+     "cricket whites",
+     "goggles"
+    ],
+    "exclude": [
+     "buy",
+     "new boots",
+     "new footy boots"
+    ]
+   },
+   "intent": "Clean sporting gear between games and training",
+   "outcome": "Sporting gear is clean and dry for the next session",
+   "examples": {
+    "natural": [
+     "wash Leo's footy gear before Saturday's game",
+     "clean the mud off soccer boots and shin pads",
+     "swim bag stinks - wash towel and goggles"
+    ],
+    "abbreviated": [
+     "footy gear wash b4 sat"
+    ],
+    "negative": [
+     "buy new footy boots size 4"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-007",
+   "title": "Sort outgrown clothing",
+   "recognition": {
+    "terms": [
+     "outgrown",
+     "grown out of",
+     "too small",
+     "hand me downs",
+     "next size up",
+     "donate clothes",
+     "op shop"
+    ],
+    "exclude": [
+     "volunteering",
+     "tank"
+    ]
+   },
+   "intent": "Clear outgrown clothes and pass them on",
+   "outcome": "Outgrown clothes are bagged for hand-me-down, donation or sale",
+   "examples": {
+    "natural": [
+     "go through Ava's drawers - heaps too small now",
+     "bag outgrown clothes for cousin Lily",
+     "hand me downs from Sarah's boys to sort"
+    ],
+    "abbreviated": [
+     "outgrown clothes → op shop"
+    ],
+    "negative": [
+     "op shop volunteering roster Thursday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-008",
+   "title": "Organise wardrobes",
+   "recognition": {
+    "terms": [
+     "wardrobe",
+     "wardrobes",
+     "drawers",
+     "winter clothes",
+     "summer clothes",
+     "seasonal swap",
+     "robe"
+    ],
+    "exclude": [
+     "wardrobe door",
+     "door"
+    ]
+   },
+   "intent": "Keep wardrobes organised and seasonal",
+   "outcome": "Wardrobes hold the right season's clothes and are easy to use",
+   "examples": {
+    "natural": [
+     "swap winter clothes to the top of the wardrobe",
+     "sort the kids' drawers for summer",
+     "organise my wardrobe, can't find anything"
+    ],
+    "abbreviated": [
+     "wardrobe swap wknd"
+    ],
+    "negative": [
+     "wardrobe door off its track"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-009",
+   "title": "Repair clothing",
+   "recognition": {
+    "terms": [
+     "mend",
+     "sew",
+     "button back on",
+     "hem",
+     "hemmed",
+     "patch",
+     "holes in",
+     "alterations",
+     "darn"
+    ],
+    "exclude": [
+     "plasterboard",
+     "wall",
+     "pothole"
+    ]
+   },
+   "intent": "Repair damaged clothing",
+   "outcome": "The item is repaired or sent for alteration",
+   "examples": {
+    "natural": [
+     "sew button back on Tom's work shirt",
+     "patch holes in the knees of Leo's school pants",
+     "take jeans to the alterations place to get hemmed"
+    ],
+    "abbreviated": [
+     "sew btn + patch knees"
+    ],
+    "negative": [
+     "patch the hole in the plasterboard"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-010",
+   "title": "Manage dry cleaning",
+   "recognition": {
+    "terms": [
+     "dry cleaning",
+     "dry cleaner",
+     "dry cleaners",
+     "drycleaning"
+    ]
+   },
+   "intent": "Drop off and collect dry cleaning",
+   "outcome": "Dry cleaning is collected before it is needed",
+   "examples": {
+    "natural": [
+     "drop suit at the dry cleaner Monday",
+     "pick up dry cleaning before the Friday wedding",
+     "doona needs dry cleaning"
+    ],
+    "abbreviated": [
+     "dry cleaning pickup fri"
+    ],
+    "negative": [
+     "dry the cushions out in the sun"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-011",
+   "title": "Replenish supplies",
+   "recognition": {
+    "terms": [
+     "washing powder",
+     "laundry liquid",
+     "fabric softener",
+     "stain remover",
+     "napisan",
+     "pegs",
+     "laundry supplies",
+     "laundry liq"
+    ],
+    "exclude": [
+     "drawer"
+    ]
+   },
+   "intent": "Keep laundry supplies stocked",
+   "outcome": "Detergent, stain remover and pegs are on hand",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "out of washing powder and pegs",
+     "need stain remover - Napisan for Leo's whites",
+     "low on laundry liquid, add to Aldi order"
+    ],
+    "abbreviated": [
+     "laundry liq + napisan"
+    ],
+    "negative": [
+     "washing powder drawer gunked up in the machine"
+    ]
+   }
+  },
+  {
+   "id": "HHD-03-012",
+   "title": "Prepare event clothing",
+   "recognition": {
+    "terms": [
+     "outfit",
+     "formal",
+     "costume",
+     "book week costume",
+     "something to wear",
+     "nothing to wear",
+     "dress for",
+     "wedding outfit"
+    ],
+    "exclude": [
+     "costume party"
+    ]
+   },
+   "intent": "Have the right clothes for an event or dress-up day",
+   "outcome": "Event clothing or costume is sorted before the day",
+   "workflow": "FLOW-019",
+   "examples": {
+    "natural": [
+     "outfit for Jess's wedding on the 14th - need shoes too",
+     "Book Week costume for Ava - she wants to be Matilda",
+     "nothing to wear for the work Christmas party Friday"
+    ],
+    "abbreviated": [
+     "wedding outfit sat wk"
+    ],
+    "negative": [
+     "costume party theme for Mia's 7th"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-001",
+   "title": "Coordinate morning",
+   "recognition": {
+    "terms": [
+     "morning routine",
+     "school mornings",
+     "out the door",
+     "morning chaos",
+     "before school",
+     "am routine"
+    ],
+    "exclude": [
+     "morning tea"
+    ]
+   },
+   "intent": "Run school and work mornings smoothly",
+   "outcome": "Everyone is ready and out the door on time",
+   "examples": {
+    "natural": [
+     "mornings are chaos - need a routine to get out the door by 8",
+     "morning routine chart for the kids",
+     "who's doing school mornings next week while I'm on early shift"
+    ],
+    "abbreviated": [
+     "am routine chart"
+    ],
+    "negative": [
+     "morning tea for playgroup Thursday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-002",
+   "title": "Prepare bags",
+   "recognition": {
+    "terms": [
+     "school bag",
+     "school bags",
+     "library bag",
+     "lib bag",
+     "pack bags",
+     "drink bottle",
+     "hats",
+     "spare clothes"
+    ],
+    "exclude": [
+     "new school bag",
+     "buy"
+    ]
+   },
+   "intent": "Pack each child's bag with what the day needs",
+   "outcome": "Bags hold the day's items (library, hat, bottle, spare clothes)",
+   "examples": {
+    "natural": [
+     "library bag Thursday, Ava's book is under the bed",
+     "pack school bags tonight - hats and drink bottles",
+     "Leo's bag for daycare - spare clothes and nappies"
+    ],
+    "abbreviated": [
+     "lib bag thurs"
+    ],
+    "negative": [
+     "buy new school bag for Year 1"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-003",
+   "title": "Coordinate drop-off",
+   "recognition": {
+    "terms": [
+     "drop off",
+     "dropoff",
+     "school drop off",
+     "drop kids",
+     "take kids to school",
+     "daycare drop"
+    ],
+    "exclude": [
+     "donation",
+     "op shop",
+     "dry cleaning",
+     "parcel"
+    ]
+   },
+   "intent": "Make sure each child is dropped at school or care",
+   "outcome": "Drop-off has a confirmed adult every day",
+   "examples": {
+    "natural": [
+     "who's doing drop off Thursday? I've got an 8am meeting",
+     "school drop off then straight to work",
+     "Tom to drop kids at daycare Monday and Wed"
+    ],
+    "abbreviated": [
+     "drop off thurs - tom?"
+    ],
+    "negative": [
+     "drop off donations at the op shop"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-004",
+   "title": "Coordinate collection",
+   "recognition": {
+    "terms": [
+     "pickup",
+     "school pickup",
+     "pick up kids",
+     "pick up from school",
+     "collect from school",
+     "late pickup",
+     "kindy pickup"
+    ],
+    "exclude": [
+     "dry cleaning",
+     "groceries",
+     "click and collect"
+    ]
+   },
+   "intent": "Make sure each child is collected from school, care or activities",
+   "outcome": "Every pickup has a confirmed, authorised adult",
+   "examples": {
+    "natural": [
+     "can Nan do school pickup Wednesday?",
+     "pick up kids from OSHC by 6 Friday",
+     "late pickup Thursday - ask Sarah to grab Leo"
+    ],
+    "abbreviated": [
+     "pickup wed - nan?"
+    ],
+    "negative": [
+     "pick up dry cleaning on the way home"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-005",
+   "title": "Prepare snacks",
+   "recognition": {
+    "terms": [
+     "snacks",
+     "snack",
+     "after school snacks",
+     "arvo snacks",
+     "snack box",
+     "muesli bars"
+    ],
+    "exclude": [
+     "snack roster",
+     "roster"
+    ]
+   },
+   "intent": "Have snacks ready for after school, activities and trips",
+   "outcome": "Snacks are packed or stocked",
+   "examples": {
+    "natural": [
+     "after school snacks - kids are starving at 3:30",
+     "snacks in the car for after training",
+     "snack for Ava's swimming Saturday"
+    ],
+    "abbreviated": [
+     "arvo snacks"
+    ],
+    "negative": [
+     "snack roster for footy - our turn Sat"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-006",
+   "title": "Coordinate homework",
+   "recognition": {
+    "terms": [
+     "homework",
+     "home reader",
+     "reading log",
+     "spelling",
+     "sight words",
+     "project due",
+     "assignment",
+     "readers",
+     "maths"
+    ],
+    "exclude": [
+     "fees",
+     "invoice"
+    ]
+   },
+   "intent": "Support children to get homework and reading done",
+   "outcome": "Homework and readers are done and returned on time",
+   "examples": {
+    "natural": [
+     "homework folder back Friday, Leo hasn't done his spelling",
+     "home reader every night - sign the reading log",
+     "help Ava with her volcano project due Monday"
+    ],
+    "abbreviated": [
+     "hw + readers tonite"
+    ],
+    "negative": [
+     "homework club fees invoice"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-007",
+   "title": "Prepare bedtime",
+   "recognition": {
+    "terms": [
+     "bedtime",
+     "bed time",
+     "bedtime routine",
+     "lights out",
+     "bath book bed",
+     "wind down",
+     "bed by"
+    ]
+   },
+   "intent": "Keep a workable bedtime routine",
+   "outcome": "Children are in bed at the agreed time most nights",
+   "examples": {
+    "natural": [
+     "bedtime's creeping later - back to 7:30 lights out",
+     "bath, book, bed by 7 for Leo this week",
+     "wind down routine for Ava, no screens after 6:30"
+    ],
+    "abbreviated": [
+     "bed by 730 wk nights"
+    ],
+    "negative": [
+     "new bed delivery Tuesday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-008",
+   "title": "Coordinate hygiene",
+   "recognition": {
+    "terms": [
+     "nits",
+     "comb out",
+     "brush teeth",
+     "teeth",
+     "haircut",
+     "hair wash",
+     "cut nails",
+     "toothbrush",
+     "deodorant"
+    ],
+    "exclude": [
+     "dentist"
+    ]
+   },
+   "intent": "Keep children's hygiene routines on track",
+   "outcome": "Teeth, hair, nails and nits are handled",
+   "examples": {
+    "natural": [
+     "nits again - comb out Ava and Ruby tonight",
+     "Leo needs a haircut before photo day",
+     "kids aren't brushing teeth properly - reward chart?"
+    ],
+    "abbreviated": [
+     "nits tx tonite"
+    ],
+    "negative": [
+     "Leo's teeth check at the dentist"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-009",
+   "title": "Prepare next day",
+   "recognition": {
+    "terms": [
+     "night before",
+     "ready for tomorrow",
+     "lay out clothes",
+     "next day",
+     "sort tomorrow",
+     "for tomorrow",
+     "set up for tomorrow"
+    ],
+    "exclude": [
+     "delivery"
+    ]
+   },
+   "intent": "Set up the night before so the next day runs",
+   "outcome": "Bags, clothes and lunches for tomorrow are ready the night before",
+   "examples": {
+    "natural": [
+     "night before checklist - bags, clothes, lunches",
+     "lay out clothes for tomorrow, early start for the excursion",
+     "get everything ready for tomorrow before bed - swimming and library"
+    ],
+    "abbreviated": [
+     "sort tmrw stuff tonite"
+    ],
+    "negative": [
+     "next day delivery for the printer ink"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-010",
+   "title": "Manage holidays",
+   "recognition": {
+    "terms": [
+     "school holidays",
+     "the hols",
+     "vacation care",
+     "vac care",
+     "holiday program",
+     "holiday care",
+     "christmas holidays",
+     "holiday club"
+    ],
+    "exclude": [
+     "holiday to"
+    ]
+   },
+   "intent": "Plan care and activities for the school holidays",
+   "outcome": "Every school holiday weekday has care or a plan",
+   "workflow": "FLOW-017",
+   "examples": {
+    "natural": [
+     "school holidays plan - vacation care 3 days, Nan 2 days",
+     "book holiday program at the PCYC for Ava",
+     "what are we doing with the kids in the hols?"
+    ],
+    "abbreviated": [
+     "vac care bkgs sept hols"
+    ],
+    "negative": [
+     "family holiday to Bali in July"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-011",
+   "title": "Coordinate siblings",
+   "recognition": {
+    "terms": [
+     "siblings",
+     "sibling",
+     "both kids",
+     "both have",
+     "fighting",
+     "sharing a room",
+     "the boys",
+     "the girls"
+    ],
+    "exclude": [
+     "discount"
+    ]
+   },
+   "intent": "Juggle the needs of several children at once",
+   "outcome": "Each child's needs are met without one always missing out",
+   "examples": {
+    "natural": [
+     "Ava and Leo both have things at 4 on Thursday - how?",
+     "the kids keep fighting in the car - seating plan?",
+     "siblings sharing a room - bedtimes don't line up"
+    ],
+    "abbreviated": [
+     "both kids diff places 4pm thurs"
+    ],
+    "negative": [
+     "sibling discount for swimming lessons"
+    ]
+   }
+  },
+  {
+   "id": "HHD-04-012",
+   "title": "Review independence",
+   "recognition": {
+    "terms": [
+     "independence",
+     "by himself",
+     "by herself",
+     "on their own",
+     "own lunch",
+     "do their own",
+     "walk to school alone",
+     "pocket money",
+     "chore chart"
+    ]
+   },
+   "intent": "Hand age-appropriate tasks to children as they grow",
+   "outcome": "A child takes on a new task with the family's agreement",
+   "examples": {
+    "natural": [
+     "Ava's 10 - time she packs her own lunch?",
+     "can Leo walk to school by himself yet?",
+     "teach the kids to do their own washing"
+    ],
+    "abbreviated": [
+     "kids own lunches?"
+    ],
+    "negative": [
+     "walk to school day - wear sneakers"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-001",
+   "title": "Coordinate calendars",
+   "recognition": {
+    "terms": [
+     "family calendar",
+     "shared calendar",
+     "calendar",
+     "add to calendar",
+     "in the calendar",
+     "cal",
+     "diary",
+     "sync"
+    ],
+    "exclude": [
+     "advent"
+    ]
+   },
+   "intent": "Keep one shared calendar for the household",
+   "outcome": "Every commitment is in the shared calendar",
+   "examples": {
+    "natural": [
+     "put Ava's dance concert in the family calendar",
+     "sync Tom's work roster into the shared calendar",
+     "get all the term dates into the calendar"
+    ],
+    "abbreviated": [
+     "add to cal: dentist 14th"
+    ],
+    "negative": [
+     "advent calendar for the kids"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-002",
+   "title": "Review commitments",
+   "recognition": {
+    "terms": [
+     "too many activities",
+     "family commitments",
+     "commitments",
+     "activities",
+     "every weekend",
+     "drop an activity",
+     "booked out",
+     "cut one"
+    ],
+    "exclude": [
+     "ceremony"
+    ]
+   },
+   "intent": "Review how many commitments the family is carrying",
+   "outcome": "The family agrees which commitments to keep, change or drop",
+   "examples": {
+    "natural": [
+     "kids do 7 activities between them - cut one next term?",
+     "review family commitments for next term",
+     "every weekend booked till March, need a free one"
+    ],
+    "abbreviated": [
+     "too many activities - review"
+    ],
+    "negative": [
+     "commitment ceremony for Jess and Sam"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-003",
+   "title": "Allocate responsibilities",
+   "recognition": {
+    "terms": [
+     "who does what",
+     "split the jobs",
+     "chores",
+     "chore roster",
+     "fair share",
+     "jobs list",
+     "divide up",
+     "allocate"
+    ],
+    "exclude": [
+     "canteen"
+    ]
+   },
+   "intent": "Agree who looks after which household jobs",
+   "outcome": "Jobs are allocated by agreement and each has an owner who accepted it",
+   "workflow": "FLOW-026",
+   "examples": {
+    "natural": [
+     "sit down with Tom - who does what this week",
+     "chore roster for the kids and us",
+     "split the jobs fairly - I'm doing all the admin"
+    ],
+    "abbreviated": [
+     "who does what wk"
+    ],
+    "negative": [
+     "roster for the canteen volunteers"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-004",
+   "title": "Arrange childcare",
+   "recognition": {
+    "terms": [
+     "babysitter",
+     "sitter",
+     "childcare",
+     "nanny",
+     "au pair",
+     "family day care",
+     "extra day"
+    ],
+    "exclude": [
+     "closed",
+     "cancelled",
+     "pet sitter",
+     "dog sitter",
+     "cat sitter",
+     "house sitter"
+    ]
+   },
+   "intent": "Arrange regular or planned childcare",
+   "outcome": "Childcare or a babysitter is confirmed for the needed time",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "babysitter for Saturday night - ask Chloe?",
+     "need an extra daycare day in Feb when I go back to work",
+     "find a nanny for Tuesdays and Thursdays"
+    ],
+    "abbreviated": [
+     "sitter sat nite?"
+    ],
+    "negative": [
+     "daycare closed tomorrow - who has the kids?"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-005",
+   "title": "Coordinate partner availability",
+   "recognition": {
+    "terms": [
+     "partner",
+     "roster",
+     "away for work",
+     "shift",
+     "shifts",
+     "fifo",
+     "solo",
+     "fifo swing",
+     "work trip",
+     "away"
+    ],
+    "exclude": [
+     "birthday",
+     "put away",
+     "throw away"
+    ]
+   },
+   "intent": "Plan around each adult's work and availability",
+   "outcome": "Both adults' availability is known before the week is planned",
+   "examples": {
+    "natural": [
+     "check Tom's roster before booking anything in March",
+     "Dan away for work 3rd-7th, I'm solo",
+     "FIFO swing - who covers pickups in week 2?"
+    ],
+    "abbreviated": [
+     "J away wk of 14th"
+    ],
+    "negative": [
+     "partner's birthday Saturday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-006",
+   "title": "Coordinate extended family",
+   "recognition": {
+    "terms": [
+     "nan",
+     "nana",
+     "grandma",
+     "grandpa",
+     "pop",
+     "in laws",
+     "grandparents",
+     "cousins",
+     "aunty"
+    ],
+    "exclude": [
+     "nan bread",
+     "naan"
+    ]
+   },
+   "intent": "Coordinate with grandparents, in-laws and wider family",
+   "outcome": "Extended family plans are agreed and in the calendar",
+   "examples": {
+    "natural": [
+     "ring Nan about Sunday lunch",
+     "Grandma's visiting at Easter - who hosts which day",
+     "cousins coming up from Sydney in July"
+    ],
+    "abbreviated": [
+     "ring nan re sun"
+    ],
+    "negative": [
+     "nan bread with the curry tonight"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-007",
+   "title": "Resolve conflicts",
+   "recognition": {
+    "terms": [
+     "double booked",
+     "dbl booked",
+     "clash",
+     "clashes",
+     "two places at once",
+     "disagree",
+     "disagree about",
+     "clashes with",
+     "conflict"
+    ],
+    "exclude": [
+     "conflict of interest"
+    ]
+   },
+   "intent": "Resolve clashes in plans and disagreements about them",
+   "outcome": "Each clash has an agreed resolution",
+   "examples": {
+    "natural": [
+     "double booked Saturday - Ava's party and Leo's grading",
+     "Tom and I disagree about the holiday - need to sort it",
+     "swimming clashes with OSHC pickup Wed, need a fix"
+    ],
+    "abbreviated": [
+     "dbl booked sat!!"
+    ],
+    "negative": [
+     "conflict of interest form for the P&C"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-008",
+   "title": "Arrange transport",
+   "recognition": {
+    "terms": [
+     "lift",
+     "carpool",
+     "car pool",
+     "needs a lift",
+     "getting to",
+     "ride to",
+     "drive her",
+     "drive him"
+    ],
+    "exclude": [
+     "appointment",
+     "specialist",
+     "doctor",
+     "hospital",
+     "dad",
+     "mum"
+    ]
+   },
+   "intent": "Get family members where they need to go",
+   "outcome": "Each trip has a driver or arrangement",
+   "examples": {
+    "natural": [
+     "carpool with the Nguyens for Saturday netball",
+     "Ava needs a lift to Sophie's at 2",
+     "how's everyone getting to the wedding in Toowoomba?"
+    ],
+    "abbreviated": [
+     "lift for Ava 2pm sat"
+    ],
+    "negative": [
+     "Dad needs a lift to his specialist appt"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-009",
+   "title": "Prepare weekly review",
+   "recognition": {
+    "terms": [
+     "weekly review",
+     "week ahead",
+     "plan the week",
+     "weekly planning",
+     "family meeting",
+     "sunday planning",
+     "look at the week"
+    ],
+    "exclude": [
+     "weather"
+    ]
+   },
+   "intent": "Review the coming week together",
+   "outcome": "The week ahead is reviewed and changes are agreed",
+   "workflow": "FLOW-025",
+   "examples": {
+    "natural": [
+     "Sunday night week ahead check with Tom",
+     "weekly planning sesh - what's on and who's doing what",
+     "family meeting Sunday to plan the week"
+    ],
+    "abbreviated": [
+     "wk ahead review sun"
+    ],
+    "negative": [
+     "week ahead weather looks wet"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-010",
+   "title": "Coordinate decisions",
+   "recognition": {
+    "terms": [
+     "decide",
+     "decide re",
+     "decide on",
+     "decide whether",
+     "decision",
+     "need to decide",
+     "make a call",
+     "talk about whether",
+     "pros and cons",
+     "weigh up"
+    ]
+   },
+   "intent": "Make shared household decisions with the right people",
+   "outcome": "A decision is made and recorded, or deliberately parked",
+   "examples": {
+    "natural": [
+     "decide whether we do swimming or gym in Term 1",
+     "need to make a call on the new car before Friday",
+     "talk to Tom about whether we go to his mum's for Christmas"
+    ],
+    "abbreviated": [
+     "decide re holiday by fri"
+    ],
+    "negative": [
+     "Ava decided she wants a cat"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-011",
+   "title": "Manage changes",
+   "recognition": {
+    "terms": [
+     "change of plans",
+     "chg of plans",
+     "plans changed",
+     "moved to",
+     "cancelled",
+     "rescheduled",
+     "last minute change"
+    ],
+    "exclude": [
+     "change of address",
+     "babysitter cancelled"
+    ]
+   },
+   "intent": "Absorb changes to plans and update everyone affected",
+   "outcome": "Calendar and people affected are updated after a change",
+   "workflow": "FLOW-018",
+   "examples": {
+    "natural": [
+     "change of plans - party moved to Sunday",
+     "training cancelled tonight, tell Tom",
+     "Grandma's flight moved to 6pm - change of plans for pickup"
+    ],
+    "abbreviated": [
+     "chg of plans - party sun not sat"
+    ],
+    "negative": [
+     "change of address for Dad's mail"
+    ]
+   }
+  },
+  {
+   "id": "HHD-05-012",
+   "title": "Transfer responsibility",
+   "recognition": {
+    "terms": [
+     "hand over",
+     "take over",
+     "hand over to",
+     "own the",
+     "take this on",
+     "your job now",
+     "handover"
+    ],
+    "exclude": [
+     "handover notes"
+    ]
+   },
+   "intent": "Transfer ownership of a responsibility to another person",
+   "outcome": "The other person has accepted ownership; until then it stays with her",
+   "workflow": "FLOW-026",
+   "examples": {
+    "natural": [
+     "ask Tom to take over the swimming stuff entirely",
+     "hand over school lunches to Tom from next term",
+     "can Tom own the bins and recycling permanently?"
+    ],
+    "abbreviated": [
+     "Tom to take over swimming?"
+    ],
+    "negative": [
+     "Tom can you grab bread on the way home"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-001",
+   "title": "Maintain birthdays",
+   "recognition": {
+    "terms": [
+     "birthday list",
+     "birthday reminders",
+     "remember birthday",
+     "birthday card",
+     "card in the post",
+     "birthday next week",
+     "birthday coming up"
+    ]
+   },
+   "intent": "Remember the birthdays that matter",
+   "outcome": "Upcoming birthdays are known in time for a card, message or gift",
+   "examples": {
+    "natural": [
+     "make a birthday list - family, kids' friends, teachers",
+     "Aunty Jo's birthday next week - card in the post",
+     "remember Sam's mum's birthday 3rd March"
+    ],
+    "abbreviated": [
+     "bday cards this mth"
+    ],
+    "negative": [
+     "birthday party for Mia - book the venue"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-002",
+   "title": "Plan child birthday",
+   "recognition": {
+    "terms": [
+     "birthday party",
+     "kids party",
+     "party bags",
+     "jumping castle",
+     "party venue",
+     "trampoline park",
+     "book venue"
+    ],
+    "exclude": [
+     "invited to",
+     "costume party"
+    ]
+   },
+   "intent": "Plan a child's birthday party",
+   "outcome": "The party has a date, venue, guests and food sorted",
+   "examples": {
+    "natural": [
+     "Mia's 7th birthday party - book venue by end of month",
+     "Leo's party - jumping castle or trampoline park?",
+     "party bags x 15 for Ava's party"
+    ],
+    "abbreviated": [
+     "mia bday party venue"
+    ],
+    "negative": [
+     "Leo's invited to Jack's party Saturday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-003",
+   "title": "Plan adult birthday",
+   "recognition": {
+    "terms": [
+     "40th",
+     "50th",
+     "30th",
+     "60th",
+     "70th",
+     "21st",
+     "surprise party",
+     "birthday dinner"
+    ],
+    "exclude": [
+     "anniversary"
+    ]
+   },
+   "intent": "Plan an adult's birthday",
+   "outcome": "The adult's birthday is marked the way she wants",
+   "examples": {
+    "natural": [
+     "Tom's 40th - surprise party at the bowls club?",
+     "book birthday dinner for Mum's 70th",
+     "what to do for Sarah's 30th in May"
+    ],
+    "abbreviated": [
+     "T's 40th - venue?"
+    ],
+    "negative": [
+     "Mum and Dad's 40th anniversary"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-004",
+   "title": "Purchase gifts",
+   "recognition": {
+    "terms": [
+     "gift",
+     "gifts",
+     "present",
+     "presents",
+     "pressie",
+     "gift ideas",
+     "present for",
+     "teacher gifts",
+     "voucher"
+    ],
+    "exclude": [
+     "expires",
+     "expiry",
+     "thank you"
+    ]
+   },
+   "intent": "Choose and buy gifts",
+   "outcome": "A suitable gift is bought or made before the occasion",
+   "workflow": "FLOW-019",
+   "examples": {
+    "natural": [
+     "present for Jack's party Saturday - $20ish, he likes Lego",
+     "teacher gifts end of term",
+     "gift ideas for Tom - he mentioned a new drill"
+    ],
+    "abbreviated": [
+     "pressie for jack sat"
+    ],
+    "negative": [
+     "gift card expires 30 June - use it"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-005",
+   "title": "Arrange invitations",
+   "recognition": {
+    "terms": [
+     "invitations",
+     "invites",
+     "invite",
+     "rsvp",
+     "send invites",
+     "guest list"
+    ],
+    "exclude": [
+     "parent teacher"
+    ]
+   },
+   "intent": "Send and answer invitations",
+   "outcome": "Invitations are sent and RSVPs are made by the requested date",
+   "examples": {
+    "natural": [
+     "send invites for Mia's party this week",
+     "RSVP to Jack's party by Thursday",
+     "guest list for Tom's 40th"
+    ],
+    "abbreviated": [
+     "rsvp jack's party thurs"
+    ],
+    "negative": [
+     "RSVP for parent teacher interviews"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-006",
+   "title": "Plan Christmas",
+   "recognition": {
+    "terms": [
+     "christmas",
+     "christmas lunch",
+     "christmas day",
+     "christmas presents",
+     "secret santa",
+     "christmas tree",
+     "stockings",
+     "boxing day"
+    ],
+    "exclude": [
+     "concert",
+     "christmas party",
+     "christmas holidays",
+     "before christmas",
+     "over christmas",
+     "b4 xmas"
+    ]
+   },
+   "intent": "Plan the Christmas period",
+   "outcome": "Christmas hosting, presents and travel are sorted in time",
+   "examples": {
+    "natural": [
+     "Christmas lunch at ours this year - who's bringing what",
+     "xmas plan: Christmas Eve at Tom's mum's, Christmas Day ours",
+     "put the Christmas tree up this weekend"
+    ],
+    "abbreviated": [
+     "xmas pressies list"
+    ],
+    "negative": [
+     "Christmas concert at school Thursday - Ava's an angel"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-007",
+   "title": "Plan cultural celebrations",
+   "recognition": {
+    "terms": [
+     "diwali",
+     "lunar new year",
+     "chinese new year",
+     "eid",
+     "ramadan",
+     "easter",
+     "easter egg hunt",
+     "hanukkah",
+     "naidoc",
+     "passover"
+    ],
+    "exclude": [
+     "holidays"
+    ]
+   },
+   "intent": "Plan cultural and religious celebrations",
+   "outcome": "The celebration is prepared in the way the family observes it",
+   "examples": {
+    "natural": [
+     "Diwali - order sweets and plan who's hosting",
+     "Lunar New Year red envelopes for the kids",
+     "Easter egg hunt at Nan's - who's buying eggs"
+    ],
+    "abbreviated": [
+     "eid prep list"
+    ],
+    "negative": [
+     "Easter holidays - vacation care?"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-008",
+   "title": "Plan anniversaries",
+   "recognition": {
+    "terms": [
+     "anniversary",
+     "wedding anniversary",
+     "our anniversary",
+     "anniv",
+     "years married"
+    ],
+    "exclude": [
+     "passing"
+    ]
+   },
+   "intent": "Mark anniversaries",
+   "outcome": "The anniversary is remembered and marked as she chooses",
+   "examples": {
+    "natural": [
+     "our anniversary on the 12th - book dinner somewhere nice",
+     "Mum and Dad's 40th wedding anniversary party",
+     "10 years married in June - weekend away?"
+    ],
+    "abbreviated": [
+     "anniv dinner 12th"
+    ],
+    "negative": [
+     "anniversary of Pop's passing - check on Nan"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-009",
+   "title": "Coordinate gatherings",
+   "recognition": {
+    "terms": [
+     "bbq",
+     "barbie",
+     "get together",
+     "catch up",
+     "at ours",
+     "host",
+     "have people over",
+     "street party"
+    ],
+    "exclude": [
+     "clean the bbq",
+     "bbq cleaner"
+    ]
+   },
+   "intent": "Host or organise a gathering",
+   "outcome": "The gathering has a date, guests and plan",
+   "examples": {
+    "natural": [
+     "BBQ at ours Saturday for the netball families",
+     "host a get together for Ava's class parents",
+     "catch up with the Smiths - pick a date in Jan"
+    ],
+    "abbreviated": [
+     "bbq at ours sat"
+    ],
+    "negative": [
+     "clean the bbq before Saturday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-010",
+   "title": "Arrange food",
+   "recognition": {
+    "terms": [
+     "catering",
+     "platter",
+     "bring a plate",
+     "birthday cake",
+     "cake",
+     "food truck",
+     "grazing",
+     "order the cake"
+    ],
+    "exclude": [
+     "cake stall",
+     "fete"
+    ]
+   },
+   "intent": "Arrange food for a celebration",
+   "outcome": "Food and cake for the occasion are ordered or assigned",
+   "workflow": "FLOW-023",
+   "examples": {
+    "natural": [
+     "order Mia's birthday cake from the bakery",
+     "bring a plate to Sunday's BBQ - do a salad",
+     "catering for Tom's 40th - platters or food truck?"
+    ],
+    "abbreviated": [
+     "cake order fri"
+    ],
+    "negative": [
+     "cake stall for the school fete - bake something"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-011",
+   "title": "Prepare thanks",
+   "recognition": {
+    "terms": [
+     "thank you",
+     "thank you cards",
+     "thank you note",
+     "ty cards",
+     "thanks",
+     "say thanks"
+    ],
+    "exclude": [
+     "payment"
+    ]
+   },
+   "intent": "Thank people who helped or gave gifts",
+   "outcome": "Thanks are sent",
+   "examples": {
+    "natural": [
+     "thank you cards for Mia's party presents",
+     "say thanks to Sarah for having the kids all week",
+     "thank you note for the nurses at the hospital"
+    ],
+    "abbreviated": [
+     "ty cards mia"
+    ],
+    "negative": [
+     "thank you for your payment email from the energy company"
+    ]
+   }
+  },
+  {
+   "id": "HHD-06-012",
+   "title": "Manage spending",
+   "recognition": {
+    "terms": [
+     "budget",
+     "christmas budget",
+     "party budget",
+     "spending",
+     "spent",
+     "spent on",
+     "set a limit",
+     "how much to spend",
+     "overspending"
+    ],
+    "exclude": [
+     "household budget",
+     "bank"
+    ]
+   },
+   "intent": "Keep celebration spending within a limit she sets",
+   "outcome": "A spending cap is set and tracked for the occasion",
+   "examples": {
+    "natural": [
+     "Christmas budget - cap $50 per kid",
+     "how much are we spending on Mia's party? set a limit",
+     "keep track of what we've spent on birthdays this year"
+    ],
+    "abbreviated": [
+     "xmas budget $"
+    ],
+    "negative": [
+     "household budget review with the bank"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-001",
+   "title": "Maintain appliance schedule",
+   "recognition": {
+    "terms": [
+     "service schedule",
+     "appliance service",
+     "water filter",
+     "fridge filter",
+     "pool pump",
+     "hot water service",
+     "filter change"
+    ]
+   },
+   "intent": "Keep a schedule for appliance servicing and filter changes",
+   "outcome": "Appliances are serviced and filters changed at the intervals she has set",
+   "workflow": "FLOW-025",
+   "examples": {
+    "natural": [
+     "change the water filter in the fridge - due every 6 months",
+     "set up a service schedule for the appliances",
+     "pool pump service before it gets hot"
+    ],
+    "abbreviated": [
+     "fridge filter due"
+    ],
+    "negative": [
+     "coffee filter papers for the machine"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-002",
+   "title": "Arrange repairs",
+   "recognition": {
+    "terms": [
+     "broken",
+     "fix",
+     "repair",
+     "handyman",
+     "not working",
+     "stopped working",
+     "tradie",
+     "quotes from"
+    ],
+    "exclude": [
+     "broken arm",
+     "broken leg",
+     "cast",
+     "renovation"
+    ]
+   },
+   "intent": "Get something broken fixed by a suitable person",
+   "outcome": "The fault is repaired or the item replaced",
+   "examples": {
+    "natural": [
+     "get a handyman for the sticking back door",
+     "dryer stopped working - repair or replace?",
+     "quotes from tradies for the cracked tile"
+    ],
+    "abbreviated": [
+     "handyman - back door + fence"
+    ],
+    "negative": [
+     "broken arm - Leo's cast check Tuesday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-003",
+   "title": "Maintain garden",
+   "recognition": {
+    "terms": [
+     "mow",
+     "mowing",
+     "lawn",
+     "garden",
+     "weeding",
+     "weed",
+     "hedge",
+     "whipper snip",
+     "prune",
+     "mulch"
+    ],
+    "exclude": [
+     "garden party"
+    ]
+   },
+   "intent": "Keep the garden and lawn maintained",
+   "outcome": "Lawn is mown and garden jobs are done",
+   "examples": {
+    "natural": [
+     "mow front and back before Saturday",
+     "weed the veggie garden and mulch",
+     "trim the hedge, it's over the footpath"
+    ],
+    "abbreviated": [
+     "mow + whipper snip"
+    ],
+    "negative": [
+     "garden party for Nan's 80th"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-004",
+   "title": "Maintain air conditioning",
+   "recognition": {
+    "terms": [
+     "aircon",
+     "air con",
+     "aircon service",
+     "split system",
+     "air conditioner",
+     "aircon filters",
+     "ducted"
+    ],
+    "exclude": [
+     "car"
+    ]
+   },
+   "intent": "Keep air conditioning serviced and clean",
+   "outcome": "Aircon filters are clean and the system is serviced",
+   "overrides": {
+    "procurement": {
+     "relevant": true,
+     "resources": [
+      "licensed air conditioning technician",
+      "replacement filters"
+     ]
+    }
+   },
+   "examples": {
+    "natural": [
+     "book aircon service before summer",
+     "clean the aircon filters in the bedrooms",
+     "air con in Leo's room smells musty"
+    ],
+    "abbreviated": [
+     "aircon svc b4 xmas"
+    ],
+    "negative": [
+     "car aircon not blowing cold"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-005",
+   "title": "Check smoke alarm maintenance",
+   "recognition": {
+    "terms": [
+     "smoke alarm",
+     "smoke alarms",
+     "smoke detector",
+     "alarm beeping",
+     "alarm chirping",
+     "test smoke alarms"
+    ]
+   },
+   "intent": "Keep smoke alarms working and checked",
+   "outcome": "Every smoke alarm is tested and working; compliance needs are checked against the official Queensland source",
+   "overrides": {
+    "risk": "high",
+    "authority": "Smoke alarm requirements are set by Queensland law; Bear retrieves the official requirement and never states it from memory"
+   },
+   "examples": {
+    "natural": [
+     "smoke alarm in the hallway beeping - battery?",
+     "test smoke alarms this weekend",
+     "check whether our smoke alarms are compliant before we rent the place out"
+    ],
+    "abbreviated": [
+     "smoke alarm chirping"
+    ],
+    "negative": [
+     "car alarm going off at 3am next door"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-006",
+   "title": "Coordinate pest inspections",
+   "recognition": {
+    "terms": [
+     "pest",
+     "pest control",
+     "termite",
+     "termites",
+     "cockroaches",
+     "pest inspection",
+     "possum",
+     "rats",
+     "ants"
+    ]
+   },
+   "intent": "Arrange pest inspections and treatment",
+   "outcome": "Pest inspection or treatment is done by a licensed provider",
+   "examples": {
+    "natural": [
+     "book termite inspection - it's been a year",
+     "cockroaches in the kitchen again, pest control?",
+     "possum in the roof, ring someone"
+    ],
+    "abbreviated": [
+     "pest ctrl booking"
+    ],
+    "negative": [
+     "flea treatment for the dog"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-007",
+   "title": "Maintain plumbing",
+   "recognition": {
+    "terms": [
+     "plumber",
+     "leak",
+     "leaking",
+     "dripping",
+     "tap",
+     "blocked drain",
+     "drain blocked",
+     "hot water",
+     "toilet blocked",
+     "blocked"
+    ],
+    "exclude": [
+     "nappies",
+     "nappy",
+     "hot water system leaking"
+    ]
+   },
+   "intent": "Keep plumbing working",
+   "outcome": "The leak or blockage is fixed by a licensed plumber or a safe DIY fix",
+   "examples": {
+    "natural": [
+     "kitchen tap dripping - new washer?",
+     "hot water's gone cold, call a plumber",
+     "shower drain blocked again"
+    ],
+    "abbreviated": [
+     "plumber - leak under sink"
+    ],
+    "negative": [
+     "nappies leaking overnight"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-008",
+   "title": "Maintain electrical infrastructure",
+   "recognition": {
+    "terms": [
+     "electrician",
+     "sparky",
+     "power point",
+     "powerpoint",
+     "safety switch",
+     "tripping",
+     "downlights",
+     "switchboard"
+    ]
+   },
+   "intent": "Get electrical faults and upgrades handled by a licensed electrician",
+   "outcome": "Electrical work is done by a licensed electrician",
+   "overrides": {
+    "risk": "high",
+    "authority": "Electrical work in Queensland must be done by a licensed electrician; Bear never suggests DIY electrical work"
+   },
+   "examples": {
+    "natural": [
+     "safety switch keeps tripping - get an electrician",
+     "replace blown downlights in the lounge",
+     "sparky to add a power point in the garage"
+    ],
+    "abbreviated": [
+     "sparky - pp garage"
+    ],
+    "negative": [
+     "electricity bill due Friday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-009",
+   "title": "Manage warranties",
+   "recognition": {
+    "terms": [
+     "warranty",
+     "warranties",
+     "under warranty",
+     "warranty claim",
+     "extended warranty",
+     "proof of purchase"
+    ]
+   },
+   "intent": "Keep warranty details and use them when something fails",
+   "outcome": "Warranty status is known and claims are made in time",
+   "workflow": "FLOW-021",
+   "examples": {
+    "natural": [
+     "is the dishwasher still under warranty? find the receipt",
+     "warranty claim for the cracked phone screen",
+     "file the warranty card for the new fridge"
+    ],
+    "abbreviated": [
+     "warranty claim - vacuum"
+    ],
+    "negative": [
+     "return the shoes, wrong size"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-010",
+   "title": "Prepare seasonal maintenance",
+   "recognition": {
+    "terms": [
+     "gutters",
+     "clean gutters",
+     "storm season",
+     "cyclone season",
+     "before summer",
+     "before winter",
+     "pre summer",
+     "seasonal jobs"
+    ]
+   },
+   "intent": "Do seasonal maintenance before the weather turns",
+   "outcome": "Seasonal jobs (gutters, screens, storm prep) are done ahead of the season",
+   "workflow": "FLOW-025",
+   "examples": {
+    "natural": [
+     "clean gutters before storm season",
+     "pre-summer jobs: gutters, aircon, check the screens",
+     "before winter: fireplace check, heaters out"
+    ],
+    "abbreviated": [
+     "gutters b4 storms"
+    ],
+    "negative": [
+     "Leo's footy season starts in Feb"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-011",
+   "title": "Maintain emergency supplies",
+   "recognition": {
+    "terms": [
+     "emergency kit",
+     "storm kit",
+     "first aid kit",
+     "torch",
+     "torches",
+     "batteries",
+     "emergency plan",
+     "bottled water"
+    ],
+    "exclude": [
+     "emergency contact"
+    ]
+   },
+   "intent": "Keep emergency supplies ready",
+   "outcome": "Emergency and first aid kits are stocked and in date",
+   "workflow": "FLOW-019",
+   "examples": {
+    "natural": [
+     "storm kit - check torches, batteries, water",
+     "restock first aid kit, out of bandaids",
+     "emergency plan and kit for the storms"
+    ],
+    "abbreviated": [
+     "first aid kit restock"
+    ],
+    "negative": [
+     "emergency contact for the school form"
+    ]
+   }
+  },
+  {
+   "id": "HHD-07-012",
+   "title": "Coordinate improvements",
+   "recognition": {
+    "terms": [
+     "renovation",
+     "reno",
+     "solar panels",
+     "solar",
+     "deck",
+     "extension",
+     "paint",
+     "landscaping",
+     "builder"
+    ],
+    "exclude": [
+     "art"
+    ]
+   },
+   "intent": "Plan and coordinate home improvements",
+   "outcome": "The improvement is decided, quoted and scheduled",
+   "examples": {
+    "natural": [
+     "get quotes for solar panels",
+     "paint the kids' rooms over the long weekend",
+     "reno plans - deck out the back, talk to the builder"
+    ],
+    "abbreviated": [
+     "reno quotes - deck"
+    ],
+    "negative": [
+     "paint for Ava's art project"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-001",
+   "title": "Organise documents",
+   "recognition": {
+    "terms": [
+     "filing",
+     "file",
+     "paperwork",
+     "documents",
+     "important documents",
+     "birth certificates",
+     "scan",
+     "sort into folders"
+    ],
+    "exclude": [
+     "nails",
+     "passport",
+     "passports"
+    ]
+   },
+   "intent": "Keep household documents organised and findable",
+   "outcome": "Important documents are filed and can be found",
+   "examples": {
+    "natural": [
+     "filing pile on the desk - sort into folders",
+     "scan the birth certificates to the drive",
+     "where's the house paperwork? organise it"
+    ],
+    "abbreviated": [
+     "file docs pile"
+    ],
+    "negative": [
+     "file Leo's nails, they're sharp"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-002",
+   "title": "Manage correspondence",
+   "recognition": {
+    "terms": [
+     "mail",
+     "mail pile",
+     "letters",
+     "emails",
+     "inbox",
+     "reply to",
+     "letter from",
+     "respond to"
+    ],
+    "exclude": [
+     "parcel",
+     "redirect",
+     "redirection"
+    ]
+   },
+   "intent": "Deal with incoming mail and email",
+   "outcome": "Mail and email are read, actioned or filed",
+   "examples": {
+    "natural": [
+     "go through the mail pile on the bench",
+     "reply to the strata email about the fence",
+     "inbox - 40 unread school and bank emails"
+    ],
+    "abbreviated": [
+     "reply emails tonite"
+    ],
+    "negative": [
+     "post Ava's parcel to Grandma"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-003",
+   "title": "Track enquiries",
+   "recognition": {
+    "terms": [
+     "follow up",
+     "chase up",
+     "waiting to hear",
+     "heard back",
+     "no reply",
+     "enquiry",
+     "still waiting",
+     "f/u"
+    ],
+    "exclude": [
+     "appointment"
+    ]
+   },
+   "intent": "Follow up enquiries that have not been answered",
+   "outcome": "Each open enquiry is answered or followed up",
+   "workflow": "FLOW-027",
+   "examples": {
+    "natural": [
+     "follow up the council about the footpath",
+     "still waiting to hear back from the insurer",
+     "chase up the plumber's quote, no reply"
+    ],
+    "abbreviated": [
+     "f/u council re footpath"
+    ],
+    "negative": [
+     "follow up appointment with the physio"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-004",
+   "title": "Review subscriptions",
+   "recognition": {
+    "terms": [
+     "subscriptions",
+     "subscription",
+     "streaming",
+     "netflix",
+     "stan",
+     "kayo",
+     "spotify",
+     "free trial",
+     "disney"
+    ]
+   },
+   "intent": "Review subscriptions and cancel what is not used",
+   "outcome": "Each subscription is kept or cancelled by decision",
+   "workflow": "FLOW-012",
+   "examples": {
+    "natural": [
+     "how many streaming subs are we paying for? cut some",
+     "Kayo free trial ends Friday - cancel?",
+     "review Netflix, Stan, Disney - keep two"
+    ],
+    "abbreviated": [
+     "cancel stan b4 trial ends"
+    ],
+    "negative": [
+     "subscribe to the school newsletter"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-005",
+   "title": "Manage accounts",
+   "recognition": {
+    "terms": [
+     "password",
+     "passwords",
+     "login",
+     "log in",
+     "password manager",
+     "username",
+     "pw",
+     "locked out"
+    ],
+    "exclude": [
+     "balance"
+    ]
+   },
+   "intent": "Keep household accounts and logins working and secure",
+   "outcome": "She can access the household's accounts securely",
+   "examples": {
+    "natural": [
+     "reset the password for the energy account",
+     "set up a password manager for the family",
+     "can't log in to the school app - recover the account"
+    ],
+    "abbreviated": [
+     "pw reset - energy acc"
+    ],
+    "negative": [
+     "account balance low"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-006",
+   "title": "Maintain contacts",
+   "recognition": {
+    "terms": [
+     "contacts",
+     "contact list",
+     "phone numbers",
+     "address book",
+     "add to contacts",
+     "save number",
+     "numbers on the fridge"
+    ],
+    "exclude": [
+     "lenses",
+     "emergency contacts",
+     "care team"
+    ]
+   },
+   "intent": "Keep the household's useful contacts up to date",
+   "outcome": "The contact list holds current numbers for providers, schools and friends",
+   "examples": {
+    "natural": [
+     "update the contact list on the fridge - new babysitter's number",
+     "save the plumber's and sparky's numbers in my phone",
+     "Ava's friend's mum's number - add to contacts"
+    ],
+    "abbreviated": [
+     "add Sarah's no. to contacts"
+    ],
+    "negative": [
+     "contact lenses order"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-007",
+   "title": "Organise receipts",
+   "recognition": {
+    "terms": [
+     "receipts",
+     "receipt",
+     "tax receipts",
+     "keep receipts",
+     "shoebox",
+     "expenses"
+    ],
+    "exclude": [
+     "medicare",
+     "claim"
+    ]
+   },
+   "intent": "Keep receipts organised",
+   "outcome": "Receipts are captured and filed for tax, returns and warranties",
+   "examples": {
+    "natural": [
+     "photograph receipts for tax time",
+     "shoebox of receipts - sort by month",
+     "keep the receipt for the TV somewhere safe"
+    ],
+    "abbreviated": [
+     "receipts → folder"
+    ],
+    "negative": [
+     "medical receipts to claim from Medicare"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-008",
+   "title": "Maintain records",
+   "recognition": {
+    "terms": [
+     "records",
+     "record of",
+     "keep a record",
+     "keep track",
+     "spreadsheet",
+     "log of",
+     "history"
+    ],
+    "exclude": [
+     "record the",
+     "records day"
+    ]
+   },
+   "intent": "Keep useful household records",
+   "outcome": "Records are updated and kept in one place",
+   "examples": {
+    "natural": [
+     "keep a record of when the car was serviced",
+     "household records spreadsheet - update it",
+     "keep track of Ava's swimming levels"
+    ],
+    "abbreviated": [
+     "update records spreadsheet"
+    ],
+    "negative": [
+     "record the footy grand final"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-009",
+   "title": "Prepare forms",
+   "recognition": {
+    "terms": [
+     "form",
+     "forms",
+     "fill in",
+     "fill out",
+     "sign and return",
+     "application form",
+     "paperwork to sign"
+    ],
+    "exclude": [
+     "form a",
+     "emergency contact"
+    ]
+   },
+   "intent": "Prepare forms for her to check and sign",
+   "outcome": "Forms are filled, signed by her and returned",
+   "workflow": "FLOW-015",
+   "examples": {
+    "natural": [
+     "fill in the insurance claim form tonight",
+     "fill out forms for Leo's new daycare",
+     "sign and return the strata form"
+    ],
+    "abbreviated": [
+     "fill in forms tonite"
+    ],
+    "negative": [
+     "form a team for trivia night"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-010",
+   "title": "Track renewals",
+   "recognition": {
+    "terms": [
+     "renewal",
+     "renew",
+     "expires",
+     "expiry",
+     "rego",
+     "licence",
+     "due for renewal",
+     "insurance renewal"
+    ],
+    "exclude": [
+     "library",
+     "dog",
+     "cat",
+     "pet",
+     "passport"
+    ]
+   },
+   "intent": "Catch renewals before they lapse",
+   "outcome": "Renewals are made before the stated expiry",
+   "workflow": "FLOW-012",
+   "examples": {
+    "natural": [
+     "car rego due 14th - renew",
+     "home and contents insurance renewal next month",
+     "Tom's licence expires in March"
+    ],
+    "abbreviated": [
+     "rego renew 14th"
+    ],
+    "negative": [
+     "renew library books online"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-011",
+   "title": "Review providers",
+   "recognition": {
+    "terms": [
+     "compare",
+     "providers",
+     "provider",
+     "better deal",
+     "best deal",
+     "switch provider",
+     "nbn",
+     "phone plan",
+     "shop around"
+    ]
+   },
+   "intent": "Review whether household providers are still suitable",
+   "outcome": "Providers are compared factually and kept or switched by decision",
+   "workflow": "FLOW-012",
+   "examples": {
+    "natural": [
+     "compare energy providers - bill went up",
+     "switch NBN provider? speeds are rubbish",
+     "is our phone plan still the best deal?"
+    ],
+    "abbreviated": [
+     "compare elec providers"
+    ],
+    "negative": [
+     "switch Leo's swimming to Tuesday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-08-012",
+   "title": "Archive responsibilities",
+   "recognition": {
+    "terms": [
+     "archive",
+     "no longer need",
+     "close off",
+     "done with",
+     "finished with",
+     "not relevant anymore"
+    ],
+    "exclude": [
+     "photos"
+    ]
+   },
+   "intent": "Retire responsibilities that no longer apply",
+   "outcome": "Finished responsibilities are archived and stop generating reminders",
+   "examples": {
+    "natural": [
+     "archive daycare stuff - Leo's started school",
+     "we sold the trailer, no longer need rego reminders",
+     "close off the swimming stuff, Ava quit"
+    ],
+    "abbreviated": [
+     "archive old daycare tasks"
+    ],
+    "negative": [
+     "archive photos to the hard drive"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-001",
+   "title": "Coordinate sick-child care",
+   "recognition": {
+    "terms": [
+     "sick",
+     "home sick",
+     "off sick",
+     "gastro",
+     "temperature",
+     "sick day",
+     "stay home with",
+     "vomiting"
+    ],
+    "exclude": [
+     "sick of"
+    ]
+   },
+   "intent": "Cover care when a child is sick and home from school or daycare",
+   "outcome": "A sick child has an adult with them and work and school are told",
+   "overrides": {
+    "authority": "Administrative coordination only; health questions go to a GP or, in an emergency, emergency services, and Bear gives no medical advice"
+   },
+   "examples": {
+    "natural": [
+     "Leo's home sick - who can stay home tomorrow?",
+     "Ava's got gastro, daycare won't take her for 48 hrs",
+     "sick day Thursday - swap with Tom?"
+    ],
+    "abbreviated": [
+     "L sick - who home tmrw?"
+    ],
+    "negative": [
+     "sick of doing all the washing"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-002",
+   "title": "Arrange alternative childcare",
+   "recognition": {
+    "terms": [
+     "backup care",
+     "daycare closed",
+     "pupil free day",
+     "pupil free",
+     "student free day",
+     "babysitter cancelled",
+     "no childcare",
+     "backup carer"
+    ],
+    "exclude": [
+     "calendar"
+    ]
+   },
+   "intent": "Find alternative care when usual childcare falls through",
+   "outcome": "Children are covered on the day usual care is unavailable",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "pupil free day Friday - need care for both kids",
+     "daycare closed for staff training on the 3rd - backup?",
+     "babysitter cancelled, need someone for Sat night"
+    ],
+    "abbreviated": [
+     "pupil free fri - care?"
+    ],
+    "negative": [
+     "pupil free day dates for next term into the calendar"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-003",
+   "title": "Coordinate elderly parent support",
+   "recognition": {
+    "terms": [
+     "aged care",
+     "my aged care",
+     "home care",
+     "elderly",
+     "check on dad",
+     "check on mum",
+     "visit dad",
+     "visit mum",
+     "nursing home",
+     "retirement village"
+    ],
+    "exclude": [
+     "birthday"
+    ]
+   },
+   "intent": "Coordinate support for an ageing parent",
+   "outcome": "The parent has the visits, help and services they and the family agree on",
+   "examples": {
+    "natural": [
+     "ring My Aged Care about Mum's assessment",
+     "check on Dad Thursday, take groceries",
+     "look into home care for Nan, she's struggling"
+    ],
+    "abbreviated": [
+     "visit dad thurs, take shopping"
+    ],
+    "negative": [
+     "Dad's birthday Sunday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-004",
+   "title": "Prepare instructions",
+   "recognition": {
+    "terms": [
+     "instructions",
+     "write instructions",
+     "handover notes",
+     "notes for",
+     "cheat sheet",
+     "run sheet",
+     "write down",
+     "how to"
+    ],
+    "exclude": [
+     "flat pack",
+     "ikea",
+     "dog",
+     "cat",
+     "pet"
+    ]
+   },
+   "intent": "Write instructions so someone else can take over care",
+   "outcome": "The carer or sitter has clear written instructions",
+   "examples": {
+    "natural": [
+     "write instructions for Nan - bedtime, pickup times, who to call",
+     "handover notes for the babysitter Saturday",
+     "cheat sheet for Tom while I'm away"
+    ],
+    "abbreviated": [
+     "notes for sitter sat"
+    ],
+    "negative": [
+     "flat pack instructions missing"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-005",
+   "title": "Coordinate respite",
+   "recognition": {
+    "terms": [
+     "respite",
+     "respite care",
+     "carer break",
+     "break from caring",
+     "carer gateway",
+     "day respite"
+    ],
+    "exclude": [
+     "heat"
+    ]
+   },
+   "intent": "Arrange respite so carers get a break",
+   "outcome": "A respite option is identified and booked by her decision",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "look into respite for Mum so Dad gets a break",
+     "respite weekend for Ollie through the NDIS plan",
+     "carer break - book a day respite"
+    ],
+    "abbreviated": [
+     "respite opts for dad"
+    ],
+    "negative": [
+     "respite from the heat - pool day"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-006",
+   "title": "Maintain contacts",
+   "recognition": {
+    "terms": [
+     "care team",
+     "emergency contacts",
+     "key contacts",
+     "carer contacts",
+     "contacts for",
+     "contacts list"
+    ],
+    "exclude": [
+     "form"
+    ]
+   },
+   "intent": "Keep the care contacts for the person being cared for",
+   "outcome": "A current list of the person's care contacts is available to carers she authorises",
+   "examples": {
+    "natural": [
+     "list Dad's care team - GP, pharmacy, physio",
+     "emergency contacts sheet for Nan's place",
+     "update Mum's key contacts after the new specialist"
+    ],
+    "abbreviated": [
+     "dad's care team list"
+    ],
+    "negative": [
+     "emergency contact form for the school excursion"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-007",
+   "title": "Arrange transport",
+   "recognition": {
+    "terms": [
+     "drive dad",
+     "drive mum",
+     "driving dad",
+     "driving mum",
+     "lift for dad",
+     "lift for mum",
+     "community transport",
+     "take nan to",
+     "get dad to",
+     "get mum to"
+    ]
+   },
+   "intent": "Get the person being cared for to appointments",
+   "outcome": "Each appointment has transport arranged",
+   "workflow": "FLOW-009",
+   "examples": {
+    "natural": [
+     "who's driving Dad to his specialist Tuesday?",
+     "book community transport for Mum's dialysis",
+     "take Nan to her eye appointment Friday"
+    ],
+    "abbreviated": [
+     "lift for dad to dr tues"
+    ],
+    "negative": [
+     "lift for Ava to netball"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-008",
+   "title": "Prepare supplies",
+   "recognition": {
+    "terms": [
+     "continence",
+     "continence pads",
+     "pads",
+     "wipes",
+     "care supplies",
+     "gloves",
+     "sick kit",
+     "electrolytes"
+    ],
+    "exclude": [
+     "leaking"
+    ]
+   },
+   "intent": "Keep care supplies stocked",
+   "outcome": "Care supplies are on hand before they run out",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "Dad's continence pads running low - reorder",
+     "sick kit for the house - thermometer, electrolytes, tissues",
+     "pick up gloves and wipes for Mum's place"
+    ],
+    "abbreviated": [
+     "pads + wipes for dad"
+    ],
+    "negative": [
+     "nappies leaking at night"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-009",
+   "title": "Coordinate medical logistics",
+   "recognition": {
+    "terms": [
+     "specialist",
+     "referral",
+     "hospital",
+     "from the hospital",
+     "scripts",
+     "pharmacy",
+     "test results",
+     "surgery",
+     "appointment"
+    ],
+    "exclude": [
+     "haircut",
+     "car park"
+    ]
+   },
+   "intent": "Handle the logistics around medical appointments",
+   "outcome": "Appointments, referrals, scripts and paperwork are organised; no medical decisions are made",
+   "workflow": "FLOW-009",
+   "overrides": {
+    "risk": "high",
+    "authority": "Administrative logistics only; clinical decisions, dosing and instructions come from the treating professionals"
+   },
+   "examples": {
+    "natural": [
+     "Mum's specialist Tues 10am - need referral copy and parking",
+     "collect Dad's scripts from the pharmacy",
+     "Leo's surgery on the 3rd - instructions from the hospital, time off work"
+    ],
+    "abbreviated": [
+     "dad specialist tues 10 - referral"
+    ],
+    "negative": [
+     "book Ava's haircut appointment"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-010",
+   "title": "Manage changes",
+   "recognition": {
+    "terms": [
+     "home from hospital",
+     "care worker changed",
+     "care plan",
+     "new carer",
+     "carer changed",
+     "needs more help",
+     "moving into care",
+     "discharged"
+    ]
+   },
+   "intent": "Adjust arrangements when someone's care needs change",
+   "outcome": "Rosters, supplies and contacts are updated for the new situation",
+   "examples": {
+    "natural": [
+     "Dad's coming home from hospital Friday - what changes at home?",
+     "Mum's home care worker changed to Tuesdays, new carer",
+     "Nan needs more help now - rethink the roster"
+    ],
+    "abbreviated": [
+     "dad home fri from hosp - changes"
+    ],
+    "negative": [
+     "hospital car park fees"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-011",
+   "title": "Share caring responsibilities",
+   "recognition": {
+    "terms": [
+     "take turns",
+     "taking turns",
+     "my brother",
+     "my sister",
+     "caring roster",
+     "share the load",
+     "split visits",
+     "bro",
+     "sis"
+    ],
+    "exclude": [
+     "trampoline"
+    ]
+   },
+   "intent": "Share caring with siblings and other family",
+   "outcome": "Caring tasks are shared with people who have agreed to them",
+   "workflow": "FLOW-026",
+   "examples": {
+    "natural": [
+     "talk to my brother about taking turns with Dad's visits",
+     "caring roster for Mum - me Mon/Wed, Sarah Fri",
+     "share the load with my sister for Mum's shopping"
+    ],
+    "abbreviated": [
+     "take turns w sis for mum visits"
+    ],
+    "negative": [
+     "take turns on the trampoline"
+    ]
+   }
+  },
+  {
+   "id": "HHD-09-012",
+   "title": "Review support",
+   "recognition": {
+    "terms": [
+     "review support",
+     "support package",
+     "enough support",
+     "support pkg",
+     "carer arrangement",
+     "more support",
+     "support plan"
+    ],
+    "exclude": [
+     "tech support"
+    ]
+   },
+   "intent": "Review whether current care support is enough",
+   "outcome": "Support is reviewed and changes are requested through the right channel",
+   "examples": {
+    "natural": [
+     "review Dad's support package in March",
+     "are we getting enough support for Ollie's NDIS plan?",
+     "how's the carer arrangement going for Mum? review it"
+    ],
+    "abbreviated": [
+     "review dad's support pkg"
+    ],
+    "negative": [
+     "tech support for the printer"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-001",
+   "title": "Plan holiday",
+   "recognition": {
+    "terms": [
+     "holiday",
+     "trip",
+     "trip to",
+     "getaway",
+     "weekend away",
+     "road trip",
+     "book flights",
+     "flights",
+     "camping trip"
+    ],
+    "exclude": [
+     "holiday club",
+     "school holidays",
+     "holiday program"
+    ]
+   },
+   "intent": "Plan a family holiday or trip",
+   "outcome": "Destination, dates and bookings are decided",
+   "examples": {
+    "natural": [
+     "plan Easter trip to the Sunshine Coast",
+     "book flights to Melbourne for the July hols",
+     "weekend away for just us two in April"
+    ],
+    "abbreviated": [
+     "flights mel july?"
+    ],
+    "negative": [
+     "holiday club at school on the pupil free day"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-002",
+   "title": "Prepare packing",
+   "recognition": {
+    "terms": [
+     "packing",
+     "packing list",
+     "suitcase",
+     "suitcases",
+     "what to pack",
+     "luggage",
+     "pack suitcases"
+    ],
+    "exclude": [
+     "lunch"
+    ]
+   },
+   "intent": "Pack for a trip",
+   "outcome": "Everyone's bags are packed from a checked list",
+   "examples": {
+    "natural": [
+     "packing list for camping - tent, chairs, esky",
+     "pack suitcases Thursday night, flight 7am Fri",
+     "what to pack for the snow with kids"
+    ],
+    "abbreviated": [
+     "packing list - beach wknd"
+    ],
+    "negative": [
+     "packing lunches for the week"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-003",
+   "title": "Coordinate documents",
+   "recognition": {
+    "terms": [
+     "passport",
+     "passports",
+     "check passports",
+     "visa",
+     "travel insurance",
+     "boarding pass",
+     "itinerary",
+     "travel documents"
+    ]
+   },
+   "intent": "Make sure travel documents are valid and ready",
+   "outcome": "Every traveller's documents are valid for the trip, checked against official requirements",
+   "overrides": {
+    "risk": "high",
+    "authority": "Passport and visa requirements come from official government sources; Bear never states them from memory"
+   },
+   "examples": {
+    "natural": [
+     "check passports - does Ava's expire before our trip?",
+     "travel insurance for Bali before we pay the deposit",
+     "print the itinerary and boarding passes"
+    ],
+    "abbreviated": [
+     "passports chk b4 bali"
+    ],
+    "negative": [
+     "insurance renewal for the car"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-004",
+   "title": "Arrange accommodation",
+   "recognition": {
+    "terms": [
+     "accommodation",
+     "airbnb",
+     "hotel",
+     "where to stay",
+     "caravan park",
+     "stayz",
+     "cabin",
+     "motel"
+    ],
+    "exclude": [
+     "guests leaving"
+    ]
+   },
+   "intent": "Book somewhere to stay",
+   "outcome": "Accommodation is booked and confirmed by the provider",
+   "examples": {
+    "natural": [
+     "book accommodation for Noosa - Airbnb or hotel?",
+     "caravan park site for Easter, book now",
+     "where to stay in Toowoomba for the wedding"
+    ],
+    "abbreviated": [
+     "airbnb noosa sept hols"
+    ],
+    "negative": [
+     "Airbnb guests leaving Sunday, clean up after"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-005",
+   "title": "Coordinate pet care",
+   "recognition": {
+    "terms": [
+     "pet sitter",
+     "dog sitter",
+     "cat sitter",
+     "house sitter",
+     "feed the cat while",
+     "mind the dog",
+     "mind the cat",
+     "feeding the cat while"
+    ]
+   },
+   "intent": "Arrange care for pets while the family is away",
+   "outcome": "Pets are cared for every day of the trip",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "who's feeding the cat while we're away?",
+     "pet sitter for Biscuit over Christmas",
+     "ask the neighbours to mind the dog for the long weekend"
+    ],
+    "abbreviated": [
+     "dog sitter easter?"
+    ],
+    "negative": [
+     "feed the cat tonight"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-006",
+   "title": "Prepare home",
+   "recognition": {
+    "terms": [
+     "before we go",
+     "hold the mail",
+     "stop the mail",
+     "light timers",
+     "water the plants",
+     "empty the fridge",
+     "house prep",
+     "lock up"
+    ],
+    "exclude": [
+     "stolen"
+    ]
+   },
+   "intent": "Get the house ready before leaving",
+   "outcome": "The house is secured and set up for the time away",
+   "examples": {
+    "natural": [
+     "before we go: hold mail, empty fridge, set light timers",
+     "ask Sue to water the plants while we're away",
+     "lock up and turn off the hot water before the trip"
+    ],
+    "abbreviated": [
+     "house prep b4 trip"
+    ],
+    "negative": [
+     "go through the mail pile"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-007",
+   "title": "Coordinate return",
+   "recognition": {
+    "terms": [
+     "when we get back",
+     "back from holidays",
+     "coming home",
+     "unpack",
+     "after the trip",
+     "home from"
+    ],
+    "exclude": [
+     "from work",
+     "hospital"
+    ]
+   },
+   "intent": "Plan the return so normal life restarts smoothly",
+   "outcome": "Food, washing and school are ready for the day after return",
+   "examples": {
+    "natural": [
+     "when we get back Sunday - groceries delivered, washing on",
+     "unpack and wash everything after camping",
+     "home from Bali Tuesday - kids back at school Wed"
+    ],
+    "abbreviated": [
+     "unpack + shop sun"
+    ],
+    "negative": [
+     "back from work late Thursday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-008",
+   "title": "Plan relocation",
+   "recognition": {
+    "terms": [
+     "moving house",
+     "move house",
+     "removalists",
+     "for the move",
+     "moving date",
+     "moving to",
+     "new house",
+     "boxes"
+    ]
+   },
+   "intent": "Plan a household move",
+   "outcome": "The move is sequenced with every dependency owned",
+   "workflow": "FLOW-028",
+   "examples": {
+    "natural": [
+     "moving house 28th - book removalists",
+     "start packing boxes for the move",
+     "moving to Brisbane in June - school, work, house"
+    ],
+    "abbreviated": [
+     "removalists quote 28th"
+    ],
+    "negative": [
+     "move the couch into the lounge"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-009",
+   "title": "Arrange utilities",
+   "recognition": {
+    "terms": [
+     "utilities",
+     "connect power",
+     "connect electricity",
+     "internet connection",
+     "disconnect",
+     "gas connection",
+     "nbn connection",
+     "connect"
+    ]
+   },
+   "intent": "Connect and disconnect utilities for a move",
+   "outcome": "Utilities are on at the new place and off at the old one",
+   "workflow": "FLOW-028",
+   "examples": {
+    "natural": [
+     "connect power and internet at the new place by the 28th",
+     "disconnect electricity at the old house",
+     "set up utilities for the new rental"
+    ],
+    "abbreviated": [
+     "elec + nbn connect new place"
+    ],
+    "negative": [
+     "power bill overdue"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-010",
+   "title": "Update addresses",
+   "recognition": {
+    "terms": [
+     "change of address",
+     "update address",
+     "new address",
+     "redirect mail",
+     "mail redirection",
+     "addy"
+    ],
+    "exclude": [
+     "party"
+    ]
+   },
+   "intent": "Update the household's address everywhere it matters",
+   "outcome": "Every organisation that needs the new address has it",
+   "workflow": "FLOW-028",
+   "examples": {
+    "natural": [
+     "change of address - bank, Medicare, school, rego",
+     "mail redirection for 3 months",
+     "update address with the electoral roll and licence"
+    ],
+    "abbreviated": [
+     "update addy everywhere"
+    ],
+    "negative": [
+     "address for Jack's party?"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-011",
+   "title": "Coordinate school transitions",
+   "recognition": {
+    "terms": [
+     "new school",
+     "change schools",
+     "school transfer",
+     "last day at",
+     "leaving school",
+     "starting at",
+     "transfer records"
+    ],
+    "exclude": [
+     "shoes"
+    ]
+   },
+   "intent": "Move children between schools or childcare",
+   "outcome": "Children are enrolled at the new school and leave the old one cleanly",
+   "workflow": "FLOW-028",
+   "examples": {
+    "natural": [
+     "Ava starts at her new school term 3 - uniforms and books",
+     "tell the current school we're leaving end of term",
+     "Leo's last day at daycare Friday before the move"
+    ],
+    "abbreviated": [
+     "new sch enrol - ava"
+    ],
+    "negative": [
+     "new school shoes for Leo"
+    ]
+   }
+  },
+  {
+   "id": "HHD-10-012",
+   "title": "Prepare major changes",
+   "recognition": {
+    "terms": [
+     "new baby",
+     "baby due",
+     "bub due",
+     "new job",
+     "going back to work",
+     "big change",
+     "major change",
+     "retiring"
+    ],
+    "exclude": [
+     "baby shower"
+    ]
+   },
+   "intent": "Prepare the household for a major life change",
+   "outcome": "Routines, care and logistics are rethought before the change lands",
+   "workflow": "FLOW-028",
+   "examples": {
+    "natural": [
+     "new baby due in March - what needs sorting before then",
+     "going back to work full time in Feb - whole routine changes",
+     "Tom's new job starts in 2 weeks - different hours"
+    ],
+    "abbreviated": [
+     "bub due mar - prep list"
+    ],
+    "negative": [
+     "baby shower for Jess on Sat"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-001",
+   "title": "Coordinate feeding",
+   "recognition": {
+    "terms": [
+     "feed the dog",
+     "feed the cat",
+     "fed the dog",
+     "fed the cat",
+     "feeding",
+     "feed dog",
+     "feed cat"
+    ],
+    "exclude": [
+     "baby",
+     "while"
+    ]
+   },
+   "intent": "Make sure pets are fed every day",
+   "outcome": "Pets are fed on schedule",
+   "examples": {
+    "natural": [
+     "who fed the dog this morning?",
+     "kids to feed the cat before school",
+     "feeding roster for the guinea pigs"
+    ],
+    "abbreviated": [
+     "feed dog am + pm"
+    ],
+    "negative": [
+     "feed the baby at 2am"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-002",
+   "title": "Maintain food",
+   "recognition": {
+    "terms": [
+     "dog food",
+     "cat food",
+     "pet food",
+     "kibble",
+     "dry food",
+     "bag of dog food"
+    ],
+    "exclude": [
+     "got into"
+    ]
+   },
+   "intent": "Keep pet food stocked",
+   "outcome": "Pet food is on hand before it runs out",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "dog food running low - order a big bag",
+     "kibble for Biscuit, the vet one",
+     "cat food from Petbarn on the way home"
+    ],
+    "abbreviated": [
+     "dog food x2 bags"
+    ],
+    "negative": [
+     "dog got into the cat food again"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-003",
+   "title": "Arrange vet",
+   "recognition": {
+    "terms": [
+     "vet",
+     "vet appointment",
+     "vet check",
+     "vet visit",
+     "desexing"
+    ],
+    "exclude": [
+     "insurance",
+     "claim",
+     "vet bill"
+    ]
+   },
+   "intent": "Book and get pets to the vet",
+   "outcome": "The vet visit is booked and attended; health decisions stay with the vet",
+   "workflow": "FLOW-002",
+   "examples": {
+    "natural": [
+     "book the vet for Biscuit, he's limping",
+     "vet check-up for the cat next week",
+     "desexing appointment for the new puppy"
+    ],
+    "abbreviated": [
+     "vet appt thurs - biscuit"
+    ],
+    "negative": [
+     "vet bill - claim on pet insurance"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-004",
+   "title": "Track vaccination requirements",
+   "recognition": {
+    "terms": [
+     "vaccination",
+     "vaccinations",
+     "c5",
+     "booster",
+     "vax",
+     "f3",
+     "kennel cough",
+     "vaccination certificate"
+    ],
+    "exclude": [
+     "gp",
+     "school"
+    ]
+   },
+   "intent": "Track pet vaccination due dates set by the vet",
+   "outcome": "Vaccinations are up to date per the vet's schedule and certificates are on file",
+   "examples": {
+    "natural": [
+     "dog's C5 booster due before boarding",
+     "find the cat's vaccination certificate for the cattery",
+     "puppy's second vaccination in 4 weeks"
+    ],
+    "abbreviated": [
+     "c5 booster due"
+    ],
+    "negative": [
+     "Leo's 4 year vaccinations at the GP"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-005",
+   "title": "Coordinate grooming",
+   "recognition": {
+    "terms": [
+     "groomer",
+     "grooming",
+     "dog wash",
+     "hydrobath",
+     "clip nails",
+     "dog groomer",
+     "bath the dog"
+    ],
+    "exclude": [
+     "hair clip"
+    ]
+   },
+   "intent": "Keep pets groomed",
+   "outcome": "Grooming is booked or done",
+   "workflow": "FLOW-002",
+   "examples": {
+    "natural": [
+     "book the groomer for Biscuit before Christmas",
+     "dog wash at the hydrobath Sunday",
+     "clip the cat's nails"
+    ],
+    "abbreviated": [
+     "groomer biscuit sat"
+    ],
+    "negative": [
+     "Ava's hair clip broke"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-006",
+   "title": "Maintain hygiene",
+   "recognition": {
+    "terms": [
+     "flea treatment",
+     "flea",
+     "fleas",
+     "worming",
+     "tick",
+     "heartworm",
+     "litter tray",
+     "change litter"
+    ],
+    "exclude": [
+     "flea market"
+    ]
+   },
+   "intent": "Keep up pet preventatives and hygiene as directed by the vet or product label",
+   "outcome": "Preventatives are given on schedule and litter is kept clean",
+   "examples": {
+    "natural": [
+     "flea and tick treatment due for the dog",
+     "change the litter tray every 2 days",
+     "worming tablet for the cat this month"
+    ],
+    "abbreviated": [
+     "flea tx due"
+    ],
+    "negative": [
+     "flea market Saturday at the showgrounds"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-007",
+   "title": "Arrange exercise",
+   "recognition": {
+    "terms": [
+     "walk the dog",
+     "walking the dog",
+     "dog walk",
+     "dog park",
+     "dog walker",
+     "take the dog"
+    ],
+    "exclude": [
+     "fundraiser"
+    ]
+   },
+   "intent": "Make sure the dog gets exercise",
+   "outcome": "The dog is walked or exercised as planned",
+   "examples": {
+    "natural": [
+     "who's walking the dog tonight?",
+     "dog walker Tues and Thurs while I'm at work",
+     "take Biscuit to the dog park Saturday"
+    ],
+    "abbreviated": [
+     "walk dog b4 wk"
+    ],
+    "negative": [
+     "dog park fundraiser BBQ"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-008",
+   "title": "Arrange boarding",
+   "recognition": {
+    "terms": [
+     "kennels",
+     "cattery",
+     "boarding",
+     "board the dog",
+     "pet hotel"
+    ],
+    "exclude": [
+     "boarding school",
+     "boarding pass"
+    ]
+   },
+   "intent": "Book boarding when pets cannot come along",
+   "outcome": "Boarding is booked and confirmed by the kennel or cattery",
+   "workflow": "FLOW-001",
+   "examples": {
+    "natural": [
+     "book kennels for Biscuit over Christmas",
+     "cattery for 2 weeks in July",
+     "boarding for the dog while we're in Bali"
+    ],
+    "abbreviated": [
+     "kennels over xmas?"
+    ],
+    "negative": [
+     "boarding school open day"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-009",
+   "title": "Maintain registration",
+   "recognition": {
+    "terms": [
+     "dog rego",
+     "cat rego",
+     "pet registration",
+     "council rego",
+     "microchip",
+     "update microchip details",
+     "register the puppy",
+     "with council"
+    ]
+   },
+   "intent": "Keep pet registration and microchip details current",
+   "outcome": "Registration is renewed with the council and microchip details are correct",
+   "workflow": "FLOW-016",
+   "overrides": {
+    "authority": "Registration rules and fees are set by the local council; Bear retrieves them and never states them from memory"
+   },
+   "examples": {
+    "natural": [
+     "dog rego with council due - renew",
+     "update microchip details with the new address",
+     "register the new puppy with council"
+    ],
+    "abbreviated": [
+     "dog rego due"
+    ],
+    "negative": [
+     "car rego due"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-010",
+   "title": "Prepare travel",
+   "recognition": {
+    "terms": [
+     "dog friendly",
+     "pet friendly",
+     "pet travel",
+     "travel crate",
+     "pet carrier",
+     "with the dog",
+     "flying the cat"
+    ],
+    "exclude": [
+     "cafe"
+    ]
+   },
+   "intent": "Prepare pets to travel with the family",
+   "outcome": "The pet can travel safely with accommodation and transport that accepts them",
+   "workflow": "FLOW-029",
+   "examples": {
+    "natural": [
+     "find dog friendly accommodation for the Byron trip",
+     "travel crate for flying the cat to Perth",
+     "car trip with the dog - water bowl, lead, poo bags"
+    ],
+    "abbreviated": [
+     "pet friendly stay byron"
+    ],
+    "negative": [
+     "dog friendly cafe for brunch"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-011",
+   "title": "Maintain instructions",
+   "recognition": {
+    "terms": [
+     "dog routine",
+     "cat routine",
+     "feeding instructions",
+     "pet care notes",
+     "dog instructions",
+     "cat instructions",
+     "care sheet"
+    ],
+    "exclude": [
+     "ikea"
+    ]
+   },
+   "intent": "Keep written care instructions for whoever minds the pet",
+   "outcome": "Current pet instructions are ready to share with a sitter",
+   "examples": {
+    "natural": [
+     "write up the dog's routine for the sitter",
+     "feeding instructions on the fridge for the cat sitter",
+     "pet care notes - vet number, walks, food amounts"
+    ],
+    "abbreviated": [
+     "dog instructions for sue"
+    ],
+    "negative": [
+     "IKEA instructions for the cat tree"
+    ]
+   }
+  },
+  {
+   "id": "HHD-11-012",
+   "title": "Coordinate supplies",
+   "recognition": {
+    "terms": [
+     "poo bags",
+     "lead",
+     "collar",
+     "pet supplies",
+     "petbarn",
+     "kitty litter",
+     "chew toys",
+     "dog bed"
+    ],
+    "exclude": [
+     "role"
+    ]
+   },
+   "intent": "Keep pet supplies stocked",
+   "outcome": "Pet supplies are bought before they run out",
+   "workflow": "FLOW-020",
+   "examples": {
+    "natural": [
+     "need poo bags and a new lead",
+     "Petbarn run - kitty litter, chew toys",
+     "new collar with ID tag for the puppy"
+    ],
+    "abbreviated": [
+     "poo bags + litter"
+    ],
+    "negative": [
+     "lead role in the school play"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-001",
+   "title": "Protect downtime",
+   "recognition": {
+    "terms": [
+     "downtime",
+     "rest",
+     "me time",
+     "nothing planned",
+     "no plans",
+     "free weekend",
+     "block out",
+     "day off"
+    ],
+    "exclude": [
+     "sick",
+     "day off school"
+    ]
+   },
+   "intent": "Protect unscheduled rest time",
+   "outcome": "Rest time stays free; rest counts as a completed outcome",
+   "examples": {
+    "natural": [
+     "keep Sunday free - nothing planned, just rest",
+     "block out Friday night as me time",
+     "no plans this weekend, protect it"
+    ],
+    "abbreviated": [
+     "me time sat arvo"
+    ],
+    "negative": [
+     "day off school for Ava, she's sick"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-002",
+   "title": "Coordinate exercise",
+   "recognition": {
+    "terms": [
+     "gym",
+     "parkrun",
+     "exercise",
+     "yoga",
+     "pilates",
+     "go for a run",
+     "workout",
+     "swim laps",
+     "morning walk"
+    ],
+    "exclude": [
+     "membership",
+     "direct debit"
+    ]
+   },
+   "intent": "Fit regular exercise into the week",
+   "outcome": "Her exercise sessions happen as planned",
+   "examples": {
+    "natural": [
+     "get back to parkrun on Saturdays",
+     "book pilates class Tuesday and Thursday mornings",
+     "yoga Wednesday night, I need it"
+    ],
+    "abbreviated": [
+     "gym tues thurs am"
+    ],
+    "negative": [
+     "gym membership direct debit going up"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-003",
+   "title": "Plan restorative activities",
+   "recognition": {
+    "terms": [
+     "massage",
+     "book club",
+     "night out",
+     "hobby",
+     "something for me",
+     "recharge",
+     "pottery",
+     "catch up with friends"
+    ],
+    "exclude": [
+     "chair",
+     "repair"
+    ]
+   },
+   "intent": "Plan activities that restore her",
+   "outcome": "A restorative activity is planned and happens",
+   "examples": {
+    "natural": [
+     "book a massage - shoulders are wrecked",
+     "night out with the uni friends next month",
+     "start pottery class again, something just for me"
+    ],
+    "abbreviated": [
+     "massage bkg"
+    ],
+    "negative": [
+     "massage chair repair"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-004",
+   "title": "Maintain appointments",
+   "recognition": {
+    "terms": [
+     "my appointments",
+     "skin check",
+     "my dentist",
+     "eye test",
+     "my gp",
+     "pap smear",
+     "my physio",
+     "check up for me"
+    ]
+   },
+   "intent": "Keep up her own health and personal appointments",
+   "outcome": "Her own appointments are booked and kept, not always postponed for others",
+   "workflow": "FLOW-002",
+   "examples": {
+    "natural": [
+     "overdue for my skin check - book it",
+     "my own dentist - haven't been in 2 years",
+     "book my eye test and a haircut"
+    ],
+    "abbreviated": [
+     "my dentist + skin check overdue"
+    ],
+    "negative": [
+     "Leo's dentist Tuesday"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-005",
+   "title": "Identify overload",
+   "recognition": {
+    "terms": [
+     "overwhelmed",
+     "too much on",
+     "drowning",
+     "burnt out",
+     "exhausted",
+     "cant keep up",
+     "mental load",
+     "stretched thin",
+     "too much"
+    ],
+    "exclude": [
+     "too much sugar"
+    ]
+   },
+   "intent": "Notice when the load has become too much",
+   "outcome": "Overload is acknowledged and something is dropped, deferred, shared or rested",
+   "examples": {
+    "natural": [
+     "I'm drowning this week, too much on",
+     "burnt out - can't keep up with everything",
+     "mental load is killing me, everything's on me"
+    ],
+    "abbreviated": [
+     "too much on. help"
+    ],
+    "negative": [
+     "too much sugar in Leo's lunchbox"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-006",
+   "title": "Review commitments",
+   "recognition": {
+    "terms": [
+     "committee",
+     "volunteering",
+     "p&c",
+     "saying yes",
+     "step back",
+     "signed up for",
+     "drop one thing",
+     "too many commitments"
+    ],
+    "exclude": [
+     "p&c meeting",
+     "minutes"
+    ]
+   },
+   "intent": "Review her own commitments outside the household",
+   "outcome": "She decides which personal commitments to keep, reduce or drop",
+   "examples": {
+    "natural": [
+     "step back from the P&C next year?",
+     "I keep saying yes to everything - review what I've signed up for",
+     "drop one thing - book club or netball coaching"
+    ],
+    "abbreviated": [
+     "quit p&c?"
+    ],
+    "negative": [
+     "P&C meeting minutes to send"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-007",
+   "title": "Arrange assistance",
+   "recognition": {
+    "terms": [
+     "need help",
+     "ask for help",
+     "meal train",
+     "extra hands",
+     "someone to help",
+     "help from"
+    ]
+   },
+   "intent": "Ask her network for help",
+   "outcome": "Help is requested and accepted by someone, or she chooses not to ask",
+   "workflow": "FLOW-026",
+   "examples": {
+    "natural": [
+     "ask Mum for help with pickups after the op",
+     "set up a meal train for when the baby comes",
+     "need help - can someone take the kids Saturday?"
+    ],
+    "abbreviated": [
+     "need help sat - ask nan"
+    ],
+    "negative": [
+     "help Ava with her maths"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-008",
+   "title": "Create contingencies",
+   "recognition": {
+    "terms": [
+     "plan b",
+     "backup plan",
+     "if i get sick",
+     "if something happens",
+     "contingency",
+     "what if"
+    ]
+   },
+   "intent": "Plan what happens if something goes wrong",
+   "outcome": "A written backup exists for the likely disruptions",
+   "workflow": "FLOW-025",
+   "examples": {
+    "natural": [
+     "backup plan if I get sick during school holidays",
+     "plan B for pickups if Tom's flight is late",
+     "who has the kids if something happens to us - write it down"
+    ],
+    "abbreviated": [
+     "plan b if sick"
+    ],
+    "negative": [
+     "plan B dinner tonight"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-009",
+   "title": "Review aspirations",
+   "recognition": {
+    "terms": [
+     "goals",
+     "bucket list",
+     "dreams",
+     "resolutions",
+     "someday",
+     "one day",
+     "want to learn"
+    ],
+    "exclude": [
+     "scored",
+     "soccer"
+    ]
+   },
+   "intent": "Reflect on longer-term hopes for herself and the family",
+   "outcome": "Aspirations are noted and, if she wants, turned into a first small step",
+   "examples": {
+    "natural": [
+     "goals for next year - learn to surf, save for Japan",
+     "bucket list for the family before the kids are teens",
+     "someday I want to finish my degree - think about it"
+    ],
+    "abbreviated": [
+     "2027 goals"
+    ],
+    "negative": [
+     "goals scored at Leo's soccer"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-010",
+   "title": "Protect connection",
+   "recognition": {
+    "terms": [
+     "date night",
+     "date nite",
+     "quality time",
+     "one on one",
+     "family time",
+     "just us",
+     "couple time",
+     "movie night"
+    ],
+    "exclude": [
+     "cancelled"
+    ]
+   },
+   "intent": "Protect time for relationships",
+   "outcome": "Connection time happens as planned",
+   "examples": {
+    "natural": [
+     "date night - just us, book a sitter",
+     "one on one time with Leo this weekend",
+     "family movie night Friday, phones away"
+    ],
+    "abbreviated": [
+     "date nite sat?"
+    ],
+    "negative": [
+     "date night babysitter cancelled"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-011",
+   "title": "Review systems",
+   "recognition": {
+    "terms": [
+     "systems",
+     "system",
+     "whats working",
+     "streamline",
+     "rethink how",
+     "isnt working"
+    ],
+    "exclude": [
+     "hot water",
+     "solar"
+    ]
+   },
+   "intent": "Review how the household's systems are working",
+   "outcome": "Systems that are not working are changed or dropped",
+   "workflow": "FLOW-025",
+   "examples": {
+    "natural": [
+     "review our family systems - what's working, what isn't",
+     "is the whiteboard system still working or go back to the app?",
+     "streamline how we handle school notices"
+    ],
+    "abbreviated": [
+     "review systems sun"
+    ],
+    "negative": [
+     "hot water system leaking"
+    ]
+   }
+  },
+  {
+   "id": "HHD-12-012",
+   "title": "Simplify recurring responsibilities",
+   "recognition": {
+    "terms": [
+     "simplify",
+     "automate",
+     "on autopilot",
+     "stop doing",
+     "make it easier",
+     "less effort"
+    ],
+    "exclude": [
+     "fractions",
+     "homework"
+    ]
+   },
+   "intent": "Make recurring responsibilities simpler or remove them",
+   "outcome": "A recurring job is simplified, automated with consent, or stopped",
+   "workflow": "FLOW-025",
+   "examples": {
+    "natural": [
+     "simplify lunches - same 3 options every week",
+     "put the regular stuff on autopilot - auto delivery for nappies",
+     "what can we just stop doing? ironing?"
+    ],
+    "abbreviated": [
+     "simplify wk routines"
+    ],
+    "negative": [
+     "simplify fractions homework"
+    ]
+   }
+  }
+ ]
+}

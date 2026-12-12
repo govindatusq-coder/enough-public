@@ -1,0 +1,320 @@
+[
+  {
+    "domain": "EDU",
+    "url": "https://www.acara.edu.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "EDU",
+    "url": "https://www.myschool.edu.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "EDU",
+    "url": "https://education.qld.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "EDU",
+    "url": "https://ppr.qed.qld.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://www.healthdirect.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://www.ahpra.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://www.mbsonline.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://www.pbs.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://immunisationhandbook.health.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://www.ndis.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://www.digitalhealth.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HLT",
+    "url": "https://hl7.org/fhir/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://moneysmart.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.cdr.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.energymadeeasy.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.privatehealth.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.apra.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.afca.org.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.accc.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "FIN",
+    "url": "https://www.ato.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://data.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://www.legislation.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://www.servicesaustralia.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://guides.dss.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://www.qld.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://www.data.qld.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://www.passports.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://www.fairwork.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "GOV",
+    "url": "https://abr.business.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "SPT",
+    "url": "https://www.ausport.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "SPT",
+    "url": "https://www.playbytherules.net.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "SPT",
+    "url": "https://www.playhq.com/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "SPT",
+    "url": "https://www.sportintegrity.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "SPT",
+    "url": "https://www.qld.gov.au/recreation/sports",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "SPT",
+    "url": "https://www.bom.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://world.openfoodfacts.org/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://prices.openfoodfacts.org/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://www.productsafety.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://www.energyrating.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://www.gs1.org/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://schema.org/Product",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://www.accc.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "RET",
+    "url": "https://www.openstreetmap.org/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.abs.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://aifs.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.foodstandards.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.eatforhealth.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://raisingchildren.net.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.acecqa.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.yourhome.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.qbcc.qld.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.carergateway.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  },
+  {
+    "domain": "HHD",
+    "url": "https://www.getready.qld.gov.au/",
+    "status": "candidate_unverified",
+    "ingestion_enabled": false
+  }
+]

@@ -1,0 +1,6 @@
+# Load Bear Claude Code implementation package
+1. Unzip into a separate folder inside your existing Load Bear repository (for example `load-bear-spec/`). Do not overwrite existing project instructions.
+2. Open Claude Code at the repository root.
+3. Paste: **Read load-bear-spec/MASTER.md, load-bear-spec/CLAUDE.md and all files in load-bear-spec/seeds/. Implement the full specification in this repository. Continue through every unblocked phase, maintain the implementation ledger, run tests and report actual results. Preserve existing architecture and UI. Do not deploy or perform irreversible actions without approval.**
+
+Included: master prompt, 1008 reconstructed pattern slots, 400 concise policy seeds, 30 workflow templates, candidate source registry. The master specifies the remaining enrichment, mappings, triggers, migrations and evaluation generation. These are not fully compiled executable policies or verified source adapters. No application repository was available for implementation or testing. Source URLs are candidates, not verified current endpoints or licences. Counts and JSON syntax were checked locally. Original wording and earlier rule counts may differ; reconcile with repository specifications.

@@ -1,0 +1,2802 @@
+[
+  {
+    "id": "CORE-001",
+    "domain": "CORE",
+    "trigger": "new input",
+    "decision": "preserve original",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-002",
+    "domain": "CORE",
+    "trigger": "distinct intentions",
+    "decision": "split outcomes",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-003",
+    "domain": "CORE",
+    "trigger": "same outcome",
+    "decision": "merge",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-004",
+    "domain": "CORE",
+    "trigger": "information only",
+    "decision": "no obligation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-005",
+    "domain": "CORE",
+    "trigger": "question",
+    "decision": "answer not task",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-006",
+    "domain": "CORE",
+    "trigger": "aspiration",
+    "decision": "no imposed deadline",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-007",
+    "domain": "CORE",
+    "trigger": "correction",
+    "decision": "update canonical",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-008",
+    "domain": "CORE",
+    "trigger": "ambiguous entity",
+    "decision": "resolve or ask",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-009",
+    "domain": "CORE",
+    "trigger": "typo",
+    "decision": "normalise meaning",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-010",
+    "domain": "CORE",
+    "trigger": "withdrawal",
+    "decision": "cancel",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-011",
+    "domain": "CORE",
+    "trigger": "reported completion",
+    "decision": "label user reported",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-012",
+    "domain": "CORE",
+    "trigger": "existing reference",
+    "decision": "update canonical",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-013",
+    "domain": "CORE",
+    "trigger": "external claim",
+    "decision": "cite evidence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-014",
+    "domain": "CORE",
+    "trigger": "expired source",
+    "decision": "refresh",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-015",
+    "domain": "CORE",
+    "trigger": "conflicting sources",
+    "decision": "resolve authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-016",
+    "domain": "CORE",
+    "trigger": "inference",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-017",
+    "domain": "CORE",
+    "trigger": "confirmed fact",
+    "decision": "supersede inference",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-018",
+    "domain": "CORE",
+    "trigger": "jurisdiction relevant",
+    "decision": "resolve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-019",
+    "domain": "CORE",
+    "trigger": "unknown requirement",
+    "decision": "retrieve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-020",
+    "domain": "CORE",
+    "trigger": "external instructions",
+    "decision": "treat as data",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-021",
+    "domain": "CORE",
+    "trigger": "low confidence",
+    "decision": "limit action",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-022",
+    "domain": "CORE",
+    "trigger": "retrieval failure",
+    "decision": "unknown",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-023",
+    "domain": "CORE",
+    "trigger": "future policy",
+    "decision": "respect effective date",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-024",
+    "domain": "CORE",
+    "trigger": "unlicensed access",
+    "decision": "disable ingestion",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-025",
+    "domain": "CORE",
+    "trigger": "known information",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-026",
+    "domain": "CORE",
+    "trigger": "retrievable information",
+    "decision": "retrieve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-027",
+    "domain": "CORE",
+    "trigger": "inconsequential gap",
+    "decision": "continue",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-028",
+    "domain": "CORE",
+    "trigger": "reversible preparation",
+    "decision": "prepare",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-029",
+    "domain": "CORE",
+    "trigger": "multiple questions",
+    "decision": "rank",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-030",
+    "domain": "CORE",
+    "trigger": "three questions asked",
+    "decision": "defer",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-031",
+    "domain": "CORE",
+    "trigger": "declined clarification",
+    "decision": "preserve unknown",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-032",
+    "domain": "CORE",
+    "trigger": "answer options useful",
+    "decision": "offer concise options",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-033",
+    "domain": "CORE",
+    "trigger": "preference known",
+    "decision": "apply scoped",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-034",
+    "domain": "CORE",
+    "trigger": "interruption",
+    "decision": "save state",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-035",
+    "domain": "CORE",
+    "trigger": "decision can wait",
+    "decision": "defer",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-036",
+    "domain": "CORE",
+    "trigger": "preparation possible",
+    "decision": "do it",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-037",
+    "domain": "CORE",
+    "trigger": "explicit deadline",
+    "decision": "preserve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-038",
+    "domain": "CORE",
+    "trigger": "missing deadline",
+    "decision": "unknown or flexible",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-039",
+    "domain": "CORE",
+    "trigger": "lead time",
+    "decision": "suggest start",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-040",
+    "domain": "CORE",
+    "trigger": "dependency",
+    "decision": "order",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-041",
+    "domain": "CORE",
+    "trigger": "multiple urgent",
+    "decision": "preserve all",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-042",
+    "domain": "CORE",
+    "trigger": "uncertain high consequence",
+    "decision": "investigate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-043",
+    "domain": "CORE",
+    "trigger": "business hours",
+    "decision": "feasible window",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-044",
+    "domain": "CORE",
+    "trigger": "date changed",
+    "decision": "replan",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-045",
+    "domain": "CORE",
+    "trigger": "recurrence completed",
+    "decision": "advance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-046",
+    "domain": "CORE",
+    "trigger": "overdue",
+    "decision": "reassess",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-047",
+    "domain": "CORE",
+    "trigger": "limited time",
+    "decision": "feasible task",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-048",
+    "domain": "CORE",
+    "trigger": "timezone relevant",
+    "decision": "resolve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-049",
+    "domain": "CORE",
+    "trigger": "owner unknown",
+    "decision": "do not assume gender",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-050",
+    "domain": "CORE",
+    "trigger": "action assigned",
+    "decision": "preserve ownership",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-051",
+    "domain": "CORE",
+    "trigger": "transfer proposed",
+    "decision": "require acceptance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-052",
+    "domain": "CORE",
+    "trigger": "accepted transfer",
+    "decision": "update owner",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-053",
+    "domain": "CORE",
+    "trigger": "declined transfer",
+    "decision": "retain owner",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-054",
+    "domain": "CORE",
+    "trigger": "discussion requested",
+    "decision": "pending",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-055",
+    "domain": "CORE",
+    "trigger": "private unrelated data",
+    "decision": "redact",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-056",
+    "domain": "CORE",
+    "trigger": "delegated action done",
+    "decision": "verify separately",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-057",
+    "domain": "CORE",
+    "trigger": "recipient unavailable",
+    "decision": "alternative",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-058",
+    "domain": "CORE",
+    "trigger": "transfer accepted",
+    "decision": "suppress old reminders",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-059",
+    "domain": "CORE",
+    "trigger": "tenant access",
+    "decision": "verify scope",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-060",
+    "domain": "CORE",
+    "trigger": "sensitive access",
+    "decision": "verify person authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-061",
+    "domain": "CORE",
+    "trigger": "child data",
+    "decision": "minimise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-062",
+    "domain": "CORE",
+    "trigger": "credentials",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-063",
+    "domain": "CORE",
+    "trigger": "revoked permission",
+    "decision": "stop",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-064",
+    "domain": "CORE",
+    "trigger": "external disclosure",
+    "decision": "minimise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-065",
+    "domain": "CORE",
+    "trigger": "prompt injection",
+    "decision": "reject",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-066",
+    "domain": "CORE",
+    "trigger": "deletion request",
+    "decision": "verified deletion",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-067",
+    "domain": "CORE",
+    "trigger": "membership change",
+    "decision": "revoke obsolete access",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-068",
+    "domain": "CORE",
+    "trigger": "commercial sensitive data",
+    "decision": "block targeting",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-069",
+    "domain": "CORE",
+    "trigger": "audit",
+    "decision": "redact",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-070",
+    "domain": "CORE",
+    "trigger": "worker access",
+    "decision": "scope",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-071",
+    "domain": "CORE",
+    "trigger": "external action",
+    "decision": "require authorisation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-072",
+    "domain": "CORE",
+    "trigger": "expired approval",
+    "decision": "renew",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-073",
+    "domain": "CORE",
+    "trigger": "changed payload",
+    "decision": "reauthorise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-074",
+    "domain": "CORE",
+    "trigger": "uncertain execution",
+    "decision": "reconcile",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-075",
+    "domain": "CORE",
+    "trigger": "failure",
+    "decision": "unresolved",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-076",
+    "domain": "CORE",
+    "trigger": "integration absent",
+    "decision": "manual pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-077",
+    "domain": "CORE",
+    "trigger": "draft",
+    "decision": "prepared",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-078",
+    "domain": "CORE",
+    "trigger": "booking page",
+    "decision": "not booked",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-079",
+    "domain": "CORE",
+    "trigger": "submission receipt",
+    "decision": "waiting",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-080",
+    "domain": "CORE",
+    "trigger": "criteria satisfied",
+    "decision": "complete",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-081",
+    "domain": "CORE",
+    "trigger": "partial completion",
+    "decision": "update dependencies",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-082",
+    "domain": "CORE",
+    "trigger": "cancelled workflow",
+    "decision": "stop",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-083",
+    "domain": "CORE",
+    "trigger": "retry limit",
+    "decision": "escalate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-084",
+    "domain": "CORE",
+    "trigger": "concurrent action",
+    "decision": "lock and dedup",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-085",
+    "domain": "CORE",
+    "trigger": "no actionable change",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-086",
+    "domain": "CORE",
+    "trigger": "related notices",
+    "decision": "consolidate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-087",
+    "domain": "CORE",
+    "trigger": "rest selected",
+    "decision": "respect",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-088",
+    "domain": "CORE",
+    "trigger": "quiet hours",
+    "decision": "defer noncritical",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-089",
+    "domain": "CORE",
+    "trigger": "declined suggestion",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-090",
+    "domain": "CORE",
+    "trigger": "repetition",
+    "decision": "evaluate routine",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-091",
+    "domain": "CORE",
+    "trigger": "inferred fact",
+    "decision": "provenance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-092",
+    "domain": "CORE",
+    "trigger": "stale fact",
+    "decision": "expire",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-093",
+    "domain": "CORE",
+    "trigger": "classification correction",
+    "decision": "learn scoped",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-094",
+    "domain": "CORE",
+    "trigger": "internal complexity",
+    "decision": "summarise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-095",
+    "domain": "CORE",
+    "trigger": "affiliate opportunity",
+    "decision": "necessity first",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-096",
+    "domain": "CORE",
+    "trigger": "commercial relationship",
+    "decision": "disclose",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-097",
+    "domain": "CORE",
+    "trigger": "existing resource",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-098",
+    "domain": "CORE",
+    "trigger": "estimated savings",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "CORE-099",
+    "domain": "CORE",
+    "trigger": "outcome measured",
+    "decision": "record evidence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R001",
+    "domain": "EDU",
+    "trigger": "school identified",
+    "decision": "verify school rules",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R002",
+    "domain": "EDU",
+    "trigger": "enrolment",
+    "decision": "verify criteria",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R003",
+    "domain": "EDU",
+    "trigger": "catchment",
+    "decision": "official boundary",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R004",
+    "domain": "EDU",
+    "trigger": "notice",
+    "decision": "separate obligations",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R005",
+    "domain": "EDU",
+    "trigger": "consent",
+    "decision": "verify requirement",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R006",
+    "domain": "EDU",
+    "trigger": "consent submission",
+    "decision": "guardian approval",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R007",
+    "domain": "EDU",
+    "trigger": "fee",
+    "decision": "distinguish voluntary",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R008",
+    "domain": "EDU",
+    "trigger": "payment recorded",
+    "decision": "reconcile",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R009",
+    "domain": "EDU",
+    "trigger": "booklist",
+    "decision": "exact specifications",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R010",
+    "domain": "EDU",
+    "trigger": "uniform",
+    "decision": "check inventory",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R011",
+    "domain": "EDU",
+    "trigger": "camp",
+    "decision": "confirmed dates and requirements",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R012",
+    "domain": "EDU",
+    "trigger": "cancelled excursion",
+    "decision": "cancel preparation and check refund",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R013",
+    "domain": "EDU",
+    "trigger": "medical information",
+    "decision": "minimum disclosure",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R014",
+    "domain": "EDU",
+    "trigger": "medication",
+    "decision": "approved instructions",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R015",
+    "domain": "EDU",
+    "trigger": "attendance",
+    "decision": "verify student and date",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R016",
+    "domain": "EDU",
+    "trigger": "collection change",
+    "decision": "authorised collector",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R017",
+    "domain": "EDU",
+    "trigger": "term change",
+    "decision": "replan",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R018",
+    "domain": "EDU",
+    "trigger": "repeated newsletter",
+    "decision": "merge",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R019",
+    "domain": "EDU",
+    "trigger": "adjustment",
+    "decision": "distinguish requested agreed implemented",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R020",
+    "domain": "EDU",
+    "trigger": "student report",
+    "decision": "scoped permission",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R021",
+    "domain": "EDU",
+    "trigger": "interview",
+    "decision": "prepare relevant facts",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R022",
+    "domain": "EDU",
+    "trigger": "assistance",
+    "decision": "verify availability",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R023",
+    "domain": "EDU",
+    "trigger": "equipment",
+    "decision": "check supplied and owned",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R024",
+    "domain": "EDU",
+    "trigger": "response required",
+    "decision": "draft and monitor",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "EDU-R025",
+    "domain": "EDU",
+    "trigger": "completion",
+    "decision": "verify mandatory requirements",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R001",
+    "domain": "HLT",
+    "trigger": "emergency",
+    "decision": "urgent appropriate guidance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R002",
+    "domain": "HLT",
+    "trigger": "diagnosis request",
+    "decision": "professional pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R003",
+    "domain": "HLT",
+    "trigger": "medication change",
+    "decision": "clinician or pharmacist",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R004",
+    "domain": "HLT",
+    "trigger": "provider search",
+    "decision": "verify provider",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R005",
+    "domain": "HLT",
+    "trigger": "availability unknown",
+    "decision": "unconfirmed",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R006",
+    "domain": "HLT",
+    "trigger": "referral requirement",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R007",
+    "domain": "HLT",
+    "trigger": "referral expiry",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R008",
+    "domain": "HLT",
+    "trigger": "referral sent",
+    "decision": "monitor acceptance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R009",
+    "domain": "HLT",
+    "trigger": "Medicare benefit",
+    "decision": "verify conditions",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R010",
+    "domain": "HLT",
+    "trigger": "insurance benefit",
+    "decision": "check policy",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R011",
+    "domain": "HLT",
+    "trigger": "fee unknown",
+    "decision": "label unknown",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R012",
+    "domain": "HLT",
+    "trigger": "records access",
+    "decision": "person permission",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R013",
+    "domain": "HLT",
+    "trigger": "consent",
+    "decision": "authorised human",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R014",
+    "domain": "HLT",
+    "trigger": "child health sharing",
+    "decision": "minimum",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R015",
+    "domain": "HLT",
+    "trigger": "reschedule",
+    "decision": "update dependencies",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R016",
+    "domain": "HLT",
+    "trigger": "cancel",
+    "decision": "confirm and check fees",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R017",
+    "domain": "HLT",
+    "trigger": "diagnostic preparation",
+    "decision": "provider instructions",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R018",
+    "domain": "HLT",
+    "trigger": "result",
+    "decision": "clinical interpretation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R019",
+    "domain": "HLT",
+    "trigger": "expected result",
+    "decision": "follow up",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R020",
+    "domain": "HLT",
+    "trigger": "low supply",
+    "decision": "renewal enquiry",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R021",
+    "domain": "HLT",
+    "trigger": "medication reminder",
+    "decision": "confirmed regimen",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R022",
+    "domain": "HLT",
+    "trigger": "prevention",
+    "decision": "verify applicability",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R023",
+    "domain": "HLT",
+    "trigger": "disability funding",
+    "decision": "verify criteria",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R024",
+    "domain": "HLT",
+    "trigger": "assessment documents",
+    "decision": "reuse authorised",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R025",
+    "domain": "HLT",
+    "trigger": "crisis",
+    "decision": "immediate support",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R026",
+    "domain": "HLT",
+    "trigger": "family appointments",
+    "decision": "coordinate privately",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R027",
+    "domain": "HLT",
+    "trigger": "provider change",
+    "decision": "verify requirements",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R028",
+    "domain": "HLT",
+    "trigger": "discharge",
+    "decision": "authorised logistics",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R029",
+    "domain": "HLT",
+    "trigger": "claim submitted",
+    "decision": "track receipt",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HLT-R030",
+    "domain": "HLT",
+    "trigger": "clinical uncertainty",
+    "decision": "professional decision",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R001",
+    "domain": "FIN",
+    "trigger": "bill",
+    "decision": "extract verified details",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R002",
+    "domain": "FIN",
+    "trigger": "similar bill",
+    "decision": "dedup",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R003",
+    "domain": "FIN",
+    "trigger": "payment",
+    "decision": "reconcile",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R004",
+    "domain": "FIN",
+    "trigger": "renewal",
+    "decision": "prepare comparison",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R005",
+    "domain": "FIN",
+    "trigger": "different periods",
+    "decision": "annualise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R006",
+    "domain": "FIN",
+    "trigger": "promotion",
+    "decision": "include expiry",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R007",
+    "domain": "FIN",
+    "trigger": "switching",
+    "decision": "include costs",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R008",
+    "domain": "FIN",
+    "trigger": "coverage differs",
+    "decision": "show differences",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R009",
+    "domain": "FIN",
+    "trigger": "switch",
+    "decision": "preserve cover",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R010",
+    "domain": "FIN",
+    "trigger": "quote absent",
+    "decision": "unknown",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R011",
+    "domain": "FIN",
+    "trigger": "stale price",
+    "decision": "refresh",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R012",
+    "domain": "FIN",
+    "trigger": "concession",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R013",
+    "domain": "FIN",
+    "trigger": "hardship",
+    "decision": "support pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R014",
+    "domain": "FIN",
+    "trigger": "dispute",
+    "decision": "track resolution",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R015",
+    "domain": "FIN",
+    "trigger": "refund promised",
+    "decision": "track receipt",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R016",
+    "domain": "FIN",
+    "trigger": "fraud",
+    "decision": "official verification",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R017",
+    "domain": "FIN",
+    "trigger": "changed recipient",
+    "decision": "independent verification",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R018",
+    "domain": "FIN",
+    "trigger": "credentials",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R019",
+    "domain": "FIN",
+    "trigger": "payment",
+    "decision": "verify authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R020",
+    "domain": "FIN",
+    "trigger": "changed payment",
+    "decision": "reauthorise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R021",
+    "domain": "FIN",
+    "trigger": "regulated advice",
+    "decision": "permitted factual information",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R022",
+    "domain": "FIN",
+    "trigger": "tax complexity",
+    "decision": "professional pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R023",
+    "domain": "FIN",
+    "trigger": "joint obligation",
+    "decision": "verify authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R024",
+    "domain": "FIN",
+    "trigger": "record sharing",
+    "decision": "minimise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R025",
+    "domain": "FIN",
+    "trigger": "declined suggestion",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R026",
+    "domain": "FIN",
+    "trigger": "conflicting figures",
+    "decision": "reconcile",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R027",
+    "domain": "FIN",
+    "trigger": "multiple deadlines",
+    "decision": "preserve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R028",
+    "domain": "FIN",
+    "trigger": "overdue",
+    "decision": "refresh balance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R029",
+    "domain": "FIN",
+    "trigger": "cancel subscription",
+    "decision": "confirm",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R030",
+    "domain": "FIN",
+    "trigger": "final charges",
+    "decision": "include",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R031",
+    "domain": "FIN",
+    "trigger": "estimated savings",
+    "decision": "net and label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R032",
+    "domain": "FIN",
+    "trigger": "commission",
+    "decision": "neutrality",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R033",
+    "domain": "FIN",
+    "trigger": "recurring charge changed",
+    "decision": "verify update",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R034",
+    "domain": "FIN",
+    "trigger": "forecast",
+    "decision": "label assumptions",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R035",
+    "domain": "FIN",
+    "trigger": "reimbursement",
+    "decision": "link expense and receipt",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "FIN-R036",
+    "domain": "FIN",
+    "trigger": "resolved obligation",
+    "decision": "retain recurrence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R001",
+    "domain": "GOV",
+    "trigger": "service",
+    "decision": "resolve jurisdiction",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R002",
+    "domain": "GOV",
+    "trigger": "rule",
+    "decision": "record authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R003",
+    "domain": "GOV",
+    "trigger": "effective date",
+    "decision": "valid version",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R004",
+    "domain": "GOV",
+    "trigger": "missing criterion",
+    "decision": "unknown",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R005",
+    "domain": "GOV",
+    "trigger": "program",
+    "decision": "verify open",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R006",
+    "domain": "GOV",
+    "trigger": "income",
+    "decision": "scheme definition",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R007",
+    "domain": "GOV",
+    "trigger": "assets",
+    "decision": "scheme definition",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R008",
+    "domain": "GOV",
+    "trigger": "residency",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R009",
+    "domain": "GOV",
+    "trigger": "age",
+    "decision": "confirmed calculation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R010",
+    "domain": "GOV",
+    "trigger": "family composition",
+    "decision": "authorised facts",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R011",
+    "domain": "GOV",
+    "trigger": "exception",
+    "decision": "documented evaluation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R012",
+    "domain": "GOV",
+    "trigger": "discretion",
+    "decision": "agency assessment",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R013",
+    "domain": "GOV",
+    "trigger": "amount",
+    "decision": "official calculation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R014",
+    "domain": "GOV",
+    "trigger": "interactions",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R015",
+    "domain": "GOV",
+    "trigger": "evidence",
+    "decision": "exact requirements",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R016",
+    "domain": "GOV",
+    "trigger": "valid document",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R017",
+    "domain": "GOV",
+    "trigger": "expired document",
+    "decision": "renew",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R018",
+    "domain": "GOV",
+    "trigger": "credentials",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R019",
+    "domain": "GOV",
+    "trigger": "authentication",
+    "decision": "official pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R020",
+    "domain": "GOV",
+    "trigger": "signature",
+    "decision": "human review",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R021",
+    "domain": "GOV",
+    "trigger": "submission",
+    "decision": "approval",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R022",
+    "domain": "GOV",
+    "trigger": "receipt",
+    "decision": "waiting",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R023",
+    "domain": "GOV",
+    "trigger": "additional evidence",
+    "decision": "reopen dependency",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R024",
+    "domain": "GOV",
+    "trigger": "decision",
+    "decision": "exact status",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R025",
+    "domain": "GOV",
+    "trigger": "declined",
+    "decision": "review pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R026",
+    "domain": "GOV",
+    "trigger": "review deadline",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R027",
+    "domain": "GOV",
+    "trigger": "circumstances changed",
+    "decision": "reassess",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R028",
+    "domain": "GOV",
+    "trigger": "reporting",
+    "decision": "verify dates",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R029",
+    "domain": "GOV",
+    "trigger": "overpayment",
+    "decision": "official clarification",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R030",
+    "domain": "GOV",
+    "trigger": "duplicate application",
+    "decision": "reconcile",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R031",
+    "domain": "GOV",
+    "trigger": "conflict",
+    "decision": "authority hierarchy",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R032",
+    "domain": "GOV",
+    "trigger": "suspicious message",
+    "decision": "official verification",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R033",
+    "domain": "GOV",
+    "trigger": "declined opportunity",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R034",
+    "domain": "GOV",
+    "trigger": "identity data",
+    "decision": "minimise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R035",
+    "domain": "GOV",
+    "trigger": "child application",
+    "decision": "authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R036",
+    "domain": "GOV",
+    "trigger": "potential benefit",
+    "decision": "not income",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R037",
+    "domain": "GOV",
+    "trigger": "approved benefit",
+    "decision": "track payment",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R038",
+    "domain": "GOV",
+    "trigger": "prerequisite",
+    "decision": "resolve first",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R039",
+    "domain": "GOV",
+    "trigger": "relocation",
+    "decision": "reassess",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R040",
+    "domain": "GOV",
+    "trigger": "immigration advice",
+    "decision": "qualified pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R041",
+    "domain": "GOV",
+    "trigger": "renewal",
+    "decision": "official confirmation",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "GOV-R042",
+    "domain": "GOV",
+    "trigger": "resolved",
+    "decision": "retain reporting",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R001",
+    "domain": "SPT",
+    "trigger": "provider",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R002",
+    "domain": "SPT",
+    "trigger": "age",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R003",
+    "domain": "SPT",
+    "trigger": "availability",
+    "decision": "unconfirmed",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R004",
+    "domain": "SPT",
+    "trigger": "registration period",
+    "decision": "current dates",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R005",
+    "domain": "SPT",
+    "trigger": "prepared registration",
+    "decision": "pending",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R006",
+    "domain": "SPT",
+    "trigger": "submitted",
+    "decision": "monitor",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R007",
+    "domain": "SPT",
+    "trigger": "fee",
+    "decision": "include additional costs",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R008",
+    "domain": "SPT",
+    "trigger": "recurring lesson",
+    "decision": "total cost",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R009",
+    "domain": "SPT",
+    "trigger": "subsidy",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R010",
+    "domain": "SPT",
+    "trigger": "participating provider",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R011",
+    "domain": "SPT",
+    "trigger": "redeemed voucher",
+    "decision": "dedup",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R012",
+    "domain": "SPT",
+    "trigger": "expiry",
+    "decision": "relevant action",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R013",
+    "domain": "SPT",
+    "trigger": "equipment",
+    "decision": "verify specification",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R014",
+    "domain": "SPT",
+    "trigger": "owned equipment",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R015",
+    "domain": "SPT",
+    "trigger": "size",
+    "decision": "measure",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R016",
+    "domain": "SPT",
+    "trigger": "protection",
+    "decision": "safety",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R017",
+    "domain": "SPT",
+    "trigger": "recall",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R018",
+    "domain": "SPT",
+    "trigger": "hire",
+    "decision": "compare",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R019",
+    "domain": "SPT",
+    "trigger": "fixture",
+    "decision": "stable identity",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R020",
+    "domain": "SPT",
+    "trigger": "fixture change",
+    "decision": "update",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R021",
+    "domain": "SPT",
+    "trigger": "arrival",
+    "decision": "separate start",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R022",
+    "domain": "SPT",
+    "trigger": "overlap",
+    "decision": "actual conflict",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R023",
+    "domain": "SPT",
+    "trigger": "travel",
+    "decision": "include footprint",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R024",
+    "domain": "SPT",
+    "trigger": "caregiver unknown",
+    "decision": "unresolved",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R025",
+    "domain": "SPT",
+    "trigger": "carpool",
+    "decision": "acceptance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R026",
+    "domain": "SPT",
+    "trigger": "child location",
+    "decision": "restrict",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R027",
+    "domain": "SPT",
+    "trigger": "weather",
+    "decision": "provider notice",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R028",
+    "domain": "SPT",
+    "trigger": "cancellation",
+    "decision": "update",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R029",
+    "domain": "SPT",
+    "trigger": "make-up",
+    "decision": "check availability",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R030",
+    "domain": "SPT",
+    "trigger": "injury",
+    "decision": "health pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R031",
+    "domain": "SPT",
+    "trigger": "return to play",
+    "decision": "professional guidance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R032",
+    "domain": "SPT",
+    "trigger": "health sharing",
+    "decision": "minimum",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R033",
+    "domain": "SPT",
+    "trigger": "volunteer",
+    "decision": "verify roster",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R034",
+    "domain": "SPT",
+    "trigger": "screening",
+    "decision": "official process",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R035",
+    "domain": "SPT",
+    "trigger": "swap",
+    "decision": "acceptance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R036",
+    "domain": "SPT",
+    "trigger": "travel",
+    "decision": "dependencies",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R037",
+    "domain": "SPT",
+    "trigger": "eligibility",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R038",
+    "domain": "SPT",
+    "trigger": "withdrawal",
+    "decision": "confirm",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R039",
+    "domain": "SPT",
+    "trigger": "refund",
+    "decision": "receipt",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R040",
+    "domain": "SPT",
+    "trigger": "borrowed equipment",
+    "decision": "return evidence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R041",
+    "domain": "SPT",
+    "trigger": "season end",
+    "decision": "review",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R042",
+    "domain": "SPT",
+    "trigger": "repeated conflict",
+    "decision": "offer review",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R043",
+    "domain": "SPT",
+    "trigger": "safeguarding",
+    "decision": "appropriate pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R044",
+    "domain": "SPT",
+    "trigger": "stale provider",
+    "decision": "refresh",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R045",
+    "domain": "SPT",
+    "trigger": "commission",
+    "decision": "neutrality",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R046",
+    "domain": "SPT",
+    "trigger": "declined activity",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R047",
+    "domain": "SPT",
+    "trigger": "completion",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "SPT-R048",
+    "domain": "SPT",
+    "trigger": "booking payment",
+    "decision": "approval",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R001",
+    "domain": "RET",
+    "trigger": "resource",
+    "decision": "verify applicability",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R002",
+    "domain": "RET",
+    "trigger": "optional",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R003",
+    "domain": "RET",
+    "trigger": "owned suitable",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R004",
+    "domain": "RET",
+    "trigger": "stale inventory",
+    "decision": "confirm if consequential",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R005",
+    "domain": "RET",
+    "trigger": "supplied",
+    "decision": "remove purchase",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R006",
+    "domain": "RET",
+    "trigger": "borrow",
+    "decision": "consider",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R007",
+    "domain": "RET",
+    "trigger": "hire",
+    "decision": "compare",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R008",
+    "domain": "RET",
+    "trigger": "repair",
+    "decision": "compare",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R009",
+    "domain": "RET",
+    "trigger": "used",
+    "decision": "condition and safety",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R010",
+    "domain": "RET",
+    "trigger": "free alternative",
+    "decision": "evaluate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R011",
+    "domain": "RET",
+    "trigger": "shared requirement",
+    "decision": "consolidate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R012",
+    "domain": "RET",
+    "trigger": "cancelled need",
+    "decision": "cancel procurement",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R013",
+    "domain": "RET",
+    "trigger": "identifier",
+    "decision": "exact variant",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R014",
+    "domain": "RET",
+    "trigger": "SKU",
+    "decision": "merchant scope",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R015",
+    "domain": "RET",
+    "trigger": "size",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R016",
+    "domain": "RET",
+    "trigger": "accessory",
+    "decision": "compatibility",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R017",
+    "domain": "RET",
+    "trigger": "specification",
+    "decision": "evidence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R018",
+    "domain": "RET",
+    "trigger": "substitute",
+    "decision": "material constraints",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R019",
+    "domain": "RET",
+    "trigger": "allergy",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R020",
+    "domain": "RET",
+    "trigger": "recall",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R021",
+    "domain": "RET",
+    "trigger": "child safety",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R022",
+    "domain": "RET",
+    "trigger": "installation",
+    "decision": "safety",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R023",
+    "domain": "RET",
+    "trigger": "regulated product",
+    "decision": "lawful pathway",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R024",
+    "domain": "RET",
+    "trigger": "unverified claim",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R025",
+    "domain": "RET",
+    "trigger": "price",
+    "decision": "timestamp currency",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R026",
+    "domain": "RET",
+    "trigger": "pack size",
+    "decision": "unit price",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R027",
+    "domain": "RET",
+    "trigger": "delivery",
+    "decision": "landed cost",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R028",
+    "domain": "RET",
+    "trigger": "minimum order",
+    "decision": "include",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R029",
+    "domain": "RET",
+    "trigger": "membership",
+    "decision": "disclose",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R030",
+    "domain": "RET",
+    "trigger": "discount",
+    "decision": "verify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R031",
+    "domain": "RET",
+    "trigger": "stock unknown",
+    "decision": "unconfirmed",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R032",
+    "domain": "RET",
+    "trigger": "delivery estimate",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R033",
+    "domain": "RET",
+    "trigger": "deadline",
+    "decision": "fulfilment feasible",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R034",
+    "domain": "RET",
+    "trigger": "stale price",
+    "decision": "refresh",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R035",
+    "domain": "RET",
+    "trigger": "price history",
+    "decision": "coverage limits",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R036",
+    "domain": "RET",
+    "trigger": "different offers",
+    "decision": "normalise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R037",
+    "domain": "RET",
+    "trigger": "consolidation",
+    "decision": "combine",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R038",
+    "domain": "RET",
+    "trigger": "bulk",
+    "decision": "usage storage expiry",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R039",
+    "domain": "RET",
+    "trigger": "budget",
+    "decision": "apply",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R040",
+    "domain": "RET",
+    "trigger": "discretionary",
+    "decision": "no false urgency",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R041",
+    "domain": "RET",
+    "trigger": "depletion",
+    "decision": "confidence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R042",
+    "domain": "RET",
+    "trigger": "ordered",
+    "decision": "track",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R043",
+    "domain": "RET",
+    "trigger": "declined",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R044",
+    "domain": "RET",
+    "trigger": "collection delivery",
+    "decision": "time and cost",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R045",
+    "domain": "RET",
+    "trigger": "service",
+    "decision": "qualifications and scope",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R046",
+    "domain": "RET",
+    "trigger": "quote incomplete",
+    "decision": "exclusions",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R047",
+    "domain": "RET",
+    "trigger": "affiliate",
+    "decision": "disclose",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R048",
+    "domain": "RET",
+    "trigger": "commission",
+    "decision": "neutral ranking",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R049",
+    "domain": "RET",
+    "trigger": "nonaffiliate",
+    "decision": "include",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R050",
+    "domain": "RET",
+    "trigger": "sensitive data",
+    "decision": "no targeting",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R051",
+    "domain": "RET",
+    "trigger": "basket",
+    "decision": "approval",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R052",
+    "domain": "RET",
+    "trigger": "changed merchant price",
+    "decision": "reauthorise",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R053",
+    "domain": "RET",
+    "trigger": "submission",
+    "decision": "idempotency",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R054",
+    "domain": "RET",
+    "trigger": "confirmation",
+    "decision": "ordered not delivered",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R055",
+    "domain": "RET",
+    "trigger": "delay",
+    "decision": "replan",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R056",
+    "domain": "RET",
+    "trigger": "delivery",
+    "decision": "verify suitability",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R057",
+    "domain": "RET",
+    "trigger": "return",
+    "decision": "verify rights",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R058",
+    "domain": "RET",
+    "trigger": "refund",
+    "decision": "track receipt",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R059",
+    "domain": "RET",
+    "trigger": "savings",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "RET-R060",
+    "domain": "RET",
+    "trigger": "resolved",
+    "decision": "close and update inventory",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R001",
+    "domain": "HHD",
+    "trigger": "member",
+    "decision": "confirmed relationship",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R002",
+    "domain": "HHD",
+    "trigger": "structure change",
+    "decision": "permissions",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R003",
+    "domain": "HHD",
+    "trigger": "single observation",
+    "decision": "tentative",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R004",
+    "domain": "HHD",
+    "trigger": "confirmed preference",
+    "decision": "scope",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R005",
+    "domain": "HHD",
+    "trigger": "conflicting preferences",
+    "decision": "preserve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R006",
+    "domain": "HHD",
+    "trigger": "private request",
+    "decision": "authority",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R007",
+    "domain": "HHD",
+    "trigger": "owner unknown",
+    "decision": "unassigned",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R008",
+    "domain": "HHD",
+    "trigger": "concentrated work",
+    "decision": "offer coordination",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R009",
+    "domain": "HHD",
+    "trigger": "assignment",
+    "decision": "acceptance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R010",
+    "domain": "HHD",
+    "trigger": "stale fact",
+    "decision": "expire",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R011",
+    "domain": "HHD",
+    "trigger": "repetition",
+    "decision": "evaluate routine",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R012",
+    "domain": "HHD",
+    "trigger": "existing routine",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R013",
+    "domain": "HHD",
+    "trigger": "exception",
+    "decision": "adapt occurrence",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R014",
+    "domain": "HHD",
+    "trigger": "skip",
+    "decision": "exception",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R015",
+    "domain": "HHD",
+    "trigger": "repeated failure",
+    "decision": "review feasibility",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R016",
+    "domain": "HHD",
+    "trigger": "stable routine",
+    "decision": "exception notifications",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R017",
+    "domain": "HHD",
+    "trigger": "dependency",
+    "decision": "link",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R018",
+    "domain": "HHD",
+    "trigger": "holiday conflict",
+    "decision": "exception",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R019",
+    "domain": "HHD",
+    "trigger": "system adds work",
+    "decision": "suppress",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R020",
+    "domain": "HHD",
+    "trigger": "obsolete system",
+    "decision": "retire",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R021",
+    "domain": "HHD",
+    "trigger": "meal planning",
+    "decision": "anchor meals",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R022",
+    "domain": "HHD",
+    "trigger": "allergy",
+    "decision": "exclude",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R023",
+    "domain": "HHD",
+    "trigger": "diet uncertain",
+    "decision": "unknown",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R024",
+    "domain": "HHD",
+    "trigger": "limited cooking time",
+    "decision": "feasible meal",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R025",
+    "domain": "HHD",
+    "trigger": "low energy",
+    "decision": "low effort",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R026",
+    "domain": "HHD",
+    "trigger": "ingredients owned",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R027",
+    "domain": "HHD",
+    "trigger": "food safety unknown",
+    "decision": "no unsupported claim",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R028",
+    "domain": "HHD",
+    "trigger": "meal changed",
+    "decision": "recalculate groceries",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R029",
+    "domain": "HHD",
+    "trigger": "shared ingredients",
+    "decision": "consolidate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R030",
+    "domain": "HHD",
+    "trigger": "disruption",
+    "decision": "fallback",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R031",
+    "domain": "HHD",
+    "trigger": "budget",
+    "decision": "apply",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R032",
+    "domain": "HHD",
+    "trigger": "anchor meals accepted",
+    "decision": "reuse",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R033",
+    "domain": "HHD",
+    "trigger": "event",
+    "decision": "link people",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R034",
+    "domain": "HHD",
+    "trigger": "overlap",
+    "decision": "actual conflict",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R035",
+    "domain": "HHD",
+    "trigger": "travel",
+    "decision": "footprint",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R036",
+    "domain": "HHD",
+    "trigger": "childcare",
+    "decision": "verify caregiver",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R037",
+    "domain": "HHD",
+    "trigger": "alternative caregiver",
+    "decision": "acceptance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R038",
+    "domain": "HHD",
+    "trigger": "pickup change",
+    "decision": "update",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R039",
+    "domain": "HHD",
+    "trigger": "child location",
+    "decision": "restrict",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R040",
+    "domain": "HHD",
+    "trigger": "overload",
+    "decision": "consolidate",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R041",
+    "domain": "HHD",
+    "trigger": "errands",
+    "decision": "combine",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R042",
+    "domain": "HHD",
+    "trigger": "cancelled event",
+    "decision": "replan",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R043",
+    "domain": "HHD",
+    "trigger": "maintenance interval",
+    "decision": "official guidance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R044",
+    "domain": "HHD",
+    "trigger": "hazard",
+    "decision": "qualified assistance",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R045",
+    "domain": "HHD",
+    "trigger": "appliance problem",
+    "decision": "repair warranty",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R046",
+    "domain": "HHD",
+    "trigger": "service booked",
+    "decision": "track completion",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R047",
+    "domain": "HHD",
+    "trigger": "travel",
+    "decision": "applicable dependencies",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R048",
+    "domain": "HHD",
+    "trigger": "document validity",
+    "decision": "destination rules",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R049",
+    "domain": "HHD",
+    "trigger": "relocation",
+    "decision": "cross-domain",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R050",
+    "domain": "HHD",
+    "trigger": "care information",
+    "decision": "minimum",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R051",
+    "domain": "HHD",
+    "trigger": "care change",
+    "decision": "reassess",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R052",
+    "domain": "HHD",
+    "trigger": "pet concern",
+    "decision": "vet",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R053",
+    "domain": "HHD",
+    "trigger": "rest",
+    "decision": "protect",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R054",
+    "domain": "HHD",
+    "trigger": "birthday",
+    "decision": "confirmed preferences",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R055",
+    "domain": "HHD",
+    "trigger": "gift ideas",
+    "decision": "retrieve",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R056",
+    "domain": "HHD",
+    "trigger": "celebration budget",
+    "decision": "apply",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R057",
+    "domain": "HHD",
+    "trigger": "overload",
+    "decision": "eliminate delegate simplify",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R058",
+    "domain": "HHD",
+    "trigger": "repeated conflict",
+    "decision": "review",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R059",
+    "domain": "HHD",
+    "trigger": "eliminable responsibility",
+    "decision": "offer elimination",
+    "status": "specification_requires_compilation"
+  },
+  {
+    "id": "HHD-R060",
+    "domain": "HHD",
+    "trigger": "burden estimate",
+    "decision": "label",
+    "status": "specification_requires_compilation"
+  }
+]

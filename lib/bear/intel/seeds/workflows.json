@@ -1,0 +1,880 @@
+[
+  {
+    "id": "FLOW-001",
+    "name": "Research service",
+    "steps": [
+      {
+        "order": 1,
+        "action": "identify outcome"
+      },
+      {
+        "order": 2,
+        "action": "resolve location and constraints"
+      },
+      {
+        "order": 3,
+        "action": "retrieve authoritative providers"
+      },
+      {
+        "order": 4,
+        "action": "verify availability status"
+      },
+      {
+        "order": 5,
+        "action": "compare factual options"
+      },
+      {
+        "order": 6,
+        "action": "prepare enquiry"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-002",
+    "name": "Book appointment",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify provider"
+      },
+      {
+        "order": 2,
+        "action": "check referral and fee"
+      },
+      {
+        "order": 3,
+        "action": "check calendar"
+      },
+      {
+        "order": 4,
+        "action": "prepare booking"
+      },
+      {
+        "order": 5,
+        "action": "authorise"
+      },
+      {
+        "order": 6,
+        "action": "submit"
+      },
+      {
+        "order": 7,
+        "action": "verify confirmation"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-003",
+    "name": "Reschedule appointment",
+    "steps": [
+      {
+        "order": 1,
+        "action": "locate booking"
+      },
+      {
+        "order": 2,
+        "action": "check cancellation terms"
+      },
+      {
+        "order": 3,
+        "action": "find alternatives"
+      },
+      {
+        "order": 4,
+        "action": "authorise change"
+      },
+      {
+        "order": 5,
+        "action": "verify new booking"
+      },
+      {
+        "order": 6,
+        "action": "update dependencies"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-004",
+    "name": "Cancel service",
+    "steps": [
+      {
+        "order": 1,
+        "action": "locate contract"
+      },
+      {
+        "order": 2,
+        "action": "check terms"
+      },
+      {
+        "order": 3,
+        "action": "prepare cancellation"
+      },
+      {
+        "order": 4,
+        "action": "authorise"
+      },
+      {
+        "order": 5,
+        "action": "submit"
+      },
+      {
+        "order": 6,
+        "action": "verify termination and final charges"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-005",
+    "name": "Enrol participant",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify eligibility"
+      },
+      {
+        "order": 2,
+        "action": "collect evidence"
+      },
+      {
+        "order": 3,
+        "action": "prepare form"
+      },
+      {
+        "order": 4,
+        "action": "obtain consent"
+      },
+      {
+        "order": 5,
+        "action": "submit"
+      },
+      {
+        "order": 6,
+        "action": "monitor decision"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-006",
+    "name": "School notice",
+    "steps": [
+      {
+        "order": 1,
+        "action": "extract dates and obligations"
+      },
+      {
+        "order": 2,
+        "action": "deduplicate"
+      },
+      {
+        "order": 3,
+        "action": "verify school requirements"
+      },
+      {
+        "order": 4,
+        "action": "prepare consent and payment separately"
+      },
+      {
+        "order": 5,
+        "action": "monitor completion"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-007",
+    "name": "Camp preparation",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify notice"
+      },
+      {
+        "order": 2,
+        "action": "identify consent payment and equipment"
+      },
+      {
+        "order": 3,
+        "action": "check inventory"
+      },
+      {
+        "order": 4,
+        "action": "coordinate transport"
+      },
+      {
+        "order": 5,
+        "action": "verify readiness"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-008",
+    "name": "Healthcare referral",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify provider requirements"
+      },
+      {
+        "order": 2,
+        "action": "retrieve authorised referral"
+      },
+      {
+        "order": 3,
+        "action": "prepare transfer"
+      },
+      {
+        "order": 4,
+        "action": "authorise disclosure"
+      },
+      {
+        "order": 5,
+        "action": "monitor acceptance"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-009",
+    "name": "Diagnostic logistics",
+    "steps": [
+      {
+        "order": 1,
+        "action": "retrieve provider instructions"
+      },
+      {
+        "order": 2,
+        "action": "coordinate appointment and transport"
+      },
+      {
+        "order": 3,
+        "action": "prepare authorised documents"
+      },
+      {
+        "order": 4,
+        "action": "track follow-up"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-010",
+    "name": "Claim reimbursement",
+    "steps": [
+      {
+        "order": 1,
+        "action": "match expense"
+      },
+      {
+        "order": 2,
+        "action": "verify scheme"
+      },
+      {
+        "order": 3,
+        "action": "prepare evidence"
+      },
+      {
+        "order": 4,
+        "action": "authorise submission"
+      },
+      {
+        "order": 5,
+        "action": "track decision"
+      },
+      {
+        "order": 6,
+        "action": "reconcile receipt"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-011",
+    "name": "Pay bill",
+    "steps": [
+      {
+        "order": 1,
+        "action": "extract recipient amount and due date"
+      },
+      {
+        "order": 2,
+        "action": "deduplicate"
+      },
+      {
+        "order": 3,
+        "action": "verify changed details independently"
+      },
+      {
+        "order": 4,
+        "action": "authorise exact payment"
+      },
+      {
+        "order": 5,
+        "action": "execute if supported"
+      },
+      {
+        "order": 6,
+        "action": "reconcile receipt"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-012",
+    "name": "Review renewal",
+    "steps": [
+      {
+        "order": 1,
+        "action": "retrieve terms"
+      },
+      {
+        "order": 2,
+        "action": "compare equivalent costs and exclusions"
+      },
+      {
+        "order": 3,
+        "action": "prepare factual alternatives"
+      },
+      {
+        "order": 4,
+        "action": "obtain decision"
+      },
+      {
+        "order": 5,
+        "action": "verify continuity"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-013",
+    "name": "Dispute charge",
+    "steps": [
+      {
+        "order": 1,
+        "action": "collect evidence"
+      },
+      {
+        "order": 2,
+        "action": "verify complaint pathway"
+      },
+      {
+        "order": 3,
+        "action": "draft"
+      },
+      {
+        "order": 4,
+        "action": "authorise send"
+      },
+      {
+        "order": 5,
+        "action": "monitor response"
+      },
+      {
+        "order": 6,
+        "action": "verify resolution"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-014",
+    "name": "Discover entitlement",
+    "steps": [
+      {
+        "order": 1,
+        "action": "resolve jurisdiction"
+      },
+      {
+        "order": 2,
+        "action": "retrieve effective rules"
+      },
+      {
+        "order": 3,
+        "action": "evaluate tri-state criteria"
+      },
+      {
+        "order": 4,
+        "action": "identify evidence gaps"
+      },
+      {
+        "order": 5,
+        "action": "prepare official pathway"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-015",
+    "name": "Government application",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify eligibility and evidence"
+      },
+      {
+        "order": 2,
+        "action": "prepare form"
+      },
+      {
+        "order": 3,
+        "action": "human declaration"
+      },
+      {
+        "order": 4,
+        "action": "authorise submission"
+      },
+      {
+        "order": 5,
+        "action": "track receipt"
+      },
+      {
+        "order": 6,
+        "action": "monitor decision and reporting"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-016",
+    "name": "Renew licence",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify official requirements"
+      },
+      {
+        "order": 2,
+        "action": "prepare documents"
+      },
+      {
+        "order": 3,
+        "action": "authorise payment and submission"
+      },
+      {
+        "order": 4,
+        "action": "verify renewal"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-017",
+    "name": "Activity registration",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify season age availability and costs"
+      },
+      {
+        "order": 2,
+        "action": "check schedule"
+      },
+      {
+        "order": 3,
+        "action": "prepare registration"
+      },
+      {
+        "order": 4,
+        "action": "obtain consent"
+      },
+      {
+        "order": 5,
+        "action": "verify acceptance"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-018",
+    "name": "Activity fixture",
+    "steps": [
+      {
+        "order": 1,
+        "action": "parse event identity and revision"
+      },
+      {
+        "order": 2,
+        "action": "check travel and caregiver"
+      },
+      {
+        "order": 3,
+        "action": "update calendar"
+      },
+      {
+        "order": 4,
+        "action": "monitor changes"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-019",
+    "name": "Equipment need",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify specification"
+      },
+      {
+        "order": 2,
+        "action": "check supplied and owned"
+      },
+      {
+        "order": 3,
+        "action": "consider borrow hire repair"
+      },
+      {
+        "order": 4,
+        "action": "compare compatible offers"
+      },
+      {
+        "order": 5,
+        "action": "prepare basket"
+      },
+      {
+        "order": 6,
+        "action": "verify fulfilment"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-020",
+    "name": "Grocery replenishment",
+    "steps": [
+      {
+        "order": 1,
+        "action": "check inventory confidence"
+      },
+      {
+        "order": 2,
+        "action": "consolidate requirements"
+      },
+      {
+        "order": 3,
+        "action": "apply dietary constraints"
+      },
+      {
+        "order": 4,
+        "action": "compare unit and landed cost"
+      },
+      {
+        "order": 5,
+        "action": "prepare list or basket"
+      },
+      {
+        "order": 6,
+        "action": "verify fulfilment"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-021",
+    "name": "Product return",
+    "steps": [
+      {
+        "order": 1,
+        "action": "retrieve receipt"
+      },
+      {
+        "order": 2,
+        "action": "verify rights and terms"
+      },
+      {
+        "order": 3,
+        "action": "prepare request"
+      },
+      {
+        "order": 4,
+        "action": "authorise"
+      },
+      {
+        "order": 5,
+        "action": "track return and refund"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-022",
+    "name": "Home repair",
+    "steps": [
+      {
+        "order": 1,
+        "action": "identify problem"
+      },
+      {
+        "order": 2,
+        "action": "screen hazards"
+      },
+      {
+        "order": 3,
+        "action": "verify warranty"
+      },
+      {
+        "order": 4,
+        "action": "research qualified providers"
+      },
+      {
+        "order": 5,
+        "action": "prepare enquiry"
+      },
+      {
+        "order": 6,
+        "action": "authorise booking"
+      },
+      {
+        "order": 7,
+        "action": "verify repair"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-023",
+    "name": "Meal plan",
+    "steps": [
+      {
+        "order": 1,
+        "action": "retrieve anchor meals"
+      },
+      {
+        "order": 2,
+        "action": "check allergies and time"
+      },
+      {
+        "order": 3,
+        "action": "select feasible meals"
+      },
+      {
+        "order": 4,
+        "action": "check inventory"
+      },
+      {
+        "order": 5,
+        "action": "consolidate grocery requirements"
+      },
+      {
+        "order": 6,
+        "action": "prepare fallback"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-024",
+    "name": "Family event",
+    "steps": [
+      {
+        "order": 1,
+        "action": "verify date and participants"
+      },
+      {
+        "order": 2,
+        "action": "identify preparation and travel"
+      },
+      {
+        "order": 3,
+        "action": "check resources"
+      },
+      {
+        "order": 4,
+        "action": "coordinate ownership"
+      },
+      {
+        "order": 5,
+        "action": "monitor changes"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-025",
+    "name": "Routine",
+    "steps": [
+      {
+        "order": 1,
+        "action": "identify repeated outcome"
+      },
+      {
+        "order": 2,
+        "action": "check feasibility"
+      },
+      {
+        "order": 3,
+        "action": "propose recurrence"
+      },
+      {
+        "order": 4,
+        "action": "obtain preference"
+      },
+      {
+        "order": 5,
+        "action": "manage exceptions"
+      },
+      {
+        "order": 6,
+        "action": "review burden"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-026",
+    "name": "Responsibility transfer",
+    "steps": [
+      {
+        "order": 1,
+        "action": "identify owner and scope"
+      },
+      {
+        "order": 2,
+        "action": "redact private data"
+      },
+      {
+        "order": 3,
+        "action": "prepare invitation"
+      },
+      {
+        "order": 4,
+        "action": "authorise send"
+      },
+      {
+        "order": 5,
+        "action": "await acceptance"
+      },
+      {
+        "order": 6,
+        "action": "update owner only on acceptance"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-027",
+    "name": "Follow-up",
+    "steps": [
+      {
+        "order": 1,
+        "action": "identify external dependency"
+      },
+      {
+        "order": 2,
+        "action": "verify last contact"
+      },
+      {
+        "order": 3,
+        "action": "choose reasonable window"
+      },
+      {
+        "order": 4,
+        "action": "prepare message"
+      },
+      {
+        "order": 5,
+        "action": "authorise send"
+      },
+      {
+        "order": 6,
+        "action": "monitor reply"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-028",
+    "name": "Move house",
+    "steps": [
+      {
+        "order": 1,
+        "action": "confirm move date"
+      },
+      {
+        "order": 2,
+        "action": "identify address utilities school transport and insurance dependencies"
+      },
+      {
+        "order": 3,
+        "action": "deduplicate"
+      },
+      {
+        "order": 4,
+        "action": "sequence"
+      },
+      {
+        "order": 5,
+        "action": "authorise each external action"
+      },
+      {
+        "order": 6,
+        "action": "verify outcomes"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-029",
+    "name": "Travel preparation",
+    "steps": [
+      {
+        "order": 1,
+        "action": "confirm destination dates"
+      },
+      {
+        "order": 2,
+        "action": "verify official document requirements"
+      },
+      {
+        "order": 3,
+        "action": "check bookings and care"
+      },
+      {
+        "order": 4,
+        "action": "prepare packing"
+      },
+      {
+        "order": 5,
+        "action": "monitor changes"
+      }
+    ],
+    "status": "draft_template"
+  },
+  {
+    "id": "FLOW-030",
+    "name": "Overload recovery",
+    "steps": [
+      {
+        "order": 1,
+        "action": "identify urgent constraints"
+      },
+      {
+        "order": 2,
+        "action": "eliminate unnecessary work"
+      },
+      {
+        "order": 3,
+        "action": "defer flexible tasks"
+      },
+      {
+        "order": 4,
+        "action": "prepare delegation"
+      },
+      {
+        "order": 5,
+        "action": "offer rest"
+      },
+      {
+        "order": 6,
+        "action": "preserve unresolved state"
+      }
+    ],
+    "status": "draft_template"
+  }
+]

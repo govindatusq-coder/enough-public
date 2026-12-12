@@ -1,0 +1,839 @@
+{
+ "edu.school_identified": {
+  "type": "bool",
+  "description": "A specific school is named or already known for the child",
+  "populatedBy": "shadow"
+ },
+ "edu.school_rules": {
+  "type": "fact",
+  "description": "The school's own rules or requirements for this matter, retrieved from the school or its department",
+  "populatedBy": "none"
+ },
+ "edu.enrolment": {
+  "type": "bool",
+  "description": "An enrolment, transfer or school application is under way",
+  "populatedBy": "shadow"
+ },
+ "edu.enrolment_criteria": {
+  "type": "fact",
+  "description": "Enrolment criteria from the school or education department's official source, with version",
+  "populatedBy": "none"
+ },
+ "edu.catchment_question": {
+  "type": "bool",
+  "description": "The entry asks whether an address is in a school catchment",
+  "populatedBy": "shadow"
+ },
+ "edu.catchment_boundary": {
+  "type": "fact",
+  "description": "Result from the official catchment boundary for that address and school",
+  "populatedBy": "none"
+ },
+ "edu.notice_obligations": {
+  "type": "number",
+  "description": "Distinct obligations a school notice carries (consent, payment, medical, equipment, reply)",
+  "populatedBy": "shadow"
+ },
+ "edu.consent_mentioned": {
+  "type": "bool",
+  "description": "A school notice mentions consent, permission or a form to sign",
+  "populatedBy": "shadow"
+ },
+ "edu.consent_required": {
+  "type": "fact",
+  "description": "Whether the activity actually needs consent, with the evidence (the school's notice or portal)",
+  "populatedBy": "shadow"
+ },
+ "edu.guardian_approval": {
+  "type": "fact",
+  "description": "The legal guardian's own approval of this exact consent (permission evidence)",
+  "populatedBy": "gate"
+ },
+ "edu.fee_mentioned": {
+  "type": "bool",
+  "description": "A school charge, contribution or levy is mentioned",
+  "populatedBy": "shadow"
+ },
+ "edu.fee_status": {
+  "type": "enum",
+  "description": "Whether the school's own words make the charge compulsory or a voluntary contribution",
+  "populatedBy": "shadow",
+  "values": [
+   "compulsory",
+   "voluntary",
+   "unknown"
+  ]
+ },
+ "edu.payment_recorded": {
+  "type": "bool",
+  "description": "A school payment record (receipt, statement line, portal entry) has appeared",
+  "populatedBy": "shadow"
+ },
+ "edu.booklist": {
+  "type": "bool",
+  "description": "A booklist or school requirements list is involved",
+  "populatedBy": "shadow"
+ },
+ "edu.item_specification": {
+  "type": "fact",
+  "description": "The exact item specification (brand, model, size, quantity) as the school states it",
+  "populatedBy": "shadow"
+ },
+ "edu.uniform_needed": {
+  "type": "bool",
+  "description": "A uniform, sports uniform, shoes or hat is said to be needed",
+  "populatedBy": "shadow"
+ },
+ "edu.equipment_needed": {
+  "type": "bool",
+  "description": "School equipment (device, calculator, instrument, stationery) is said to be needed",
+  "populatedBy": "shadow"
+ },
+ "edu.camp": {
+  "type": "bool",
+  "description": "A school camp or overnight excursion is involved",
+  "populatedBy": "shadow"
+ },
+ "edu.event_details": {
+  "type": "fact",
+  "description": "Event dates and requirements as the school confirmed them",
+  "populatedBy": "shadow"
+ },
+ "edu.event_rescheduled": {
+  "type": "bool",
+  "description": "The school moved the event to a new date rather than cancelling it",
+  "populatedBy": "shadow"
+ },
+ "edu.medical_info_requested": {
+  "type": "bool",
+  "description": "The school asks for medical, allergy or care information about a child",
+  "populatedBy": "shadow"
+ },
+ "edu.medication_at_school": {
+  "type": "bool",
+  "description": "A child needs medicine given at school, camp or an excursion",
+  "populatedBy": "shadow"
+ },
+ "edu.attendance_report": {
+  "type": "bool",
+  "description": "She is reporting or explaining an absence, lateness or early collection",
+  "populatedBy": "shadow"
+ },
+ "edu.student_date": {
+  "type": "fact",
+  "description": "Which student and which date(s) the attendance report covers, with how that was established",
+  "populatedBy": "shadow"
+ },
+ "edu.collection_change": {
+  "type": "bool",
+  "description": "Someone other than usual will collect or drop off a child",
+  "populatedBy": "shadow"
+ },
+ "edu.collector_authorised": {
+  "type": "fact",
+  "description": "The guardian has authorised this person to collect, or they are on the school's authorised list (permission evidence)",
+  "populatedBy": "gate"
+ },
+ "edu.term_dates": {
+  "type": "fact",
+  "description": "School term, pupil-free or event dates, with the previous value when they moved",
+  "populatedBy": "shadow"
+ },
+ "edu.newsletter": {
+  "type": "bool",
+  "description": "The input is a school newsletter or broadcast notice",
+  "populatedBy": "shadow"
+ },
+ "edu.adjustment_state": {
+  "type": "enum",
+  "description": "How far a learning adjustment has got, by the school's own word",
+  "populatedBy": "shadow",
+  "values": [
+   "requested",
+   "agreed",
+   "implemented",
+   "unknown"
+  ]
+ },
+ "edu.adjustment_evidence": {
+  "type": "fact",
+  "description": "The school's written confirmation of the adjustment and its state",
+  "populatedBy": "shadow"
+ },
+ "edu.student_report": {
+  "type": "bool",
+  "description": "A student report, assessment or learning record is involved",
+  "populatedBy": "shadow"
+ },
+ "edu.report_permission": {
+  "type": "fact",
+  "description": "Permission scoped to this report and this recipient (permission evidence)",
+  "populatedBy": "gate"
+ },
+ "edu.interview": {
+  "type": "bool",
+  "description": "A parent-teacher interview or school meeting is coming up",
+  "populatedBy": "shadow"
+ },
+ "edu.assistance": {
+  "type": "bool",
+  "description": "She is looking into school financial or learning assistance",
+  "populatedBy": "shadow"
+ },
+ "edu.assistance_available": {
+  "type": "fact",
+  "description": "Whether the assistance exists and is open for this child, from the school or official source",
+  "populatedBy": "none"
+ },
+ "edu.response_required": {
+  "type": "bool",
+  "description": "The school asks for a reply or return slip",
+  "populatedBy": "shadow"
+ },
+ "edu.mandatory_open": {
+  "type": "number",
+  "description": "Mandatory school requirements not yet evidenced as done",
+  "populatedBy": "shadow"
+ },
+ "hlt.provider_search": {
+  "type": "bool",
+  "description": "She is looking for a health provider or service",
+  "populatedBy": "shadow"
+ },
+ "hlt.provider": {
+  "type": "fact",
+  "description": "The provider's identity and registration, checked against an authoritative register or the provider itself",
+  "populatedBy": "none"
+ },
+ "hlt.appointment_time": {
+  "type": "string",
+  "description": "A specific appointment time that is proposed or mentioned",
+  "populatedBy": "shadow"
+ },
+ "hlt.availability": {
+  "type": "fact",
+  "description": "An appointment time the provider itself confirmed as available or booked",
+  "populatedBy": "none"
+ },
+ "hlt.service_type": {
+  "type": "enum",
+  "description": "Kind of health service involved",
+  "populatedBy": "shadow",
+  "values": [
+   "gp",
+   "specialist",
+   "allied_health",
+   "dental",
+   "optometry",
+   "pathology",
+   "imaging",
+   "mental_health",
+   "hospital",
+   "other",
+   "unknown"
+  ]
+ },
+ "hlt.referral_required": {
+  "type": "fact",
+  "description": "Whether the provider or scheme needs a referral, from the provider or an authoritative source",
+  "populatedBy": "none"
+ },
+ "hlt.referral": {
+  "type": "fact",
+  "description": "A referral on file for this service",
+  "populatedBy": "shadow"
+ },
+ "hlt.referral_validity": {
+  "type": "fact",
+  "description": "The referral's validity period as written on it or confirmed by the provider",
+  "populatedBy": "shadow"
+ },
+ "hlt.referral_sent": {
+  "type": "bool",
+  "description": "A referral has been sent or handed to a provider",
+  "populatedBy": "shadow"
+ },
+ "hlt.referral_accepted": {
+  "type": "fact",
+  "description": "The provider's confirmation that it received and accepted the referral",
+  "populatedBy": "shadow"
+ },
+ "hlt.medicare_benefit": {
+  "type": "bool",
+  "description": "A Medicare rebate or benefit is mentioned or expected",
+  "populatedBy": "shadow"
+ },
+ "hlt.benefit_conditions": {
+  "type": "fact",
+  "description": "The benefit's conditions for this service and person, from the official source",
+  "populatedBy": "none"
+ },
+ "hlt.insurance_benefit": {
+  "type": "bool",
+  "description": "A private health insurance benefit is mentioned or expected",
+  "populatedBy": "shadow"
+ },
+ "hlt.appointment_planned": {
+  "type": "bool",
+  "description": "A health appointment is being booked or is booked",
+  "populatedBy": "shadow"
+ },
+ "hlt.fee": {
+  "type": "fact",
+  "description": "The provider's fee for this service, with where it came from",
+  "populatedBy": "shadow"
+ },
+ "hlt.records_request": {
+  "type": "bool",
+  "description": "A request to obtain, transfer or share someone's health records",
+  "populatedBy": "shadow"
+ },
+ "hlt.record_permission": {
+  "type": "fact",
+  "description": "The person's own (or their authorised representative's) permission for this records request, scoped to its purpose",
+  "populatedBy": "gate"
+ },
+ "hlt.consent_requested": {
+  "type": "bool",
+  "description": "A provider asks for consent to treatment, a procedure or information sharing",
+  "populatedBy": "shadow"
+ },
+ "hlt.share_scope": {
+  "type": "fact",
+  "description": "Exactly which health details she chose to share and with whom (permission evidence)",
+  "populatedBy": "gate"
+ },
+ "hlt.reschedule_tentative": {
+  "type": "bool",
+  "description": "The new appointment time is only offered or pencilled in, not confirmed by the provider",
+  "populatedBy": "shadow"
+ },
+ "hlt.diagnostic_prep": {
+  "type": "bool",
+  "description": "A test or procedure needs preparation (fasting, arrival time, things to bring)",
+  "populatedBy": "shadow"
+ },
+ "hlt.provider_instructions": {
+  "type": "fact",
+  "description": "Preparation or care instructions written by the provider (letter, request form, discharge papers)",
+  "populatedBy": "shadow"
+ },
+ "hlt.result_received": {
+  "type": "bool",
+  "description": "A test result or clinical report has arrived or is mentioned",
+  "populatedBy": "shadow"
+ },
+ "hlt.result_expected": {
+  "type": "bool",
+  "description": "A test result or report is expected but has not been discussed with a clinician",
+  "populatedBy": "shadow"
+ },
+ "hlt.result_reviewed": {
+  "type": "fact",
+  "description": "Confirmation that a clinician has gone through the result with the person",
+  "populatedBy": "shadow"
+ },
+ "hlt.supply_low": {
+  "type": "bool",
+  "description": "She says a regular medicine or prescription is running low",
+  "populatedBy": "shadow"
+ },
+ "hlt.medication_stopped": {
+  "type": "bool",
+  "description": "The prescriber has stopped this medicine, by her account",
+  "populatedBy": "shadow"
+ },
+ "hlt.medication_reminder": {
+  "type": "bool",
+  "description": "She asks for reminders to take or give a medicine",
+  "populatedBy": "shadow"
+ },
+ "hlt.regimen": {
+  "type": "fact",
+  "description": "The medicine schedule as written by the prescriber or on the pharmacy label",
+  "populatedBy": "shadow"
+ },
+ "hlt.medication_instructions": {
+  "type": "fact",
+  "description": "Written medicine instructions from the prescriber or pharmacist (for a school or care form)",
+  "populatedBy": "shadow"
+ },
+ "hlt.prevention": {
+  "type": "bool",
+  "description": "A check-up, screening or vaccination is being considered",
+  "populatedBy": "shadow"
+ },
+ "hlt.prevention_applicable": {
+  "type": "fact",
+  "description": "Whether the program applies to this person, from an authoritative source or their clinician",
+  "populatedBy": "none"
+ },
+ "hlt.disability_funding": {
+  "type": "bool",
+  "description": "Disability funding or supports (such as the NDIS) are being looked into",
+  "populatedBy": "shadow"
+ },
+ "hlt.document_needed": {
+  "type": "bool",
+  "description": "A report or assessment document is needed for a form, scheme or provider",
+  "populatedBy": "shadow"
+ },
+ "hlt.multi_person": {
+  "type": "bool",
+  "description": "Appointments for more than one household member are being coordinated",
+  "populatedBy": "shadow"
+ },
+ "hlt.provider_change": {
+  "type": "bool",
+  "description": "She is moving care to a different provider",
+  "populatedBy": "shadow"
+ },
+ "hlt.new_provider_requirements": {
+  "type": "fact",
+  "description": "The new provider's requirements (referral, records, forms), from the provider",
+  "populatedBy": "none"
+ },
+ "hlt.discharge": {
+  "type": "bool",
+  "description": "A hospital discharge is coming up or has happened",
+  "populatedBy": "shadow"
+ },
+ "hlt.claim_submitted": {
+  "type": "bool",
+  "description": "A health claim (Medicare, insurer, scheme) has been lodged",
+  "populatedBy": "shadow"
+ },
+ "hlt.clinical_uncertainty": {
+  "type": "bool",
+  "description": "A choice depends on clinical judgement (whether it is serious, which treatment, whether to go)",
+  "populatedBy": "shadow"
+ },
+ "fin.bill": {
+  "type": "bool",
+  "description": "The entry is a bill, invoice or account notice",
+  "populatedBy": "shadow"
+ },
+ "fin.bill_details": {
+  "type": "fact",
+  "description": "Biller, amount, due date and payment reference as read from the bill, with confidence",
+  "populatedBy": "shadow"
+ },
+ "fin.period_differs": {
+  "type": "bool",
+  "description": "Same biller, but a different billing period or account",
+  "populatedBy": "shadow"
+ },
+ "fin.receipt": {
+  "type": "fact",
+  "description": "A receipt, statement line or provider confirmation that matches a payment, refund or claim",
+  "populatedBy": "shadow"
+ },
+ "fin.amount_mismatch": {
+  "type": "bool",
+  "description": "A recorded amount differs from the amount asked for",
+  "populatedBy": "shadow"
+ },
+ "fin.renewal": {
+  "type": "bool",
+  "description": "A renewal notice for insurance, a plan or a contract",
+  "populatedBy": "shadow"
+ },
+ "fin.policy_terms": {
+  "type": "fact",
+  "description": "The policy's or plan's current terms, from the provider's own documents",
+  "populatedBy": "none"
+ },
+ "fin.periods_differ": {
+  "type": "bool",
+  "description": "Prices being compared are quoted over different periods (weekly, monthly, quarterly, yearly)",
+  "populatedBy": "shadow"
+ },
+ "fin.promotional_price": {
+  "type": "bool",
+  "description": "A price is introductory, promotional or discounted for a limited time",
+  "populatedBy": "shadow"
+ },
+ "fin.promotion_end": {
+  "type": "fact",
+  "description": "When the promotional price ends and what it becomes, as the provider states",
+  "populatedBy": "shadow"
+ },
+ "fin.switching": {
+  "type": "bool",
+  "description": "A switch to another provider or plan is being considered or under way",
+  "populatedBy": "shadow"
+ },
+ "fin.switching_costs": {
+  "type": "fact",
+  "description": "Exit, setup and connection costs from both providers' terms",
+  "populatedBy": "none"
+ },
+ "fin.coverage_differs": {
+  "type": "bool",
+  "description": "Policies or plans being compared cover different things (exclusions, excess, limits, waiting periods)",
+  "populatedBy": "shadow"
+ },
+ "fin.new_cover": {
+  "type": "fact",
+  "description": "Written confirmation that the replacement cover or service has started",
+  "populatedBy": "shadow"
+ },
+ "fin.comparison": {
+  "type": "bool",
+  "description": "A cost comparison is being prepared",
+  "populatedBy": "shadow"
+ },
+ "fin.quote": {
+  "type": "fact",
+  "description": "A quote from the provider for this exact cover or plan, with its date",
+  "populatedBy": "shadow"
+ },
+ "fin.concession": {
+  "type": "bool",
+  "description": "A concession, rebate or discount tied to her circumstances is in play",
+  "populatedBy": "shadow"
+ },
+ "fin.hardship": {
+  "type": "bool",
+  "description": "She says she cannot pay or is under financial strain",
+  "populatedBy": "shadow"
+ },
+ "fin.dispute": {
+  "type": "bool",
+  "description": "A charge or bill is being disputed",
+  "populatedBy": "shadow"
+ },
+ "fin.dispute_outcome": {
+  "type": "fact",
+  "description": "The provider's written outcome of the dispute",
+  "populatedBy": "shadow"
+ },
+ "fin.refund_promised": {
+  "type": "bool",
+  "description": "A business or provider has promised a refund or credit",
+  "populatedBy": "shadow"
+ },
+ "fin.independent_check": {
+  "type": "fact",
+  "description": "The organisation confirmed the request through a contact found independently, not the message's own link or number",
+  "populatedBy": "none"
+ },
+ "fin.tax_complex": {
+  "type": "bool",
+  "description": "A tax question beyond organising documents (deductions, capital gains, business income, residency)",
+  "populatedBy": "shadow"
+ },
+ "fin.joint": {
+  "type": "bool",
+  "description": "The account, bill or contract is held jointly or in someone else's name",
+  "populatedBy": "shadow"
+ },
+ "fin.deadlines": {
+  "type": "number",
+  "description": "Separate dates on one bill or notice (due, direct debit, late fee, discount cut-off)",
+  "populatedBy": "shadow"
+ },
+ "fin.balance": {
+  "type": "fact",
+  "description": "The amount now owing, from the provider's latest statement or account",
+  "populatedBy": "shadow"
+ },
+ "fin.subscription": {
+  "type": "bool",
+  "description": "A subscription or recurring service is involved",
+  "populatedBy": "shadow"
+ },
+ "fin.cancellation_confirmed": {
+  "type": "fact",
+  "description": "The provider's confirmation that the cancellation took effect",
+  "populatedBy": "shadow"
+ },
+ "fin.closing": {
+  "type": "bool",
+  "description": "An account, plan or subscription is being closed or switched away from",
+  "populatedBy": "shadow"
+ },
+ "fin.final_bill": {
+  "type": "fact",
+  "description": "The final bill or closing statement from the provider",
+  "populatedBy": "shadow"
+ },
+ "fin.recurring_charge": {
+  "type": "fact",
+  "description": "A recurring charge amount, with its previous value",
+  "populatedBy": "shadow"
+ },
+ "fin.change_notice": {
+  "type": "fact",
+  "description": "The provider's notice of a change to a recurring charge",
+  "populatedBy": "shadow"
+ },
+ "fin.forecast": {
+  "type": "bool",
+  "description": "A projected future cost or balance is being shown",
+  "populatedBy": "shadow"
+ },
+ "fin.reimbursement": {
+  "type": "bool",
+  "description": "Money is to be claimed back (employer, insurer, scheme, co-parent)",
+  "populatedBy": "shadow"
+ },
+ "gov.criteria": {
+  "type": "fact",
+  "description": "The scheme's eligibility criteria from the official source, with version and effective date",
+  "populatedBy": "none"
+ },
+ "gov.rule_used": {
+  "type": "bool",
+  "description": "A government rule is being relied on for what Bear says or prepares",
+  "populatedBy": "gate"
+ },
+ "gov.rule_source": {
+  "type": "fact",
+  "description": "The official source of that rule: agency, document, version and retrieval time",
+  "populatedBy": "none"
+ },
+ "gov.version_current": {
+  "type": "bool",
+  "description": "The rule version in use is in force for the date that matters (application or event date)",
+  "populatedBy": "none"
+ },
+ "gov.criteria_unknown": {
+  "type": "number",
+  "description": "Eligibility criteria Bear has no confirmed fact for",
+  "populatedBy": "gate"
+ },
+ "gov.program": {
+  "type": "bool",
+  "description": "A specific government program, grant, rebate or voucher is named",
+  "populatedBy": "shadow"
+ },
+ "gov.program_open": {
+  "type": "fact",
+  "description": "The program is open, from the official source, with retrieval date",
+  "populatedBy": "none"
+ },
+ "gov.income_figure": {
+  "type": "bool",
+  "description": "An income figure is being used for a government assessment",
+  "populatedBy": "shadow"
+ },
+ "gov.income_definition": {
+  "type": "fact",
+  "description": "The scheme's own definition of income (what counts, which period), from the official source",
+  "populatedBy": "none"
+ },
+ "gov.assets_figure": {
+  "type": "bool",
+  "description": "An assets figure is being used for a government assessment",
+  "populatedBy": "shadow"
+ },
+ "gov.assets_definition": {
+  "type": "fact",
+  "description": "The scheme's own definition of assets (what counts, how valued), from the official source",
+  "populatedBy": "none"
+ },
+ "gov.residency_relevant": {
+  "type": "bool",
+  "description": "Residency or citizenship affects the outcome",
+  "populatedBy": "shadow"
+ },
+ "gov.residency": {
+  "type": "fact",
+  "description": "The person's residency or citizenship status as shown by documents",
+  "populatedBy": "shadow"
+ },
+ "gov.age_criterion": {
+  "type": "bool",
+  "description": "An age threshold matters for the program",
+  "populatedBy": "shadow"
+ },
+ "gov.birth_date": {
+  "type": "fact",
+  "description": "Date of birth from confirmed household facts or an identity document",
+  "populatedBy": "shadow"
+ },
+ "gov.family_composition": {
+  "type": "bool",
+  "description": "Who is in the family or household affects the outcome",
+  "populatedBy": "shadow"
+ },
+ "gov.exception_claimed": {
+  "type": "bool",
+  "description": "An exemption, exception or special circumstance is being relied on",
+  "populatedBy": "shadow"
+ },
+ "gov.exception_evidence": {
+  "type": "fact",
+  "description": "Official documentation or an agency decision that the exception applies",
+  "populatedBy": "none"
+ },
+ "gov.discretionary": {
+  "type": "bool",
+  "description": "The outcome is at the agency's discretion",
+  "populatedBy": "shadow"
+ },
+ "gov.amount_shown": {
+  "type": "bool",
+  "description": "A payment, rebate, debt or fee amount would be shown",
+  "populatedBy": "gate"
+ },
+ "gov.official_amount": {
+  "type": "fact",
+  "description": "The amount from the agency's own calculation, letter or account",
+  "populatedBy": "none"
+ },
+ "gov.interaction": {
+  "type": "bool",
+  "description": "One payment or program may affect another",
+  "populatedBy": "shadow"
+ },
+ "gov.interaction_rules": {
+  "type": "fact",
+  "description": "How the programs interact, from the official sources",
+  "populatedBy": "none"
+ },
+ "gov.evidence_needed": {
+  "type": "bool",
+  "description": "An application or request needs supporting documents",
+  "populatedBy": "shadow"
+ },
+ "gov.evidence_list": {
+  "type": "fact",
+  "description": "The exact evidence list from the agency for this application",
+  "populatedBy": "none"
+ },
+ "gov.document_on_file": {
+  "type": "fact",
+  "description": "A matching document already in her records (identity, certificate, report), with its validity",
+  "populatedBy": "shadow"
+ },
+ "gov.document_expired": {
+  "type": "bool",
+  "description": "A held identity or official document is past its expiry date",
+  "populatedBy": "shadow"
+ },
+ "gov.expired_accepted": {
+  "type": "fact",
+  "description": "The agency states in writing that this expired document is still accepted for this purpose",
+  "populatedBy": "none"
+ },
+ "gov.auth_needed": {
+  "type": "bool",
+  "description": "Signing in or proving identity to a government service is needed",
+  "populatedBy": "shadow"
+ },
+ "gov.signature_required": {
+  "type": "bool",
+  "description": "A form needs a signature, witness or declaration",
+  "populatedBy": "shadow"
+ },
+ "gov.lodgement_receipt": {
+  "type": "fact",
+  "description": "The agency's receipt or reference for a lodgement",
+  "populatedBy": "shadow"
+ },
+ "gov.decision": {
+  "type": "fact",
+  "description": "The agency's written decision",
+  "populatedBy": "shadow"
+ },
+ "gov.decision_status": {
+  "type": "enum",
+  "description": "The decision's status exactly as the agency states it",
+  "populatedBy": "shadow",
+  "values": [
+   "approved",
+   "partly_approved",
+   "declined",
+   "more_information",
+   "withdrawn",
+   "unknown"
+  ]
+ },
+ "gov.evidence_request": {
+  "type": "bool",
+  "description": "The agency asked for more information or documents",
+  "populatedBy": "shadow"
+ },
+ "gov.request_satisfied": {
+  "type": "fact",
+  "description": "The agency's confirmation that it received what it asked for",
+  "populatedBy": "shadow"
+ },
+ "gov.review_deadline": {
+  "type": "fact",
+  "description": "The review or appeal deadline as stated in the decision letter or by the agency",
+  "populatedBy": "shadow"
+ },
+ "gov.circumstances_changed": {
+  "type": "bool",
+  "description": "Income, relationship, household, address, work or caring circumstances changed",
+  "populatedBy": "shadow"
+ },
+ "gov.receiving": {
+  "type": "bool",
+  "description": "She receives, or has applied for, a government payment or concession",
+  "populatedBy": "shadow"
+ },
+ "gov.change_reported": {
+  "type": "fact",
+  "description": "The agency's receipt for her change-of-circumstances report",
+  "populatedBy": "shadow"
+ },
+ "gov.reporting_obligation": {
+  "type": "bool",
+  "description": "She has ongoing reporting to an agency",
+  "populatedBy": "shadow"
+ },
+ "gov.reporting_dates": {
+  "type": "fact",
+  "description": "Reporting dates from the agency's own letter or account",
+  "populatedBy": "shadow"
+ },
+ "gov.overpayment": {
+  "type": "bool",
+  "description": "An agency says she was overpaid or owes a debt",
+  "populatedBy": "shadow"
+ },
+ "gov.separate_application": {
+  "type": "bool",
+  "description": "The agency requires a separate application for each person or period",
+  "populatedBy": "shadow"
+ },
+ "gov.identity_data": {
+  "type": "bool",
+  "description": "Identity numbers or documents (licence, passport, Medicare, tax file number, birth certificate) are involved",
+  "populatedBy": "shadow"
+ },
+ "gov.disclosure_scope": {
+  "type": "fact",
+  "description": "Exactly which identity or financial details she chose to give, and to whom (permission evidence)",
+  "populatedBy": "gate"
+ },
+ "gov.potential_benefit": {
+  "type": "bool",
+  "description": "A payment or rebate she might get but has not been granted",
+  "populatedBy": "shadow"
+ },
+ "gov.relocation": {
+  "type": "bool",
+  "description": "She is moving or has moved house",
+  "populatedBy": "shadow"
+ },
+ "gov.renewal": {
+  "type": "bool",
+  "description": "A licence, registration, card or official document renewal",
+  "populatedBy": "shadow"
+ },
+ "gov.renewal_confirmed": {
+  "type": "fact",
+  "description": "Official confirmation of the renewal (new card, receipt or updated record)",
+  "populatedBy": "shadow"
+ },
+ "gov.payment_ended": {
+  "type": "bool",
+  "description": "The payment or concession has ended or been cancelled",
+  "populatedBy": "shadow"
+ }
+}

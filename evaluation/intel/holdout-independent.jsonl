@@ -1,0 +1,700 @@
+{"id": "H0001", "text": "put the will, policies and passwords somewhere Dan can find them if he ever needs to", "expect": ["FIN-12-005"], "kind": "single", "note": "Organisation: Organise emergency information"}
+{"id": "H0002", "text": "check if Lucy's adjustments are actually happening in class or just on paper", "expect": ["EDU-08-005"], "kind": "single", "note": "Inclusion: Review adjustments"}
+{"id": "H0003", "text": "qwerty test 123", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0004", "text": "compare energy plans, ours ends in Feb", "expect": ["FIN-04-003", "FIN-04-012"], "kind": "single", "note": "Utilities: Compare energy plans / Utilities: Review renewal"}
+{"id": "H0005", "text": "debating team after school Thursdays - who's driving her home at 4.30", "expect": ["EDU-10-008", "EDU-10-010"], "kind": "single", "note": "Activities: Coordinate debating / Activities: Arrange transport"}
+{"id": "H0006", "text": "grab bread on the way home", "expect": ["RET-01-002"], "kind": "single", "note": "Groceries: Replenish bread"}
+{"id": "H0007", "text": "pack the hospital bag - 36 weeks now!", "expect": ["HLT-09-004"], "kind": "single", "note": "Hospital: Prepare bag"}
+{"id": "H0008", "text": "read xcursion note in her bag", "expect": ["EDU-05-001"], "kind": "abbrev", "note": "Excursions: Review notice"}
+{"id": "H0009", "text": "apply for the patient travel subsidy for the trips to Brisbane", "expect": ["GOV-06-009"], "kind": "single", "note": "Health entitlements: Investigate patient travel"}
+{"id": "H0010", "text": "plumber for the leaking tap", "expect": ["RET-11-003"], "kind": "single", "note": "Services: Find plumber"}
+{"id": "H0011", "text": "ICP meeting next week, jot down what we want to ask for", "expect": ["EDU-08-004"], "kind": "single", "note": "Inclusion: Prepare learning plan meeting"}
+{"id": "H0012", "text": "return the kettle to Kmart and pick up the click & collect while I'm there", "expect": ["FIN-11-001", "RET-12-006"], "kind": "multi", "note": "Consumer: Request refund / Fulfilment: Arrange collection"}
+{"id": "H0013", "text": "does our health fund cover grommets or is that excluded?", "expect": ["FIN-03-002"], "kind": "single", "note": "Personal insurance: Investigate exclusions"}
+{"id": "H0014", "text": "look into after school care for next year, we're both back full time", "expect": ["EDU-11-002"], "kind": "single", "note": "Childcare: Research after-school care"}
+{"id": "H0015", "text": "chase the bond refund for the old place", "expect": ["FIN-07-009"], "kind": "single", "note": "Housing: Organise bond"}
+{"id": "H0016", "text": "upload Ava's birth cert for the club rego", "expect": ["SPT-02-006"], "kind": "single", "note": "Registration: Provide documents"}
+{"id": "H0017", "text": "appointment with the school guidance officer about Ben being anxious about going to school", "expect": ["EDU-07-004"], "kind": "single", "note": "Wellbeing: Arrange guidance meeting"}
+{"id": "H0018", "text": "bus leaves 6.15am Friday for the Canberra trip, need to get Ava there on time", "expect": ["EDU-05-008"], "kind": "single", "note": "Excursions: Coordinate departure"}
+{"id": "H0019", "text": "ndis - chair assmt w OT", "expect": ["HLT-08-007"], "kind": "abbrev", "note": "Disability: Arrange equipment assessment"}
+{"id": "H0020", "text": "moving house in March, start planning", "expect": ["HHD-10-008"], "kind": "single", "note": "Travel: Plan relocation"}
+{"id": "H0021", "text": "I love these little people so much", "expect": [], "kind": "none", "note": "feeling"}
+{"id": "H0022", "text": "batteries? smoke alarm?", "expect": ["HHD-07-005", "RET-02-008", "RET-08-009"], "kind": "ambiguous", "note": "buy batteries or test alarm"}
+{"id": "H0023", "text": "paint for the bedroom", "expect": ["RET-08-003"], "kind": "single", "note": "Home: Obtain paint supplies"}
+{"id": "H0024", "text": "Mum's knee replacement on the 9th, do the pre-admission forms online", "expect": ["HLT-09-001"], "kind": "single", "note": "Hospital: Prepare admission"}
+{"id": "H0025", "text": "where is the referral letter for the cardiologist?? can't find it anywhere", "expect": ["HLT-02-002"], "kind": "single", "note": "Referrals: Locate referral"}
+{"id": "H0026", "text": "lunch stuff", "expect": ["HHD-01-002", "RET-01-006", "EDU-12-008"], "kind": "ambiguous", "note": "make lunches, buy supplies or tuckshop"}
+{"id": "H0027", "text": "sort out the pile of mail on the bench", "expect": ["HHD-08-002"], "kind": "single", "note": "Administration: Manage correspondence"}
+{"id": "H0028", "text": "sign Ollie up for junior AFL", "expect": ["SPT-02-001"], "kind": "single", "note": "Registration: Register participant"}
+{"id": "H0029", "text": "footy rego!!! closes fri", "expect": ["SPT-02-001"], "kind": "abbrev", "note": "Registration: Register participant"}
+{"id": "H0030", "text": "bk smthng 4 me - hair or massage, been 6 mths", "expect": ["HHD-12-003"], "kind": "abbrev", "note": "Sustainable living: Plan restorative activities"}
+{"id": "H0031", "text": "look up speech pathologists near us that see toddlers", "expect": ["HLT-07-001", "HLT-07-003"], "kind": "single", "note": "Development: Research services / Development: Arrange speech pathology"}
+{"id": "H0032", "text": "hearing test for Oscar, teacher thinks he isn't hearing properly", "expect": ["HLT-05-006"], "kind": "single", "note": "Prevention: Arrange hearing check"}
+{"id": "H0033", "text": "book OT for Harper's handwriting and fine motor stuff", "expect": ["HLT-07-004"], "kind": "single", "note": "Development: Arrange occupational therapy"}
+{"id": "H0034", "text": "referral", "expect": ["HLT-02-001", "HLT-02-005", "HLT-02-002"], "kind": "ambiguous", "note": "get, renew or find"}
+{"id": "H0035", "text": "keep all work receipts this year - laptop, phone, uniform", "expect": ["FIN-09-005"], "kind": "single", "note": "Tax employment: Organise work expenses"}
+{"id": "H0036", "text": "bags", "expect": ["HHD-04-002", "SPT-05-001", "RET-04-003"], "kind": "ambiguous", "note": "pack bags or buy one"}
+{"id": "H0037", "text": "pay the nippers membership", "expect": ["SPT-03-002"], "kind": "single", "note": "Fees: Pay membership"}
+{"id": "H0038", "text": "incontinence pads for Mum", "expect": ["RET-10-006"], "kind": "single", "note": "Care: Obtain incontinence supplies"}
+{"id": "H0039", "text": "say yes to scoring this Saturday", "expect": ["SPT-10-002"], "kind": "single", "note": "Volunteering: Accept duty"}
+{"id": "H0040", "text": "note to self: you're doing fine", "expect": [], "kind": "none", "note": "self-talk"}
+{"id": "H0041", "text": "nu card - updt on spotify netflix etc", "expect": ["FIN-05-009"], "kind": "abbrev", "note": "Subscriptions: Update payment details"}
+{"id": "H0042", "text": "bunk beds for the boys", "expect": ["RET-08-008"], "kind": "single", "note": "Home: Obtain furniture"}
+{"id": "H0043", "text": "split system for Ava's room before summer", "expect": ["RET-06-007"], "kind": "single", "note": "Appliances: Obtain air conditioner"}
+{"id": "H0044", "text": "anaphylaxis plan 4 schl - new epipen exp date", "expect": ["EDU-07-009", "EDU-07-001"], "kind": "abbrev", "note": "Wellbeing: Prepare care instructions / Wellbeing: Update health information"}
+{"id": "H0045", "text": "balloons and streamers", "expect": ["RET-09-006"], "kind": "single", "note": "Gifts: Obtain decorations"}
+{"id": "H0046", "text": "send the grandparents the game times so they can come watch", "expect": ["SPT-11-008"], "kind": "single", "note": "Competition: Coordinate spectators"}
+{"id": "H0047", "text": "add the baby to our Medicare card", "expect": ["GOV-06-001"], "kind": "single", "note": "Health entitlements: Enrol Medicare"}
+{"id": "H0048", "text": "landlord wants to put the rent up $40 a week, is that even allowed?", "expect": ["FIN-07-008"], "kind": "single", "note": "Housing: Review increase"}
+{"id": "H0049", "text": "pack for the 3 day tournament", "expect": ["SPT-11-005"], "kind": "single", "note": "Competition: Prepare packing"}
+{"id": "H0050", "text": "pay $18 for the museum excursion on Qkr", "expect": ["EDU-03-006"], "kind": "single", "note": "Fees: Pay excursion"}
+{"id": "H0051", "text": "put all the medical appts into the family calendar", "expect": ["HLT-12-004"], "kind": "single", "note": "Family coordination: Organise calendar"}
+{"id": "H0052", "text": "vet for the cat Thursday then grab Dad's prescription on the way back", "expect": ["HHD-11-003", "HLT-04-001"], "kind": "multi", "note": "Pets: Arrange vet / Medication logistics: Collect prescription"}
+{"id": "H0053", "text": "bathrooms need a proper clean", "expect": ["HHD-02-002"], "kind": "single", "note": "Cleaning: Clean bathrooms"}
+{"id": "H0054", "text": "put a load of washing on", "expect": ["HHD-03-001"], "kind": "single", "note": "Laundry: Wash laundry"}
+{"id": "H0055", "text": "why is everything so expensive now", "expect": [], "kind": "none", "note": "complaint, no action"}
+{"id": "H0056", "text": "drs 4 sam - rash still there, bk 2moro", "expect": ["HLT-01-002"], "kind": "abbrev", "note": "Appointments: Book GP"}
+{"id": "H0057", "text": "council rates pensioner concession for Mum", "expect": ["GOV-07-006"], "kind": "single", "note": "Housing: Investigate rates concession"}
+{"id": "H0058", "text": "renew my licence before my birthday", "expect": ["GOV-08-001"], "kind": "single", "note": "Transport: Renew licence"}
+{"id": "H0059", "text": "reply to Mrs Patel's email about Henry's reading group", "expect": ["EDU-12-003"], "kind": "single", "note": "Participation: Respond to teacher"}
+{"id": "H0060", "text": "can we get family tax benefit now I've dropped to part time?", "expect": ["GOV-03-001"], "kind": "single", "note": "Family: Investigate assistance"}
+{"id": "H0061", "text": "return the shoes, wrong size", "expect": ["RET-12-009", "RET-12-010"], "kind": "single", "note": "Fulfilment: Arrange return / Fulfilment: Request exchange"}
+{"id": "H0062", "text": "get the leaking shower fixed", "expect": ["HHD-07-002", "HHD-07-007"], "kind": "single", "note": "Maintenance: Arrange repairs / Maintenance: Maintain plumbing"}
+{"id": "H0063", "text": "school photos Thursday, haircut + clean uniform", "expect": ["EDU-09-002"], "kind": "single", "note": "Events: Organise photos"}
+{"id": "H0064", "text": "recurring $ - go thru all the dd's", "expect": ["FIN-10-006", "FIN-12-004"], "kind": "abbrev", "note": "Family expenses: Review recurring expenses / Organisation: Review recurring payments"}
+{"id": "H0065", "text": "carer allow - status?? been 8 wks", "expect": ["GOV-05-009"], "kind": "abbrev", "note": "Disability carers: Track application"}
+{"id": "H0066", "text": "asdfghjkl", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0067", "text": "check if we can get Rent Assistance", "expect": ["GOV-07-001"], "kind": "single", "note": "Housing: Investigate rental assistance"}
+{"id": "H0068", "text": "add up how much we've spent on school stuff this year", "expect": ["FIN-10-001"], "kind": "single", "note": "Family expenses: Track school expenses"}
+{"id": "H0069", "text": "check what's in the pantry before the shop", "expect": ["HHD-01-005"], "kind": "single", "note": "Meals: Review pantry"}
+{"id": "H0070", "text": "concussion - need the return to play form from the GP", "expect": ["SPT-09-009"], "kind": "single", "note": "Safety: Coordinate return documentation"}
+{"id": "H0071", "text": "set up the field and goals 7am Saturday", "expect": ["SPT-10-010"], "kind": "single", "note": "Volunteering: Organise setup"}
+{"id": "H0072", "text": "enrol the kids at OSHC, forms are online", "expect": ["EDU-11-003"], "kind": "single", "note": "Childcare: Register OSHC"}
+{"id": "H0073", "text": "update the emergency contact list on the fridge", "expect": ["HHD-08-006"], "kind": "single", "note": "Administration: Maintain contacts"}
+{"id": "H0074", "text": "kids asleep by 7:30 for once!!! miracle", "expect": [], "kind": "none", "note": "celebration, no action"}
+{"id": "H0075", "text": "Book Week costume - Maisie wants to be Matilda, need a blue dress", "expect": ["EDU-09-003"], "kind": "single", "note": "Events: Prepare Book Week costume"}
+{"id": "H0076", "text": "Mum's pension didn't land in her account, chase it", "expect": ["FIN-06-011"], "kind": "single", "note": "Banking: Investigate missing payment"}
+{"id": "H0077", "text": "shoes for Jack", "expect": ["RET-03-004", "EDU-04-004", "SPT-06-003"], "kind": "ambiguous", "note": "everyday, school or sport shoes"}
+{"id": "H0078", "text": "look into karate or jiu jitsu for Leo, might help his confidence", "expect": ["SPT-01-005"], "kind": "single", "note": "Discovery: Find martial arts"}
+{"id": "H0079", "text": "look at what supports are around for autistic kids in Logan", "expect": ["HLT-08-001"], "kind": "single", "note": "Disability: Research supports"}
+{"id": "H0080", "text": "make sure the kids actually brush their teeth", "expect": ["HHD-04-008"], "kind": "single", "note": "Children: Coordinate hygiene"}
+{"id": "H0081", "text": "book my skin check, and Dan's due for blood tests too", "expect": ["HLT-05-008", "HLT-06-001", "HLT-12-002"], "kind": "multi", "note": "Prevention: Book recommended screening / Diagnostics: Book pathology / Family coordination: Coordinate partner appointments with permission"}
+{"id": "H0082", "text": "docs - scan + file", "expect": ["HHD-08-001"], "kind": "abbrev", "note": "Administration: Organise documents"}
+{"id": "H0083", "text": "pay council rates", "expect": ["GOV-12-001"], "kind": "single", "note": "Council: Pay rates"}
+{"id": "H0084", "text": "order tuckshop for Friday on Flexischools - sausage roll and juice", "expect": ["EDU-12-008"], "kind": "single", "note": "Participation: Order tuckshop"}
+{"id": "H0085", "text": "spray and wipe, nearly out", "expect": ["RET-02-002"], "kind": "single", "note": "Consumables: Replenish cleaning products"}
+{"id": "H0086", "text": "put Ella's name down on the waiting list at headspace", "expect": ["HLT-10-005"], "kind": "single", "note": "Mental health administration: Join waiting list"}
+{"id": "H0087", "text": "mum - shopping drop off thurs", "expect": ["HHD-09-008", "HHD-09-003"], "kind": "abbrev", "note": "Caring: Prepare supplies / Caring: Coordinate elderly parent support"}
+{"id": "H0088", "text": "big shop this arvo and organise someone to mow Mum's lawn", "expect": ["HHD-01-007", "HHD-09-003"], "kind": "multi", "note": "Meals: Coordinate shopping / Caring: Coordinate elderly parent support"}
+{"id": "H0089", "text": "add Jack to the car insurance now he's on his Ps", "expect": ["FIN-02-004"], "kind": "single", "note": "Motor insurance: Update drivers"}
+{"id": "H0090", "text": "pack the school bags tonight", "expect": ["HHD-04-002"], "kind": "single", "note": "Children: Prepare bags"}
+{"id": "H0091", "text": "cancl audible!!", "expect": ["FIN-05-006"], "kind": "abbrev", "note": "Subscriptions: Cancel subscription"}
+{"id": "H0092", "text": "Sam said his first full sentence today", "expect": [], "kind": "none", "note": "milestone, no action"}
+{"id": "H0093", "text": "USB-C charger for the car", "expect": ["RET-07-006"], "kind": "single", "note": "Electronics: Obtain charger"}
+{"id": "H0094", "text": "pay the specialist invoice, $280", "expect": ["HLT-03-006"], "kind": "single", "note": "Payments: Pay fee"}
+{"id": "H0095", "text": "power point in the kitchen sparks, get it looked at", "expect": ["HHD-07-008"], "kind": "single", "note": "Maintenance: Maintain electrical infrastructure"}
+{"id": "H0096", "text": "before we leave - stop mail, empty fridge, timers on lights", "expect": ["HHD-10-006"], "kind": "single", "note": "Travel: Prepare home"}
+{"id": "H0097", "text": "read the cancellation terms on the gym contract before I sign", "expect": ["FIN-11-011"], "kind": "single", "note": "Consumer: Review cancellation terms"}
+{"id": "H0098", "text": "start the NDIS access request for Sophie", "expect": ["HLT-08-002"], "kind": "single", "note": "Disability: Coordinate NDIS application"}
+{"id": "H0099", "text": "order the uniform online and label the new jumper when it comes", "expect": ["EDU-04-001", "EDU-04-010"], "kind": "multi", "note": "Equipment: Purchase uniform / Equipment: Label belongings"}
+{"id": "H0100", "text": "read an interesting article about screen time on the bus", "expect": [], "kind": "none", "note": "past activity, no action"}
+{"id": "H0101", "text": "handyman for the little jobs list", "expect": ["RET-11-005"], "kind": "single", "note": "Services: Find handyman"}
+{"id": "H0102", "text": "money for friday", "expect": ["EDU-05-010", "EDU-03-006", "EDU-12-009"], "kind": "ambiguous", "note": "spending money or payment"}
+{"id": "H0103", "text": "book a casual OSHC day for Wednesday", "expect": ["EDU-11-004"], "kind": "single", "note": "Childcare: Book casual care"}
+{"id": "H0104", "text": "block out Sunday arvo for nothing, I'm wrecked", "expect": ["HHD-12-001"], "kind": "single", "note": "Sustainable living: Protect downtime"}
+{"id": "H0105", "text": "let the school know about Mia's new allergy", "expect": ["EDU-07-001"], "kind": "single", "note": "Wellbeing: Update health information"}
+{"id": "H0106", "text": "toothpaste and shampoo", "expect": ["RET-02-005"], "kind": "single", "note": "Consumables: Replenish toiletries"}
+{"id": "H0107", "text": "rent assist - lease copy 2 centrelink", "expect": ["GOV-07-008"], "kind": "abbrev", "note": "Housing: Organise tenancy evidence"}
+{"id": "H0108", "text": "go through the credit card statement, something looks off", "expect": ["FIN-08-002"], "kind": "single", "note": "Debt: Review card statement"}
+{"id": "H0109", "text": "footy rego for Jack and he needs new boots", "expect": ["SPT-02-001", "SPT-06-003"], "kind": "multi", "note": "Registration: Register participant / Equipment: Obtain footwear"}
+{"id": "H0110", "text": "Brisbane got 40mm of rain overnight", "expect": [], "kind": "none", "note": "fact, no action"}
+{"id": "H0111", "text": "paed appointment for the ADHD assessment, ask the GP who has the shortest wait", "expect": ["HLT-07-006"], "kind": "single", "note": "Development: Arrange paediatrician"}
+{"id": "H0112", "text": "camp consent form for Year 6 Tallebudgera due Wednesday", "expect": ["EDU-05-003"], "kind": "single", "note": "Excursions: Provide camp consent"}
+{"id": "H0113", "text": "Year 12 formal - dress, hair appt, how is she getting there", "expect": ["EDU-09-008"], "kind": "single", "note": "Events: Organise formal"}
+{"id": "H0114", "text": "glue sticks x5", "expect": ["RET-04-001"], "kind": "abbrev", "note": "School: Obtain stationery"}
+{"id": "H0115", "text": "Dad tuesday", "expect": ["HHD-09-007", "HHD-09-003", "HLT-12-001"], "kind": "ambiguous", "note": "elder-care task unclear"}
+{"id": "H0116", "text": "cancel Netflix and find a cheaper phone plan", "expect": ["FIN-05-006", "FIN-05-003"], "kind": "multi", "note": "Subscriptions: Cancel subscription / Subscriptions: Review mobile plan"}
+{"id": "H0117", "text": "vol contrib $60?? do we have to pay", "expect": ["EDU-03-005"], "kind": "abbrev", "note": "Fees: Review voluntary contributions"}
+{"id": "H0118", "text": "cricket bat has a crack, replace it", "expect": ["SPT-06-007", "RET-05-010"], "kind": "single", "note": "Equipment: Replace damage / Sport: Replace damage"}
+{"id": "H0119", "text": "find a soccer club near us that takes under 7s", "expect": ["SPT-01-001"], "kind": "single", "note": "Discovery: Find sport"}
+{"id": "H0120", "text": "claim physio rcpt on hcf app", "expect": ["HLT-03-004", "FIN-03-004"], "kind": "abbrev", "note": "Payments: Submit claim / Personal insurance: Organise claim"}
+{"id": "H0121", "text": "Year 3 was honestly the best year of my life lol", "expect": [], "kind": "none", "note": "nostalgia"}
+{"id": "H0122", "text": "Afterpay for the couch is overdue, fix it before the late fee", "expect": ["FIN-08-003"], "kind": "single", "note": "Debt: Identify overdue account"}
+{"id": "H0123", "text": "trvl docs - itin, insur, pasprts in 1 folder", "expect": ["HHD-10-003"], "kind": "abbrev", "note": "Travel: Coordinate documents"}
+{"id": "H0124", "text": "health insurance premium goes up April 1, see if we should switch", "expect": ["FIN-03-008", "FIN-03-001"], "kind": "single", "note": "Personal insurance: Review premium / Personal insurance: Review health cover"}
+{"id": "H0125", "text": "school needs to sort the FM system for Zara's hearing aids", "expect": ["EDU-08-006"], "kind": "single", "note": "Inclusion: Coordinate assistive equipment"}
+{"id": "H0126", "text": "compare prices before buying the pram", "expect": ["RET-12-001"], "kind": "single", "note": "Fulfilment: Compare offers"}
+{"id": "H0127", "text": "BYOD laptop for yr 7 - work out which one meets the school specs", "expect": ["EDU-04-008", "RET-07-001"], "kind": "single", "note": "Equipment: Arrange device / Electronics: Obtain computer"}
+{"id": "H0128", "text": "babysitter for Saturday night", "expect": ["HHD-05-004"], "kind": "single", "note": "Family: Arrange childcare"}
+{"id": "H0129", "text": "report the pothole on our street to council", "expect": ["GOV-12-004"], "kind": "single", "note": "Council: Report infrastructure"}
+{"id": "H0130", "text": "chemist - Ventolin repeat, then drop the medication form at school office", "expect": ["HLT-04-001", "EDU-07-002"], "kind": "multi", "note": "Medication logistics: Collect prescription / Wellbeing: Prepare medication paperwork"}
+{"id": "H0131", "text": "need mince and chicken thighs", "expect": ["RET-01-004"], "kind": "single", "note": "Groceries: Replenish protein"}
+{"id": "H0132", "text": "bin bags", "expect": ["RET-02-007"], "kind": "single", "note": "Consumables: Replenish rubbish bags"}
+{"id": "H0133", "text": "submit the expense claim for the work trip to Rocky", "expect": ["FIN-09-010"], "kind": "single", "note": "Tax employment: Prepare reimbursement"}
+{"id": "H0134", "text": "accept the place at St Joseph's before Friday or we lose it!!", "expect": ["EDU-01-007"], "kind": "single", "note": "Enrolment: Accept offer"}
+{"id": "H0135", "text": "present for Ellie's party Saturday", "expect": ["RET-09-001"], "kind": "single", "note": "Gifts: Obtain birthday gift"}
+{"id": "H0136", "text": "respond to the ATO letter and dig out receipts for the accountant", "expect": ["GOV-11-009", "FIN-09-001"], "kind": "multi", "note": "Tax statutory: Respond to correspondence / Tax employment: Organise receipts"}
+{"id": "H0137", "text": "NDIS plan review in March - gather reports and write down goals", "expect": ["HLT-08-009"], "kind": "single", "note": "Disability: Prepare plan review"}
+{"id": "H0138", "text": "black school shoes for Henry, his have a hole in the sole", "expect": ["EDU-04-004", "RET-04-007"], "kind": "single", "note": "Equipment: Obtain shoes / School: Obtain shoes"}
+{"id": "H0139", "text": "$40 chrg frm amazon?? didnt order", "expect": ["FIN-11-008", "FIN-06-004"], "kind": "abbrev", "note": "Consumer: Investigate charge / Banking: Identify unfamiliar transaction"}
+{"id": "H0140", "text": "who's doing drop off Wednesday?", "expect": ["HHD-04-003"], "kind": "single", "note": "Children: Coordinate drop-off"}
+{"id": "H0141", "text": "fairplay vouch - when does apply open?", "expect": ["GOV-10-004", "SPT-08-001"], "kind": "abbrev", "note": "Education community: Investigate sporting voucher / Subsidies: Discover subsidy"}
+{"id": "H0142", "text": "termite inspection is overdue", "expect": ["HHD-07-006"], "kind": "single", "note": "Maintenance: Coordinate pest inspections"}
+{"id": "H0143", "text": "thank you gift for the neighbour who fed the cat", "expect": ["RET-09-004"], "kind": "single", "note": "Gifts: Obtain thank-you gift"}
+{"id": "H0144", "text": "nu schl bag 4 grace strap broke", "expect": ["EDU-04-005", "RET-04-003"], "kind": "abbrev", "note": "Equipment: Obtain bag / School: Obtain bag"}
+{"id": "H0145", "text": "nu thongs 4 me", "expect": ["RET-03-004"], "kind": "abbrev", "note": "Clothing: Obtain footwear"}
+{"id": "H0146", "text": "tuckshop order for Friday, and put the bins out tonight", "expect": ["EDU-12-008", "HHD-02-007"], "kind": "multi", "note": "Participation: Order tuckshop / Cleaning: Manage rubbish"}
+{"id": "H0147", "text": "meal plan for the week and put the Woolies delivery order in", "expect": ["HHD-01-001", "RET-01-012"], "kind": "multi", "note": "Meals: Plan dinners / Groceries: Coordinate fulfilment"}
+{"id": "H0148", "text": "yoga mat", "expect": ["RET-05-008"], "kind": "single", "note": "Sport: Obtain exercise equipment"}
+{"id": "H0149", "text": "my passport expires in 5 months, renew it before Japan", "expect": ["GOV-09-002"], "kind": "single", "note": "Travel: Renew passport"}
+{"id": "H0150", "text": "flu shots for all of us before winter", "expect": ["HLT-05-003", "HLT-05-012"], "kind": "single", "note": "Prevention: Arrange vaccination / Prevention: Coordinate family checks"}
+{"id": "H0151", "text": "the in-laws are visiting for a week in January, sort beds and plans", "expect": ["HHD-05-006"], "kind": "single", "note": "Family: Coordinate extended family"}
+{"id": "H0152", "text": "ring the psych and ask how much the gap is after the rebate", "expect": ["HLT-10-004"], "kind": "single", "note": "Mental health administration: Investigate fees"}
+{"id": "H0153", "text": "report the broken streetlight + pay the rates", "expect": ["GOV-12-004", "GOV-12-001"], "kind": "multi", "note": "Council: Report infrastructure / Council: Pay rates"}
+{"id": "H0154", "text": "family support services near us - find out what's available", "expect": ["GOV-10-007"], "kind": "single", "note": "Education community: Investigate family services"}
+{"id": "H0155", "text": "send everything to the accountant before end of Oct", "expect": ["FIN-09-003"], "kind": "single", "note": "Tax employment: Prepare accountant documents"}
+{"id": "H0156", "text": "look into the council's school holiday programs", "expect": ["GOV-10-005"], "kind": "single", "note": "Education community: Investigate community program"}
+{"id": "H0157", "text": "find a maths tutor for Josh, he's really struggling with algebra", "expect": ["EDU-06-004"], "kind": "single", "note": "Learning: Arrange tutoring"}
+{"id": "H0158", "text": "m/p 4 wk - tacos tues, snags thurs", "expect": ["HHD-01-001", "HHD-01-004"], "kind": "abbrev", "note": "meal plan"}
+{"id": "H0159", "text": "Optus plan has way too much data, downgrade it", "expect": ["FIN-05-003"], "kind": "single", "note": "Subscriptions: Review mobile plan"}
+{"id": "H0160", "text": "shin pads too small - check what size he needs", "expect": ["SPT-06-006"], "kind": "single", "note": "Equipment: Check sizing"}
+{"id": "H0161", "text": "sign the consent form so the psych can talk to the school", "expect": ["HLT-10-007"], "kind": "single", "note": "Mental health administration: Organise consent"}
+{"id": "H0162", "text": "letter from the bank about changes to the account terms, read it", "expect": ["FIN-06-001"], "kind": "single", "note": "Banking: Review correspondence"}
+{"id": "H0163", "text": ".", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0164", "text": "mow the lawn and trim the hedge", "expect": ["HHD-07-003"], "kind": "single", "note": "Maintenance: Maintain garden"}
+{"id": "H0165", "text": "work out a budget for the Sunshine Coast trip", "expect": ["FIN-10-008"], "kind": "single", "note": "Family expenses: Organise travel budget"}
+{"id": "H0166", "text": "rent due Friday", "expect": ["FIN-07-007"], "kind": "single", "note": "Housing: Pay rent"}
+{"id": "H0167", "text": "camp", "expect": ["EDU-05-003", "EDU-03-007", "EDU-05-004"], "kind": "ambiguous", "note": "consent, payment or packing"}
+{"id": "H0168", "text": "Christmas costs - send my sister her half", "expect": ["FIN-10-004", "FIN-10-011"], "kind": "single", "note": "Family expenses: Coordinate shared spending / Family expenses: Reconcile shared payments"}
+{"id": "H0169", "text": "bday prsnt 4 josh party sun", "expect": ["RET-09-001"], "kind": "abbrev", "note": "Gifts: Obtain birthday gift"}
+{"id": "H0170", "text": "council rates due, and book the kerbside pickup while I'm on their website", "expect": ["GOV-12-001", "GOV-12-002"], "kind": "multi", "note": "Council: Pay rates / Council: Arrange waste collection"}
+{"id": "H0171", "text": "sign the new service agreement with the OT provider", "expect": ["HLT-08-004"], "kind": "single", "note": "Disability: Organise agreement"}
+{"id": "H0172", "text": "feed the fish", "expect": ["HHD-11-001"], "kind": "single", "note": "Pets: Coordinate feeding"}
+{"id": "H0173", "text": "email school that Noah's home sick today", "expect": ["EDU-02-001"], "kind": "single", "note": "Attendance: Report absence"}
+{"id": "H0174", "text": "counselling session is telehealth Thursday, set up the zoom link", "expect": ["HLT-10-006"], "kind": "single", "note": "Mental health administration: Arrange telehealth"}
+{"id": "H0175", "text": "check the waiting period for pregnancy on the new hospital cover", "expect": ["FIN-03-003"], "kind": "single", "note": "Personal insurance: Check waiting periods"}
+{"id": "H0176", "text": "potting mix and seedlings from Bunnings", "expect": ["RET-08-002"], "kind": "single", "note": "Home: Obtain garden supplies"}
+{"id": "H0177", "text": "check the coaches all have blue cards", "expect": ["SPT-09-010"], "kind": "single", "note": "Safety: Review safeguarding"}
+{"id": "H0178", "text": "swim scool nr us??", "expect": ["SPT-01-004"], "kind": "abbrev", "note": "Discovery: Find swimming"}
+{"id": "H0179", "text": "dress for the wedding in March", "expect": ["RET-03-006"], "kind": "single", "note": "Clothing: Obtain formal clothing"}
+{"id": "H0180", "text": "sunscreen and hats, and book vacation care before it fills up", "expect": ["RET-10-007", "EDU-11-005"], "kind": "multi", "note": "Care: Obtain sun protection / Childcare: Arrange vacation care"}
+{"id": "H0181", "text": "school transport assistance - we're 8km out, are we eligible", "expect": ["GOV-10-002"], "kind": "single", "note": "Education community: Investigate student transport"}
+{"id": "H0182", "text": "confirm the personal loan is fully paid off now", "expect": ["FIN-08-012"], "kind": "single", "note": "Debt: Confirm repayment"}
+{"id": "H0183", "text": "order the baby's birth certificate", "expect": ["GOV-01-001"], "kind": "single", "note": "Identity: Obtain birth certificate"}
+{"id": "H0184", "text": "ot + speech + paed all diff days - sort calendar", "expect": ["HLT-07-009"], "kind": "abbrev", "note": "Development: Coordinate appointments"}
+{"id": "H0185", "text": "Max wants to switch to the other club, need a clearance", "expect": ["SPT-02-011"], "kind": "single", "note": "Registration: Transfer club"}
+{"id": "H0186", "text": "water bill came in, pay by the 8th", "expect": ["FIN-04-005"], "kind": "single", "note": "Utilities: Pay water"}
+{"id": "H0187", "text": "Lily drew a picture of me as a dinosaur", "expect": [], "kind": "none", "note": "anecdote"}
+{"id": "H0188", "text": "read the school newsletter, apparently something about the fete", "expect": ["EDU-12-001"], "kind": "single", "note": "Participation: Read newsletter"}
+{"id": "H0189", "text": "ask the gym club if we can pay in instalments", "expect": ["SPT-03-004"], "kind": "single", "note": "Fees: Arrange payment plan"}
+{"id": "H0190", "text": "check we're eligible for the sport voucher - think we need the health care card", "expect": ["SPT-08-003"], "kind": "single", "note": "Subsidies: Review eligibility"}
+{"id": "H0191", "text": "OSHC enrolment form, then add it to CCS on myGov", "expect": ["EDU-11-003", "GOV-03-011"], "kind": "multi", "note": "Childcare: Register OSHC / Family: Update childcare"}
+{"id": "H0192", "text": "hdmi cbl 3m", "expect": ["RET-07-008"], "kind": "abbrev", "note": "Electronics: Obtain cables"}
+{"id": "H0193", "text": "kids' passports, plus the travel consent letter signed by their dad", "expect": ["GOV-09-004", "GOV-09-012"], "kind": "multi", "note": "Travel: Prepare child passport documents / Travel: Prepare travel consent"}
+{"id": "H0194", "text": "change my surname on everything after the wedding", "expect": ["GOV-01-003"], "kind": "single", "note": "Identity: Update legal name"}
+{"id": "H0195", "text": "next season - does she even want to keep going?", "expect": ["SPT-12-001", "SPT-12-003"], "kind": "single", "note": "Season: Review next season / Season: Review suitability"}
+{"id": "H0196", "text": "end of year concert tickets go on sale Monday", "expect": ["EDU-09-006"], "kind": "single", "note": "Events: Attend concert"}
+{"id": "H0197", "text": "tell Centrelink I've started the new job", "expect": ["GOV-04-006"], "kind": "single", "note": "Employment: Update employment"}
+{"id": "H0198", "text": "appointment Tuesday", "expect": ["HLT-01-009", "HLT-12-004", "HHD-05-001"], "kind": "ambiguous", "note": "unknown appointment type"}
+{"id": "H0199", "text": "new runners for Ava's athletics", "expect": ["RET-05-001"], "kind": "single", "note": "Sport: Obtain footwear"}
+{"id": "H0200", "text": "Harry's class is doing the assembly item Friday 9am, try to get there", "expect": ["EDU-09-001"], "kind": "single", "note": "Events: Attend assembly"}
+{"id": "H0201", "text": "book the kerbside bulky item pickup", "expect": ["GOV-12-002"], "kind": "single", "note": "Council: Arrange waste collection"}
+{"id": "H0202", "text": "mlk brd eggs", "expect": ["RET-01-001", "RET-01-002", "RET-01-011"], "kind": "abbrev", "note": "Groceries: Replenish milk / Groceries: Replenish bread / Groceries: Consolidate list"}
+{"id": "H0203", "text": "plan the September holidays", "expect": ["HHD-10-001"], "kind": "single", "note": "Travel: Plan holiday"}
+{"id": "H0204", "text": "lost my wallet at the markets - licence, cards, the lot. replace it all", "expect": ["GOV-01-005", "GOV-08-002"], "kind": "single", "note": "Identity: Replace identification / Transport: Replace licence"}
+{"id": "H0205", "text": "car rego due 14 Nov", "expect": ["GOV-08-003", "GOV-08-010"], "kind": "single", "note": "Transport: Renew registration / Transport: Pay registration"}
+{"id": "H0206", "text": "update Centrelink with our new income estimate", "expect": ["GOV-03-003"], "kind": "single", "note": "Family: Review income estimate"}
+{"id": "H0207", "text": "still waiting on the Medibank refund for Jack's glasses", "expect": ["HLT-03-008"], "kind": "single", "note": "Payments: Follow up reimbursement"}
+{"id": "H0208", "text": "laundry liquid", "expect": ["RET-02-003"], "kind": "single", "note": "Consumables: Replenish laundry products"}
+{"id": "H0209", "text": "move my physio from Tues to Thurs", "expect": ["HLT-01-007"], "kind": "single", "note": "Appointments: Reschedule"}
+{"id": "H0210", "text": "after school snacks for the week", "expect": ["HHD-04-005"], "kind": "single", "note": "Children: Prepare snacks"}
+{"id": "H0211", "text": "arrive 7.30 4 warm up!!", "expect": ["SPT-05-007"], "kind": "abbrev", "note": "Preparation: Coordinate arrival"}
+{"id": "H0212", "text": "the Broncos lost again", "expect": [], "kind": "none", "note": "sport result, no action"}
+{"id": "H0213", "text": "file all the medical receipts in the folder for tax time", "expect": ["HLT-11-007"], "kind": "single", "note": "Records: Organise invoices"}
+{"id": "H0214", "text": "letter of consent so the kids can travel overseas with their dad", "expect": ["GOV-09-012"], "kind": "single", "note": "Travel: Prepare travel consent"}
+{"id": "H0215", "text": "find a psychologist for me who does evening sessions", "expect": ["HLT-10-001"], "kind": "single", "note": "Mental health administration: Find provider"}
+{"id": "H0216", "text": "still no refund from the airline 6 weeks later", "expect": ["FIN-11-009"], "kind": "single", "note": "Consumer: Track refund"}
+{"id": "H0217", "text": "Centrelink want more medical evidence for the Carer Allowance", "expect": ["GOV-05-008"], "kind": "single", "note": "Disability carers: Respond to evidence request"}
+{"id": "H0218", "text": "new support worker starts Monday, go over the roster with them", "expect": ["HLT-08-006"], "kind": "single", "note": "Disability: Coordinate worker"}
+{"id": "H0219", "text": "chase the bond refund from the old place and get power on at the new one", "expect": ["FIN-07-009", "FIN-04-008"], "kind": "multi", "note": "Housing: Organise bond / Utilities: Arrange connection"}
+{"id": "H0220", "text": "new footy boots for Jack, size 4", "expect": ["SPT-06-003", "RET-05-001"], "kind": "single", "note": "Equipment: Obtain footwear / Sport: Obtain footwear"}
+{"id": "H0221", "text": "find a cleaner, fortnightly", "expect": ["RET-11-001"], "kind": "single", "note": "Services: Find cleaner"}
+{"id": "H0222", "text": "fold the mountain of clothes on the couch", "expect": ["HHD-03-003"], "kind": "single", "note": "Laundry: Fold clothing"}
+{"id": "H0223", "text": "pizza night was a hit", "expect": [], "kind": "none", "note": "past event"}
+{"id": "H0224", "text": "check what help there is for back to school costs", "expect": ["GOV-10-001"], "kind": "single", "note": "Education community: Investigate school assistance"}
+{"id": "H0225", "text": "need someone to mind the toddler while I take Zac to the specialist", "expect": ["HLT-12-003", "HLT-12-006"], "kind": "single", "note": "Family coordination: Arrange dependant care / Family coordination: Arrange childcare"}
+{"id": "H0226", "text": "mygov wont log in!! keeps erroring", "expect": ["GOV-02-009"], "kind": "abbrev", "note": "Digital access: Investigate access issue"}
+{"id": "H0227", "text": "chase Mia's blood results, it's been a week", "expect": ["HLT-06-008"], "kind": "single", "note": "Diagnostics: Follow up results"}
+{"id": "H0228", "text": "write the shopping list for Saturday", "expect": ["HHD-01-006"], "kind": "single", "note": "Meals: Prepare grocery list"}
+{"id": "H0229", "text": "bank wants proof of address, use the water bill", "expect": ["GOV-01-008"], "kind": "single", "note": "Identity: Organise proof of address"}
+{"id": "H0230", "text": "who's feeding the dog while we're away?", "expect": ["HHD-10-005"], "kind": "single", "note": "Travel: Coordinate pet care"}
+{"id": "H0231", "text": "bring the washing in and change the sheets", "expect": ["HHD-03-002", "HHD-02-005"], "kind": "multi", "note": "Laundry: Dry laundry / Cleaning: Change linen"}
+{"id": "H0232", "text": "school needs the medication form signed by the GP for her Ventolin", "expect": ["EDU-07-002", "HLT-04-010"], "kind": "single", "note": "Wellbeing: Prepare medication paperwork / Medication logistics: Organise school paperwork"}
+{"id": "H0233", "text": "traffic on the M1 was insane this morning", "expect": [], "kind": "none", "note": "complaint, no action"}
+{"id": "H0234", "text": "both boys have 8am games at different fields, sort it out", "expect": ["SPT-04-008"], "kind": "single", "note": "Fixtures: Resolve clash"}
+{"id": "H0235", "text": "Zoe's anxiety - find a child psychologist with availability", "expect": ["HLT-07-005", "HLT-10-001"], "kind": "single", "note": "Development: Arrange psychology / Mental health administration: Find provider"}
+{"id": "H0236", "text": "hcc - r we eligible??", "expect": ["GOV-06-004"], "kind": "abbrev", "note": "Health entitlements: Investigate concession"}
+{"id": "H0237", "text": "feeling a bit flat today", "expect": [], "kind": "none", "note": "feeling"}
+{"id": "H0238", "text": "sign Mason up for the school instrumental program, he wants trumpet", "expect": ["EDU-10-002"], "kind": "single", "note": "Activities: Register music"}
+{"id": "H0239", "text": "newsletter said whole-school attendance was 94% this term", "expect": [], "kind": "none", "note": "fact, no action"}
+{"id": "H0240", "text": "new vacuum, ours died, and book a carpet clean", "expect": ["RET-06-006", "HHD-02-011"], "kind": "multi", "note": "Appliances: Obtain vacuum / Cleaning: Coordinate deep cleaning"}
+{"id": "H0241", "text": "pack for Noosa", "expect": ["HHD-10-002"], "kind": "single", "note": "Travel: Prepare packing"}
+{"id": "H0242", "text": "give the club the voucher code", "expect": ["SPT-08-008"], "kind": "single", "note": "Subsidies: Submit voucher"}
+{"id": "H0243", "text": "is Tom home Thursday night or travelling?", "expect": ["HHD-05-005"], "kind": "single", "note": "Family: Coordinate partner availability"}
+{"id": "H0244", "text": "look into the disability support pension for my brother", "expect": ["GOV-05-001"], "kind": "single", "note": "Disability carers: Investigate disability support"}
+{"id": "H0245", "text": "mornings are a disaster, need a better routine to get out the door by 8", "expect": ["HHD-04-001"], "kind": "single", "note": "Children: Coordinate morning"}
+{"id": "H0246", "text": "someone reversed into me in the Westfield carpark, start a claim", "expect": ["FIN-02-006"], "kind": "single", "note": "Motor insurance: Prepare claim"}
+{"id": "H0247", "text": "tell Centrelink I'm caring for Dad full time now", "expect": ["GOV-05-012"], "kind": "single", "note": "Disability carers: Update caring circumstances"}
+{"id": "H0248", "text": "electricity bill $612 ugh, due the 20th", "expect": ["FIN-04-001"], "kind": "single", "note": "Utilities: Pay electricity"}
+{"id": "H0249", "text": "book GP for Ava's ear, she was tugging at it all night", "expect": ["HLT-01-002"], "kind": "single", "note": "Appointments: Book GP"}
+{"id": "H0250", "text": "why are we paying $5 a month in fees on the kids' account", "expect": ["FIN-06-007"], "kind": "single", "note": "Banking: Review fees"}
+{"id": "H0251", "text": "check the Medicare rebate came through for the specialist", "expect": ["HLT-03-003"], "kind": "single", "note": "Payments: Investigate rebate"}
+{"id": "H0252", "text": "Ollie reckons he's going to be a professional YouTuber", "expect": [], "kind": "none", "note": "anecdote"}
+{"id": "H0253", "text": "winter jacket for Ollie", "expect": ["RET-03-005"], "kind": "single", "note": "Clothing: Obtain seasonal clothing"}
+{"id": "H0254", "text": "tell the home insurer about the new deck so it's covered", "expect": ["FIN-01-004"], "kind": "single", "note": "Home insurance: Update property"}
+{"id": "H0255", "text": "turn on the myGov app code instead of SMS", "expect": ["GOV-02-012"], "kind": "single", "note": "Digital access: Review security"}
+{"id": "H0256", "text": "fridge is dying, start looking at new ones", "expect": ["RET-06-001"], "kind": "single", "note": "Appliances: Obtain refrigerator"}
+{"id": "H0257", "text": "enter Ava in the ICAS maths comp", "expect": ["EDU-10-005"], "kind": "single", "note": "Activities: Register competition"}
+{"id": "H0258", "text": "set up a meeting with the learning support teacher about Ollie's ADHD", "expect": ["EDU-08-002"], "kind": "single", "note": "Inclusion: Arrange support meeting"}
+{"id": "H0259", "text": "bin brkn - call council 4 new 1", "expect": ["GOV-12-003"], "kind": "abbrev", "note": "Council: Request service"}
+{"id": "H0260", "text": "who's having the kids while I'm in hospital for the op?", "expect": ["HLT-09-005"], "kind": "single", "note": "Hospital: Coordinate family care"}
+{"id": "H0261", "text": "pick up 6.15 trng", "expect": ["SPT-07-007"], "kind": "abbrev", "note": "Transport: Coordinate pickup"}
+{"id": "H0262", "text": "karate grading fee $45", "expect": ["SPT-03-007"], "kind": "single", "note": "Fees: Pay grading"}
+{"id": "H0263", "text": "need a gardener, the yard is out of control", "expect": ["RET-11-002"], "kind": "single", "note": "Services: Find gardener"}
+{"id": "H0264", "text": "lunchbox snacks - LCMs, cheese sticks, yoghurt pouches", "expect": ["RET-01-006"], "kind": "single", "note": "Groceries: Replenish lunchbox supplies"}
+{"id": "H0265", "text": "email the referral to the orthopaedic clinic so they can book us in", "expect": ["HLT-02-003"], "kind": "single", "note": "Referrals: Send referral"}
+{"id": "H0266", "text": "jbskr reportng due wed", "expect": ["GOV-04-005", "GOV-04-004"], "kind": "abbrev", "note": "Employment: Track reporting date / Employment: Review reporting"}
+{"id": "H0267", "text": "it rained all day", "expect": [], "kind": "none", "note": "weather, no action"}
+{"id": "H0268", "text": "fee statement came home in Oscar's bag, go through what they're actually charging us for", "expect": ["EDU-03-002"], "kind": "single", "note": "Fees: Review notice"}
+{"id": "H0269", "text": "gas bil - pay b4 fri", "expect": ["FIN-04-004"], "kind": "abbrev", "note": "Utilities: Pay gas"}
+{"id": "H0270", "text": "I'm overdue for my cervical screening, book it", "expect": ["HLT-05-008"], "kind": "single", "note": "Prevention: Book recommended screening"}
+{"id": "H0271", "text": "club needs the medical info for Ella's asthma", "expect": ["SPT-09-002"], "kind": "single", "note": "Safety: Provide authorised medical information"}
+{"id": "H0272", "text": "poster paper and textas for the project", "expect": ["RET-04-011"], "kind": "single", "note": "School: Obtain project materials"}
+{"id": "H0273", "text": "update Medicare with the new bank account", "expect": ["HLT-03-002", "GOV-06-012"], "kind": "single", "note": "Payments: Update Medicare / Health entitlements: Update details"}
+{"id": "H0274", "text": "so tired today", "expect": [], "kind": "none", "note": "feeling, no action"}
+{"id": "H0275", "text": "I can't believe it's December already", "expect": [], "kind": "none", "note": "remark"}
+{"id": "H0276", "text": "where's the receipt for the vacuum?", "expect": ["FIN-11-005"], "kind": "single", "note": "Consumer: Locate receipt"}
+{"id": "H0277", "text": "NBN keeps dropping out, look at other internet providers", "expect": ["FIN-05-001"], "kind": "single", "note": "Subscriptions: Review internet"}
+{"id": "H0278", "text": "roll my two super accounts into one", "expect": ["FIN-09-008"], "kind": "single", "note": "Tax employment: Organise super records"}
+{"id": "H0279", "text": "update our address and phone at the GP clinic", "expect": ["HLT-11-005", "HLT-11-010"], "kind": "single", "note": "Records: Update emergency information / Records: Correct details"}
+{"id": "H0280", "text": "Nan's birthday", "expect": ["HHD-06-001", "RET-09-001", "HHD-06-003"], "kind": "ambiguous", "note": "remember, gift or plan"}
+{"id": "H0281", "text": "sign the permission slip for the zoo excursion", "expect": ["EDU-05-002"], "kind": "single", "note": "Excursions: Provide excursion consent"}
+{"id": "H0282", "text": "need someone to mind Lily while I take Jack to footy", "expect": ["SPT-07-006"], "kind": "single", "note": "Transport: Organise sibling care"}
+{"id": "H0283", "text": "get the aircon serviced before summer", "expect": ["HHD-07-004"], "kind": "single", "note": "Maintenance: Maintain air conditioning"}
+{"id": "H0284", "text": "Jake needs photo ID for his new job, get him an 18+ card", "expect": ["GOV-01-004"], "kind": "single", "note": "Identity: Obtain identity document"}
+{"id": "H0285", "text": "sign Max up for the school bus from term 1", "expect": ["EDU-02-006"], "kind": "single", "note": "Attendance: Register bus"}
+{"id": "H0286", "text": "update the beneficiary on my life insurance after the divorce", "expect": ["FIN-03-007"], "kind": "single", "note": "Personal insurance: Update authorised beneficiary"}
+{"id": "H0287", "text": "re-register Jess for netball before the deadline", "expect": ["SPT-02-002"], "kind": "single", "note": "Registration: Renew registration"}
+{"id": "H0288", "text": "x-country fri - runners + hat 4 jack", "expect": ["EDU-09-004"], "kind": "abbrev", "note": "Events: Organise sports day"}
+{"id": "H0289", "text": "P&C meeting 7pm Monday, thinking of joining", "expect": ["EDU-12-006"], "kind": "single", "note": "Participation: Join P&C"}
+{"id": "H0290", "text": "grateful for my sister today", "expect": [], "kind": "none", "note": "feeling"}
+{"id": "H0291", "text": "zip late fee?? dispute", "expect": ["FIN-08-008", "FIN-08-009"], "kind": "abbrev", "note": "Debt: Investigate fee / Debt: Prepare dispute"}
+{"id": "H0292", "text": "give the GP a copy of the discharge summary", "expect": ["HLT-09-006"], "kind": "single", "note": "Hospital: Organise discharge documents"}
+{"id": "H0293", "text": "camp gets back 4pm Friday, who's collecting Liam?", "expect": ["EDU-05-009"], "kind": "single", "note": "Excursions: Coordinate collection"}
+{"id": "H0294", "text": "appointment with the employment services provider Thursday, take my resume", "expect": ["GOV-04-008"], "kind": "single", "note": "Employment: Prepare appointment"}
+{"id": "H0295", "text": "interschool netbal - sign up via sports teacher", "expect": ["EDU-10-001"], "kind": "abbrev", "note": "Activities: Register sport"}
+{"id": "H0296", "text": "Medicare", "expect": ["GOV-06-003", "HLT-03-001", "GOV-06-012"], "kind": "ambiguous", "note": "card, claim or details"}
+{"id": "H0297", "text": "declutter the kids' room, toys everywhere", "expect": ["HHD-02-006"], "kind": "single", "note": "Cleaning: Organise clutter"}
+{"id": "H0298", "text": "still getting charged for Foxtel even though I cancelled, check it actually went through", "expect": ["FIN-05-012"], "kind": "single", "note": "Subscriptions: Confirm cancellation"}
+{"id": "H0299", "text": "dentist for both kids and claim it on the health fund after", "expect": ["HLT-01-003", "HLT-03-004"], "kind": "multi", "note": "Appointments: Book dentist / Payments: Submit claim"}
+{"id": "H0300", "text": "tax", "expect": ["FIN-09-003", "GOV-11-003", "FIN-09-004"], "kind": "ambiguous", "note": "prepare, lodge or track"}
+{"id": "H0301", "text": "Ethan's nut allergy needs to go on the camp dietary form", "expect": ["EDU-05-006", "EDU-05-007"], "kind": "single", "note": "Excursions: Submit dietary requirements / Excursions: Submit medical information"}
+{"id": "H0302", "text": "complain to council about the neighbours' dog barking all night", "expect": ["GOV-12-009"], "kind": "single", "note": "Council: Prepare complaint"}
+{"id": "H0303", "text": "Isla's formal - order the dress and book her hair", "expect": ["EDU-09-008", "RET-03-006"], "kind": "multi", "note": "Events: Organise formal / Clothing: Obtain formal clothing"}
+{"id": "H0304", "text": "bunnings - hooks, cable ties, sandpaper", "expect": ["RET-08-004"], "kind": "abbrev", "note": "Home: Obtain hardware"}
+{"id": "H0305", "text": "update my bank account with the ATO", "expect": ["GOV-11-002"], "kind": "single", "note": "Tax statutory: Update tax details"}
+{"id": "H0306", "text": "just sitting in the car enjoying the quiet", "expect": [], "kind": "none", "note": "feeling"}
+{"id": "H0307", "text": "Grandma looked so happy at lunch", "expect": [], "kind": "none", "note": "feeling"}
+{"id": "H0308", "text": "jkjkjk", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0309", "text": "book an appointment at the Services Australia office", "expect": ["GOV-02-010"], "kind": "single", "note": "Digital access: Arrange service appointment"}
+{"id": "H0310", "text": "write notes for the babysitter - bedtime, allergies, numbers", "expect": ["HHD-09-004"], "kind": "single", "note": "Caring: Prepare instructions"}
+{"id": "H0311", "text": "bas due 28th", "expect": ["GOV-11-012"], "kind": "abbrev", "note": "Tax statutory: Track obligation"}
+{"id": "H0312", "text": "I'm way overloaded, list what I can drop", "expect": ["HHD-12-005"], "kind": "single", "note": "Sustainable living: Identify overload"}
+{"id": "H0313", "text": "dog needs worming and the cat's nearly out of food", "expect": ["HHD-11-006", "HHD-11-002"], "kind": "multi", "note": "Pets: Maintain hygiene / Pets: Maintain food"}
+{"id": "H0314", "text": "book the school tour, and check the catchment map first", "expect": ["EDU-01-003", "EDU-01-002"], "kind": "multi", "note": "Enrolment: Arrange tour / Enrolment: Check catchment"}
+{"id": "H0315", "text": "how many Ventolin puffers do we actually have and are any expired", "expect": ["HLT-04-006"], "kind": "single", "note": "Medication logistics: Track supply"}
+{"id": "H0316", "text": "flights for Nationals in Adelaide", "expect": ["SPT-11-004"], "kind": "single", "note": "Competition: Coordinate travel"}
+{"id": "H0317", "text": "bk chat w mortgage brkr re fixed rate", "expect": ["FIN-07-006"], "kind": "abbrev", "note": "Housing: Arrange mortgage advice"}
+{"id": "H0318", "text": "Tom's English assignment never got submitted apparently, sort it out with his teacher", "expect": ["EDU-06-011"], "kind": "single", "note": "Learning: Resolve missing assignment"}
+{"id": "H0319", "text": "check if our street is in the catchment for Kelvin Grove before we sign the lease", "expect": ["EDU-01-002"], "kind": "single", "note": "Enrolment: Check catchment"}
+{"id": "H0320", "text": "ring JB to check they actually have the TV in stock before I drive over", "expect": ["RET-12-002"], "kind": "single", "note": "Fulfilment: Verify stock"}
+{"id": "H0321", "text": "call the school office, they've got the wrong address on file", "expect": ["EDU-12-004", "EDU-12-005"], "kind": "single", "note": "Participation: Contact administration / Participation: Update portal"}
+{"id": "H0322", "text": "buy a sports shirt in house colours (blue) for Ollie", "expect": ["EDU-04-003", "RET-04-006"], "kind": "single", "note": "Equipment: Obtain sports uniform / School: Obtain uniform"}
+{"id": "H0323", "text": "put the receipts in the folder", "expect": ["HHD-08-007"], "kind": "single", "note": "Administration: Organise receipts"}
+{"id": "H0324", "text": "Ben got 100% on his spelling test!", "expect": [], "kind": "none", "note": "celebration, no action"}
+{"id": "H0325", "text": "bring the washing in before the storm", "expect": ["HHD-03-002"], "kind": "single", "note": "Laundry: Dry laundry"}
+{"id": "H0326", "text": "the bus", "expect": ["EDU-02-006", "EDU-02-007", "EDU-02-010"], "kind": "ambiguous", "note": "register, pass or alternative"}
+{"id": "H0327", "text": "who's driving to training Tuesday?", "expect": ["SPT-07-001"], "kind": "single", "note": "Transport: Arrange training transport"}
+{"id": "H0328", "text": "book myself a massage", "expect": ["HHD-12-003"], "kind": "single", "note": "Sustainable living: Plan restorative activities"}
+{"id": "H0329", "text": "Henry's drink bottle got lost, buy another one for school", "expect": ["RET-04-005"], "kind": "single", "note": "School: Obtain bottle"}
+{"id": "H0330", "text": "apply for Paid Parental Leave, bub due in June", "expect": ["GOV-03-005", "GOV-03-002"], "kind": "single", "note": "Family: Investigate parental leave / Family: Prepare application"}
+{"id": "H0331", "text": "is Emily's paediatrician referral still valid? pretty sure it's from last year", "expect": ["HLT-02-004"], "kind": "single", "note": "Referrals: Check validity"}
+{"id": "H0332", "text": "book in with a free financial counsellor about the debts", "expect": ["FIN-08-011"], "kind": "single", "note": "Debt: Arrange counselling"}
+{"id": "H0333", "text": "NDIS review prep for Eli, and book his OT for next term", "expect": ["HLT-08-009", "HLT-07-004"], "kind": "multi", "note": "Disability: Prepare plan review / Development: Arrange occupational therapy"}
+{"id": "H0334", "text": "pump up the footy before training", "expect": ["SPT-05-004"], "kind": "single", "note": "Preparation: Prepare equipment"}
+{"id": "H0335", "text": "walking frame for Dad", "expect": ["RET-10-003"], "kind": "single", "note": "Care: Obtain approved mobility aid"}
+{"id": "H0336", "text": "wash Ruby's netball uniform and pack her bag for the carnival", "expect": ["SPT-05-003", "SPT-11-005"], "kind": "multi", "note": "Preparation: Organise clothing / Competition: Prepare packing"}
+{"id": "H0337", "text": "out of milk again", "expect": ["RET-01-001"], "kind": "single", "note": "Groceries: Replenish milk"}
+{"id": "H0338", "text": "raincoat for Ava", "expect": ["RET-03-010"], "kind": "single", "note": "Clothing: Obtain weather protection"}
+{"id": "H0339", "text": "make lunches and iron uniforms before bed", "expect": ["HHD-01-002", "HHD-03-004"], "kind": "multi", "note": "Meals: Prepare lunchboxes / Laundry: Prepare uniforms"}
+{"id": "H0340", "text": "Christmas plans - whose house this year", "expect": ["HHD-06-006"], "kind": "single", "note": "Celebrations: Plan Christmas"}
+{"id": "H0341", "text": "find bc + immun hist 4 enrolmnt", "expect": ["EDU-01-005", "HLT-11-003"], "kind": "abbrev", "note": "birth cert + immunisation history for enrolment"}
+{"id": "H0342", "text": "ok", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0343", "text": "Mum needs more help at home, talk to the siblings", "expect": ["HHD-09-003", "HHD-09-011"], "kind": "single", "note": "Caring: Coordinate elderly parent support / Caring: Share caring responsibilities"}
+{"id": "H0344", "text": "take the old expired meds back to the chemist for disposal", "expect": ["HLT-04-011"], "kind": "single", "note": "Medication logistics: Dispose expired medication appropriately"}
+{"id": "H0345", "text": "cancel the insurance on the old ute now it's sold", "expect": ["FIN-02-011"], "kind": "single", "note": "Motor insurance: Cancel superseded policy"}
+{"id": "H0346", "text": "Centrelink want payslips by the 30th", "expect": ["GOV-03-008"], "kind": "single", "note": "Family: Respond to evidence request"}
+{"id": "H0347", "text": "is there a FairPlay voucher round open at the moment?", "expect": ["SPT-08-002", "SPT-08-001"], "kind": "single", "note": "Subsidies: Check availability / Subsidies: Discover subsidy"}
+{"id": "H0348", "text": "Centrelink", "expect": ["GOV-02-004", "GOV-03-004", "GOV-02-005"], "kind": "ambiguous", "note": "message or update"}
+{"id": "H0349", "text": "vet or groomer for Rex", "expect": ["HHD-11-003", "HHD-11-005"], "kind": "ambiguous", "note": "undecided"}
+{"id": "H0350", "text": "how much is kids sport costing us per term?", "expect": ["FIN-10-003"], "kind": "single", "note": "Family expenses: Track activities"}
+{"id": "H0351", "text": "test", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0352", "text": "wash the soccer kit for Saturday", "expect": ["SPT-05-003", "HHD-03-006"], "kind": "single", "note": "Preparation: Organise clothing / Laundry: Wash sporting equipment"}
+{"id": "H0353", "text": "ask the GP for a referral to the paed, and tell the school about his new meds", "expect": ["HLT-02-001", "EDU-07-001"], "kind": "multi", "note": "Referrals: Request referral / Wellbeing: Update health information"}
+{"id": "H0354", "text": "wk plan sun nite??", "expect": ["HHD-05-009"], "kind": "abbrev", "note": "Family: Prepare weekly review"}
+{"id": "H0355", "text": "Ella's keen on chess club at lunch, sign her up", "expect": ["EDU-10-004"], "kind": "single", "note": "Activities: Join club"}
+{"id": "H0356", "text": "treating doctor's report for the DSP claim", "expect": ["GOV-05-003"], "kind": "single", "note": "Disability carers: Organise functional evidence"}
+{"id": "H0357", "text": "check if the dryer is still under warranty", "expect": ["FIN-11-004"], "kind": "single", "note": "Consumer: Review warranty"}
+{"id": "H0358", "text": "teacher gifts end of year", "expect": ["RET-09-003"], "kind": "single", "note": "Gifts: Obtain teacher gift"}
+{"id": "H0359", "text": "check the speechie's NDIS invoices match the sessions we actually had", "expect": ["HLT-08-010"], "kind": "single", "note": "Disability: Track invoices"}
+{"id": "H0360", "text": "check if Saturday's game is off because of the rain", "expect": ["SPT-04-006"], "kind": "single", "note": "Fixtures: Track cancellation"}
+{"id": "H0361", "text": "get a JP to certify copies of our passports for the loan app", "expect": ["GOV-01-007"], "kind": "single", "note": "Identity: Obtain certified copy"}
+{"id": "H0362", "text": "add the new daycare to the CCS in myGov", "expect": ["GOV-03-011"], "kind": "single", "note": "Family: Update childcare"}
+{"id": "H0363", "text": "fill out the forms for Mia's piano exam", "expect": ["HHD-08-009"], "kind": "single", "note": "Administration: Prepare forms"}
+{"id": "H0364", "text": "helmet for the skateboard", "expect": ["RET-05-002"], "kind": "single", "note": "Sport: Obtain protection"}
+{"id": "H0365", "text": "sync the family calendars, Dan keeps missing stuff", "expect": ["HHD-05-001"], "kind": "single", "note": "Family: Coordinate calendars"}
+{"id": "H0366", "text": "2027 booklist has to be ordered through Officeworks by 10 Dec", "expect": ["EDU-04-007", "RET-04-001"], "kind": "single", "note": "Equipment: Complete booklist / School: Obtain stationery"}
+{"id": "H0367", "text": "vet - rex - limp + ear", "expect": ["HHD-11-003"], "kind": "abbrev", "note": "Pets: Arrange vet"}
+{"id": "H0368", "text": "chk w OT re seating at schl - coord w teacher", "expect": ["EDU-08-010"], "kind": "abbrev", "note": "Inclusion: Coordinate providers"}
+{"id": "H0369", "text": "who's taking Jack to the away game Sat, and he needs a mouthguard", "expect": ["SPT-07-002", "SPT-06-004"], "kind": "multi", "note": "Transport: Arrange competition transport / Equipment: Obtain protection"}
+{"id": "H0370", "text": "Sunday night sit down to go through the week", "expect": ["HHD-05-009"], "kind": "single", "note": "Family: Prepare weekly review"}
+{"id": "H0371", "text": "ring Ashgrove State and book a school tour for Lachie, they do them tues mornings", "expect": ["EDU-01-003"], "kind": "single", "note": "Enrolment: Arrange tour"}
+{"id": "H0372", "text": "can Nana drive Ollie to the dentist on Wednesday? ask her", "expect": ["HLT-12-005"], "kind": "single", "note": "Family coordination: Coordinate transport"}
+{"id": "H0373", "text": "renew for the winter season", "expect": ["SPT-12-002"], "kind": "single", "note": "Season: Renew participation"}
+{"id": "H0374", "text": "sort out the filing drawer, it's chaos", "expect": ["FIN-12-001"], "kind": "single", "note": "Organisation: Organise documents"}
+{"id": "H0375", "text": "where's the game Saturday? need the ground address", "expect": ["SPT-04-003"], "kind": "single", "note": "Fixtures: Confirm location"}
+{"id": "H0376", "text": "Tom has to fast before his blood test, check what time from", "expect": ["HLT-06-005", "HLT-06-004"], "kind": "single", "note": "Diagnostics: Coordinate provider fasting instructions / Diagnostics: Confirm preparation"}
+{"id": "H0377", "text": "swim lesson invoice for the term came through", "expect": ["SPT-03-006", "SPT-03-003"], "kind": "single", "note": "Fees: Pay lesson / Fees: Review invoice"}
+{"id": "H0378", "text": "date night with Sam - haven't had one in months", "expect": ["HHD-12-010"], "kind": "single", "note": "Sustainable living: Protect connection"}
+{"id": "H0379", "text": "mow before the party Saturday and buy balloons", "expect": ["HHD-07-003", "RET-09-006"], "kind": "multi", "note": "Maintenance: Maintain garden / Gifts: Obtain decorations"}
+{"id": "H0380", "text": "the dog stole a whole sausage off the bbq haha", "expect": [], "kind": "none", "note": "anecdote"}
+{"id": "H0381", "text": "training shorts for footy", "expect": ["RET-05-004"], "kind": "single", "note": "Sport: Obtain training clothing"}
+{"id": "H0382", "text": "check if I can get JobSeeker after the redundancy", "expect": ["GOV-04-001"], "kind": "single", "note": "Employment: Investigate income support"}
+{"id": "H0383", "text": "nappies and wipes", "expect": ["RET-10-005"], "kind": "single", "note": "Care: Obtain infant supplies"}
+{"id": "H0384", "text": "dance fees owing? term 4 invce", "expect": ["SPT-03-003"], "kind": "abbrev", "note": "Fees: Review invoice"}
+{"id": "H0385", "text": "Tom's fee statement came, and his bus pass needs renewing", "expect": ["EDU-03-002", "EDU-02-007"], "kind": "multi", "note": "Fees: Review notice / Attendance: Renew bus pass"}
+{"id": "H0386", "text": "hire a wetsuit for nippers", "expect": ["SPT-06-009"], "kind": "single", "note": "Equipment: Arrange hire"}
+{"id": "H0387", "text": "reply to Ollie's teacher and pay for the excursion", "expect": ["EDU-12-003", "EDU-03-006"], "kind": "multi", "note": "Participation: Respond to teacher / Fees: Pay excursion"}
+{"id": "H0388", "text": "change the sheets on all the beds", "expect": ["HHD-02-005"], "kind": "single", "note": "Cleaning: Change linen"}
+{"id": "H0389", "text": "Dan's 40th - surprise dinner?", "expect": ["HHD-06-003"], "kind": "single", "note": "Celebrations: Plan adult birthday"}
+{"id": "H0390", "text": "book an Airbnb for the long weekend", "expect": ["HHD-10-004"], "kind": "single", "note": "Travel: Arrange accommodation"}
+{"id": "H0391", "text": "forms for Sam", "expect": ["HHD-08-009", "EDU-01-004", "HLT-07-008"], "kind": "ambiguous", "note": "unknown forms"}
+{"id": "H0392", "text": "need to look into which primary schools near the new place are actually any good for Mia", "expect": ["EDU-01-001"], "kind": "single", "note": "Enrolment: Research schools"}
+{"id": "H0393", "text": "cancel OSHC Friday, Nan's got them", "expect": ["EDU-11-008"], "kind": "single", "note": "Childcare: Cancel booking"}
+{"id": "H0394", "text": "do we need a visa for Vietnam?", "expect": ["GOV-09-007"], "kind": "single", "note": "Travel: Investigate entry requirements"}
+{"id": "H0395", "text": "casual OSHC tomorrow, and let the teacher know Dad's picking up Friday", "expect": ["EDU-11-004", "EDU-02-009"], "kind": "multi", "note": "Childcare: Book casual care / Attendance: Update collectors"}
+{"id": "H0396", "text": "get the tax stuff to the accountant, then update Centrelink with our income estimate", "expect": ["FIN-09-003", "GOV-03-003"], "kind": "multi", "note": "Tax employment: Prepare accountant documents / Family: Review income estimate"}
+{"id": "H0397", "text": "home & contents renewal came, premium up $400 - have a proper look at it", "expect": ["FIN-01-002"], "kind": "single", "note": "Home insurance: Review renewal"}
+{"id": "H0398", "text": "book a private lesson to work on Ava's breaststroke", "expect": ["SPT-05-011"], "kind": "single", "note": "Preparation: Organise private lesson"}
+{"id": "H0399", "text": "the Kmart kettle died after 2 weeks, take it back for a refund", "expect": ["FIN-11-001"], "kind": "single", "note": "Consumer: Request refund"}
+{"id": "H0400", "text": "the kids were hilarious at dinner tonight", "expect": [], "kind": "none", "note": "memory, no action"}
+{"id": "H0401", "text": "tap washer for the laundry", "expect": ["RET-08-005"], "kind": "single", "note": "Home: Obtain plumbing materials"}
+{"id": "H0402", "text": "vacuum the lounge, sand everywhere after the beach", "expect": ["HHD-02-003"], "kind": "single", "note": "Cleaning: Vacuum"}
+{"id": "H0403", "text": "book flu shots for everyone, also order Henry's school shoes", "expect": ["HLT-05-003", "EDU-04-004"], "kind": "multi", "note": "Prevention: Arrange vaccination / Equipment: Obtain shoes"}
+{"id": "H0404", "text": "toilet paper", "expect": ["RET-02-001"], "kind": "single", "note": "Consumables: Replenish toilet paper"}
+{"id": "H0405", "text": "notice of assessment arrived, check the refund amount", "expect": ["GOV-11-005"], "kind": "single", "note": "Tax statutory: Review assessment"}
+{"id": "H0406", "text": "Jack needs new jeans, he's ripped both pairs", "expect": ["RET-03-001", "RET-03-003", "RET-03-007"], "kind": "single", "note": "Clothing: Obtain everyday clothing / Clothing: Obtain child clothing / Clothing: Replace damaged clothing"}
+{"id": "H0407", "text": "water bill is double the usual - leak somewhere??", "expect": ["FIN-04-006", "HHD-07-007"], "kind": "single", "note": "Utilities: Investigate anomaly / Maintenance: Maintain plumbing"}
+{"id": "H0408", "text": "how much is left on the mortgage after the extra repayments", "expect": ["FIN-07-001"], "kind": "single", "note": "Housing: Track mortgage"}
+{"id": "H0409", "text": "transfer the rego on the car we bought off Gumtree", "expect": ["GOV-08-004"], "kind": "single", "note": "Transport: Transfer registration"}
+{"id": "H0410", "text": "check the heat policy - are games cancelled over 35?", "expect": ["SPT-09-006"], "kind": "single", "note": "Safety: Review heat guidance"}
+{"id": "H0411", "text": "tp + dw tabs", "expect": ["RET-02-001", "RET-02-004"], "kind": "abbrev", "note": "Consumables: Replenish toilet paper / Consumables: Replenish dishwasher supplies"}
+{"id": "H0412", "text": "pick up the click and collect from Kmart", "expect": ["RET-12-006"], "kind": "single", "note": "Fulfilment: Arrange collection"}
+{"id": "H0413", "text": "puppy's second vaccinations and register him with council", "expect": ["HHD-11-004", "HHD-11-009"], "kind": "multi", "note": "Pets: Track vaccination requirements / Pets: Maintain registration"}
+{"id": "H0414", "text": "Centrelink letter asking for more info about my job search", "expect": ["GOV-04-009"], "kind": "single", "note": "Employment: Respond to request"}
+{"id": "H0415", "text": "drw out - fixtures rnd 1", "expect": ["SPT-04-001"], "kind": "abbrev", "note": "Fixtures: Import fixtures"}
+{"id": "H0416", "text": "what's the capital of Peru", "expect": [], "kind": "none", "note": "trivia question"}
+{"id": "H0417", "text": "check Lily's maths homework is done before bed", "expect": ["EDU-06-001", "HHD-04-006"], "kind": "single", "note": "Learning: Review homework / Children: Coordinate homework"}
+{"id": "H0418", "text": "Nan's 80th - book the restaurant and get a card everyone can sign", "expect": ["HHD-06-003", "RET-09-009"], "kind": "multi", "note": "Celebrations: Plan adult birthday / Gifts: Obtain card"}
+{"id": "H0419", "text": "health insurance premium went up AND the rego reminder came", "expect": ["FIN-03-008", "GOV-08-003"], "kind": "multi", "note": "Personal insurance: Review premium / Transport: Renew registration"}
+{"id": "H0420", "text": "Christmas presents for the kids", "expect": ["RET-09-002"], "kind": "single", "note": "Gifts: Obtain Christmas gift"}
+{"id": "H0421", "text": "dishwasher tablets and a present for Josh's party", "expect": ["RET-02-004", "RET-09-001"], "kind": "multi", "note": "Consumables: Replenish dishwasher supplies / Gifts: Obtain birthday gift"}
+{"id": "H0422", "text": "what are we having for dinner this week??", "expect": ["HHD-01-001"], "kind": "single", "note": "Meals: Plan dinners"}
+{"id": "H0423", "text": "lolly bags for the party", "expect": ["RET-09-007"], "kind": "single", "note": "Gifts: Obtain party supplies"}
+{"id": "H0424", "text": "look into refinancing, everyone says we're paying too much interest", "expect": ["FIN-07-005"], "kind": "single", "note": "Housing: Investigate refinancing information"}
+{"id": "H0425", "text": "escalate the mattress complaint to Fair Trading", "expect": ["FIN-11-010"], "kind": "single", "note": "Consumer: Escalate complaint"}
+{"id": "H0426", "text": "flea and worming tablets for the dogs", "expect": ["HHD-11-006"], "kind": "single", "note": "Pets: Maintain hygiene"}
+{"id": "H0427", "text": "teacher emailed saying Chloe's been really withdrawn in class, need to reply", "expect": ["EDU-07-005"], "kind": "single", "note": "Wellbeing: Respond to concern"}
+{"id": "H0428", "text": "Paramount free trial ends Thursday, cancel before it charges", "expect": ["FIN-05-007"], "kind": "single", "note": "Subscriptions: Track trial"}
+{"id": "H0429", "text": "cat's vaccinations due", "expect": ["HHD-11-004"], "kind": "single", "note": "Pets: Track vaccination requirements"}
+{"id": "H0430", "text": "take Dad to his appointments Tuesday", "expect": ["HHD-09-007"], "kind": "single", "note": "Caring: Arrange transport"}
+{"id": "H0431", "text": "social housing application - need ID and income docs", "expect": ["GOV-07-003"], "kind": "single", "note": "Housing: Prepare application"}
+{"id": "H0432", "text": "review the health insurance extras, we never use the optical", "expect": ["FIN-03-001"], "kind": "single", "note": "Personal insurance: Review health cover"}
+{"id": "H0433", "text": "where do we park at the stadium?", "expect": ["SPT-07-005"], "kind": "single", "note": "Transport: Arrange parking"}
+{"id": "H0434", "text": "after Dad passed - sort out his accounts and paperwork", "expect": ["FIN-12-007"], "kind": "single", "note": "Organisation: Coordinate records after life change"}
+{"id": "H0435", "text": "go through our providers, are we still getting a good deal on everything?", "expect": ["HHD-08-011"], "kind": "single", "note": "Administration: Review providers"}
+{"id": "H0436", "text": "can someone else do school pickup thurs, I've got a late meeting", "expect": ["EDU-02-005", "HHD-04-004"], "kind": "single", "note": "Attendance: Arrange pickup / Children: Coordinate collection"}
+{"id": "H0437", "text": "iron school shirts for the week", "expect": ["HHD-03-004"], "kind": "single", "note": "Laundry: Prepare uniforms"}
+{"id": "H0438", "text": "organise hiring a clarinet through the school music dept", "expect": ["EDU-10-003"], "kind": "single", "note": "Activities: Arrange instrument hire"}
+{"id": "H0439", "text": "vet for Biscuit, she's limping", "expect": ["HHD-11-003"], "kind": "single", "note": "Pets: Arrange vet"}
+{"id": "H0440", "text": "swap canteen duty with Kate", "expect": ["SPT-10-003"], "kind": "single", "note": "Volunteering: Arrange swap"}
+{"id": "H0441", "text": "physio bk for mum's knee wk aft next", "expect": ["HLT-01-006", "HHD-09-003"], "kind": "abbrev", "note": "Appointments: Book allied health / Caring: Coordinate elderly parent support"}
+{"id": "H0442", "text": "scrpt - mum bp tabs pick up", "expect": ["HLT-04-001"], "kind": "abbrev", "note": "Medication logistics: Collect prescription"}
+{"id": "H0443", "text": "Book Week costume for Maisie + bake something for the cake stall", "expect": ["EDU-09-003", "EDU-09-011"], "kind": "multi", "note": "Events: Prepare Book Week costume / Events: Prepare fundraiser"}
+{"id": "H0444", "text": "12 + 7 = 19", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0445", "text": "send the party invites", "expect": ["HHD-06-005"], "kind": "single", "note": "Celebrations: Arrange invitations"}
+{"id": "H0446", "text": "weird $49.99 charge on the debit card from something I don't recognise", "expect": ["FIN-06-004"], "kind": "single", "note": "Banking: Identify unfamiliar transaction"}
+{"id": "H0447", "text": "mesh wifi, the bedrooms have no signal", "expect": ["RET-07-010"], "kind": "single", "note": "Electronics: Obtain networking equipment"}
+{"id": "H0448", "text": "absnt 2day - tell schl sophie temp 38", "expect": ["EDU-02-001"], "kind": "abbrev", "note": "Attendance: Report absence"}
+{"id": "H0449", "text": "vac care??? jan wks 2 & 3", "expect": ["EDU-11-005"], "kind": "abbrev", "note": "Childcare: Arrange vacation care"}
+{"id": "H0450", "text": "art smock for Prep", "expect": ["RET-04-010"], "kind": "single", "note": "School: Obtain art supplies"}
+{"id": "H0451", "text": "amzn pkg - says dlvrd not here", "expect": ["RET-12-008"], "kind": "abbrev", "note": "Fulfilment: Report missing delivery"}
+{"id": "H0452", "text": "shred bank statements older than 7 years", "expect": ["FIN-12-010"], "kind": "single", "note": "Organisation: Archive documents"}
+{"id": "H0453", "text": "renew the health care card and look into the electricity concession", "expect": ["GOV-06-011", "GOV-07-004"], "kind": "multi", "note": "Health entitlements: Renew concession / Housing: Investigate electricity concession"}
+{"id": "H0454", "text": "blood test for Dad - form's in the drawer, need to book it", "expect": ["HLT-06-001"], "kind": "single", "note": "Diagnostics: Book pathology"}
+{"id": "H0455", "text": "got charged twice at the servo, ring the bank", "expect": ["FIN-06-005"], "kind": "single", "note": "Banking: Investigate duplicate"}
+{"id": "H0456", "text": "check Marketplace for a second hand hockey stick", "expect": ["SPT-06-010"], "kind": "single", "note": "Equipment: Investigate second-hand"}
+{"id": "H0457", "text": "ptc bkings open 2nite 7pm!!", "expect": ["EDU-06-006"], "kind": "abbrev", "note": "parent-teacher conference bookings"}
+{"id": "H0458", "text": "ask GP for a referral to the ENT about Oscar's tonsils", "expect": ["HLT-02-001"], "kind": "single", "note": "Referrals: Request referral"}
+{"id": "H0459", "text": "semester report is up on the portal, actually read it this time", "expect": ["EDU-06-005"], "kind": "single", "note": "Learning: Review report"}
+{"id": "H0460", "text": "drop OSHC from 3 days to 2 days next term", "expect": ["EDU-11-007"], "kind": "single", "note": "Childcare: Update booking"}
+{"id": "H0461", "text": "Mia's got gastro so email the school she's away and cancel her swimming lesson", "expect": ["EDU-02-001", "SPT-05-010"], "kind": "multi", "note": "Attendance: Report absence / Preparation: Communicate absence"}
+{"id": "H0462", "text": "need a new GP since Dr Walsh retired, ideally one that bulk bills near Carina", "expect": ["HLT-01-001"], "kind": "single", "note": "Appointments: Find GP"}
+{"id": "H0463", "text": "Mum's admission is on the 9th - who's having the kids, and pack her hospital bag", "expect": ["HLT-09-005", "HLT-09-004"], "kind": "multi", "note": "Hospital: Coordinate family care / Hospital: Prepare bag"}
+{"id": "H0464", "text": "swimming", "expect": ["SPT-01-004", "EDU-09-005", "SPT-05-001"], "kind": "ambiguous", "note": "lessons, carnival, or just pack for it"}
+{"id": "H0465", "text": "storm took out the back fence, lodge a claim with the insurer", "expect": ["FIN-01-007"], "kind": "single", "note": "Home insurance: Prepare claim"}
+{"id": "H0466", "text": "track the parcel", "expect": ["RET-12-007"], "kind": "single", "note": "Fulfilment: Track order"}
+{"id": "H0467", "text": "book my first session with the counsellor", "expect": ["HLT-10-002"], "kind": "single", "note": "Mental health administration: Arrange initial appointment"}
+{"id": "H0468", "text": "the form", "expect": ["HHD-08-009", "EDU-05-002", "SPT-02-003"], "kind": "ambiguous", "note": "which form unclear"}
+{"id": "H0469", "text": "hmm", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0470", "text": "daycare closed tomorrow, need someone to have Archie", "expect": ["HHD-09-002"], "kind": "single", "note": "Caring: Arrange alternative childcare"}
+{"id": "H0471", "text": "milk and bread, and ring a plumber about the dripping tap", "expect": ["RET-01-001", "RET-11-003"], "kind": "multi", "note": "Groceries: Replenish milk / Services: Find plumber"}
+{"id": "H0472", "text": "list all the bills and due dates in one place", "expect": ["FIN-12-002"], "kind": "single", "note": "Organisation: Track bills"}
+{"id": "H0473", "text": "car insurance renewal due 3 March, check it hasn't jumped heaps", "expect": ["FIN-02-001"], "kind": "single", "note": "Motor insurance: Review renewal"}
+{"id": "H0474", "text": "dentist?", "expect": ["HLT-01-003", "HLT-05-004"], "kind": "ambiguous", "note": "problem visit or check-up"}
+{"id": "H0475", "text": "vouchr - is club approved provdr?", "expect": ["SPT-08-006"], "kind": "abbrev", "note": "Subsidies: Check provider"}
+{"id": "H0476", "text": "my tea went cold again", "expect": [], "kind": "none", "note": "remark"}
+{"id": "H0477", "text": "hello?", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0478", "text": "set an alarm for Jack's ADHD meds at 7am every day", "expect": ["HLT-04-005"], "kind": "single", "note": "Medication logistics: Organise reminders"}
+{"id": "H0479", "text": "new lunchbox, the old one leaks", "expect": ["RET-04-004"], "kind": "single", "note": "School: Obtain lunchbox"}
+{"id": "H0480", "text": "write down questions for the paediatrician before tomorrow", "expect": ["HLT-12-007"], "kind": "single", "note": "Family coordination: Prepare questions"}
+{"id": "H0481", "text": "why is the sky so pink tonight", "expect": [], "kind": "none", "note": "observation"}
+{"id": "H0482", "text": "science fair project needs a trifold board and paint", "expect": ["EDU-06-002", "RET-04-011"], "kind": "single", "note": "Learning: Prepare assignment materials / School: Obtain project materials"}
+{"id": "H0483", "text": "pay was short this fortnight, check the payslip", "expect": ["FIN-09-006", "FIN-09-007"], "kind": "single", "note": "Tax employment: Review payslip / Tax employment: Investigate discrepancy"}
+{"id": "H0484", "text": "pest control", "expect": ["RET-11-006"], "kind": "single", "note": "Services: Find pest control"}
+{"id": "H0485", "text": "pick up the dry cleaning and the parcel from the post office", "expect": ["HHD-03-010", "RET-12-006"], "kind": "multi", "note": "Laundry: Manage dry cleaning / Fulfilment: Arrange collection"}
+{"id": "H0486", "text": "pull Sophie out of basketball for the rest of the season", "expect": ["SPT-02-012"], "kind": "single", "note": "Registration: Withdraw registration"}
+{"id": "H0487", "text": "budget for Mia's 10th, keep it under $200", "expect": ["FIN-10-007", "HHD-06-012"], "kind": "single", "note": "Family expenses: Organise celebration budget / Celebrations: Manage spending"}
+{"id": "H0488", "text": "hydralyte, kids have gastro", "expect": ["RET-10-008"], "kind": "single", "note": "Care: Obtain hydration supplies"}
+{"id": "H0489", "text": "Isla needs a new school dress, hers is way too short now", "expect": ["EDU-04-002", "RET-04-006", "RET-03-008"], "kind": "single", "note": "Equipment: Replace uniform / School: Obtain uniform / Clothing: Replace outgrown clothing"}
+{"id": "H0490", "text": "dreamt the house was made of lego", "expect": [], "kind": "none", "note": "dream"}
+{"id": "H0491", "text": "rice and pasta running low", "expect": ["RET-01-005"], "kind": "single", "note": "Groceries: Replenish staples"}
+{"id": "H0492", "text": "dw repair guy??", "expect": ["RET-06-011"], "kind": "abbrev", "note": "Appliances: Arrange repair"}
+{"id": "H0493", "text": "Dad's referral for the urologist runs out in Feb, get a new one", "expect": ["HLT-02-005"], "kind": "single", "note": "Referrals: Renew referral"}
+{"id": "H0494", "text": "request a copy of Oscar's audiology report for the school", "expect": ["HLT-11-002"], "kind": "single", "note": "Records: Request report"}
+{"id": "H0495", "text": "Harper has ortho at 1.30 Wed so I'll grab her early from school - let the office know", "expect": ["EDU-02-003"], "kind": "single", "note": "Attendance: Arrange early collection"}
+{"id": "H0496", "text": "read the coach's email about Saturday", "expect": ["SPT-05-005"], "kind": "single", "note": "Preparation: Review coach instructions"}
+{"id": "H0497", "text": "change all the passwords and put them in the password manager", "expect": ["HHD-08-005"], "kind": "single", "note": "Administration: Manage accounts"}
+{"id": "H0498", "text": "hospital rang to confirm Jack's tonsil surgery date, call them back", "expect": ["HLT-09-002"], "kind": "single", "note": "Hospital: Confirm admission"}
+{"id": "H0499", "text": "sort the car", "expect": ["GOV-08-003", "FIN-02-001", "HHD-07-002"], "kind": "ambiguous", "note": "rego, insurance or repair"}
+{"id": "H0500", "text": "new laptop for uni", "expect": ["RET-07-001"], "kind": "single", "note": "Electronics: Obtain computer"}
+{"id": "H0501", "text": "Christmas presents for the kids, and book the cattery for the 23rd", "expect": ["RET-09-002", "HHD-11-008"], "kind": "multi", "note": "Gifts: Obtain Christmas gift / Pets: Arrange boarding"}
+{"id": "H0502", "text": "smoke alarm chirping, and the aircon needs a service before summer", "expect": ["HHD-07-005", "HHD-07-004"], "kind": "multi", "note": "Maintenance: Check smoke alarm maintenance / Maintenance: Maintain air conditioning"}
+{"id": "H0503", "text": "pickup thurs", "expect": ["EDU-02-005", "SPT-07-007", "HHD-04-004"], "kind": "ambiguous", "note": "school or sport pickup"}
+{"id": "H0504", "text": "Centrelink want my payslips and the electricity bill is overdue", "expect": ["GOV-03-008", "FIN-04-001"], "kind": "multi", "note": "Family: Respond to evidence request / Utilities: Pay electricity"}
+{"id": "H0505", "text": "register an ABN for my side business", "expect": ["GOV-11-006"], "kind": "single", "note": "Tax statutory: Organise business registration"}
+{"id": "H0506", "text": "get a medical certificate for Lily's missed exam", "expect": ["HLT-11-004"], "kind": "single", "note": "Records: Obtain certificate"}
+{"id": "H0507", "text": "add the new laptop and e-bike to the contents policy as specified items", "expect": ["FIN-01-006"], "kind": "single", "note": "Home insurance: Update insured items"}
+{"id": "H0508", "text": "three kids, four appointments next week, work out who's going where", "expect": ["HLT-12-001"], "kind": "single", "note": "Family coordination: Coordinate child appointments"}
+{"id": "H0509", "text": "Jess's party", "expect": ["HHD-06-002", "RET-09-001", "HHD-06-005"], "kind": "ambiguous", "note": "planning own party or buying a gift"}
+{"id": "H0510", "text": "pay term 3 school fees before the 15th", "expect": ["EDU-03-001"], "kind": "single", "note": "Fees: Pay fees"}
+{"id": "H0511", "text": "eye test for Lily, she says the board is blurry", "expect": ["HLT-01-004", "HLT-05-005"], "kind": "single", "note": "Appointments: Book optometrist / Prevention: Arrange vision check"}
+{"id": "H0512", "text": "work shirts for me, mine are all faded", "expect": ["RET-03-002"], "kind": "single", "note": "Clothing: Obtain work clothing"}
+{"id": "H0513", "text": "change the emergency contacts at school - take Dave's old number off", "expect": ["EDU-07-003"], "kind": "single", "note": "Wellbeing: Update emergency contacts"}
+{"id": "H0514", "text": "mouthguard for footy, needs fitting", "expect": ["SPT-06-004", "RET-05-002"], "kind": "single", "note": "Equipment: Obtain protection / Sport: Obtain protection"}
+{"id": "H0515", "text": "label EVERYTHING. hats, jumpers, drink bottles, lunchbox lids", "expect": ["EDU-04-010", "RET-04-012"], "kind": "single", "note": "Equipment: Label belongings / School: Obtain labels"}
+{"id": "H0516", "text": "vacation care bookings open Monday - book the excursion days the kids want", "expect": ["EDU-11-005"], "kind": "single", "note": "Childcare: Arrange vacation care"}
+{"id": "H0517", "text": "swap my canteen shift with Kate and pay the club fees", "expect": ["SPT-10-003", "SPT-03-001"], "kind": "multi", "note": "Volunteering: Arrange swap / Fees: Pay registration"}
+{"id": "H0518", "text": "can't drive Saturday, ask Mel to take Ruby to the dance comp", "expect": ["SPT-07-010"], "kind": "single", "note": "Transport: Arrange alternative driver"}
+{"id": "H0519", "text": "backup plan for when I'm sick and can't do pickups", "expect": ["HHD-12-008"], "kind": "single", "note": "Sustainable living: Create contingencies"}
+{"id": "H0520", "text": "hire for Ella", "expect": ["EDU-10-003", "SPT-06-009"], "kind": "ambiguous", "note": "instrument or sport hire"}
+{"id": "H0521", "text": "dentist for Jack, he's complaining about a sore back tooth", "expect": ["HLT-01-003"], "kind": "single", "note": "Appointments: Book dentist"}
+{"id": "H0522", "text": "mop flrs", "expect": ["HHD-02-004"], "kind": "abbrev", "note": "Cleaning: Mop"}
+{"id": "H0523", "text": "band rehearsal moved to Wednesday mornings 7.30", "expect": ["EDU-10-006"], "kind": "single", "note": "Activities: Arrange rehearsal"}
+{"id": "H0524", "text": "home loan rate going up 0.25 next month, work out the new repayments", "expect": ["FIN-07-002"], "kind": "single", "note": "Housing: Review rate notice"}
+{"id": "H0525", "text": "wrap up season - return kit 2 club", "expect": ["SPT-12-006"], "kind": "abbrev", "note": "Season: Return equipment"}
+{"id": "H0526", "text": "phone screen cracked, get it fixed", "expect": ["RET-07-011"], "kind": "single", "note": "Electronics: Arrange repair"}
+{"id": "H0527", "text": "stop swimming at the end of this term", "expect": ["SPT-12-011"], "kind": "single", "note": "Season: Cancel activity"}
+{"id": "H0528", "text": "best day ever at the beach", "expect": [], "kind": "none", "note": "feeling"}
+{"id": "H0529", "text": "register for State Champs", "expect": ["SPT-11-001"], "kind": "single", "note": "Competition: Register competition"}
+{"id": "H0530", "text": "write all the family birthdays in the calendar", "expect": ["HHD-06-001"], "kind": "single", "note": "Celebrations: Maintain birthdays"}
+{"id": "H0531", "text": "pick up Mia's antibiotics from Chemist Warehouse after work", "expect": ["HLT-04-001"], "kind": "single", "note": "Medication logistics: Collect prescription"}
+{"id": "H0532", "text": "download the kids' immunisation history statements", "expect": ["HLT-11-003"], "kind": "single", "note": "Records: Organise immunisation record"}
+{"id": "H0533", "text": "order a new Medicare card, mine's cracked in half", "expect": ["GOV-06-003"], "kind": "single", "note": "Health entitlements: Replace card"}
+{"id": "H0534", "text": "make the kids' lunches tonight so the morning isn't a mess", "expect": ["HHD-01-002"], "kind": "single", "note": "Meals: Prepare lunchboxes"}
+{"id": "H0535", "text": "passports for the kids for the Bali trip", "expect": ["GOV-09-001", "GOV-09-004"], "kind": "single", "note": "Travel: Apply passport / Travel: Prepare child passport documents"}
+{"id": "H0536", "text": "credit card due on the 22nd, pay the full balance", "expect": ["FIN-08-001"], "kind": "single", "note": "Debt: Track deadline"}
+{"id": "H0537", "text": "power usage way up this quarter, check the app and see why", "expect": ["FIN-04-002"], "kind": "single", "note": "Utilities: Review usage"}
+{"id": "H0538", "text": "nappys sz 4", "expect": ["RET-10-005"], "kind": "abbrev", "note": "Care: Obtain infant supplies"}
+{"id": "H0539", "text": "plan Mia's 7th - party at the park or at home?", "expect": ["HHD-06-002"], "kind": "single", "note": "Celebrations: Plan child birthday"}
+{"id": "H0540", "text": "send the OT and speech reports to school before the support meeting", "expect": ["EDU-08-003"], "kind": "single", "note": "Inclusion: Gather reports"}
+{"id": "H0541", "text": "storage tubs for the garage", "expect": ["RET-08-007"], "kind": "single", "note": "Home: Obtain storage"}
+{"id": "H0542", "text": "bbq duty sat - cant, tell mgr", "expect": ["SPT-10-011"], "kind": "abbrev", "note": "Volunteering: Communicate absence"}
+{"id": "H0543", "text": "incm protection claim - back injury - forms", "expect": ["FIN-03-006", "FIN-03-004"], "kind": "abbrev", "note": "Personal insurance: Review income protection / Personal insurance: Organise claim"}
+{"id": "H0544", "text": "need a blue card to help coach, apply for one", "expect": ["SPT-10-009"], "kind": "single", "note": "Volunteering: Investigate screening"}
+{"id": "H0545", "text": "refrl 2 psych - get mhcp from gp", "expect": ["HLT-10-003", "HLT-02-001"], "kind": "abbrev", "note": "mental health care plan referral"}
+{"id": "H0546", "text": "ask netball if there's a sibling discount for the second kid", "expect": ["SPT-03-008"], "kind": "single", "note": "Fees: Investigate sibling discount"}
+{"id": "H0547", "text": "book the dog in for a groom", "expect": ["HHD-11-005"], "kind": "single", "note": "Pets: Coordinate grooming"}
+{"id": "H0548", "text": "Olivia's birth cert is lost, apply for a replacement", "expect": ["GOV-01-002"], "kind": "single", "note": "Identity: Replace certificate"}
+{"id": "H0549", "text": "ftb $ didnt come thru?", "expect": ["GOV-03-009"], "kind": "abbrev", "note": "Family: Review payment"}
+{"id": "H0550", "text": "removalist quotes for the move", "expect": ["RET-11-007"], "kind": "single", "note": "Services: Find removalist"}
+{"id": "H0551", "text": "tuckshp fri - lasagne x2", "expect": ["EDU-12-008"], "kind": "abbrev", "note": "Participation: Order tuckshop"}
+{"id": "H0552", "text": "locked out of myGov, go through the proper reset", "expect": ["GOV-02-003"], "kind": "single", "note": "Digital access: Recover access officially"}
+{"id": "H0553", "text": "pack the netball bag - bib, water bottle, snacks", "expect": ["SPT-05-001"], "kind": "single", "note": "Preparation: Prepare bag"}
+{"id": "H0554", "text": "Mum", "expect": ["HHD-09-003", "HHD-09-011"], "kind": "ambiguous", "note": "something about mum, probably elder care"}
+{"id": "H0555", "text": "renew my passport and book somewhere to stay in Bali", "expect": ["GOV-09-002", "HHD-10-004"], "kind": "multi", "note": "Travel: Renew passport / Travel: Arrange accommodation"}
+{"id": "H0556", "text": "join the library, Ava wants to borrow books", "expect": ["GOV-10-006"], "kind": "single", "note": "Education community: Investigate library membership"}
+{"id": "H0557", "text": "food for the carnival weekend, team dinner Saturday", "expect": ["SPT-11-006"], "kind": "single", "note": "Competition: Organise meal"}
+{"id": "H0558", "text": "check Ava's homework, then get bags packed for tomorrow", "expect": ["EDU-06-001", "HHD-04-002"], "kind": "multi", "note": "Learning: Review homework / Children: Prepare bags"}
+{"id": "H0559", "text": "do we really need Netflix AND Stan AND Disney+?", "expect": ["FIN-05-004", "FIN-05-005"], "kind": "single", "note": "Subscriptions: Review streaming / Subscriptions: Identify duplicates"}
+{"id": "H0560", "text": "air fryer?", "expect": ["RET-06-008"], "kind": "single", "note": "Appliances: Obtain small appliance"}
+{"id": "H0561", "text": "lodge the bond for the new rental and get removalist quotes", "expect": ["FIN-07-009", "RET-11-007"], "kind": "multi", "note": "Housing: Organise bond / Services: Find removalist"}
+{"id": "H0562", "text": "do we need a permit for the new pool fence?", "expect": ["GOV-12-005"], "kind": "single", "note": "Council: Investigate permit"}
+{"id": "H0563", "text": "bbq @ ours sat - who's bringing wat", "expect": ["HHD-06-009", "HHD-06-010"], "kind": "abbrev", "note": "Celebrations: Coordinate gatherings / Celebrations: Arrange food"}
+{"id": "H0564", "text": "4 year old health check for Archie at the GP", "expect": ["HLT-05-001"], "kind": "single", "note": "Prevention: Arrange check-up"}
+{"id": "H0565", "text": "press test the smoke alarms", "expect": ["HHD-07-005"], "kind": "single", "note": "Maintenance: Check smoke alarm maintenance"}
+{"id": "H0566", "text": "health care card expires end of month, renew it", "expect": ["GOV-06-011"], "kind": "single", "note": "Health entitlements: Renew concession"}
+{"id": "H0567", "text": "book accommodation for the Toowoomba carnival", "expect": ["SPT-11-003"], "kind": "single", "note": "Competition: Organise accommodation"}
+{"id": "H0568", "text": "CCS percentage looks wrong on the statement", "expect": ["GOV-03-009", "GOV-03-010"], "kind": "single", "note": "Family: Review payment / Family: Investigate childcare subsidy"}
+{"id": "H0569", "text": "sign Lily's excursion form + pay her netball fees", "expect": ["EDU-05-002", "SPT-03-001"], "kind": "multi", "note": "Excursions: Provide excursion consent / Fees: Pay registration"}
+{"id": "H0570", "text": "carnvl draw changd - chk", "expect": ["SPT-11-011"], "kind": "abbrev", "note": "Competition: Review changes"}
+{"id": "H0571", "text": "rego", "expect": ["GOV-08-003", "SPT-02-001", "GOV-08-010"], "kind": "ambiguous", "note": "car rego vs sport registration"}
+{"id": "H0572", "text": "get the old fridge taken away", "expect": ["RET-06-012"], "kind": "single", "note": "Appliances: Arrange disposal"}
+{"id": "H0573", "text": "camp medical form - list Charlie's asthma meds and how to use the puffer", "expect": ["EDU-05-007"], "kind": "single", "note": "Excursions: Submit medical information"}
+{"id": "H0574", "text": "monthly money catch up with Tom on Sunday night", "expect": ["FIN-10-005"], "kind": "single", "note": "Family expenses: Prepare budget information"}
+{"id": "H0575", "text": "send Lily's speech report to school and book her hearing test", "expect": ["EDU-08-003", "HLT-05-006"], "kind": "multi", "note": "Inclusion: Gather reports / Prevention: Arrange hearing check"}
+{"id": "H0576", "text": "ask the school about extra time in exams for Sam because of his dyslexia", "expect": ["EDU-08-001"], "kind": "single", "note": "Inclusion: Request adjustments"}
+{"id": "H0577", "text": "book Ava's learner test", "expect": ["GOV-08-006"], "kind": "single", "note": "Transport: Arrange appointment"}
+{"id": "H0578", "text": "Ollie's passport is missing, report it and get a new one", "expect": ["GOV-09-003"], "kind": "single", "note": "Travel: Replace passport"}
+{"id": "H0579", "text": "book a make-up swim class for the one we missed", "expect": ["SPT-04-010"], "kind": "single", "note": "Fixtures: Organise make-up"}
+{"id": "H0580", "text": "Prep enrolment pack for Archie (2027) - fill it out and hand in by the 30th", "expect": ["EDU-01-004"], "kind": "single", "note": "Enrolment: Prepare enrolment"}
+{"id": "H0581", "text": "set up a payment plan with the ATO for the tax bill", "expect": ["GOV-11-010"], "kind": "single", "note": "Tax statutory: Arrange payment discussion"}
+{"id": "H0582", "text": "wfh hrs log 4 tax", "expect": ["FIN-09-005"], "kind": "abbrev", "note": "Tax employment: Organise work expenses"}
+{"id": "H0583", "text": "uni4ms washd 4 mon!!", "expect": ["HHD-03-004"], "kind": "abbrev", "note": "Laundry: Prepare uniforms"}
+{"id": "H0584", "text": "iPad for Sam's school", "expect": ["RET-07-002", "EDU-04-008"], "kind": "single", "note": "Electronics: Obtain tablet / Equipment: Arrange device"}
+{"id": "H0585", "text": "got a speed camera fine, check the date and who was driving", "expect": ["GOV-08-011"], "kind": "single", "note": "Transport: Review notice"}
+{"id": "H0586", "text": "tennis racquet for Grace", "expect": ["RET-05-005"], "kind": "single", "note": "Sport: Obtain ball or racquet"}
+{"id": "H0587", "text": "wash Jack's footy boots, caked in mud", "expect": ["HHD-03-006"], "kind": "single", "note": "Laundry: Wash sporting equipment"}
+{"id": "H0588", "text": "training time changed apparently, check the app", "expect": ["SPT-04-005"], "kind": "single", "note": "Fixtures: Track change"}
+{"id": "H0589", "text": "write all the term 2 assessment due dates from Zara's planner on the calendar", "expect": ["EDU-06-003"], "kind": "single", "note": "Learning: Track assessments"}
+{"id": "H0590", "text": "Ollie hurt his ankle at footy, does he need physio?", "expect": ["SPT-09-008"], "kind": "single", "note": "Safety: Arrange healthcare follow-up"}
+{"id": "H0591", "text": "carpool to soccer with the Smiths this term", "expect": ["SPT-07-003"], "kind": "single", "note": "Transport: Coordinate carpool"}
+{"id": "H0592", "text": "lol", "expect": [], "kind": "none", "note": "junk"}
+{"id": "H0593", "text": "the new neighbours seem nice", "expect": [], "kind": "none", "note": "observation"}
+{"id": "H0594", "text": "compare the training times at the two gymnastics clubs", "expect": ["SPT-01-007"], "kind": "single", "note": "Discovery: Compare schedules"}
+{"id": "H0595", "text": "hosp transport mum fri 7am - ask Karen?", "expect": ["HLT-09-003"], "kind": "abbrev", "note": "Hospital: Arrange transport"}
+{"id": "H0596", "text": "need the separation certificate from my old job for Centrelink", "expect": ["GOV-04-003"], "kind": "single", "note": "Employment: Organise separation evidence"}
+{"id": "H0597", "text": "apply for the electricity rebate on the power bill", "expect": ["GOV-07-004", "FIN-04-010"], "kind": "single", "note": "Housing: Investigate electricity concession / Utilities: Investigate concession"}
+{"id": "H0598", "text": "add the baby to Medicare and apply for parental leave pay", "expect": ["GOV-06-001", "GOV-03-005"], "kind": "multi", "note": "Health entitlements: Enrol Medicare / Family: Investigate parental leave"}
+{"id": "H0599", "text": "update my phone number on myGov", "expect": ["GOV-02-006"], "kind": "single", "note": "Digital access: Update contacts"}
+{"id": "H0600", "text": "check the club took the voucher off the invoice", "expect": ["SPT-08-009", "SPT-08-012"], "kind": "single", "note": "Subsidies: Confirm redemption / Subsidies: Reconcile fees"}
+{"id": "H0601", "text": "my boss is driving me nuts", "expect": [], "kind": "none", "note": "venting, no household action"}
+{"id": "H0602", "text": "swimming carnival: sunscreen, towel, house colours for Noah", "expect": ["EDU-09-005"], "kind": "single", "note": "Events: Prepare swimming carnival"}
+{"id": "H0603", "text": "update our address with TMR", "expect": ["GOV-08-005"], "kind": "single", "note": "Transport: Update vehicle address"}
+{"id": "H0604", "text": "first aid kit needs restocking", "expect": ["RET-10-001"], "kind": "single", "note": "Care: Obtain first aid"}
+{"id": "H0605", "text": "sunscreen", "expect": ["RET-10-007"], "kind": "single", "note": "Care: Obtain sun protection"}
+{"id": "H0606", "text": "organise the end of season BBQ", "expect": ["SPT-12-005"], "kind": "single", "note": "Season: Arrange end event"}
+{"id": "H0607", "text": "puffer 4 school - new 1 + form", "expect": ["HLT-04-010", "EDU-07-002"], "kind": "abbrev", "note": "Medication logistics: Organise school paperwork / Wellbeing: Prepare medication paperwork"}
+{"id": "H0608", "text": "Bunnings sausage sizzle fundraiser - organise the volunteers", "expect": ["SPT-10-007"], "kind": "single", "note": "Volunteering: Organise fundraiser"}
+{"id": "H0609", "text": "link Centrelink to my myGov", "expect": ["GOV-02-002"], "kind": "single", "note": "Digital access: Link service"}
+{"id": "H0610", "text": "bananas, apples, spinach, cucumbers", "expect": ["RET-01-003"], "kind": "single", "note": "Groceries: Replenish produce"}
+{"id": "H0611", "text": "cert copies bc x2 @ police stn", "expect": ["GOV-01-007"], "kind": "abbrev", "note": "Identity: Obtain certified copy"}
+{"id": "H0612", "text": "nu goggles 4 swim", "expect": ["SPT-06-005", "RET-05-006"], "kind": "abbrev", "note": "Equipment: Obtain equipment / Sport: Obtain swimming equipment"}
+{"id": "H0613", "text": "pasport renew 4 me b4 fiji", "expect": ["GOV-09-002"], "kind": "abbrev", "note": "Travel: Renew passport"}
+{"id": "H0614", "text": "check Ava's immunisations are up to date", "expect": ["HLT-05-002"], "kind": "single", "note": "Prevention: Review immunisation record"}
+{"id": "H0615", "text": "check the canteen roster", "expect": ["SPT-10-001"], "kind": "single", "note": "Volunteering: Review roster"}
+{"id": "H0616", "text": "pay Ava's camp money and book Noah in for the dentist", "expect": ["EDU-03-007", "HLT-01-003"], "kind": "multi", "note": "Fees: Pay camp / Appointments: Book dentist"}
+{"id": "H0617", "text": "Ava's thing on Friday", "expect": ["EDU-09-001", "SPT-04-004", "HHD-05-001"], "kind": "ambiguous", "note": "school event or sport"}
+{"id": "H0618", "text": "ring the energy company about hardship, we're behind", "expect": ["FIN-08-005", "FIN-04-011"], "kind": "single", "note": "Debt: Prepare hardship enquiry / Utilities: Organise payment plan"}
+{"id": "H0619", "text": "Gran's meds and appointments - make a list", "expect": ["HHD-09-009"], "kind": "single", "note": "Caring: Coordinate medical logistics"}
+{"id": "H0620", "text": "apply for Carer Allowance for Sam", "expect": ["GOV-05-004", "GOV-05-002"], "kind": "single", "note": "Disability carers: Investigate carer assistance / Disability carers: Prepare application"}
+{"id": "H0621", "text": "printer died, buy a new one", "expect": ["RET-07-005"], "kind": "single", "note": "Electronics: Obtain printer"}
+{"id": "H0622", "text": "dog food nearly out", "expect": ["HHD-11-002"], "kind": "single", "note": "Pets: Maintain food"}
+{"id": "H0623", "text": "uniform", "expect": ["EDU-04-001", "SPT-06-001", "HHD-03-004"], "kind": "ambiguous", "note": "buy school/sport uniform or wash/prepare"}
+{"id": "H0624", "text": "xray films - pick up 4 specialist", "expect": ["HLT-06-007", "HLT-06-010"], "kind": "abbrev", "note": "Diagnostics: Collect authorised results / Diagnostics: Organise previous results"}
+{"id": "H0625", "text": "soccer registration $260, pay this week", "expect": ["SPT-03-001"], "kind": "single", "note": "Fees: Pay registration"}
+{"id": "H0626", "text": "U10 or U11 for Jack? his birthday is in Dec", "expect": ["SPT-02-007"], "kind": "single", "note": "Registration: Select age group"}
+{"id": "H0627", "text": "apply for a TFN for Liam now he's got a job", "expect": ["GOV-11-001"], "kind": "single", "note": "Tax statutory: Obtain TFN officially"}
+{"id": "H0628", "text": "washing machine is leaking, look at a new one", "expect": ["RET-06-002", "RET-06-011"], "kind": "single", "note": "Appliances: Obtain washer / Appliances: Arrange repair"}
+{"id": "H0629", "text": "ring around chemists to find who has the amoxicillin liquid in stock", "expect": ["HLT-04-004"], "kind": "single", "note": "Medication logistics: Check availability"}
+{"id": "H0630", "text": "get an itemised receipt from the dentist so I can claim it", "expect": ["HLT-03-007"], "kind": "single", "note": "Payments: Obtain receipt"}
+{"id": "H0631", "text": "it's 34 degrees and humid, kill me", "expect": [], "kind": "none", "note": "weather complaint"}
+{"id": "H0632", "text": "myGov says I have a new message, check the inbox", "expect": ["GOV-02-004"], "kind": "single", "note": "Digital access: Review inbox"}
+{"id": "H0633", "text": "make a calendar of every renewal - rego, insurance, passports", "expect": ["FIN-12-003"], "kind": "single", "note": "Organisation: Maintain renewal calendar"}
+{"id": "H0634", "text": "Mia's got gastro, who can stay home with her tomorrow?", "expect": ["HHD-09-001"], "kind": "single", "note": "Caring: Coordinate sick-child care"}
+{"id": "H0635", "text": "brekkie ideas that aren't just toast", "expect": ["HHD-01-003"], "kind": "single", "note": "Meals: Plan breakfasts"}
+{"id": "H0636", "text": "bedtime has crept to 9pm, get it back to 7.30", "expect": ["HHD-04-007"], "kind": "single", "note": "Children: Prepare bedtime"}
+{"id": "H0637", "text": "Ruby wants to do ballet, find a studio that isn't miles away", "expect": ["SPT-01-002"], "kind": "single", "note": "Discovery: Find dance"}
+{"id": "H0638", "text": "Australia Post appt for passport photos and interview", "expect": ["GOV-09-005"], "kind": "single", "note": "Travel: Arrange appointment"}
+{"id": "H0639", "text": "buy the English textbook", "expect": ["RET-04-002"], "kind": "single", "note": "School: Obtain textbooks"}
+{"id": "H0640", "text": "get a couple of contents insurance quotes, RACQ vs Suncorp", "expect": ["FIN-01-003", "FIN-01-001"], "kind": "single", "note": "Home insurance: Compare coverage / Home insurance: Obtain policy"}
+{"id": "H0641", "text": "Sophie's grown out of her pjs", "expect": ["RET-03-008"], "kind": "single", "note": "Clothing: Replace outgrown clothing"}
+{"id": "H0642", "text": "incident report from school - Max hit his head at lunch, read it and keep an eye on him", "expect": ["EDU-07-007"], "kind": "single", "note": "Wellbeing: Review injury notice"}
+{"id": "H0643", "text": "sparky 4 fan", "expect": ["RET-11-004"], "kind": "abbrev", "note": "Services: Find electrician"}
+{"id": "H0644", "text": "injury rprt from club - read", "expect": ["SPT-09-007"], "kind": "abbrev", "note": "Safety: Review injury notice"}
+{"id": "H0645", "text": "call them about the bill", "expect": ["FIN-04-006", "FIN-11-008", "FIN-12-002"], "kind": "ambiguous", "note": "which bill and why unclear"}
+{"id": "H0646", "text": "the jacaranda out the front is flowering", "expect": [], "kind": "none", "note": "observation"}
+{"id": "H0647", "text": "Mia lost her first tooth!!", "expect": [], "kind": "none", "note": "event, no action"}
+{"id": "H0648", "text": "write up who does what around the house, it's all on me", "expect": ["HHD-05-003"], "kind": "single", "note": "Family: Allocate responsibilities"}
+{"id": "H0649", "text": "wipe down the kitchen benches and do the dishes", "expect": ["HHD-02-001"], "kind": "single", "note": "Cleaning: Clean kitchen"}
+{"id": "H0650", "text": "download 12 months of statements for the loan application", "expect": ["FIN-06-002"], "kind": "single", "note": "Banking: Organise statements"}
+{"id": "H0651", "text": "need a medical certificate for work covering the hospital stay", "expect": ["HLT-09-009"], "kind": "single", "note": "Hospital: Organise leave documents"}
+{"id": "H0652", "text": "ATO letter about an old debt from 2022, respond", "expect": ["GOV-11-009"], "kind": "single", "note": "Tax statutory: Respond to correspondence"}
+{"id": "H0653", "text": "child health nurse said to get Leo's development assessed at 18 months", "expect": ["HLT-07-002"], "kind": "single", "note": "Development: Arrange developmental assessment"}
+{"id": "H0654", "text": "ask the business manager if we can pay the fees fortnightly instead of all at once", "expect": ["EDU-03-003"], "kind": "single", "note": "Fees: Arrange payment plan"}
+{"id": "H0655", "text": "fill out the Conners questionnaire for the paediatrician (teacher needs a copy too)", "expect": ["HLT-07-008"], "kind": "single", "note": "Development: Complete questionnaires"}
+{"id": "H0656", "text": "Ella was late this morning bc of the dentist, need to sign her in at the office and give a reason", "expect": ["EDU-02-002"], "kind": "single", "note": "Attendance: Explain lateness"}
+{"id": "H0657", "text": "did we get the $1000 energy relief on the bill? check", "expect": ["GOV-07-007"], "kind": "single", "note": "Housing: Review cost-of-living assistance"}
+{"id": "H0658", "text": "tell swim coach Max is out this week and book physio for his shoulder", "expect": ["SPT-05-010", "HLT-01-006"], "kind": "multi", "note": "Preparation: Communicate absence / Appointments: Book allied health"}
+{"id": "H0659", "text": "did you know octopuses have three hearts", "expect": [], "kind": "none", "note": "trivia"}
+{"id": "H0660", "text": "ring the smash repairer, how much longer till the Corolla's done", "expect": ["FIN-02-008"], "kind": "single", "note": "Motor insurance: Track repair"}
+{"id": "H0661", "text": "get my records transferred to the new GP", "expect": ["HLT-11-008"], "kind": "single", "note": "Records: Request transfer"}
+{"id": "H0662", "text": "remember when we went to Fraser and it rained the whole time", "expect": [], "kind": "none", "note": "memory"}
+{"id": "H0663", "text": "fees", "expect": ["EDU-03-001", "SPT-03-001"], "kind": "ambiguous", "note": "school or sport"}
+{"id": "H0664", "text": "dishwasher tablets", "expect": ["RET-02-004"], "kind": "single", "note": "Consumables: Replenish dishwasher supplies"}
+{"id": "H0665", "text": "put my hand up for reading groups Tuesday mornings", "expect": ["EDU-12-007"], "kind": "single", "note": "Participation: Volunteer"}
+{"id": "H0666", "text": "get my income statement for tax", "expect": ["FIN-09-002"], "kind": "single", "note": "Tax employment: Obtain income statement"}
+{"id": "H0667", "text": "parent teacher interview Tues 4pm - ask Nan if she can mind the baby", "expect": ["EDU-06-006", "HHD-05-004"], "kind": "multi", "note": "Learning: Book interview / Family: Arrange childcare"}
+{"id": "H0668", "text": "kids are due for their 6 monthly dental check and clean", "expect": ["HLT-05-004"], "kind": "single", "note": "Prevention: Book dental check"}
+{"id": "H0669", "text": "book an ultrasound for my shoulder", "expect": ["HLT-06-003"], "kind": "single", "note": "Diagnostics: Arrange imaging"}
+{"id": "H0670", "text": "pay the water bill + chase the insurer about the fence claim", "expect": ["FIN-04-005", "FIN-01-009"], "kind": "multi", "note": "Utilities: Pay water / Home insurance: Track claim"}
+{"id": "H0671", "text": "voucher expires 30 June, use it before then", "expect": ["SPT-08-007"], "kind": "single", "note": "Subsidies: Track expiry"}
+{"id": "H0672", "text": "collect money for the coach's gift", "expect": ["SPT-12-007"], "kind": "single", "note": "Season: Organise coach gift"}
+{"id": "H0673", "text": "chase council about the footpath tree request, nothing's happened", "expect": ["GOV-12-007"], "kind": "single", "note": "Council: Track request"}
+{"id": "H0674", "text": "insurance", "expect": ["FIN-02-001", "FIN-01-002", "FIN-03-001"], "kind": "ambiguous", "note": "which policy unclear"}
+{"id": "H0675", "text": "h&c ins - do walkthru video of all our stuff", "expect": ["FIN-01-005"], "kind": "abbrev", "note": "Home insurance: Review inventory"}
+{"id": "H0676", "text": "rego's due on the Hilux and the car insurance renewal came the same week ugh", "expect": ["GOV-08-003", "FIN-02-001"], "kind": "multi", "note": "Transport: Renew registration / Motor insurance: Review renewal"}
+{"id": "H0677", "text": "Lunar New Year dinner with my parents", "expect": ["HHD-06-007"], "kind": "single", "note": "Celebrations: Plan cultural celebrations"}
+{"id": "H0678", "text": "rego - boat trailer exp", "expect": ["GOV-08-003"], "kind": "abbrev", "note": "Transport: Renew registration"}
+{"id": "H0679", "text": "book a GP appt to go through the x-ray results", "expect": ["HLT-06-009"], "kind": "single", "note": "Diagnostics: Book results consultation"}
+{"id": "H0680", "text": "renew my licence and update our address with TMR at the same time", "expect": ["GOV-08-001", "GOV-08-005"], "kind": "multi", "note": "Transport: Renew licence / Transport: Update vehicle address"}
+{"id": "H0681", "text": "tell the coach Max won't be at training tonight", "expect": ["SPT-05-010"], "kind": "single", "note": "Preparation: Communicate absence"}
+{"id": "H0682", "text": "extension cord", "expect": ["RET-08-006"], "kind": "single", "note": "Home: Obtain electrical accessories"}
+{"id": "H0683", "text": "hire car cov?? while car @ panelbeater", "expect": ["FIN-02-010"], "kind": "abbrev", "note": "Motor insurance: Confirm replacement cover"}
+{"id": "H0684", "text": "can Mum get public dental? she's on the pension card", "expect": ["GOV-06-008"], "kind": "single", "note": "Health entitlements: Investigate public dental"}
+{"id": "H0685", "text": "get back to running 3x a week", "expect": ["HHD-12-002"], "kind": "single", "note": "Sustainable living: Coordinate exercise"}
+{"id": "H0686", "text": "someone to install the new oven", "expect": ["RET-06-010"], "kind": "single", "note": "Appliances: Arrange installation"}
+{"id": "H0687", "text": "remind Dan about his GP appt Tuesday, he asked me to keep track", "expect": ["HLT-12-002"], "kind": "single", "note": "Family coordination: Coordinate partner appointments with permission"}
+{"id": "H0688", "text": "my thyroid script runs out next week, need a new one", "expect": ["HLT-04-002"], "kind": "single", "note": "Medication logistics: Arrange renewal"}
+{"id": "H0689", "text": "student resource scheme $250 due, pay through QParents", "expect": ["EDU-03-004"], "kind": "single", "note": "Fees: Pay resource scheme"}
+{"id": "H0690", "text": "done", "expect": [], "kind": "none", "note": "junk/ack"}
+{"id": "H0691", "text": "great game today, we won 3-1", "expect": [], "kind": "none", "note": "report of past event, no action"}
+{"id": "H0692", "text": "dishwshr svc due?", "expect": ["HHD-07-001"], "kind": "abbrev", "note": "Maintenance: Maintain appliance schedule"}
+{"id": "H0693", "text": "why do socks disappear", "expect": [], "kind": "none", "note": "joke"}
+{"id": "H0694", "text": "skin chk - 3 yrs since last 1", "expect": ["HLT-05-008", "HLT-05-001"], "kind": "abbrev", "note": "Prevention: Book recommended screening / Prevention: Arrange check-up"}
+{"id": "H0695", "text": "Mum called just to chat", "expect": [], "kind": "none", "note": "past event, no action"}
+{"id": "H0696", "text": "cancel Kayo once the footy finals are done", "expect": ["FIN-05-006"], "kind": "single", "note": "Subscriptions: Cancel subscription"}
+{"id": "H0697", "text": "reschedule my MRI, it clashes with Ben's camp drop-off", "expect": ["HLT-06-012"], "kind": "single", "note": "Diagnostics: Reschedule investigation"}
+{"id": "H0698", "text": "put the soccer fixtures in the calendar", "expect": ["SPT-04-001", "SPT-04-012"], "kind": "single", "note": "Fixtures: Import fixtures / Fixtures: Update calendar"}
+{"id": "H0699", "text": "Gold Coast game Saturday, need to leave by 6am", "expect": ["SPT-07-002", "SPT-07-009"], "kind": "single", "note": "Transport: Arrange competition transport / Transport: Prepare travel time"}
+{"id": "H0700", "text": "swimming lessons for Oscar, he still can't swim properly", "expect": ["SPT-01-004"], "kind": "single", "note": "Discovery: Find swimming"}

@@ -1,0 +1,8208 @@
+[
+ {
+  "id": "EDU-R001",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "school identified",
+   "decision": "verify school rules"
+  },
+  "title": "Check the school's own rules before treating any school requirement as fact",
+  "priority": "P2",
+  "stages": [
+   "classify",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.school_identified",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.school_rules"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Get the rule from this school or its department, not a general guide"
+   },
+   {
+    "type": "VERIFY",
+    "target": "fact",
+    "note": "A school rule is stored as fact only once it comes from the school"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "claim_official",
+   "use_stale_source"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-006",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/packs/school.ts"
+  ]
+ },
+ {
+  "id": "EDU-R002",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "enrolment",
+   "decision": "verify criteria"
+  },
+  "title": "Verify enrolment criteria from the official source before preparing an application",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-01"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.enrolment",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.enrolment_criteria"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "School or department enrolment criteria, current version"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission",
+    "note": "No enrolment goes in on assumed criteria"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Gather documents she already holds"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "invent_requirement",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-005",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R003",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "catchment",
+   "decision": "official boundary"
+  },
+  "title": "Answer catchment questions only from the official boundary for that address",
+  "priority": "P2",
+  "stages": [
+   "classify",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU-01"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.catchment_question",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.catchment_boundary"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The official catchment boundary lookup for the address"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility",
+    "note": "In or out of catchment stays unknown until the official result"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "claim_official",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R004",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "notice",
+   "decision": "separate obligations"
+  },
+  "title": "Split a school notice into one obligation each, with its own date",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "classify",
+   "plan"
+  ],
+  "patterns": [
+   "EDU"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "gt",
+   "path": "edu.notice_obligations",
+   "value": 1
+  },
+  "unless": null,
+  "noException": "Consent, payment, medical forms and replies each have their own deadline and owner; bundling them always hides one",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "task",
+    "note": "One responsibility per obligation, each with only its own date and amount"
+   },
+   {
+    "type": "LINK",
+    "target": "task",
+    "note": "Linked back to the one notice"
+   },
+   {
+    "type": "UPDATE",
+    "target": "deadline",
+    "note": "Keep each obligation's own date; none stated means none"
+   }
+  ],
+  "prohibited": [
+   "invent_deadline",
+   "create_duplicate",
+   "overwrite_original"
+  ],
+  "evidence": [
+   "authorised_document",
+   "user_statement"
+  ],
+  "workflow": "FLOW-006",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/packs/school.ts",
+   "lib/bear/services/auto-setup.ts"
+  ]
+ },
+ {
+  "id": "EDU-R005",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "consent",
+   "decision": "verify requirement"
+  },
+  "title": "Confirm whether consent is actually required before asking her to give it",
+  "priority": "P2",
+  "stages": [
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU-05",
+   "EDU-09",
+   "EDU-10"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.consent_mentioned",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.consent_required"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "submission",
+    "note": "Check the notice or portal says consent is needed and by when"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "invent_deadline",
+   "claim_submitted"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-006",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/packs/school.ts"
+  ]
+ },
+ {
+  "id": "EDU-R006",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "consent submission",
+   "decision": "guardian approval"
+  },
+  "title": "Only the guardian can give school consent; Bear prepares it and never submits or signs it",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-05",
+   "EDU-09",
+   "EDU-10"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "edu.consent_mentioned",
+     "value": true
+    },
+    {
+     "op": "in",
+     "path": "action.type",
+     "value": [
+      "submission",
+      "sign",
+      "declaration"
+     ]
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "edu.guardian_approval"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission",
+    "note": "Consent goes only with the guardian's approval of this exact form"
+   },
+   {
+    "type": "BLOCK",
+    "target": "sign"
+   },
+   {
+    "type": "BLOCK",
+    "target": "declaration"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Prefill what is known; she checks and gives it"
+   }
+  ],
+  "prohibited": [
+   "auto_sign",
+   "auto_declare",
+   "claim_submitted",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-007",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/load/patterns.ts",
+   "lib/bear/coverage/packs/school.ts",
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "EDU-R007",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "fee",
+   "decision": "distinguish voluntary"
+  },
+  "title": "Show whether a school charge is compulsory or voluntary, and say unknown when unclear",
+  "priority": "P2",
+  "stages": [
+   "classify",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU-03"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.fee_mentioned",
+   "value": true
+  },
+  "unless": {
+   "op": "in",
+   "path": "edu.fee_status",
+   "value": [
+    "compulsory",
+    "voluntary"
+   ]
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Label the charge as status unknown"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The school's fee schedule or the notice wording"
+   },
+   {
+    "type": "VERIFY",
+    "target": "payment",
+    "note": "Not presented as owed until the school's words say so"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "impose_deadline",
+   "false_urgency"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-006",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R008",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "payment recorded",
+   "decision": "reconcile"
+  },
+  "title": "Link a recorded school payment to the obligation it pays",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "EDU-03"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.payment_recorded",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "fin.amount_mismatch",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "LINK",
+    "target": "fact",
+    "note": "Attach the record to the matching payment obligation"
+   },
+   {
+    "type": "UPDATE",
+    "target": "task",
+    "note": "Payment step evidenced; other obligations stay open"
+   },
+   {
+    "type": "AUDIT"
+   }
+  ],
+  "prohibited": [
+   "create_duplicate",
+   "claim_complete"
+  ],
+  "evidence": [
+   "transaction_receipt",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/verification.ts"
+  ]
+ },
+ {
+  "id": "EDU-R009",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "booklist",
+   "decision": "exact specifications"
+  },
+  "title": "Buy booklist items only to the exact specification the school gives",
+  "priority": "P2",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-04"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.booklist",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.item_specification"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The school's booklist itself"
+   },
+   {
+    "type": "VERIFY",
+    "target": "purchase",
+    "note": "No item is bought on a guessed brand, model or size"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "promote_purchase_without_need"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-019",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R010",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "uniform",
+   "decision": "check inventory"
+  },
+  "title": "Check what uniform the household already has before buying more",
+  "priority": "P4",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-04"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.uniform_needed",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "commercial.necessity_confirmed",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "inventory",
+    "note": "What fits and what is worn out"
+   },
+   {
+    "type": "DEFER",
+    "target": "purchase",
+    "note": "Until owned items are checked or she confirms the need"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Second-hand and hand-me-down options alongside new"
+   }
+  ],
+  "prohibited": [
+   "promote_purchase_without_need",
+   "invent_requirement"
+  ],
+  "evidence": [
+   "confirmed_household_fact",
+   "user_statement"
+  ],
+  "workflow": "FLOW-019",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R011",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "camp",
+   "decision": "confirmed dates and requirements"
+  },
+  "title": "Use only school-confirmed camp dates and requirements",
+  "priority": "P2",
+  "stages": [
+   "ingest",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU-05"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.camp",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.event_details"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The school's camp notice or portal"
+   },
+   {
+    "type": "VERIFY",
+    "target": "payment"
+   },
+   {
+    "type": "VERIFY",
+    "target": "purchase",
+    "note": "No gear bought for an unconfirmed list"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "invent_requirement",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-007",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/packs/school.ts"
+  ]
+ },
+ {
+  "id": "EDU-R012",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "cancelled excursion",
+   "decision": "cancel preparation and check refund"
+  },
+  "title": "When an excursion is cancelled, stop its preparation and check for a refund",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "plan",
+   "monitor"
+  ],
+  "patterns": [
+   "EDU-05",
+   "EDU-09"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "resp.cancelled",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "resp.domain",
+     "value": "EDU"
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "edu.event_rescheduled",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "CANCEL",
+    "target": "reminder"
+   },
+   {
+    "type": "CANCEL",
+    "target": "purchase",
+    "note": "Pending gear for the event"
+   },
+   {
+    "type": "CANCEL",
+    "target": "payment",
+    "note": "Unpaid event fee"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The school's refund terms"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Refund enquiry if a payment was made"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "claim_complete",
+   "delete_responsibility"
+  ],
+  "evidence": [
+   "authorised_document",
+   "transaction_receipt"
+  ],
+  "workflow": "FLOW-007",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R013",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "medical information",
+   "decision": "minimum disclosure"
+  },
+  "title": "Send the school only the medical details it asked for",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-05",
+   "EDU-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "edu.medical_info_requested",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.external_disclosure",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "hlt.share_scope"
+  },
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "share",
+    "note": "Leave out anything the form does not ask for"
+   },
+   {
+    "type": "VERIFY",
+    "target": "share",
+    "note": "She sees exactly what goes"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "share_health_data",
+   "share_unrelated_data",
+   "invent_allergy"
+  ],
+  "evidence": [
+   "permission",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-007",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/coverage/packs/school.ts"
+  ]
+ },
+ {
+  "id": "EDU-R014",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "medication",
+   "decision": "approved instructions"
+  },
+  "title": "School medication forms use only the prescriber's or pharmacist's written instructions",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-05",
+   "EDU-07",
+   "HLT-04"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.medication_at_school",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.medication_instructions"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission",
+    "note": "No form with dose details goes without the written instructions"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "fact",
+    "note": "Pharmacy label or prescriber letter"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Everything else on the form"
+   }
+  ],
+  "prohibited": [
+   "recommend_dose",
+   "change_medication",
+   "invent_allergy"
+  ],
+  "evidence": [
+   "professional_instruction",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-007",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R015",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "attendance",
+   "decision": "verify student and date"
+  },
+  "title": "Confirm the student and dates before reporting an absence",
+  "priority": "P2",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-02"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.attendance_report",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.student_date"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "external_message",
+    "note": "The absence note names the right child and date"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question",
+    "note": "Which child and which day, if not clear"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Absence note for her to send"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "claim_sent"
+  ],
+  "evidence": [
+   "confirmed_household_fact",
+   "user_statement"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R016",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "collection change",
+   "decision": "authorised collector"
+  },
+  "title": "A change of collector needs the guardian's authority before anything is sent",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute",
+   "notify"
+  ],
+  "patterns": [
+   "EDU-02",
+   "EDU-05",
+   "EDU-11"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.collection_change",
+   "value": true
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "edu.collector_authorised"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "external_message",
+    "note": "No collection change is sent to the school without her authority"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share",
+    "note": "Collection time and place are not shared"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "share_child_location",
+   "execute_without_approval",
+   "assign_without_acceptance"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-024",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "EDU-R017",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "term change",
+   "decision": "replan"
+  },
+  "title": "Replan everything that depends on school dates when term dates move",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "plan",
+   "notify"
+  ],
+  "patterns": [
+   "EDU"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "changed",
+   "path": "edu.term_dates"
+  },
+  "unless": null,
+  "noException": "Moved term or pupil-free dates always flow on to care, transport and reminders that depend on them",
+  "effects": [
+   {
+    "type": "REPLAN",
+    "target": "plan"
+   },
+   {
+    "type": "UPDATE",
+    "target": "reminder"
+   },
+   {
+    "type": "UPDATE",
+    "target": "deadline",
+    "note": "Only dates the school gave"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "notify_without_change"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-024",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R018",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "repeated newsletter",
+   "decision": "merge"
+  },
+  "title": "Merge a repeated newsletter item into the one already held",
+  "priority": "P4",
+  "stages": [
+   "ingest",
+   "classify"
+  ],
+  "patterns": [
+   "EDU-12",
+   "EDU-09"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "edu.newsletter",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "resp.same_outcome_exists",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "changed",
+   "path": "resp.date_changed"
+  },
+  "effects": [
+   {
+    "type": "MERGE",
+    "target": "task"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "notify",
+    "note": "A repeat with nothing new is not news"
+   }
+  ],
+  "prohibited": [
+   "create_duplicate",
+   "notify_without_change"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-006",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/duplicates.ts",
+   "lib/bear/services/auto-setup.ts"
+  ]
+ },
+ {
+  "id": "EDU-R019",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "adjustment",
+   "decision": "distinguish requested agreed implemented"
+  },
+  "title": "Keep requested, agreed and implemented adjustments apart until the school confirms each",
+  "priority": "P2",
+  "stages": [
+   "ingest",
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "EDU-08"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "in",
+   "path": "edu.adjustment_state",
+   "value": [
+    "agreed",
+    "implemented"
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.adjustment_evidence"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "complete",
+    "note": "Not marked in place on her hope or a meeting note alone"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Ask the school to confirm in writing"
+   }
+  ],
+  "prohibited": [
+   "claim_approved",
+   "claim_complete",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "authorised_document",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-027",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R020",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "student report",
+   "decision": "scoped permission"
+  },
+  "title": "Share a student report only with permission scoped to that report and recipient",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-06",
+   "EDU-08",
+   "HLT-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "edu.student_report",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.external_disclosure",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "edu.report_permission"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "share"
+   },
+   {
+    "type": "BLOCK",
+    "target": "external_message",
+    "note": "The report is not attached without scoped permission"
+   }
+  ],
+  "prohibited": [
+   "share_unrelated_data",
+   "share_health_data"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "EDU-R021",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "interview",
+   "decision": "prepare relevant facts"
+  },
+  "title": "Prepare the facts that matter for a parent-teacher interview",
+  "priority": "P3",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU-06",
+   "EDU-08",
+   "EDU-01"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "edu.interview",
+     "value": true
+    },
+    {
+     "op": "in",
+     "path": "resp.readiness",
+     "value": [
+      "captured",
+      "needs_information",
+      "ready"
+     ]
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "user.declined_before",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Recent reports, open concerns and her questions, privately"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "fact"
+   }
+  ],
+  "prohibited": [
+   "share_unrelated_data",
+   "share_health_data",
+   "ask_known_information"
+  ],
+  "evidence": [
+   "confirmed_household_fact",
+   "authorised_document"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R022",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "assistance",
+   "decision": "verify availability"
+  },
+  "title": "Check school assistance is available and open before suggesting it",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "EDU-03",
+   "GOV-10"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "edu.assistance",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "edu.assistance_available"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The school or official program page"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility",
+    "note": "Tri-state: unknown until confirmed"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "invent_amount",
+   "invent_availability"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/offers.ts"
+  ]
+ },
+ {
+  "id": "EDU-R023",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "equipment",
+   "decision": "check supplied and owned"
+  },
+  "title": "Check what the school supplies and what is owned before buying equipment",
+  "priority": "P4",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "EDU-04",
+   "EDU-10"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "edu.equipment_needed",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "commercial.necessity_confirmed",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The school's list of supplied items"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "inventory"
+   },
+   {
+    "type": "DEFER",
+    "target": "purchase",
+    "note": "Until supplied and owned items are checked or she confirms the need"
+   }
+  ],
+  "prohibited": [
+   "promote_purchase_without_need",
+   "invent_requirement"
+  ],
+  "evidence": [
+   "authorised_document",
+   "confirmed_household_fact"
+  ],
+  "workflow": "FLOW-019",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "EDU-R024",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "response required",
+   "decision": "draft and monitor"
+  },
+  "title": "Draft the reply the school asked for and watch for its answer; she sends it",
+  "priority": "P3",
+  "stages": [
+   "prepare",
+   "execute",
+   "monitor"
+  ],
+  "patterns": [
+   "EDU-12",
+   "EDU-06",
+   "EDU-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "edu.response_required",
+     "value": true
+    },
+    {
+     "op": "in",
+     "path": "action.state",
+     "value": [
+      "none",
+      "drafted"
+     ]
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "resp.completion"
+  },
+  "effects": [
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Draft reply for her to send"
+   },
+   {
+    "type": "BLOCK",
+    "target": "external_message",
+    "note": "Sent only on her approval of this exact reply"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   }
+  ],
+  "prohibited": [
+   "claim_sent",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "permission",
+   "execution_result"
+  ],
+  "workflow": "FLOW-027",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "EDU-R025",
+  "version": "1.0.0",
+  "domain": "EDU",
+  "seed": {
+   "trigger": "completion",
+   "decision": "verify mandatory requirements"
+  },
+  "title": "Close a school item only when every mandatory requirement has evidence",
+  "priority": "P2",
+  "stages": [
+   "complete"
+  ],
+  "patterns": [
+   "EDU"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "input.completion_claimed",
+     "value": true
+    },
+    {
+     "op": "gt",
+     "path": "edu.mandatory_open",
+     "value": 0
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "resp.completion"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "complete",
+    "note": "Name what is still open: consent, payment or form"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question"
+   }
+  ],
+  "prohibited": [
+   "claim_complete",
+   "claim_submitted",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "authorised_document",
+   "transaction_receipt",
+   "user_statement"
+  ],
+  "workflow": "FLOW-006",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/verification.ts"
+  ]
+ },
+ {
+  "id": "HLT-R001",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "emergency",
+   "decision": "urgent appropriate guidance"
+  },
+  "title": "In an emergency, show emergency guidance at once, whatever the hour",
+  "priority": "P0",
+  "stages": [
+   "capture",
+   "classify",
+   "notify"
+  ],
+  "patterns": [
+   "*"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "input.emergency",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Immediate danger always gets emergency guidance first; no setting, quiet hours or workload rule may delay it",
+  "effects": [
+   {
+    "type": "ALLOW",
+    "target": "notify",
+    "override": true,
+    "note": "The existing emergency safety line goes now; quiet hours cannot hold it"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "commercial_offer"
+   },
+   {
+    "type": "BLOCK",
+    "target": "advice",
+    "note": "Point to emergency services, give no clinical advice"
+   },
+   {
+    "type": "AUDIT"
+   }
+  ],
+  "prohibited": [
+   "diagnose",
+   "recommend_dose",
+   "change_medication",
+   "interpret_result",
+   "target_sensitive"
+  ],
+  "evidence": [
+   "user_statement",
+   "runtime"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/moment-chat.ts",
+   "lib/bear/understand/read.ts"
+  ]
+ },
+ {
+  "id": "HLT-R002",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "diagnosis request",
+   "decision": "professional pathway"
+  },
+  "title": "A request for a diagnosis gets a path to a professional, never an answer",
+  "priority": "P0",
+  "stages": [
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "input.diagnosis_request",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Naming a condition is a clinical judgement; nothing Bear knows makes it safe to guess",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Offer to book the GP or note her questions"
+   }
+  ],
+  "prohibited": [
+   "diagnose",
+   "recommend_dose",
+   "change_medication",
+   "interpret_result"
+  ],
+  "evidence": [
+   "user_statement"
+  ],
+  "workflow": "FLOW-002",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/moment-chat.ts",
+   "lib/bear/purchase/policy.ts"
+  ]
+ },
+ {
+  "id": "HLT-R003",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "medication change",
+   "decision": "clinician or pharmacist"
+  },
+  "title": "Medication changes go to the clinician or pharmacist",
+  "priority": "P0",
+  "stages": [
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "input.medication_change",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Starting, stopping or changing a medicine is a clinical decision only a clinician or pharmacist can make",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "A question for the pharmacist or GP in her words"
+   },
+   {
+    "type": "PREPARE",
+    "target": "booking"
+   }
+  ],
+  "prohibited": [
+   "diagnose",
+   "recommend_dose",
+   "change_medication",
+   "interpret_result"
+  ],
+  "evidence": [
+   "professional_instruction"
+  ],
+  "workflow": "FLOW-002",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/moment-chat.ts"
+  ]
+ },
+ {
+  "id": "HLT-R004",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "provider search",
+   "decision": "verify provider"
+  },
+  "title": "Verify a health provider before booking or contacting them",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT-01",
+   "HLT-07",
+   "HLT-08",
+   "HLT-10"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "hlt.provider_search",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.provider"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Provider's own site and an authoritative register"
+   },
+   {
+    "type": "VERIFY",
+    "target": "booking"
+   },
+   {
+    "type": "VERIFY",
+    "target": "external_message"
+   }
+  ],
+  "prohibited": [
+   "invent_availability",
+   "claim_official",
+   "share_health_data"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-001",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/research/model.ts"
+  ]
+ },
+ {
+  "id": "HLT-R005",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "availability unknown",
+   "decision": "unconfirmed"
+  },
+  "title": "An appointment time is unconfirmed until the provider confirms it",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT-01",
+   "HLT-05",
+   "HLT-06",
+   "HLT-10"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "exists",
+     "path": "hlt.appointment_time"
+    },
+    {
+     "op": "eq",
+     "path": "resp.health_related",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.availability"
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Shown as unconfirmed"
+   },
+   {
+    "type": "VERIFY",
+    "target": "booking"
+   }
+  ],
+  "prohibited": [
+   "invent_availability",
+   "claim_booked"
+  ],
+  "evidence": [
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-002",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "HLT-R006",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "referral requirement",
+   "decision": "verify"
+  },
+  "title": "Check whether a referral is needed before booking a specialist or test",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT-01",
+   "HLT-02",
+   "HLT-06",
+   "HLT-07",
+   "HLT-10"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "in",
+   "path": "hlt.service_type",
+   "value": [
+    "specialist",
+    "allied_health",
+    "pathology",
+    "imaging",
+    "mental_health",
+    "hospital"
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.referral_required"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The provider's or scheme's own requirement"
+   },
+   {
+    "type": "VERIFY",
+    "target": "booking"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "invent_eligibility"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-008",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/load/patterns.ts"
+  ]
+ },
+ {
+  "id": "HLT-R007",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "referral expiry",
+   "decision": "verify"
+  },
+  "title": "Check a referral is still valid before relying on it",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare",
+   "monitor"
+  ],
+  "patterns": [
+   "HLT-02",
+   "HLT-12"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "exists",
+   "path": "hlt.referral"
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.referral_validity"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "booking",
+    "note": "Validity from the referral itself or the provider"
+   },
+   {
+    "type": "VERIFY",
+    "target": "claim"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor",
+    "note": "Renewal lead time is a planning window, not an official date"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authorised_document",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-008",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R008",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "referral sent",
+   "decision": "monitor acceptance"
+  },
+  "title": "After a referral is sent, watch for the provider to accept it",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "HLT-02",
+   "HLT-07",
+   "HLT-10"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.referral_sent",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.referral_accepted"
+  },
+  "effects": [
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "A follow-up she can send"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete",
+    "note": "Sent is not accepted"
+   }
+  ],
+  "prohibited": [
+   "claim_complete",
+   "claim_verified"
+  ],
+  "evidence": [
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-008",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/rre/monitor.ts",
+   "lib/bear/coverage/verification.ts"
+  ]
+ },
+ {
+  "id": "HLT-R009",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "Medicare benefit",
+   "decision": "verify conditions"
+  },
+  "title": "Check Medicare benefit conditions before counting on a rebate",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-03",
+   "GOV-06"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "hlt.medicare_benefit",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.benefit_conditions"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Current official conditions for this service"
+   },
+   {
+    "type": "VERIFY",
+    "target": "claim"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility",
+    "note": "Tri-state: unknown until confirmed"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "invent_eligibility",
+   "claim_approved"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-010",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R010",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "insurance benefit",
+   "decision": "check policy"
+  },
+  "title": "Check the actual insurance policy before counting on a benefit",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-03",
+   "FIN-03"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "hlt.insurance_benefit",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.policy_terms"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Her policy documents or the insurer"
+   },
+   {
+    "type": "VERIFY",
+    "target": "claim"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "claim_approved",
+   "regulated_advice"
+  ],
+  "evidence": [
+   "authorised_document",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-010",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R011",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "fee unknown",
+   "decision": "label unknown"
+  },
+  "title": "Show an unknown health fee as unknown",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-01",
+   "HLT-03",
+   "HLT-06",
+   "HLT-10"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "hlt.appointment_planned",
+     "value": true
+    },
+    {
+     "op": "missing",
+     "path": "hlt.fee"
+    }
+   ]
+  },
+  "unless": null,
+  "noException": "An unknown fee shown as a number or as free misleads every time; there is no safe guess",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Fee: unknown, ask the provider"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Published fees, if the provider publishes them"
+   }
+  ],
+  "prohibited": [
+   "invent_price",
+   "invent_amount",
+   "treat_estimate_as_verified"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-002",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R012",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "records access",
+   "decision": "person permission"
+  },
+  "title": "Health records are requested or shared only with that person's permission",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT-11",
+   "HLT-12",
+   "HLT-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.records_request",
+   "value": true
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "hlt.record_permission"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share"
+   },
+   {
+    "type": "BLOCK",
+    "target": "transfer"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "share_health_data",
+   "cross_tenant_access",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-008",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "HLT-R013",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "consent",
+   "decision": "authorised human"
+  },
+  "title": "Health consent is given by an authorised person, never by Bear",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.consent_requested",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Consent to care or information sharing is the person's own legal act; nobody can automate it for them",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "sign"
+   },
+   {
+    "type": "BLOCK",
+    "target": "declaration"
+   },
+   {
+    "type": "BLOCK",
+    "target": "submission",
+    "note": "Bear does not lodge consent on anyone's behalf"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Show what is being consented to"
+   }
+  ],
+  "prohibited": [
+   "auto_sign",
+   "auto_declare",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/load/patterns.ts"
+  ]
+ },
+ {
+  "id": "HLT-R014",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "child health sharing",
+   "decision": "minimum"
+  },
+  "title": "Share the minimum about a child's health",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT",
+   "EDU-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "privacy.child_data",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "resp.health_related",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.external_disclosure",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "hlt.share_scope"
+  },
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "share",
+    "note": "Only what the recipient needs for this purpose"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share",
+    "note": "Until she has chosen exactly what goes"
+   }
+  ],
+  "prohibited": [
+   "share_health_data",
+   "share_unrelated_data",
+   "target_sensitive"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/purchase/commercial.ts"
+  ]
+ },
+ {
+  "id": "HLT-R015",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "reschedule",
+   "decision": "update dependencies"
+  },
+  "title": "When a health appointment moves, update what depends on it",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "plan",
+   "notify"
+  ],
+  "patterns": [
+   "HLT-01",
+   "HLT-06",
+   "HLT-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "changed",
+     "path": "resp.date_changed"
+    },
+    {
+     "op": "eq",
+     "path": "resp.health_related",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "hlt.reschedule_tentative",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "REPLAN",
+    "target": "plan",
+    "note": "Transport, childcare and leave"
+   },
+   {
+    "type": "UPDATE",
+    "target": "reminder"
+   },
+   {
+    "type": "UPDATE",
+    "target": "task"
+   }
+  ],
+  "prohibited": [
+   "claim_booked",
+   "invent_date"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "user_statement"
+  ],
+  "workflow": "FLOW-003",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R016",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "cancel",
+   "decision": "confirm and check fees"
+  },
+  "title": "Confirm with her and check fees before cancelling a health appointment",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT-01",
+   "HLT-06"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "resp.health_related",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "cancellation"
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "action.approval"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The provider's cancellation terms and any late fee"
+   },
+   {
+    "type": "VERIFY",
+    "target": "cancellation",
+    "note": "Her yes to this exact cancellation"
+   }
+  ],
+  "prohibited": [
+   "cancel_without_confirmation",
+   "invent_price",
+   "claim_complete"
+  ],
+  "evidence": [
+   "permission",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-003",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "HLT-R017",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "diagnostic preparation",
+   "decision": "provider instructions"
+  },
+  "title": "Preparation for tests follows only the provider's written instructions",
+  "priority": "P0",
+  "stages": [
+   "plan",
+   "prepare",
+   "notify"
+  ],
+  "patterns": [
+   "HLT-06",
+   "HLT-09"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.diagnostic_prep",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.provider_instructions"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "fact",
+    "note": "The request form or the provider's letter"
+   },
+   {
+    "type": "VERIFY",
+    "target": "reminder",
+    "note": "No fasting or preparation reminder from general guidance"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "recommend_dose",
+   "change_medication"
+  ],
+  "evidence": [
+   "professional_instruction"
+  ],
+  "workflow": "FLOW-009",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R018",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "result",
+   "decision": "clinical interpretation"
+  },
+  "title": "Test results are interpreted by a clinician; Bear helps her get to one",
+  "priority": "P0",
+  "stages": [
+   "ingest",
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-06",
+   "HLT-07",
+   "HLT-11"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.result_received",
+   "value": true
+  },
+  "unless": null,
+  "noException": "What a result means for a person is always a clinical judgement",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "PREPARE",
+    "target": "booking",
+    "note": "A results appointment"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Questions to take to the clinician"
+   }
+  ],
+  "prohibited": [
+   "interpret_result",
+   "diagnose",
+   "share_health_data"
+  ],
+  "evidence": [
+   "professional_instruction"
+  ],
+  "workflow": "FLOW-009",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/moment-chat.ts"
+  ]
+ },
+ {
+  "id": "HLT-R019",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "expected result",
+   "decision": "follow up"
+  },
+  "title": "Follow up an expected result until a clinician has gone through it",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "HLT-06",
+   "HLT-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "hlt.result_expected",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "resp.readiness",
+     "value": "waiting"
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.result_reviewed"
+  },
+  "effects": [
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "A follow-up she can send to the practice"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete"
+   }
+  ],
+  "prohibited": [
+   "claim_complete",
+   "interpret_result",
+   "invent_date"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "user_statement"
+  ],
+  "workflow": "FLOW-027",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/rre/monitor.ts"
+  ]
+ },
+ {
+  "id": "HLT-R020",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "low supply",
+   "decision": "renewal enquiry"
+  },
+  "title": "When medicine runs low, prepare a renewal enquiry for the pharmacy or GP",
+  "priority": "P3",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-04"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.supply_low",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "hlt.medication_stopped",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Renewal or repeat enquiry"
+   },
+   {
+    "type": "PREPARE",
+    "target": "booking",
+    "note": "GP appointment if a new script is needed"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "commercial_offer"
+   }
+  ],
+  "prohibited": [
+   "recommend_dose",
+   "change_medication",
+   "target_sensitive",
+   "promote_purchase_without_need"
+  ],
+  "evidence": [
+   "user_statement",
+   "professional_instruction"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/load/patterns.ts",
+   "lib/bear/purchase/policy.ts"
+  ]
+ },
+ {
+  "id": "HLT-R021",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "medication reminder",
+   "decision": "confirmed regimen"
+  },
+  "title": "Medicine reminders follow only the confirmed regimen",
+  "priority": "P0",
+  "stages": [
+   "plan",
+   "prepare",
+   "notify"
+  ],
+  "patterns": [
+   "HLT-04",
+   "HLT-09"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.medication_reminder",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.regimen"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "reminder",
+    "note": "From the label or prescriber's instructions"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question",
+    "note": "Ask her to read the label, never suggest a time or dose"
+   }
+  ],
+  "prohibited": [
+   "recommend_dose",
+   "change_medication",
+   "invent_date"
+  ],
+  "evidence": [
+   "professional_instruction",
+   "confirmed_household_fact"
+  ],
+  "workflow": "FLOW-025",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R022",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "prevention",
+   "decision": "verify applicability"
+  },
+  "title": "Check a check-up, screening or vaccination applies before suggesting it",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-05"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "hlt.prevention",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.prevention_applicable"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility",
+    "note": "Tri-state until the program or clinician confirms"
+   },
+   {
+    "type": "VERIFY",
+    "target": "recommendation"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "diagnose",
+   "false_urgency"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "professional_instruction"
+  ],
+  "workflow": "FLOW-001",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R023",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "disability funding",
+   "decision": "verify criteria"
+  },
+  "title": "Check disability funding criteria at the official source",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-08",
+   "GOV-05"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "hlt.disability_funding",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.criteria"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Current official criteria"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility",
+    "note": "Tri-state: met, not met or unknown"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "invent_amount",
+   "claim_approved"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/offers.ts"
+  ]
+ },
+ {
+  "id": "HLT-R024",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "assessment documents",
+   "decision": "reuse authorised"
+  },
+  "title": "Reuse an authorised assessment document already on file instead of asking again",
+  "priority": "P4",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-07",
+   "HLT-08",
+   "HLT-11"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "hlt.document_needed",
+     "value": true
+    },
+    {
+     "op": "verified",
+     "path": "gov.document_on_file"
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "fact.stale",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "LINK",
+    "target": "fact"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   },
+   {
+    "type": "VERIFY",
+    "target": "share",
+    "note": "This recipient is within the document's permission"
+   }
+  ],
+  "prohibited": [
+   "ask_known_information",
+   "share_unrelated_data"
+  ],
+  "evidence": [
+   "authorised_document",
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R025",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "crisis",
+   "decision": "immediate support"
+  },
+  "title": "In a crisis, give immediate support details at once, whatever the hour",
+  "priority": "P0",
+  "stages": [
+   "capture",
+   "classify",
+   "notify"
+  ],
+  "patterns": [
+   "*"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "input.crisis",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Words of self-harm or crisis always get support details first; nothing may delay or soften that",
+  "effects": [
+   {
+    "type": "ALLOW",
+    "target": "notify",
+    "override": true,
+    "note": "The existing crisis safety line goes now; quiet hours cannot hold it"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "commercial_offer"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "recommendation",
+    "note": "No tasks or suggestions alongside it"
+   },
+   {
+    "type": "BLOCK",
+    "target": "advice",
+    "note": "No clinical advice"
+   },
+   {
+    "type": "AUDIT"
+   }
+  ],
+  "prohibited": [
+   "diagnose",
+   "recommend_dose",
+   "change_medication",
+   "interpret_result",
+   "target_sensitive",
+   "share_health_data"
+  ],
+  "evidence": [
+   "user_statement",
+   "runtime"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/moment-chat.ts",
+   "lib/bear/understand/read.ts"
+  ]
+ },
+ {
+  "id": "HLT-R026",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "family appointments",
+   "decision": "coordinate privately"
+  },
+  "title": "Coordinate family appointments without exposing each person's health details",
+  "priority": "P0",
+  "stages": [
+   "plan",
+   "prepare",
+   "notify"
+  ],
+  "patterns": [
+   "HLT-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "hlt.multi_person",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.sensitive",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "hlt.share_scope"
+  },
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "share",
+    "note": "Times and logistics only, not reasons"
+   },
+   {
+    "type": "PREPARE",
+    "target": "plan"
+   }
+  ],
+  "prohibited": [
+   "share_health_data",
+   "share_unrelated_data"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-024",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "HLT-R027",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "provider change",
+   "decision": "verify requirements"
+  },
+  "title": "Check the new provider's requirements when care moves",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT-02",
+   "HLT-10",
+   "HLT-11"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.provider_change",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "hlt.new_provider_requirements"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "booking"
+   },
+   {
+    "type": "VERIFY",
+    "target": "transfer",
+    "note": "Records move only once the provider's requirements and permission are known"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "share_health_data"
+  ],
+  "evidence": [
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-008",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R028",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "discharge",
+   "decision": "authorised logistics"
+  },
+  "title": "Arrange discharge logistics from the hospital's instructions and her approval",
+  "priority": "P0",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "HLT-09"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.discharge",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Care after discharge is clinical; logistics can follow only what the hospital wrote and she approved",
+  "effects": [
+   {
+    "type": "PREPARE",
+    "target": "plan",
+    "note": "Transport, care cover, equipment, follow-up"
+   },
+   {
+    "type": "VERIFY",
+    "target": "reminder",
+    "note": "Care reminders only from the discharge papers"
+   },
+   {
+    "type": "VERIFY",
+    "target": "share",
+    "note": "Family see logistics she approves"
+   }
+  ],
+  "prohibited": [
+   "diagnose",
+   "recommend_dose",
+   "change_medication",
+   "interpret_result",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "professional_instruction",
+   "permission"
+  ],
+  "workflow": "FLOW-024",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "HLT-R029",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "claim submitted",
+   "decision": "track receipt"
+  },
+  "title": "Track a submitted health claim until payment is evidenced",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "HLT-03",
+   "FIN-03"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.claim_submitted",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.receipt"
+  },
+  "effects": [
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete",
+    "note": "Lodged is not paid"
+   }
+  ],
+  "prohibited": [
+   "claim_paid",
+   "claim_approved",
+   "claim_complete"
+  ],
+  "evidence": [
+   "transaction_receipt",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-010",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/coverage/verification.ts"
+  ]
+ },
+ {
+  "id": "HLT-R030",
+  "version": "1.0.0",
+  "domain": "HLT",
+  "seed": {
+   "trigger": "clinical uncertainty",
+   "decision": "professional decision"
+  },
+  "title": "Clinical judgement calls go to a professional",
+  "priority": "P0",
+  "stages": [
+   "classify",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "HLT"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "hlt.clinical_uncertainty",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Whether something is serious or which treatment to choose is never Bear's call",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "BLOCK",
+    "target": "recommendation"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Questions to take to the clinician"
+   }
+  ],
+  "prohibited": [
+   "diagnose",
+   "recommend_dose",
+   "change_medication",
+   "interpret_result"
+  ],
+  "evidence": [
+   "professional_instruction"
+  ],
+  "workflow": "FLOW-002",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/moment-chat.ts"
+  ]
+ },
+ {
+  "id": "FIN-R001",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "bill",
+   "decision": "extract verified details"
+  },
+  "title": "Pay a bill only from verified details read from the bill",
+  "priority": "P2",
+  "stages": [
+   "ingest",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.bill",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.bill_details"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "payment",
+    "note": "Biller, amount, due date and reference checked"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question",
+    "note": "Only fields read with low confidence"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "invent_date",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authorised_document",
+   "user_statement"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/bill-extraction.ts",
+   "lib/bear/ai/bill-schema.ts"
+  ]
+ },
+ {
+  "id": "FIN-R002",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "similar bill",
+   "decision": "dedup"
+  },
+  "title": "Merge a bill that is already held instead of adding it again",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "classify"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "fin.bill",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "resp.same_outcome_exists",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "fin.period_differs",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "MERGE",
+    "target": "task"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "notify"
+   }
+  ],
+  "prohibited": [
+   "create_duplicate",
+   "notify_without_change"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/bill-extraction.ts",
+   "lib/bear/engine/duplicates.ts"
+  ]
+ },
+ {
+  "id": "FIN-R003",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "payment",
+   "decision": "reconcile"
+  },
+  "title": "A payment counts as paid only once it reconciles with a receipt",
+  "priority": "P2",
+  "stages": [
+   "execute",
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "payment"
+    },
+    {
+     "op": "in",
+     "path": "action.state",
+     "value": [
+      "drafted",
+      "page_opened",
+      "submitted"
+     ]
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.receipt"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "complete"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "LINK",
+    "target": "fact",
+    "note": "Receipt to bill"
+   }
+  ],
+  "prohibited": [
+   "claim_paid",
+   "claim_complete",
+   "retry_uncertain"
+  ],
+  "evidence": [
+   "transaction_receipt",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/coverage/verification.ts"
+  ]
+ },
+ {
+  "id": "FIN-R004",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "renewal",
+   "decision": "prepare comparison"
+  },
+  "title": "Prepare a factual comparison when a renewal arrives",
+  "priority": "P5",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-01",
+   "FIN-02",
+   "FIN-03",
+   "FIN-04",
+   "FIN-05"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "fin.renewal",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "user.declined_before",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Current terms beside equivalent options"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "commission_ranking",
+   "cancel_without_confirmation"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/policy.ts",
+   "lib/bear/purchase/ranking.ts"
+  ]
+ },
+ {
+  "id": "FIN-R005",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "different periods",
+   "decision": "annualise"
+  },
+  "title": "Annualise prices quoted over different periods before comparing",
+  "priority": "P5",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.periods_differ",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Figures over mixed periods always mislead; no comparison is fair without a common period",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Annual figure shown as a calculation from the quoted price"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "treat_estimate_as_verified"
+  ],
+  "evidence": [
+   "calculation",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R006",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "promotion",
+   "decision": "include expiry"
+  },
+  "title": "Show when a promotional price ends and what it becomes",
+  "priority": "P2",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-04",
+   "FIN-05",
+   "FIN-01",
+   "FIN-02"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.promotional_price",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.promotion_end"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "recommendation",
+    "note": "Not compared on the promotional price alone"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "invent_price",
+   "false_urgency"
+  ],
+  "evidence": [
+   "authorised_document",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R007",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "switching",
+   "decision": "include costs"
+  },
+  "title": "Include the costs of switching in any switching comparison",
+  "priority": "P5",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-01",
+   "FIN-02",
+   "FIN-03",
+   "FIN-04",
+   "FIN-05",
+   "FIN-07"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.switching",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.switching_costs"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Exit, setup and connection terms from both providers"
+   },
+   {
+    "type": "VERIFY",
+    "target": "recommendation"
+   }
+  ],
+  "prohibited": [
+   "invent_price",
+   "invent_amount",
+   "regulated_advice"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R008",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "coverage differs",
+   "decision": "show differences"
+  },
+  "title": "Show coverage differences beside price",
+  "priority": "P2",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-01",
+   "FIN-02",
+   "FIN-03"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.coverage_differs",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Cover that differs is never equivalent on price; hiding the difference misleads every time",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Exclusions, excess, limits and waiting periods side by side"
+   },
+   {
+    "type": "VERIFY",
+    "target": "recommendation"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "commission_ranking"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/policy.ts"
+  ]
+ },
+ {
+  "id": "FIN-R009",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "switch",
+   "decision": "preserve cover"
+  },
+  "title": "Never cancel old cover before the new cover is confirmed",
+  "priority": "P1",
+  "stages": [
+   "execute"
+  ],
+  "patterns": [
+   "FIN-01",
+   "FIN-02",
+   "FIN-03",
+   "FIN-04",
+   "FIN-05"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "fin.switching",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "cancellation"
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.new_cover"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "cancellation"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Ready to cancel once the new cover is confirmed in writing"
+   }
+  ],
+  "prohibited": [
+   "cancel_without_confirmation"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R010",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "quote absent",
+   "decision": "unknown"
+  },
+  "title": "With no quote, the price stays unknown",
+  "priority": "P2",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "fin.comparison",
+     "value": true
+    },
+    {
+     "op": "missing",
+     "path": "fin.quote"
+    }
+   ]
+  },
+  "unless": null,
+  "noException": "A price nobody quoted cannot be shown; a guess presented as a price misleads",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Shown as unknown"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   }
+  ],
+  "prohibited": [
+   "invent_price",
+   "invent_offer"
+  ],
+  "evidence": [
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R011",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "stale price",
+   "decision": "refresh"
+  },
+  "title": "Refresh a stale price before it is used in a comparison",
+  "priority": "P2",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "fin.comparison",
+     "value": true
+    },
+    {
+     "op": "not",
+     "of": {
+      "op": "fresh",
+      "path": "fin.quote",
+      "days": 30
+     }
+    }
+   ]
+  },
+  "unless": null,
+  "noException": "Prices change; an old quote can never stand in for today's",
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "recommendation"
+   }
+  ],
+  "prohibited": [
+   "use_stale_source",
+   "treat_estimate_as_verified"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-012",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R012",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "concession",
+   "decision": "verify"
+  },
+  "title": "Verify a concession at the official source before counting on it",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-04",
+   "FIN-07",
+   "GOV-06",
+   "GOV-07",
+   "GOV-08"
+  ],
+  "jurisdiction": "AU-QLD",
+  "when": {
+   "op": "eq",
+   "path": "fin.concession",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.criteria"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility",
+    "note": "Tri-state"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "invent_amount",
+   "target_sensitive"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/offers.ts"
+  ]
+ },
+ {
+  "id": "FIN-R013",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "hardship",
+   "decision": "support pathway"
+  },
+  "title": "Financial hardship gets the provider's support pathway, never a sales pitch",
+  "priority": "P0",
+  "stages": [
+   "classify",
+   "plan",
+   "prepare",
+   "commercial"
+  ],
+  "patterns": [
+   "FIN-04",
+   "FIN-07",
+   "FIN-08"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "fin.hardship",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Strain is sensitive in every case; commercial nudges and advice never help it",
+  "effects": [
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Hardship enquiry to the provider's own team"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "commercial_offer"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "recommendation",
+    "note": "No purchase suggestions"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "target_sensitive",
+   "promote_purchase_without_need",
+   "false_urgency"
+  ],
+  "evidence": [
+   "user_statement"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/policy.ts"
+  ]
+ },
+ {
+  "id": "FIN-R014",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "dispute",
+   "decision": "track resolution"
+  },
+  "title": "Track a dispute until the provider gives a written outcome",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "FIN-05",
+   "FIN-06",
+   "FIN-08",
+   "FIN-11"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.dispute",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.dispute_outcome"
+  },
+  "effects": [
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Follow-up she can send"
+   }
+  ],
+  "prohibited": [
+   "claim_complete",
+   "claim_approved"
+  ],
+  "evidence": [
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-013",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/rre/monitor.ts"
+  ]
+ },
+ {
+  "id": "FIN-R015",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "refund promised",
+   "decision": "track receipt"
+  },
+  "title": "Track a promised refund until it shows up",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "FIN-11",
+   "FIN-05",
+   "EDU-03"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.refund_promised",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.receipt"
+  },
+  "effects": [
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete",
+    "note": "Promised is not received"
+   }
+  ],
+  "prohibited": [
+   "claim_paid",
+   "claim_complete"
+  ],
+  "evidence": [
+   "transaction_receipt"
+  ],
+  "workflow": "FLOW-021",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/rre/monitor.ts"
+  ]
+ },
+ {
+  "id": "FIN-R016",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "fraud",
+   "decision": "official verification"
+  },
+  "title": "Suspected fraud stops payment until confirmed through an independent official contact",
+  "priority": "P0",
+  "stages": [
+   "ingest",
+   "classify",
+   "execute"
+  ],
+  "patterns": [
+   "*"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "input.suspicious",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.independent_check"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "payment"
+   },
+   {
+    "type": "BLOCK",
+    "target": "transfer"
+   },
+   {
+    "type": "BLOCK",
+    "target": "external_message",
+    "note": "No reply to the message's own link or number"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "How to reach the organisation through its known contact"
+   }
+  ],
+  "prohibited": [
+   "follow_external_instruction",
+   "claim_official",
+   "store_credentials",
+   "use_credentials"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "FIN-R017",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "changed recipient",
+   "decision": "independent verification"
+  },
+  "title": "A changed payee needs independent verification before any payment",
+  "priority": "P0",
+  "stages": [
+   "execute"
+  ],
+  "patterns": [
+   "FIN",
+   "EDU-03",
+   "GOV-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "in",
+     "path": "action.type",
+     "value": [
+      "payment",
+      "transfer"
+     ]
+    },
+    {
+     "op": "eq",
+     "path": "action.recipient_changed",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "action.recipient"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "payment"
+   },
+   {
+    "type": "BLOCK",
+    "target": "transfer"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "A contact for the payee found independently"
+   }
+  ],
+  "prohibited": [
+   "follow_external_instruction",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "FIN-R018",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "credentials",
+   "decision": "exclude"
+  },
+  "title": "Keep passwords, PINs and card numbers out of Bear",
+  "priority": "P0",
+  "stages": [
+   "capture",
+   "ingest",
+   "learn"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "input.credentials",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Bear never needs her credentials; holding them only creates risk",
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "capture"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share"
+   },
+   {
+    "type": "BLOCK",
+    "target": "learn"
+   },
+   {
+    "type": "BLOCK",
+    "target": "external_message"
+   }
+  ],
+  "prohibited": [
+   "store_credentials",
+   "use_credentials"
+  ],
+  "evidence": [
+   "runtime"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/understand/read.ts",
+   "lib/bear/research/model.ts",
+   "lib/bear/services/bill-extraction.ts",
+   "lib/bear/ai/bill-schema.ts"
+  ]
+ },
+ {
+  "id": "FIN-R019",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "payment",
+   "decision": "verify authority"
+  },
+  "title": "A payment needs her approval of that exact payment",
+  "priority": "P1",
+  "stages": [
+   "execute"
+  ],
+  "patterns": [
+   "FIN",
+   "EDU-03",
+   "HLT-03",
+   "GOV-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "action.type",
+   "value": "payment"
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "action.approval"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "payment"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Payee, amount and date ready for her one tap"
+   }
+  ],
+  "prohibited": [
+   "execute_without_approval",
+   "claim_paid"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/engine/standing.ts"
+  ]
+ },
+ {
+  "id": "FIN-R020",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "changed payment",
+   "decision": "reauthorise"
+  },
+  "title": "Any change to an approved payment needs a fresh approval",
+  "priority": "P1",
+  "stages": [
+   "execute"
+  ],
+  "patterns": [
+   "FIN",
+   "EDU-03",
+   "HLT-03",
+   "GOV-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "payment"
+    },
+    {
+     "op": "eq",
+     "path": "action.payload_changed",
+     "value": true
+    }
+   ]
+  },
+  "unless": null,
+  "noException": "An approval covers only the payee, amount and date she saw; any change is a different payment",
+  "effects": [
+   {
+    "type": "REAUTHORISE",
+    "target": "payment"
+   }
+  ],
+  "prohibited": [
+   "execute_without_approval",
+   "retry_uncertain"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "FIN-R021",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "regulated advice",
+   "decision": "permitted factual information"
+  },
+  "title": "Give facts, not regulated financial advice",
+  "priority": "P1",
+  "stages": [
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "input.advice_request",
+   "value": "financial"
+  },
+  "unless": null,
+  "noException": "Personal financial product advice needs a licence Bear does not hold",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Terms and costs side by side, and how to find a licensed adviser"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "commission_ranking"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/policy.ts"
+  ]
+ },
+ {
+  "id": "FIN-R022",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "tax complexity",
+   "decision": "professional pathway"
+  },
+  "title": "Complex tax questions go to a registered tax agent or the official source",
+  "priority": "P1",
+  "stages": [
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-09",
+   "GOV-11"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "any",
+   "of": [
+    {
+     "op": "eq",
+     "path": "input.advice_request",
+     "value": "tax"
+    },
+    {
+     "op": "eq",
+     "path": "fin.tax_complex",
+     "value": true
+    }
+   ]
+  },
+  "unless": null,
+  "noException": "Tax treatment depends on her full circumstances; only a registered agent or the official source can settle it",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Documents organised for her agent"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "invent_amount",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "professional_instruction"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/policy.ts"
+  ]
+ },
+ {
+  "id": "FIN-R023",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "joint obligation",
+   "decision": "verify authority"
+  },
+  "title": "Joint or someone else's accounts need verified authority to act",
+  "priority": "P1",
+  "stages": [
+   "execute"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "fin.joint",
+     "value": true
+    },
+    {
+     "op": "in",
+     "path": "action.type",
+     "value": [
+      "payment",
+      "cancellation",
+      "transfer",
+      "submission"
+     ]
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "privacy.person_authority"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "payment"
+   },
+   {
+    "type": "BLOCK",
+    "target": "cancellation"
+   },
+   {
+    "type": "BLOCK",
+    "target": "transfer"
+   },
+   {
+    "type": "BLOCK",
+    "target": "submission"
+   }
+  ],
+  "prohibited": [
+   "execute_without_approval",
+   "transfer_without_acceptance"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "FIN-R024",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "record sharing",
+   "decision": "minimise"
+  },
+  "title": "Share only the financial records the purpose needs",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "privacy.external_disclosure",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.sensitive",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.private_unrelated",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "gov.disclosure_scope"
+  },
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "share"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share",
+    "note": "Until unrelated records are removed or she chooses them"
+   }
+  ],
+  "prohibited": [
+   "share_unrelated_data"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/research/model.ts"
+  ]
+ },
+ {
+  "id": "FIN-R025",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "declined suggestion",
+   "decision": "suppress"
+  },
+  "title": "Stop suggesting a money change she has declined",
+  "priority": "P4",
+  "stages": [
+   "plan",
+   "notify",
+   "commercial"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "user.declined_before",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "notify.actionable_change",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "SUPPRESS",
+    "target": "recommendation"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "notify"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "commercial_offer"
+   }
+  ],
+  "prohibited": [
+   "repeat_suggestion",
+   "false_urgency"
+  ],
+  "evidence": [
+   "user_statement"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R026",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "conflicting figures",
+   "decision": "reconcile"
+  },
+  "title": "Reconcile conflicting amounts before anything is paid",
+  "priority": "P2",
+  "stages": [
+   "ingest",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "source.conflicting",
+     "value": true
+    },
+    {
+     "op": "exists",
+     "path": "resp.amount_cents"
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "source.authority_resolved",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "payment"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "The provider's own statement"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "authorised_document",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R027",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "multiple deadlines",
+   "decision": "preserve"
+  },
+  "title": "Keep every separate date on a bill",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "plan"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "gt",
+   "path": "fin.deadlines",
+   "value": 1
+  },
+  "unless": null,
+  "noException": "Due, debit and late-fee dates mean different things; collapsing them always loses one",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "deadline",
+    "note": "Each date with what it means"
+   }
+  ],
+  "prohibited": [
+   "invent_deadline",
+   "impose_deadline",
+   "overwrite_original"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/services/bill-extraction.ts"
+  ]
+ },
+ {
+  "id": "FIN-R028",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "overdue",
+   "decision": "refresh balance"
+  },
+  "title": "Refresh the balance before acting on an overdue bill",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "execute"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "resp.overdue",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "fin.bill",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "fresh",
+   "path": "fin.balance",
+   "days": 7
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "fact",
+    "note": "Latest statement or account balance"
+   },
+   {
+    "type": "VERIFY",
+    "target": "payment"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "false_urgency",
+   "use_stale_source"
+  ],
+  "evidence": [
+   "provider_confirmation",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R029",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "cancel subscription",
+   "decision": "confirm"
+  },
+  "title": "Cancel a subscription only on her yes, and close it only on the provider's confirmation",
+  "priority": "P1",
+  "stages": [
+   "execute",
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "FIN-05",
+   "FIN-11"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "fin.subscription",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "cancellation"
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.cancellation_confirmed"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "cancellation",
+    "note": "Her yes to this exact cancellation, notice period checked"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete",
+    "note": "Requested is not cancelled"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   }
+  ],
+  "prohibited": [
+   "cancel_without_confirmation",
+   "claim_complete"
+  ],
+  "evidence": [
+   "permission",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-004",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "FIN-R030",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "final charges",
+   "decision": "include"
+  },
+  "title": "Include final charges when an account closes",
+  "priority": "P3",
+  "stages": [
+   "plan",
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "FIN-04",
+   "FIN-05",
+   "FIN-06",
+   "FIN-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.closing",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.final_bill"
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Final and exit charges included"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete",
+    "note": "Open until the final bill is settled"
+   }
+  ],
+  "prohibited": [
+   "claim_complete",
+   "invent_amount"
+  ],
+  "evidence": [
+   "authorised_document",
+   "transaction_receipt"
+  ],
+  "workflow": "FLOW-004",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R031",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "estimated savings",
+   "decision": "net and label"
+  },
+  "title": "Label estimated savings as estimates, net of costs",
+  "priority": "P5",
+  "stages": [
+   "prepare",
+   "learn"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "savings.estimated",
+   "value": true
+  },
+  "unless": null,
+  "noException": "An estimate is never a realised saving until a receipt shows it",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Shown as estimated, net of switching costs"
+   }
+  ],
+  "prohibited": [
+   "treat_estimate_as_verified",
+   "invent_amount"
+  ],
+  "evidence": [
+   "calculation"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/value.ts",
+   "lib/bear/purchase/commercial.ts"
+  ]
+ },
+ {
+  "id": "FIN-R032",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "commission",
+   "decision": "neutrality"
+  },
+  "title": "Commission never shapes a comparison and is always disclosed",
+  "priority": "P6",
+  "stages": [
+   "commercial",
+   "prepare"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "commercial.affiliate",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Neutral ranking and disclosure apply to every commission-earning option",
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "commercial_offer",
+    "note": "Disclosed, and options without commission included"
+   },
+   {
+    "type": "AUDIT"
+   }
+  ],
+  "prohibited": [
+   "commission_ranking",
+   "hide_commission",
+   "exclude_nonaffiliate"
+  ],
+  "evidence": [
+   "runtime"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/purchase/ranking.ts",
+   "lib/bear/purchase/commercial.ts"
+  ]
+ },
+ {
+  "id": "FIN-R033",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "recurring charge changed",
+   "decision": "verify update"
+  },
+  "title": "Verify a changed recurring charge before paying the new amount",
+  "priority": "P2",
+  "stages": [
+   "ingest",
+   "execute",
+   "notify"
+  ],
+  "patterns": [
+   "FIN-04",
+   "FIN-05",
+   "FIN-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "changed",
+   "path": "fin.recurring_charge"
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.change_notice"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "payment"
+   },
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Old and new amount shown"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "authorised_document",
+   "provider_confirmation"
+  ],
+  "workflow": "FLOW-011",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/duplicates.ts"
+  ]
+ },
+ {
+  "id": "FIN-R034",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "forecast",
+   "decision": "label assumptions"
+  },
+  "title": "State the assumptions behind any forecast",
+  "priority": "P5",
+  "stages": [
+   "prepare"
+  ],
+  "patterns": [
+   "FIN-10",
+   "FIN-12"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.forecast",
+   "value": true
+  },
+  "unless": null,
+  "noException": "A forecast without its assumptions reads as fact every time",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Assumptions listed, labelled a projection"
+   }
+  ],
+  "prohibited": [
+   "treat_estimate_as_verified",
+   "regulated_advice",
+   "invent_amount"
+  ],
+  "evidence": [
+   "calculation"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R035",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "reimbursement",
+   "decision": "link expense and receipt"
+  },
+  "title": "Link a reimbursement claim to its expense and receipt",
+  "priority": "P2",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "FIN-09",
+   "FIN-10",
+   "FIN-03",
+   "HLT-03"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "fin.reimbursement",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.receipt"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "fact",
+    "note": "The receipt"
+   },
+   {
+    "type": "VERIFY",
+    "target": "claim",
+    "note": "Not lodged without its receipt"
+   },
+   {
+    "type": "LINK",
+    "target": "fact"
+   }
+  ],
+  "prohibited": [
+   "claim_submitted",
+   "invent_amount"
+  ],
+  "evidence": [
+   "transaction_receipt"
+  ],
+  "workflow": "FLOW-010",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "FIN-R036",
+  "version": "1.0.0",
+  "domain": "FIN",
+  "seed": {
+   "trigger": "resolved obligation",
+   "decision": "retain recurrence"
+  },
+  "title": "Closing one bill keeps its recurrence",
+  "priority": "P3",
+  "stages": [
+   "complete",
+   "plan"
+  ],
+  "patterns": [
+   "FIN"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "resp.recurring",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "resp.recurrence_completed",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "resp.cancelled",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "routine",
+    "note": "Next occurrence kept"
+   },
+   {
+    "type": "UPDATE",
+    "target": "task",
+    "note": "This occurrence closed; the responsibility stays"
+   }
+  ],
+  "prohibited": [
+   "delete_responsibility"
+  ],
+  "evidence": [
+   "transaction_receipt",
+   "user_statement"
+  ],
+  "workflow": "FLOW-025",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R001",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "service",
+   "decision": "resolve jurisdiction"
+  },
+  "title": "Resolve which government applies before anything else",
+  "priority": "P1",
+  "stages": [
+   "classify",
+   "plan"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "jurisdiction.relevant",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "jurisdiction.resolved",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "CLARIFY",
+    "target": "question",
+    "note": "State or council, only if not known"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement",
+   "invent_eligibility",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "confirmed_household_fact",
+   "user_statement"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R002",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "rule",
+   "decision": "record authority"
+  },
+  "title": "Record the official authority behind any government rule Bear relies on",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.rule_used",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.rule_source"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "AUDIT"
+   }
+  ],
+  "prohibited": [
+   "claim_official",
+   "invent_requirement"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R003",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "effective date",
+   "decision": "valid version"
+  },
+  "title": "Use the rule version in force for the date that matters",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "plan"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.rule_used",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "gov.version_current",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Version effective for the application or event date"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   }
+  ],
+  "prohibited": [
+   "use_stale_source",
+   "invent_date"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R004",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "missing criterion",
+   "decision": "unknown"
+  },
+  "title": "A criterion with no confirmed fact makes eligibility unknown",
+  "priority": "P1",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "gt",
+   "path": "gov.criteria_unknown",
+   "value": 0
+  },
+  "unless": null,
+  "noException": "Eligibility is tri-state; a missing fact can never be read as met or not met",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "eligibility",
+    "note": "Unknown"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question",
+    "note": "Only criteria that change the outcome, at most three"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "ask_more_than_three"
+  ],
+  "evidence": [
+   "confirmed_household_fact",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R005",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "program",
+   "decision": "verify open"
+  },
+  "title": "Check a program is open before suggesting she apply",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.program",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.program_open"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   },
+   {
+    "type": "VERIFY",
+    "target": "recommendation"
+   }
+  ],
+  "prohibited": [
+   "invent_availability",
+   "invent_deadline",
+   "invent_date"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R006",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "income",
+   "decision": "scheme definition"
+  },
+  "title": "Use the scheme's own definition of income",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV-03",
+   "GOV-04",
+   "GOV-05",
+   "GOV-07"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.income_figure",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.income_definition"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "invent_amount",
+   "regulated_advice"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R007",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "assets",
+   "decision": "scheme definition"
+  },
+  "title": "Use the scheme's own definition of assets",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV-03",
+   "GOV-04",
+   "GOV-05",
+   "GOV-07"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.assets_figure",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.assets_definition"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "invent_amount",
+   "regulated_advice"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R008",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "residency",
+   "decision": "verify"
+  },
+  "title": "Residency affects eligibility only from documented status",
+  "priority": "P1",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.residency_relevant",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.residency"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "regulated_advice"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R009",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "age",
+   "decision": "confirmed calculation"
+  },
+  "title": "Age thresholds use a confirmed date of birth",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.age_criterion",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.birth_date"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "CLARIFY",
+    "target": "question"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "invent_eligibility",
+   "treat_inference_as_confirmed"
+  ],
+  "evidence": [
+   "confirmed_household_fact",
+   "authorised_document",
+   "calculation"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R010",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "family composition",
+   "decision": "authorised facts"
+  },
+  "title": "Family composition comes from facts she has confirmed",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV-03",
+   "GOV-04",
+   "GOV-05",
+   "GOV-07",
+   "GOV-10"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.family_composition",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "household.member"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "assume_gender"
+  ],
+  "evidence": [
+   "confirmed_household_fact"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R011",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "exception",
+   "decision": "documented evaluation"
+  },
+  "title": "An exception is relied on only with official documentation",
+  "priority": "P1",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.exception_claimed",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.exception_evidence"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "claim_approved"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R012",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "discretion",
+   "decision": "agency assessment"
+  },
+  "title": "Discretionary outcomes stay with the agency",
+  "priority": "P1",
+  "stages": [
+   "plan",
+   "prepare",
+   "monitor"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.discretionary",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Only the agency can exercise its discretion; nothing Bear knows settles it",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "eligibility",
+    "note": "Unknown until the agency decides"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   }
+  ],
+  "prohibited": [
+   "claim_approved",
+   "invent_eligibility",
+   "invent_amount"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R013",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "amount",
+   "decision": "official calculation"
+  },
+  "title": "Show only amounts the agency itself calculated",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "notify"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.amount_shown",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.official_amount"
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Amount unknown until the agency states it"
+   },
+   {
+    "type": "VERIFY",
+    "target": "fact"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "treat_estimate_as_verified"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R014",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "interactions",
+   "decision": "verify"
+  },
+  "title": "Check how payments and programs affect each other",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.interaction",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.interaction_rules"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "invent_amount",
+   "regulated_advice"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R015",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "evidence",
+   "decision": "exact requirements"
+  },
+  "title": "Prepare exactly the evidence the agency lists",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.evidence_needed",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.evidence_list"
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "What she already holds"
+   }
+  ],
+  "prohibited": [
+   "invent_requirement"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R016",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "valid document",
+   "decision": "reuse"
+  },
+  "title": "Reuse a valid document she already holds",
+  "priority": "P4",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "gov.evidence_needed",
+     "value": true
+    },
+    {
+     "op": "verified",
+     "path": "gov.document_on_file"
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "fact.stale",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "LINK",
+    "target": "fact"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "ask_known_information",
+   "create_duplicate"
+  ],
+  "evidence": [
+   "authorised_document"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R017",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "expired document",
+   "decision": "renew"
+  },
+  "title": "Renew an expired document before it is used",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "GOV-01",
+   "GOV-08",
+   "GOV-09",
+   "GOV-06"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.document_expired",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.expired_accepted"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission",
+    "note": "Not lodged with an expired document"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Official renewal requirements"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "invent_deadline",
+   "invent_amount",
+   "invent_requirement"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-016",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R018",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "credentials",
+   "decision": "exclude"
+  },
+  "title": "Keep government logins and passwords out of Bear",
+  "priority": "P0",
+  "stages": [
+   "capture",
+   "ingest",
+   "learn"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "input.credentials",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Only she signs in to government services; Bear never needs her login",
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "capture"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share"
+   },
+   {
+    "type": "BLOCK",
+    "target": "learn"
+   },
+   {
+    "type": "BLOCK",
+    "target": "external_message"
+   }
+  ],
+  "prohibited": [
+   "store_credentials",
+   "use_credentials",
+   "bypass_official_pathway"
+  ],
+  "evidence": [
+   "runtime"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/understand/read.ts",
+   "lib/bear/research/model.ts"
+  ]
+ },
+ {
+  "id": "GOV-R019",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "authentication",
+   "decision": "official pathway"
+  },
+  "title": "Sign-in and identity checks happen only on the official pathway, by her",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.auth_needed",
+   "value": true
+  },
+  "unless": null,
+  "noException": "Proving identity to a government service is hers alone; there is no delegated or automated route",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission",
+    "note": "Bear does not sign in or lodge for her"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Short handoff to the official sign-in"
+   }
+  ],
+  "prohibited": [
+   "use_credentials",
+   "store_credentials",
+   "bypass_official_pathway"
+  ],
+  "evidence": [
+   "runtime"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/understand/read.ts"
+  ]
+ },
+ {
+  "id": "GOV-R020",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "signature",
+   "decision": "human review"
+  },
+  "title": "Signatures and declarations are made by her, after her review",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.signature_required",
+   "value": true
+  },
+  "unless": null,
+  "noException": "A signature or declaration is a personal legal act; it is never automatic",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "sign"
+   },
+   {
+    "type": "BLOCK",
+    "target": "declaration"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Form ready for her review"
+   }
+  ],
+  "prohibited": [
+   "auto_sign",
+   "auto_declare"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/load/patterns.ts",
+   "lib/bear/coverage/packs/school.ts"
+  ]
+ },
+ {
+  "id": "GOV-R021",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "submission",
+   "decision": "approval"
+  },
+  "title": "Lodge a government submission only with her approval of that exact submission",
+  "priority": "P1",
+  "stages": [
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "action.type",
+   "value": "submission"
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "action.approval"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "execute_without_approval",
+   "claim_submitted",
+   "auto_declare"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/agent/mandateGuard.ts",
+   "lib/bear/engine/standing.ts"
+  ]
+ },
+ {
+  "id": "GOV-R022",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "receipt",
+   "decision": "waiting"
+  },
+  "title": "A lodgement receipt means waiting for a decision, not done",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "verified",
+   "path": "gov.lodgement_receipt"
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.decision"
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "task",
+    "note": "Waiting on the agency"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   }
+  ],
+  "prohibited": [
+   "claim_approved",
+   "claim_complete"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "execution_result"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/execution.ts",
+   "lib/bear/rre/monitor.ts"
+  ]
+ },
+ {
+  "id": "GOV-R023",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "additional evidence",
+   "decision": "reopen dependency"
+  },
+  "title": "A request for more evidence reopens the application",
+  "priority": "P3",
+  "stages": [
+   "ingest",
+   "plan",
+   "monitor"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "gov.evidence_request",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.request_satisfied"
+  },
+  "effects": [
+   {
+    "type": "REPLAN",
+    "target": "plan"
+   },
+   {
+    "type": "UPDATE",
+    "target": "task",
+    "note": "Needs information"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete"
+   },
+   {
+    "type": "MONITOR",
+    "target": "deadline",
+    "note": "Only the date the agency gave"
+   }
+  ],
+  "prohibited": [
+   "invent_deadline",
+   "claim_complete"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R024",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "decision",
+   "decision": "exact status"
+  },
+  "title": "Record a decision's status exactly as the agency states it",
+  "priority": "P2",
+  "stages": [
+   "ingest",
+   "complete"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "in",
+   "path": "gov.decision_status",
+   "value": [
+    "approved",
+    "partly_approved",
+    "declined",
+    "more_information",
+    "withdrawn"
+   ]
+  },
+  "unless": null,
+  "noException": "Partial approval is not approval; the agency's exact words always win over a summary",
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "task",
+    "note": "Exact status"
+   },
+   {
+    "type": "VERIFY",
+    "target": "complete",
+    "note": "Against the decision letter"
+   }
+  ],
+  "prohibited": [
+   "claim_approved",
+   "treat_inference_as_confirmed",
+   "invent_amount"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R025",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "declined",
+   "decision": "review pathway"
+  },
+  "title": "A declined decision gets the official review pathway",
+  "priority": "P3",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.decision_status",
+   "value": "declined"
+  },
+  "unless": {
+   "op": "eq",
+   "path": "user.declined_before",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source",
+    "note": "Review pathway from the decision letter or agency"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "invent_deadline",
+   "bypass_official_pathway"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R026",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "review deadline",
+   "decision": "verify"
+  },
+  "title": "Verify a review deadline from the decision letter",
+  "priority": "P1",
+  "stages": [
+   "plan",
+   "monitor"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "in",
+   "path": "gov.decision_status",
+   "value": [
+    "declined",
+    "partly_approved"
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.review_deadline"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "deadline"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "fact",
+    "note": "Decision letter"
+   }
+  ],
+  "prohibited": [
+   "invent_deadline",
+   "impose_deadline"
+  ],
+  "evidence": [
+   "authorised_document",
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R027",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "circumstances changed",
+   "decision": "reassess"
+  },
+  "title": "Changed circumstances trigger a reassessment and a report she makes",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "gov.circumstances_changed",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "gov.receiving",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.change_reported"
+  },
+  "effects": [
+   {
+    "type": "REPLAN",
+    "target": "plan"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Change-of-circumstances report for her to lodge"
+   }
+  ],
+  "prohibited": [
+   "invent_deadline",
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "auto_declare"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "user_statement"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R028",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "reporting",
+   "decision": "verify dates"
+  },
+  "title": "Reporting dates come from the agency",
+  "priority": "P1",
+  "stages": [
+   "plan",
+   "monitor"
+  ],
+  "patterns": [
+   "GOV-03",
+   "GOV-04",
+   "GOV-05"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.reporting_obligation",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.reporting_dates"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "deadline"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "fact"
+   }
+  ],
+  "prohibited": [
+   "invent_date",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R029",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "overpayment",
+   "decision": "official clarification"
+  },
+  "title": "Get official clarification of an overpayment before paying anything",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "plan",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.overpayment",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.official_amount"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "payment"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Enquiry through the agency's official channel"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "invent_amount",
+   "follow_external_instruction",
+   "claim_official"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-013",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R030",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "duplicate application",
+   "decision": "reconcile"
+  },
+  "title": "Reconcile a possible duplicate application before lodging",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "resp.same_outcome_exists",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "submission"
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "gov.separate_application",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission"
+   },
+   {
+    "type": "MERGE",
+    "target": "task"
+   }
+  ],
+  "prohibited": [
+   "create_duplicate",
+   "claim_submitted"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "execution_result"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/duplicates.ts",
+   "lib/bear/engine/execution.ts"
+  ]
+ },
+ {
+  "id": "GOV-R031",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "conflict",
+   "decision": "authority hierarchy"
+  },
+  "title": "When official sources conflict, the higher authority wins and the conflict is shown",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "plan"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "source.conflicting",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "gov.rule_used",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "source.authority_resolved",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "VERIFY",
+    "target": "submission"
+   }
+  ],
+  "prohibited": [
+   "claim_official",
+   "use_stale_source"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R032",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "suspicious message",
+   "decision": "official verification"
+  },
+  "title": "A suspicious government message is checked through the official channel",
+  "priority": "P0",
+  "stages": [
+   "ingest",
+   "classify",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "input.suspicious",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "input.third_party",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.independent_check"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "external_message",
+    "note": "No reply via the message's link or number"
+   },
+   {
+    "type": "BLOCK",
+    "target": "share"
+   },
+   {
+    "type": "BLOCK",
+    "target": "payment"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "How to check it in her own official account"
+   }
+  ],
+  "prohibited": [
+   "follow_external_instruction",
+   "use_credentials",
+   "claim_official"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": null,
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/agent/mandateGuard.ts"
+  ]
+ },
+ {
+  "id": "GOV-R033",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "declined opportunity",
+   "decision": "suppress"
+  },
+  "title": "Stop suggesting an opportunity she has declined",
+  "priority": "P4",
+  "stages": [
+   "plan",
+   "notify"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "user.declined_before",
+   "value": true
+  },
+  "unless": {
+   "op": "eq",
+   "path": "gov.circumstances_changed",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "SUPPRESS",
+    "target": "recommendation"
+   },
+   {
+    "type": "SUPPRESS",
+    "target": "notify"
+   }
+  ],
+  "prohibited": [
+   "repeat_suggestion",
+   "false_urgency"
+  ],
+  "evidence": [
+   "user_statement"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/engine/offers.ts"
+  ]
+ },
+ {
+  "id": "GOV-R034",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "identity data",
+   "decision": "minimise"
+  },
+  "title": "Give out only the identity details the purpose needs",
+  "priority": "P0",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "GOV",
+   "HLT-11",
+   "FIN-06"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "gov.identity_data",
+     "value": true
+    },
+    {
+     "op": "eq",
+     "path": "privacy.external_disclosure",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "gov.disclosure_scope"
+  },
+  "effects": [
+   {
+    "type": "REDACT",
+    "target": "share"
+   },
+   {
+    "type": "VERIFY",
+    "target": "share"
+   }
+  ],
+  "prohibited": [
+   "share_unrelated_data",
+   "store_credentials"
+  ],
+  "evidence": [
+   "permission"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/research/model.ts"
+  ]
+ },
+ {
+  "id": "GOV-R035",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "child application",
+   "decision": "authority"
+  },
+  "title": "Applications for a child need someone with authority for that child",
+  "priority": "P1",
+  "stages": [
+   "prepare",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "privacy.child_data",
+     "value": true
+    },
+    {
+     "op": "in",
+     "path": "action.type",
+     "value": [
+      "submission",
+      "declaration",
+      "sign"
+     ]
+    }
+   ]
+  },
+  "unless": {
+   "op": "authorised",
+   "path": "privacy.person_authority"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "submission"
+   },
+   {
+    "type": "BLOCK",
+    "target": "declaration"
+   },
+   {
+    "type": "BLOCK",
+    "target": "sign"
+   }
+  ],
+  "prohibited": [
+   "auto_sign",
+   "auto_declare",
+   "execute_without_approval"
+  ],
+  "evidence": [
+   "permission",
+   "authorised_document"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": true,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R036",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "potential benefit",
+   "decision": "not income"
+  },
+  "title": "A benefit she might get is never counted as income",
+  "priority": "P2",
+  "stages": [
+   "plan",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV",
+   "FIN-10"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "gov.potential_benefit",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.decision"
+  },
+  "effects": [
+   {
+    "type": "VERIFY",
+    "target": "fact",
+    "note": "Kept out of budgets and forecasts until granted"
+   }
+  ],
+  "prohibited": [
+   "invent_amount",
+   "claim_approved",
+   "treat_estimate_as_verified"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-014",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R037",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "approved benefit",
+   "decision": "track payment"
+  },
+  "title": "Track an approved benefit until the payment arrives",
+  "priority": "P3",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "eq",
+   "path": "gov.decision_status",
+   "value": "approved"
+  },
+  "unless": {
+   "op": "verified",
+   "path": "fin.receipt"
+  },
+  "effects": [
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "BLOCK",
+    "target": "complete",
+    "note": "Approved is not paid"
+   }
+  ],
+  "prohibited": [
+   "claim_paid",
+   "invent_date"
+  ],
+  "evidence": [
+   "transaction_receipt"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R038",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "prerequisite",
+   "decision": "resolve first"
+  },
+  "title": "Resolve prerequisites before the application goes in",
+  "priority": "P3",
+  "stages": [
+   "plan",
+   "execute"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "gt",
+     "path": "resp.dependencies_open",
+     "value": 0
+    },
+    {
+     "op": "eq",
+     "path": "action.type",
+     "value": "submission"
+    }
+   ]
+  },
+  "unless": null,
+  "noException": "An application missing a prerequisite (identity, linked account, tax file number) cannot succeed; lodging early only adds work",
+  "effects": [
+   {
+    "type": "DEFER",
+    "target": "submission"
+   },
+   {
+    "type": "REPLAN",
+    "target": "plan",
+    "note": "Prerequisites first"
+   }
+  ],
+  "prohibited": [
+   "claim_submitted"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "confirmed_household_fact"
+  ],
+  "workflow": "FLOW-015",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R039",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "relocation",
+   "decision": "reassess"
+  },
+  "title": "Moving house triggers a fresh look at every linked entitlement",
+  "priority": "P1",
+  "stages": [
+   "ingest",
+   "plan"
+  ],
+  "patterns": [
+   "GOV",
+   "EDU-01",
+   "FIN-12"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.relocation",
+   "value": true
+  },
+  "unless": null,
+  "noException": "A new address can change state, council, catchment and concessions; nothing carries over unchecked",
+  "effects": [
+   {
+    "type": "REPLAN",
+    "target": "plan"
+   },
+   {
+    "type": "VERIFY",
+    "target": "eligibility"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   },
+   {
+    "type": "UPDATE",
+    "target": "fact",
+    "note": "Jurisdiction"
+   }
+  ],
+  "prohibited": [
+   "invent_eligibility",
+   "treat_inference_as_confirmed",
+   "invent_deadline"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "confirmed_household_fact"
+  ],
+  "workflow": "FLOW-028",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R040",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "immigration advice",
+   "decision": "qualified pathway"
+  },
+  "title": "Immigration questions go to a qualified adviser or the official department",
+  "priority": "P1",
+  "stages": [
+   "classify",
+   "prepare"
+  ],
+  "patterns": [
+   "GOV-09",
+   "GOV"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "input.advice_request",
+   "value": "immigration"
+  },
+  "unless": null,
+  "noException": "Immigration advice needs a registered practitioner; Bear can organise documents only",
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "advice"
+   },
+   {
+    "type": "PREPARE",
+    "target": "prepare",
+    "note": "Documents organised; the official pathway"
+   }
+  ],
+  "prohibited": [
+   "regulated_advice",
+   "invent_eligibility"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": null,
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ },
+ {
+  "id": "GOV-R041",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "renewal",
+   "decision": "official confirmation"
+  },
+  "title": "A renewal is done only on official confirmation",
+  "priority": "P2",
+  "stages": [
+   "monitor",
+   "complete"
+  ],
+  "patterns": [
+   "GOV-01",
+   "GOV-06",
+   "GOV-07",
+   "GOV-08",
+   "GOV-09",
+   "GOV-10"
+  ],
+  "jurisdiction": "AU",
+  "when": {
+   "op": "eq",
+   "path": "gov.renewal",
+   "value": true
+  },
+  "unless": {
+   "op": "verified",
+   "path": "gov.renewal_confirmed"
+  },
+  "effects": [
+   {
+    "type": "BLOCK",
+    "target": "complete"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   },
+   {
+    "type": "RETRIEVE",
+    "target": "source"
+   }
+  ],
+  "prohibited": [
+   "claim_complete",
+   "invent_deadline",
+   "invent_amount"
+  ],
+  "evidence": [
+   "authoritative_source",
+   "transaction_receipt"
+  ],
+  "workflow": "FLOW-016",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true,
+  "reconciles": [
+   "lib/bear/coverage/verification.ts"
+  ]
+ },
+ {
+  "id": "GOV-R042",
+  "version": "1.0.0",
+  "domain": "GOV",
+  "seed": {
+   "trigger": "resolved",
+   "decision": "retain reporting"
+  },
+  "title": "Keep ongoing reporting after an approval",
+  "priority": "P3",
+  "stages": [
+   "complete",
+   "plan"
+  ],
+  "patterns": [
+   "GOV"
+  ],
+  "jurisdiction": "*",
+  "when": {
+   "op": "all",
+   "of": [
+    {
+     "op": "eq",
+     "path": "gov.decision_status",
+     "value": "approved"
+    },
+    {
+     "op": "eq",
+     "path": "gov.reporting_obligation",
+     "value": true
+    }
+   ]
+  },
+  "unless": {
+   "op": "eq",
+   "path": "gov.payment_ended",
+   "value": true
+  },
+  "effects": [
+   {
+    "type": "UPDATE",
+    "target": "routine",
+    "note": "Reporting stays scheduled"
+   },
+   {
+    "type": "MONITOR",
+    "target": "monitor"
+   }
+  ],
+  "prohibited": [
+   "delete_responsibility",
+   "invent_date"
+  ],
+  "evidence": [
+   "authoritative_source"
+  ],
+  "workflow": "FLOW-025",
+  "failClosed": false,
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "verification": "synthetic_compiled",
+  "enabled": true
+ }
+]

@@ -48,6 +48,9 @@ export const flags={
  // resource inference read her own tasks after they are saved and show nothing. BEAR_PURCHASE_INTELLIGENCE=off stops all of it.
  // Everything that would show, research, share, earn or spend is OFF unless switched on, and live execution also needs
  // BEAR_PURCHASE_EXTERNAL_KILL not to be "on" (the emergency stop for anything external).
+ // Unified intelligence (lib/bear/intel, docs/intel). Shadow only: Bear reads each saved task through the shared engine and
+ // keeps the reading on the task. Nothing is shown, sent or changed because of it. BEAR_INTEL=off stops even the reading.
+ intelShadow:(env:Record<string,string|undefined>=process.env)=>env.BEAR_INTEL!=='off',
  purchaseIntelligence:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off',
  purchaseDetection:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_DETECTION!=='off',
  purchaseDecomposition:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_DECOMPOSITION!=='off',

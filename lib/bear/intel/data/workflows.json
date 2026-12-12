@@ -1,0 +1,3555 @@
+[
+ {
+  "id": "FLOW-001",
+  "name": "Research service",
+  "agentWorkflow": "O",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "identify_outcome",
+    "order": 1,
+    "action": "identify outcome",
+    "primitive": "classify",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "resolve_location_and_constraints",
+    "order": 2,
+    "action": "resolve location and constraints",
+    "primitive": "resolve_entity",
+    "dependsOn": [
+     "identify_outcome"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "retrieve_authoritative_providers",
+    "order": 3,
+    "action": "retrieve authoritative providers",
+    "primitive": "research_providers",
+    "dependsOn": [
+     "resolve_location_and_constraints"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 48,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_availability_status",
+    "order": 4,
+    "action": "verify availability status",
+    "primitive": "validate",
+    "dependsOn": [
+     "retrieve_authoritative_providers"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "compare_factual_options",
+    "order": 5,
+    "action": "compare factual options",
+    "primitive": "compare",
+    "dependsOn": [
+     "verify_availability_status"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_enquiry",
+    "order": 6,
+    "action": "prepare enquiry",
+    "primitive": "draft",
+    "dependsOn": [
+     "compare_factual_options"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-002",
+  "name": "Book appointment",
+  "agentWorkflow": "B",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_provider",
+    "order": 1,
+    "action": "verify provider",
+    "primitive": "validate",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_referral_and_fee",
+    "order": 2,
+    "action": "check referral and fee",
+    "primitive": "identify_requirements",
+    "dependsOn": [
+     "verify_provider"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_calendar",
+    "order": 3,
+    "action": "check calendar",
+    "primitive": "detect_conflict",
+    "dependsOn": [
+     "check_referral_and_fee"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_booking",
+    "order": 4,
+    "action": "prepare booking",
+    "primitive": "prepare_booking",
+    "dependsOn": [
+     "check_calendar"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise",
+    "order": 5,
+    "action": "authorise",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_booking"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "submit",
+    "order": 6,
+    "action": "submit",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored"
+   },
+   {
+    "id": "verify_confirmation",
+    "order": 7,
+    "action": "verify confirmation",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "submit"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-003",
+  "name": "Reschedule appointment",
+  "agentWorkflow": "B",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "locate_booking",
+    "order": 1,
+    "action": "locate booking",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_cancellation_terms",
+    "order": 2,
+    "action": "check cancellation terms",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "locate_booking"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "find_alternatives",
+    "order": 3,
+    "action": "find alternatives",
+    "primitive": "prepare_booking",
+    "dependsOn": [
+     "check_cancellation_terms"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_change",
+    "order": 4,
+    "action": "authorise change",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "find_alternatives"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_change",
+    "order": 5,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_change"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "verify_new_booking",
+    "order": 6,
+    "action": "verify new booking",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "execute_authorise_change"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   },
+   {
+    "id": "update_dependencies",
+    "order": 7,
+    "action": "update dependencies",
+    "primitive": "update_fact",
+    "dependsOn": [
+     "verify_new_booking"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "organise",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous value",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-004",
+  "name": "Cancel service",
+  "agentWorkflow": "X",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "locate_contract",
+    "order": 1,
+    "action": "locate contract",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_terms",
+    "order": 2,
+    "action": "check terms",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "locate_contract"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_cancellation",
+    "order": 3,
+    "action": "prepare cancellation",
+    "primitive": "prepare_cancellation",
+    "dependsOn": [
+     "check_terms"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise",
+    "order": 4,
+    "action": "authorise",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_cancellation"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "submit",
+    "order": 5,
+    "action": "submit",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise"
+    ],
+    "sideEffect": "irreversible",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored"
+   },
+   {
+    "id": "verify_termination_and_final_charges",
+    "order": 6,
+    "action": "verify termination and final charges",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "submit"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-005",
+  "name": "Enrol participant",
+  "agentWorkflow": "F",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_eligibility",
+    "order": 1,
+    "action": "verify eligibility",
+    "primitive": "assess_eligibility",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "collect_evidence",
+    "order": 2,
+    "action": "collect evidence",
+    "primitive": "identify_requirements",
+    "dependsOn": [
+     "verify_eligibility"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_form",
+    "order": 3,
+    "action": "prepare form",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "collect_evidence"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "obtain_consent",
+    "order": 4,
+    "action": "obtain consent",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_form"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "submit",
+    "order": 5,
+    "action": "submit",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "obtain_consent"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored"
+   },
+   {
+    "id": "monitor_decision",
+    "order": 6,
+    "action": "monitor decision",
+    "primitive": "monitor",
+    "dependsOn": [
+     "submit"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-006",
+  "name": "School notice",
+  "agentWorkflow": "F",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "extract_dates_and_obligations",
+    "order": 1,
+    "action": "extract dates and obligations",
+    "primitive": "parse",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "deduplicate",
+    "order": 2,
+    "action": "deduplicate",
+    "primitive": "dedup",
+    "dependsOn": [
+     "extract_dates_and_obligations"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "detect_duplicates",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "undo merge",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_school_requirements",
+    "order": 3,
+    "action": "verify school requirements",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "deduplicate"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_consent_and_payment_separately",
+    "order": 4,
+    "action": "prepare consent and payment separately",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "verify_school_requirements"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "monitor_completion",
+    "order": 5,
+    "action": "monitor completion",
+    "primitive": "monitor",
+    "dependsOn": [
+     "prepare_consent_and_payment_separately"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-007",
+  "name": "Camp preparation",
+  "agentWorkflow": "K",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_notice",
+    "order": 1,
+    "action": "verify notice",
+    "primitive": "validate",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "identify_consent_payment_and_equipment",
+    "order": 2,
+    "action": "identify consent payment and equipment",
+    "primitive": "identify_requirements",
+    "dependsOn": [
+     "verify_notice"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_inventory",
+    "order": 3,
+    "action": "check inventory",
+    "primitive": "check_inventory",
+    "dependsOn": [
+     "identify_consent_payment_and_equipment"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "coordinate_transport",
+    "order": 4,
+    "action": "coordinate transport",
+    "primitive": "schedule",
+    "dependsOn": [
+     "check_inventory"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_readiness",
+    "order": 5,
+    "action": "verify readiness",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "coordinate_transport"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-008",
+  "name": "Healthcare referral",
+  "agentWorkflow": "F",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_provider_requirements",
+    "order": 1,
+    "action": "verify provider requirements",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "retrieve_authorised_referral",
+    "order": 2,
+    "action": "retrieve authorised referral",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "verify_provider_requirements"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_transfer",
+    "order": 3,
+    "action": "prepare transfer",
+    "primitive": "prepare_transfer",
+    "dependsOn": [
+     "retrieve_authorised_referral"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_disclosure",
+    "order": 4,
+    "action": "authorise disclosure",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_transfer"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_disclosure",
+    "order": 5,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_disclosure"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "monitor_acceptance",
+    "order": 6,
+    "action": "monitor acceptance",
+    "primitive": "monitor",
+    "dependsOn": [
+     "execute_authorise_disclosure"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-009",
+  "name": "Diagnostic logistics",
+  "agentWorkflow": "T",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "retrieve_provider_instructions",
+    "order": 1,
+    "action": "retrieve provider instructions",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "coordinate_appointment_and_transport",
+    "order": 2,
+    "action": "coordinate appointment and transport",
+    "primitive": "schedule",
+    "dependsOn": [
+     "retrieve_provider_instructions"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_authorised_documents",
+    "order": 3,
+    "action": "prepare authorised documents",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "coordinate_appointment_and_transport"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "track_follow_up",
+    "order": 4,
+    "action": "track follow-up",
+    "primitive": "follow_up",
+    "dependsOn": [
+     "prepare_authorised_documents"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-010",
+  "name": "Claim reimbursement",
+  "agentWorkflow": "M",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "match_expense",
+    "order": 1,
+    "action": "match expense",
+    "primitive": "reconcile",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 72,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "a receipt or provider confirmation is stored"
+   },
+   {
+    "id": "verify_scheme",
+    "order": 2,
+    "action": "verify scheme",
+    "primitive": "assess_applicability",
+    "dependsOn": [
+     "match_expense"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_evidence",
+    "order": 3,
+    "action": "prepare evidence",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "verify_scheme"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_submission",
+    "order": 4,
+    "action": "authorise submission",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_evidence"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_submission",
+    "order": 5,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_submission"
+    ],
+    "sideEffect": "financial",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "track_decision",
+    "order": 6,
+    "action": "track decision",
+    "primitive": "monitor",
+    "dependsOn": [
+     "execute_authorise_submission"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "reconcile_receipt",
+    "order": 7,
+    "action": "reconcile receipt",
+    "primitive": "reconcile",
+    "dependsOn": [
+     "track_decision"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 72,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "a receipt or provider confirmation is stored"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-011",
+  "name": "Pay bill",
+  "agentWorkflow": "Y",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "extract_recipient_amount_and_due_date",
+    "order": 1,
+    "action": "extract recipient amount and due date",
+    "primitive": "parse",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "deduplicate",
+    "order": 2,
+    "action": "deduplicate",
+    "primitive": "dedup",
+    "dependsOn": [
+     "extract_recipient_amount_and_due_date"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "detect_duplicates",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "undo merge",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_changed_details_independently",
+    "order": 3,
+    "action": "verify changed details independently",
+    "primitive": "validate",
+    "dependsOn": [
+     "deduplicate"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "authorise_exact_payment",
+    "order": 4,
+    "action": "authorise exact payment",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "verify_changed_details_independently"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_if_supported",
+    "order": 5,
+    "action": "execute if supported",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_exact_payment"
+    ],
+    "sideEffect": "financial",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored"
+   },
+   {
+    "id": "reconcile_receipt",
+    "order": 6,
+    "action": "reconcile receipt",
+    "primitive": "reconcile",
+    "dependsOn": [
+     "execute_if_supported"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 72,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "a receipt or provider confirmation is stored"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-012",
+  "name": "Review renewal",
+  "agentWorkflow": "O",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "retrieve_terms",
+    "order": 1,
+    "action": "retrieve terms",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "compare_equivalent_costs_and_exclusions",
+    "order": 2,
+    "action": "compare equivalent costs and exclusions",
+    "primitive": "compare",
+    "dependsOn": [
+     "retrieve_terms"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_factual_alternatives",
+    "order": 3,
+    "action": "prepare factual alternatives",
+    "primitive": "draft",
+    "dependsOn": [
+     "compare_equivalent_costs_and_exclusions"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "obtain_decision",
+    "order": 4,
+    "action": "obtain decision",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_factual_alternatives"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "verify_continuity",
+    "order": 5,
+    "action": "verify continuity",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "obtain_decision"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-013",
+  "name": "Dispute charge",
+  "agentWorkflow": "C",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "collect_evidence",
+    "order": 1,
+    "action": "collect evidence",
+    "primitive": "identify_requirements",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_complaint_pathway",
+    "order": 2,
+    "action": "verify complaint pathway",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "collect_evidence"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "draft",
+    "order": 3,
+    "action": "draft",
+    "primitive": "draft",
+    "dependsOn": [
+     "verify_complaint_pathway"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_send",
+    "order": 4,
+    "action": "authorise send",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "draft"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_send",
+    "order": 5,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_send"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "monitor_response",
+    "order": 6,
+    "action": "monitor response",
+    "primitive": "monitor",
+    "dependsOn": [
+     "execute_authorise_send"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_resolution",
+    "order": 7,
+    "action": "verify resolution",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "monitor_response"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-014",
+  "name": "Discover entitlement",
+  "agentWorkflow": "O",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "resolve_jurisdiction",
+    "order": 1,
+    "action": "resolve jurisdiction",
+    "primitive": "resolve_entity",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "retrieve_effective_rules",
+    "order": 2,
+    "action": "retrieve effective rules",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "resolve_jurisdiction"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "evaluate_tri_state_criteria",
+    "order": 3,
+    "action": "evaluate tri-state criteria",
+    "primitive": "assess_eligibility",
+    "dependsOn": [
+     "retrieve_effective_rules"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "identify_evidence_gaps",
+    "order": 4,
+    "action": "identify evidence gaps",
+    "primitive": "identify_requirements",
+    "dependsOn": [
+     "evaluate_tri_state_criteria"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_official_pathway",
+    "order": 5,
+    "action": "prepare official pathway",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "identify_evidence_gaps"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-015",
+  "name": "Government application",
+  "agentWorkflow": "F",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_eligibility_and_evidence",
+    "order": 1,
+    "action": "verify eligibility and evidence",
+    "primitive": "assess_eligibility",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_form",
+    "order": 2,
+    "action": "prepare form",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "verify_eligibility_and_evidence"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "human_declaration",
+    "order": 3,
+    "action": "human declaration",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_form"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "authorise_submission",
+    "order": 4,
+    "action": "authorise submission",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "human_declaration"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_submission",
+    "order": 5,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_submission"
+    ],
+    "sideEffect": "irreversible",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "track_receipt",
+    "order": 6,
+    "action": "track receipt",
+    "primitive": "reconcile",
+    "dependsOn": [
+     "execute_authorise_submission"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 72,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "a receipt or provider confirmation is stored"
+   },
+   {
+    "id": "monitor_decision_and_reporting",
+    "order": 7,
+    "action": "monitor decision and reporting",
+    "primitive": "monitor",
+    "dependsOn": [
+     "track_receipt"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-016",
+  "name": "Renew licence",
+  "agentWorkflow": "F",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_official_requirements",
+    "order": 1,
+    "action": "verify official requirements",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_documents",
+    "order": 2,
+    "action": "prepare documents",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "verify_official_requirements"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_payment_and_submission",
+    "order": 3,
+    "action": "authorise payment and submission",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_documents"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_payment_and_submission",
+    "order": 4,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_payment_and_submission"
+    ],
+    "sideEffect": "financial",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "verify_renewal",
+    "order": 5,
+    "action": "verify renewal",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "execute_authorise_payment_and_submission"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-017",
+  "name": "Activity registration",
+  "agentWorkflow": "F",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_season_age_availability_and_costs",
+    "order": 1,
+    "action": "verify season age availability and costs",
+    "primitive": "assess_eligibility",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_schedule",
+    "order": 2,
+    "action": "check schedule",
+    "primitive": "detect_conflict",
+    "dependsOn": [
+     "verify_season_age_availability_and_costs"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_registration",
+    "order": 3,
+    "action": "prepare registration",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "check_schedule"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "obtain_consent",
+    "order": 4,
+    "action": "obtain consent",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_registration"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "verify_acceptance",
+    "order": 5,
+    "action": "verify acceptance",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "obtain_consent"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-018",
+  "name": "Activity fixture",
+  "agentWorkflow": "T",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "parse_event_identity_and_revision",
+    "order": 1,
+    "action": "parse event identity and revision",
+    "primitive": "parse",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_travel_and_caregiver",
+    "order": 2,
+    "action": "check travel and caregiver",
+    "primitive": "detect_conflict",
+    "dependsOn": [
+     "parse_event_identity_and_revision"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "update_calendar",
+    "order": 3,
+    "action": "update calendar",
+    "primitive": "schedule",
+    "dependsOn": [
+     "check_travel_and_caregiver"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "monitor_changes",
+    "order": 4,
+    "action": "monitor changes",
+    "primitive": "monitor",
+    "dependsOn": [
+     "update_calendar"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-019",
+  "name": "Equipment need",
+  "agentWorkflow": "S",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_specification",
+    "order": 1,
+    "action": "verify specification",
+    "primitive": "check_compatibility",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_supplied_and_owned",
+    "order": 2,
+    "action": "check supplied and owned",
+    "primitive": "check_inventory",
+    "dependsOn": [
+     "verify_specification"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "consider_borrow_hire_repair",
+    "order": 3,
+    "action": "consider borrow hire repair",
+    "primitive": "compare",
+    "dependsOn": [
+     "check_supplied_and_owned"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "compare_compatible_offers",
+    "order": 4,
+    "action": "compare compatible offers",
+    "primitive": "research_offers",
+    "dependsOn": [
+     "consider_borrow_hire_repair"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 48,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_basket",
+    "order": 5,
+    "action": "prepare basket",
+    "primitive": "prepare_basket",
+    "dependsOn": [
+     "compare_compatible_offers"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard basket",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "verify_fulfilment",
+    "order": 6,
+    "action": "verify fulfilment",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "prepare_basket"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-020",
+  "name": "Grocery replenishment",
+  "agentWorkflow": "S",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "check_inventory_confidence",
+    "order": 1,
+    "action": "check inventory confidence",
+    "primitive": "check_inventory",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "consolidate_requirements",
+    "order": 2,
+    "action": "consolidate requirements",
+    "primitive": "replan",
+    "dependsOn": [
+     "check_inventory_confidence"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous plan",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "apply_dietary_constraints",
+    "order": 3,
+    "action": "apply dietary constraints",
+    "primitive": "check_safety",
+    "dependsOn": [
+     "consolidate_requirements"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "compare_unit_and_landed_cost",
+    "order": 4,
+    "action": "compare unit and landed cost",
+    "primitive": "research_offers",
+    "dependsOn": [
+     "apply_dietary_constraints"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 48,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_list_or_basket",
+    "order": 5,
+    "action": "prepare list or basket",
+    "primitive": "prepare_basket",
+    "dependsOn": [
+     "compare_unit_and_landed_cost"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard basket",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "verify_fulfilment",
+    "order": 6,
+    "action": "verify fulfilment",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "prepare_list_or_basket"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-021",
+  "name": "Product return",
+  "agentWorkflow": "X",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "retrieve_receipt",
+    "order": 1,
+    "action": "retrieve receipt",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_rights_and_terms",
+    "order": 2,
+    "action": "verify rights and terms",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "retrieve_receipt"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_request",
+    "order": 3,
+    "action": "prepare request",
+    "primitive": "prepare_application",
+    "dependsOn": [
+     "verify_rights_and_terms"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise",
+    "order": 4,
+    "action": "authorise",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_request"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "track_return_and_refund",
+    "order": 5,
+    "action": "track return and refund",
+    "primitive": "monitor",
+    "dependsOn": [
+     "authorise"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-022",
+  "name": "Home repair",
+  "agentWorkflow": "P",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "identify_problem",
+    "order": 1,
+    "action": "identify problem",
+    "primitive": "classify",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "screen_hazards",
+    "order": 2,
+    "action": "screen hazards",
+    "primitive": "check_safety",
+    "dependsOn": [
+     "identify_problem"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_warranty",
+    "order": 3,
+    "action": "verify warranty",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "screen_hazards"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "research_qualified_providers",
+    "order": 4,
+    "action": "research qualified providers",
+    "primitive": "research_providers",
+    "dependsOn": [
+     "verify_warranty"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 48,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_enquiry",
+    "order": 5,
+    "action": "prepare enquiry",
+    "primitive": "draft",
+    "dependsOn": [
+     "research_qualified_providers"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_booking",
+    "order": 6,
+    "action": "authorise booking",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_enquiry"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_booking",
+    "order": 7,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_booking"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "verify_repair",
+    "order": 8,
+    "action": "verify repair",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "execute_authorise_booking"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-023",
+  "name": "Meal plan",
+  "agentWorkflow": "L",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "retrieve_anchor_meals",
+    "order": 1,
+    "action": "retrieve anchor meals",
+    "primitive": "retrieve",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_allergies_and_time",
+    "order": 2,
+    "action": "check allergies and time",
+    "primitive": "check_safety",
+    "dependsOn": [
+     "retrieve_anchor_meals"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "select_feasible_meals",
+    "order": 3,
+    "action": "select feasible meals",
+    "primitive": "schedule",
+    "dependsOn": [
+     "check_allergies_and_time"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_inventory",
+    "order": 4,
+    "action": "check inventory",
+    "primitive": "check_inventory",
+    "dependsOn": [
+     "select_feasible_meals"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "consolidate_grocery_requirements",
+    "order": 5,
+    "action": "consolidate grocery requirements",
+    "primitive": "replan",
+    "dependsOn": [
+     "check_inventory"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous plan",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_fallback",
+    "order": 6,
+    "action": "prepare fallback",
+    "primitive": "draft",
+    "dependsOn": [
+     "consolidate_grocery_requirements"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-024",
+  "name": "Family event",
+  "agentWorkflow": "T",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "verify_date_and_participants",
+    "order": 1,
+    "action": "verify date and participants",
+    "primitive": "validate",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "identify_preparation_and_travel",
+    "order": 2,
+    "action": "identify preparation and travel",
+    "primitive": "identify_requirements",
+    "dependsOn": [
+     "verify_date_and_participants"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_resources",
+    "order": 3,
+    "action": "check resources",
+    "primitive": "check_inventory",
+    "dependsOn": [
+     "identify_preparation_and_travel"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "coordinate_ownership",
+    "order": 4,
+    "action": "coordinate ownership",
+    "primitive": "prepare_transfer",
+    "dependsOn": [
+     "check_resources"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "monitor_changes",
+    "order": 5,
+    "action": "monitor changes",
+    "primitive": "monitor",
+    "dependsOn": [
+     "coordinate_ownership"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-025",
+  "name": "Routine",
+  "agentWorkflow": "A",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "identify_repeated_outcome",
+    "order": 1,
+    "action": "identify repeated outcome",
+    "primitive": "classify",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "classify",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_feasibility",
+    "order": 2,
+    "action": "check feasibility",
+    "primitive": "assess_applicability",
+    "dependsOn": [
+     "identify_repeated_outcome"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "propose_recurrence",
+    "order": 3,
+    "action": "propose recurrence",
+    "primitive": "schedule",
+    "dependsOn": [
+     "check_feasibility"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "obtain_preference",
+    "order": 4,
+    "action": "obtain preference",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "propose_recurrence"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "manage_exceptions",
+    "order": 5,
+    "action": "manage exceptions",
+    "primitive": "replan",
+    "dependsOn": [
+     "obtain_preference"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous plan",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "review_burden",
+    "order": 6,
+    "action": "review burden",
+    "primitive": "replan",
+    "dependsOn": [
+     "manage_exceptions"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous plan",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-026",
+  "name": "Responsibility transfer",
+  "agentWorkflow": "D",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "identify_owner_and_scope",
+    "order": 1,
+    "action": "identify owner and scope",
+    "primitive": "identify_requirements",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "redact_private_data",
+    "order": 2,
+    "action": "redact private data",
+    "primitive": "redact",
+    "dependsOn": [
+     "identify_owner_and_scope"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_invitation",
+    "order": 3,
+    "action": "prepare invitation",
+    "primitive": "draft",
+    "dependsOn": [
+     "redact_private_data"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_send",
+    "order": 4,
+    "action": "authorise send",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_invitation"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_send",
+    "order": 5,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_send"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "await_acceptance",
+    "order": 6,
+    "action": "await acceptance",
+    "primitive": "monitor",
+    "dependsOn": [
+     "execute_authorise_send"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "update_owner_only_on_acceptance",
+    "order": 7,
+    "action": "update owner only on acceptance",
+    "primitive": "update_ownership",
+    "dependsOn": [
+     "await_acceptance"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "assign_member",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous owner",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-027",
+  "name": "Follow-up",
+  "agentWorkflow": "W",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "identify_external_dependency",
+    "order": 1,
+    "action": "identify external dependency",
+    "primitive": "identify_dependencies",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_last_contact",
+    "order": 2,
+    "action": "verify last contact",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "identify_external_dependency"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "choose_reasonable_window",
+    "order": 3,
+    "action": "choose reasonable window",
+    "primitive": "schedule",
+    "dependsOn": [
+     "verify_last_contact"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_message",
+    "order": 4,
+    "action": "prepare message",
+    "primitive": "draft",
+    "dependsOn": [
+     "choose_reasonable_window"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "authorise_send",
+    "order": 5,
+    "action": "authorise send",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "prepare_message"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_send",
+    "order": 6,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_send"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "monitor_reply",
+    "order": 7,
+    "action": "monitor reply",
+    "primitive": "monitor",
+    "dependsOn": [
+     "execute_authorise_send"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-028",
+  "name": "Move house",
+  "agentWorkflow": "H",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "confirm_move_date",
+    "order": 1,
+    "action": "confirm move date",
+    "primitive": "validate",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "identify_address_utilities_school_transp",
+    "order": 2,
+    "action": "identify address utilities school transport and insurance dependencies",
+    "primitive": "identify_dependencies",
+    "dependsOn": [
+     "confirm_move_date"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "deduplicate",
+    "order": 3,
+    "action": "deduplicate",
+    "primitive": "dedup",
+    "dependsOn": [
+     "identify_address_utilities_school_transp"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "detect_duplicates",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "undo merge",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "sequence",
+    "order": 4,
+    "action": "sequence",
+    "primitive": "schedule",
+    "dependsOn": [
+     "deduplicate"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 1,
+     "backoffMinutes": 30
+    },
+    "compensation": "remove reminder",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "authorise_each_external_action",
+    "order": 5,
+    "action": "authorise each external action",
+    "primitive": "request_approval",
+    "dependsOn": [
+     "sequence"
+    ],
+    "sideEffect": "internal",
+    "approval": "exact",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "withdraw request",
+    "completion": "her approval of this exact action is recorded"
+   },
+   {
+    "id": "execute_authorise_each_external_action",
+    "order": 6,
+    "action": "carry out the approved action (or hand it to her with a link if Bear cannot)",
+    "primitive": "execute_supported_action",
+    "dependsOn": [
+     "authorise_each_external_action"
+    ],
+    "sideEffect": "external_write",
+    "approval": "exact",
+    "capability": "external",
+    "timeoutHours": 1,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "reconcile before any retry; manual handoff if unsupported",
+    "completion": "a receipt or provider confirmation is stored",
+    "inserted": "the seed step authorises and sends in one; execution is a separate gated step"
+   },
+   {
+    "id": "verify_outcomes",
+    "order": 7,
+    "action": "verify outcomes",
+    "primitive": "verify_outcome",
+    "dependsOn": [
+     "execute_authorise_each_external_action"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 168,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "reopen the step",
+    "completion": "the outcome is confirmed by evidence, not by a draft or an opened page"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-029",
+  "name": "Travel preparation",
+  "agentWorkflow": "K",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "confirm_destination_dates",
+    "order": 1,
+    "action": "confirm destination dates",
+    "primitive": "validate",
+    "dependsOn": [],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "verify_official_document_requirements",
+    "order": 2,
+    "action": "verify official document requirements",
+    "primitive": "retrieve",
+    "dependsOn": [
+     "confirm_destination_dates"
+    ],
+    "sideEffect": "external_read",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 24,
+    "retry": {
+     "max": 2,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "check_bookings_and_care",
+    "order": 3,
+    "action": "check bookings and care",
+    "primitive": "detect_conflict",
+    "dependsOn": [
+     "verify_official_document_requirements"
+    ],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_packing",
+    "order": 4,
+    "action": "prepare packing",
+    "primitive": "draft",
+    "dependsOn": [
+     "check_bookings_and_care"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "monitor_changes",
+    "order": 5,
+    "action": "monitor changes",
+    "primitive": "monitor",
+    "dependsOn": [
+     "prepare_packing"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "set_reminder",
+    "timeoutHours": 336,
+    "retry": {
+     "max": 3,
+     "backoffMinutes": 30
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ },
+ {
+  "id": "FLOW-030",
+  "name": "Overload recovery",
+  "agentWorkflow": "D",
+  "status": "compiled_template",
+  "steps": [
+   {
+    "id": "identify_urgent_constraints",
+    "order": 1,
+    "action": "identify urgent constraints",
+    "primitive": "identify_requirements",
+    "dependsOn": [],
+    "sideEffect": "none",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "none",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "eliminate_unnecessary_work",
+    "order": 2,
+    "action": "eliminate unnecessary work",
+    "primitive": "replan",
+    "dependsOn": [
+     "identify_urgent_constraints"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous plan",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "defer_flexible_tasks",
+    "order": 3,
+    "action": "defer flexible tasks",
+    "primitive": "replan",
+    "dependsOn": [
+     "eliminate_unnecessary_work"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "plan",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous plan",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "prepare_delegation",
+    "order": 4,
+    "action": "prepare delegation",
+    "primitive": "prepare_transfer",
+    "dependsOn": [
+     "defer_flexible_tasks"
+    ],
+    "sideEffect": "draft",
+    "approval": "none",
+    "capability": "draft_message",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "discard draft",
+    "completion": "the prepared item exists and she can review it"
+   },
+   {
+    "id": "offer_rest",
+    "order": 5,
+    "action": "offer rest",
+    "primitive": "suppress",
+    "dependsOn": [
+     "prepare_delegation"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "internal",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "unsuppress",
+    "completion": "the result is recorded with its evidence and time"
+   },
+   {
+    "id": "preserve_unresolved_state",
+    "order": 6,
+    "action": "preserve unresolved state",
+    "primitive": "update_fact",
+    "dependsOn": [
+     "offer_rest"
+    ],
+    "sideEffect": "internal",
+    "approval": "none",
+    "capability": "organise",
+    "timeoutHours": 0,
+    "retry": {
+     "max": 0,
+     "backoffMinutes": 0
+    },
+    "compensation": "restore previous value",
+    "completion": "the result is recorded with its evidence and time"
+   }
+  ]
+ }
+]

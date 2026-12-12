@@ -1,0 +1,172 @@
+{
+ "input.single_outcome": {
+  "type": "bool",
+  "description": "The separate parts are steps toward one outcome (sign and return the form)",
+  "populatedBy": "shadow"
+ },
+ "input.date_stated": {
+  "type": "bool",
+  "description": "She gave a date or time herself in this entry",
+  "populatedBy": "shadow"
+ },
+ "input.entity_resolved": {
+  "type": "bool",
+  "description": "The person, place or thing she named was matched to exactly one known entity",
+  "populatedBy": "shadow"
+ },
+ "input.repair_changes_value": {
+  "type": "bool",
+  "description": "The spelling repair would change a name, amount, date or number",
+  "populatedBy": "shadow"
+ },
+ "input.reading_confirmed": {
+  "type": "bool",
+  "description": "She confirmed Bear's reading of the entry",
+  "populatedBy": "gate"
+ },
+ "resp.distinct_instance": {
+  "type": "bool",
+  "description": "Same kind of outcome but a different occurrence (another date or amount, such as next quarter's bill)",
+  "populatedBy": "shadow"
+ },
+ "resp.decision_can_wait": {
+  "type": "bool",
+  "description": "Nothing is lost by deciding later: the preparation window has not opened yet",
+  "populatedBy": "shadow"
+ },
+ "resp.preparable": {
+  "type": "bool",
+  "description": "Bear can prepare part of it now without her (a draft, a list, details gathered)",
+  "populatedBy": "shadow"
+ },
+ "resp.high_consequence": {
+  "type": "bool",
+  "description": "Getting it wrong costs money, safety, eligibility or a hard deadline",
+  "populatedBy": "shadow"
+ },
+ "resp.action_delegated": {
+  "type": "bool",
+  "description": "One action within it was delegated to someone else",
+  "populatedBy": "shadow"
+ },
+ "resp.acceptance": {
+  "type": "fact",
+  "description": "The recipient's own acceptance of an ownership transfer (permission evidence from them)",
+  "populatedBy": "gate"
+ },
+ "resp.criterion_is_submission": {
+  "type": "bool",
+  "description": "The completion criterion is the submission itself (no decision or delivery to wait for)",
+  "populatedBy": "shadow"
+ },
+ "source.citation": {
+  "type": "string",
+  "description": "Where a claim came from: the page or document and when it was retrieved",
+  "populatedBy": "shadow"
+ },
+ "source.not_yet_effective": {
+  "type": "bool",
+  "description": "The rule or claim applies from a date that has not arrived yet",
+  "populatedBy": "none"
+ },
+ "time.applies_after_effective": {
+  "type": "bool",
+  "description": "The thing being decided happens on or after the rule's effective date",
+  "populatedBy": "none"
+ },
+ "requirement.open_questions": {
+  "type": "number",
+  "description": "Consequential questions Bear could ask her now",
+  "populatedBy": "gate"
+ },
+ "requirement.closed_answers": {
+  "type": "bool",
+  "description": "The question has a small, known set of real answers",
+  "populatedBy": "gate"
+ },
+ "workflow.interrupted": {
+  "type": "bool",
+  "description": "She left part-way through (app closed, a call, a child needing her)",
+  "populatedBy": "gate"
+ },
+ "user.wants_now": {
+  "type": "bool",
+  "description": "She asked to deal with it now",
+  "populatedBy": "gate"
+ },
+ "user.time_fits": {
+  "type": "bool",
+  "description": "The suggested task fits the minutes she has",
+  "populatedBy": "gate"
+ },
+ "user.keep_reminders": {
+  "type": "bool",
+  "description": "She asked to keep her own reminders after handing a responsibility over",
+  "populatedBy": "gate"
+ },
+ "action.needs_open_hours": {
+  "type": "bool",
+  "description": "The step needs an organisation to be open (a phone call, a counter)",
+  "populatedBy": "shadow"
+ },
+ "action.after_hours_pathway": {
+  "type": "bool",
+  "description": "The organisation offers a way to do it outside its opening hours (online form, after-hours line)",
+  "populatedBy": "none"
+ },
+ "action.reversible": {
+  "type": "bool",
+  "description": "The action can be undone completely, with nothing left outside Bear",
+  "populatedBy": "gate"
+ },
+ "action.approval_expired": {
+  "type": "bool",
+  "description": "Her approval for this action has run out",
+  "populatedBy": "gate"
+ },
+ "action.idempotent_provider": {
+  "type": "bool",
+  "description": "The provider deduplicates by the key Bear sends, so a repeat cannot do it twice",
+  "populatedBy": "gate"
+ },
+ "action.retries_exhausted": {
+  "type": "bool",
+  "description": "Attempts have reached the action's retry limit",
+  "populatedBy": "gate"
+ },
+ "action.audit_record": {
+  "type": "bool",
+  "description": "An audit or log record is being written",
+  "populatedBy": "gate"
+ },
+ "household.single_adult": {
+  "type": "bool",
+  "description": "Only one adult is in the household",
+  "populatedBy": "shadow"
+ },
+ "household.member_left": {
+  "type": "bool",
+  "description": "Someone left the household (not only joined)",
+  "populatedBy": "gate"
+ },
+ "household.resource_available": {
+  "type": "bool",
+  "description": "The household already has, or can borrow, what the need calls for",
+  "populatedBy": "shadow"
+ },
+ "household.resource_unsuitable": {
+  "type": "bool",
+  "description": "What she has is worn out, outgrown, recalled or does not meet the specification",
+  "populatedBy": "shadow"
+ },
+ "fact.provenance": {
+  "type": "string",
+  "description": "Where an inferred fact came from: its basis, confidence and how long it holds",
+  "populatedBy": "shadow"
+ },
+ "learning.one_off": {
+  "type": "bool",
+  "description": "She said the correction was for this one entry only",
+  "populatedBy": "gate"
+ }
+}
