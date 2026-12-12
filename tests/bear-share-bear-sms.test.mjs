@@ -153,3 +153,13 @@ test('what a recipient sees is only this request',async()=>{
  assert.ok(!/secret|\+614/.test(JSON.stringify(v)));
  assert.equal(await hashToken('abc'),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
+
+test('one account can start only so many text requests a day (texts cost money and reach real phones)',async()=>{
+ const {DAILY_REQUESTS}=await import('../lib/bear/sharebear/service.ts');
+ const s=await lucia();const D=deps();
+ for(let i=0;i<DAILY_REQUESTS;i++){const t=await cakeTask(s);await createRequest(s,D,{taskId:t.id,name:'Daniel',phone:'0412 345 678',message:null,idempotencyKey:`cap-${String(i).padStart(6,'0')}`},THU);}
+ const t=await cakeTask(s);
+ await assert.rejects(()=>createRequest(s,D,{taskId:t.id,name:'Daniel',phone:'0412 345 678',message:null,idempotencyKey:'cap-over-001'},THU),/a lot of requests today/);
+ const next=new Date(THU.getTime()+25*3600e3);
+ const ok=await createRequest(s,D,{taskId:t.id,name:'Daniel',phone:'0412 345 678',message:null,idempotencyKey:'cap-next-001'},next);assert.ok(ok.delegation.id,'the next day it works again');
+});

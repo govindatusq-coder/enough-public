@@ -2,6 +2,7 @@
 // responsibilities, each with its own date. A model reads the page and lists them; fixed rules then check every date before it
 // is believed. A date that does not hold up is dropped (the item is kept without one): Bear never guesses a day.
 import {z} from 'zod';
+import {UNTRUSTED_CONTENT} from '../ai/untrusted.ts';
 import {daysBetween,isValidISODate,parseISODate} from '../domain/dates.ts';
 import type {StructuredModelProvider} from '../ai/provider.ts';
 import type {AreaKey} from '../domain/types.ts';
@@ -23,7 +24,8 @@ For each entry:
 - action: what the parent has to do for it, if the page says (for example "Return the permission form", "Pay $25", "Send a gold coin"), else null.
 - actionDue: the day that action is due, as YYYY-MM-DD, only if the page gives one, else null.
 - source: the exact words from the page for this entry, copied, including its date as printed.
-Leave out page furniture (headers, addresses, greetings, sign-offs). Never invent an event, a date or an action that is not on the page.`;
+Leave out page furniture (headers, addresses, greetings, sign-offs). Never invent an event, a date or an action that is not on the page.
+${UNTRUSTED_CONTENT}`;
 
 const WEEKDAYS=['sun','mon','tue','wed','thu','fri','sat'];
 const iso=(s:string|null)=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&isValidISODate(s)?s:null;

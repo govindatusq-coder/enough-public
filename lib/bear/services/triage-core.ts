@@ -2,6 +2,7 @@
 // their exact local date and their family, that thinks first and then returns ready-to-use action cards. Pure and testable:
 // the email cleaner, the strict schema, the prompt, and the checks every card passes before it is believed.
 import {z} from 'zod';
+import {UNTRUSTED_CONTENT} from '../ai/untrusted.ts';
 import {daysBetween,isValidISODate} from '../domain/dates.ts';
 
 // ---------- 1. email cleaning ----------
@@ -129,7 +130,8 @@ Then the action cards. Every todo item becomes a task in the app: one with no ca
 - things to buy or pack: shopping_list;
 - a form, payment or booking: steps with every reference number, amount, link or code from the source.
 Read every page in full, including tables and calendar grids: each dated line there is its own card with its own date. Do not ask the parent anything the document already answers.
-Items that are done, or info that asks nothing, need no card. Never claim you have sent, booked, paid or submitted anything: you prepare, the parent acts. Never invent a date, name, amount or contact; if one is missing and it matters, put ONE short question in missing_blocker.`;
+Items that are done, or info that asks nothing, need no card. Never claim you have sent, booked, paid or submitted anything: you prepare, the parent acts. Never invent a date, name, amount or contact; if one is missing and it matters, put ONE short question in missing_blocker.
+${UNTRUSTED_CONTENT}`;
 
 // ---------- the checks every card passes ----------
 const plausible=(iso:string|null,today:string)=>{if(!iso)return null;const d=iso.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!isValidISODate(d))return null;const n=daysBetween(today,d)??0;return n<-45||n>550?null:d;};

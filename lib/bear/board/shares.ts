@@ -125,7 +125,8 @@ export async function shareTask(store:BearStore,backend:ShareBackend,senderName:
  const task=await store.get('tasks',taskId);if(!task||task.status!=='open')throw new ShareError('Bear couldn’t find that.',404);
  if(task.sharedIn)throw new ShareError('This came from someone else, so it can’t be passed on from here.',400);
  const at=new Date().toISOString();const token=newToken();
- const share:Share={id:newId(),senderId:store.userId,recipientId:null,mode:input.mode,status:'invited',title:task.title,notes:[input.note,task.notes].filter(Boolean).join('\n\n').slice(0,1500)||null,dueAt:task.dueAt,
+ // Only what she types in the share sheet goes with it. Her own notes on the task (Bear's research, private details) stay hers.
+ const share:Share={id:newId(),senderId:store.userId,recipientId:null,mode:input.mode,status:'invited',title:task.title,notes:input.note||null,dueAt:task.dueAt,
   senderName:senderName||'Someone',toName:input.toName,senderTaskId:task.id,recipientTaskId:null,messages:[],senderSeen:true,createdAt:at,updatedAt:at};
  await backend.create(share,await hashToken(token));
  await store.update('tasks',task.id,{sharedOut:{shareId:share.id,mode:input.mode,to:input.toName}});

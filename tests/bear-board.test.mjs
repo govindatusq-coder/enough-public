@@ -99,6 +99,16 @@ test('Scenario 5: transfer responsibility: ownership moves only on acceptance, a
  assert.ok(!(await openTasks(james)).some(x=>x.title==='Private thing'));
 });
 
+test('Share: her own notes on a task never go with it; only the note she types does',async()=>{
+ const a=await person('Sarah');const t=await addOne(a,{title:'Book the GP',listId:null},NOW);
+ await a.update('tasks',t.id,{notes:'Ask about the test results (private)'});
+ const quiet=await shareTask(a,new MemoryShares(a.userId),'Sarah',t.id,{mode:'action',toName:'James',note:null});
+ assert.equal(quiet.share.notes,null);
+ const t2=await addOne(a,{title:'Book the dentist',listId:null},NOW);await a.update('tasks',t2.id,{notes:'Private detail'});
+ const typed=await shareTask(a,new MemoryShares(a.userId),'Sarah',t2.id,{mode:'action',toName:'James',note:'Any weekday after 3'});
+ assert.equal(typed.share.notes,'Any weekday after 3');
+});
+
 test('Share: declining hands it back; taking it back removes it from his list',async()=>{
  const a=await person('Sarah');const b=await person('James');
  const t=await addOne(a,{title:'Book the car service',listId:null},NOW);

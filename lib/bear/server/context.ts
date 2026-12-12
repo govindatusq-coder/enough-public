@@ -58,7 +58,9 @@ export function errorResponse(error:unknown){
  if(error instanceof ZodError)return json({error:'Check the details and try again.',issues:error.issues.slice(0,5).map(i=>i.path.join('.'))},400);
  if(error instanceof CaptureError)return json({error:error.message,capture:error.capture},error.status);
  if(error instanceof ConfirmError)return json({error:error.message,code:error.code},error.status);
- if(error instanceof StoreError){if(error.code==='not_found')return json({error:"Bear couldn't find that."},404);if(error.code==='conflict')return json({error:'That already exists.'},409);return json({error:error.message,code:'store_unavailable'},503);}
+ if(error instanceof StoreError){if(error.code==='not_found')return json({error:"Bear couldn't find that."},404);if(error.code==='conflict')return json({error:'That already exists.'},409);// Bear's own wording passes through; a raw database message stays in the server log, never on her screen.
+  if(!error.message.startsWith('Bear'))console.error('[bear] store',error.message);
+  return json({error:error.message.startsWith('Bear')?error.message:"Bear's memory isn't reachable just now. Nothing was lost. Please try again.",code:'store_unavailable'},503);}
  if(error instanceof Error&&error.message==='not_found')return json({error:"Bear couldn't find that."},404);
  if(error instanceof Error&&error.message==='already_done')return json({error:"That's already sorted."},409);
  if(error instanceof Error&&error.message==='invalid_time')return json({error:'Pick a time that is still ahead of you.'},400);

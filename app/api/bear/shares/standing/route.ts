@@ -11,7 +11,8 @@ export const GET=(req:Request)=>withBear(req,async({store})=>json(await view(sto
 export const POST=(req:Request)=>withBear(req,async({store})=>{
  const {shareId}=z.object({shareId:z.string().uuid()}).strict().parse(await readJson(req));
  try{await makeStanding(store,await ensureProfile(store),await (await sharesForRequest(store)).get(shareId),new Date());}
- catch(e){const err=e as Error&{status?:number};return json({error:err.message},err.status||400);}
+ // Only makeStanding's own refusals (they carry a status) are shown to her; anything else goes to the generic handler.
+ catch(e){const err=e as Error&{status?:number};if(!err.status)throw e;return json({error:err.message},err.status);}
  return json(await view(store));
 });
 export const DELETE=(req:Request)=>withBear(req,async({store})=>{

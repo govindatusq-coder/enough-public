@@ -10,6 +10,7 @@ import type {DelegationRows} from './rows.ts';
 import type {SmsProvider} from './sms.ts';
 
 export interface Deps{rows:DelegationRows;sms:SmsProvider;baseUrl:string;statusCallback?:string|null;notify?:(d:Delegation,t:NoticeType)=>Promise<unknown>}
+export const DAILY_REQUESTS=10;
 export const DEFAULT_MESSAGE='Could you please take care of this?';
 export const createSchema=z.object({taskId:z.string().uuid(),name:z.string().trim().min(1).max(40),phone:z.string().trim().min(6).max(24),message:z.string().trim().max(240).nullable().default(null),idempotencyKey:z.string().regex(/^[A-Za-z0-9_-]{8,64}$/)}).strict();
 const link=(deps:Deps,token:string)=>`${deps.baseUrl.replace(/\/$/,'')}/bear/r/${token}`;
@@ -38,6 +39,8 @@ export async function createRequest(store:BearStore,deps:Deps,raw:unknown,now=ne
  // The same request sent twice (a double tap, a retry after a dropped connection) is the same request: no second text.
  const same=mine.find(d=>d.idempotencyKey===input.idempotencyKey);if(same)return {delegation:ownerView(same),result:resultOf(same,deps)};
  const busy=mine.find(d=>d.taskId===task.id&&['PENDING_SEND','SENT','ACCEPTED'].includes(d.status));
+ // Texts go to real phones and cost money, so one account can start only so many new requests a day.
+ const since=now.getTime()-864e5;if(mine.filter(d=>Date.parse(d.createdAt)>since).length>=DAILY_REQUESTS)throw new DelegationError('That’s a lot of requests today. Bear can send more tomorrow.',429);
  if(busy)throw new DelegationError(`You’ve already asked ${busy.recipient.name} about this. Cancel that request first.`,409);
  const profile=await ensureProfile(store);const ownerName=(profile.name||'').trim().split(/\s+/)[0]||'Someone';
  const token=newToken();const at=now.toISOString();

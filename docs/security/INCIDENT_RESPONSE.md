@@ -8,6 +8,16 @@
    `revoked_at` on `bear_tenant_keys`. Rotate the inbound webhook secret in Resend and Vercel.
 3. **Rotate secrets** (only with the owner's authorisation): Supabase service role key, `ANTHROPIC_API_KEY`,
    `RESEND_API_KEY`, `BEAR_INBOUND_SECRET`, `BEAR_CRON_SECRET`, VAPID keys.
+   **Read this before rotating `ANTHROPIC_API_KEY` or the service role key.** When `BEAR_SERVER_SECRET` is not
+   set, `serverSecret()` (lib/bear/push-keys.ts) borrows `ANTHROPIC_API_KEY`, then the service role key. That one
+   value derives the delivery robot's sign-in (which holds every person's queued reminders, Share Bear requests and
+   household shares), the push (VAPID) keys and the signed calendar links. Rotating the borrowed key silently changes
+   all of them: queued reminders and shares are orphaned, push subscriptions and calendar links stop working.
+   `/api/bear/health` reports `serverSecret` and flags this.
+   - To rotate safely: first set `BEAR_SERVER_SECRET` in Vercel to the value currently in use (the old key), redeploy,
+     then rotate the AI or service key.
+   - If the old key itself leaked, the robot's sign-in must be re-keyed too. That moves data between accounts and
+     needs the owner's approval and a planned migration (docs/defensibility/AUDIT.md, item P0-4).
 4. **Assess:** which tables and users; use `bear_responsibility_events` and `bear_behaviour_events` (no
    content) to reconstruct timelines.
 5. **Notify:** if personal information is involved and serious harm is likely, the Notifiable Data Breaches

@@ -2,6 +2,7 @@
 // for them to do the finding. This is the pure part: spotting the ask, and reading a web answer into something Bear can show.
 // What comes back from the web is never saved as a date until the person accepts it, and always carries where it came from.
 import {z} from 'zod';
+import {UNTRUSTED_CONTENT} from '../ai/untrusted.ts';
 import {isValidISODate} from '../domain/dates.ts';
 
 // Only an explicit ask to go and find out. "Call the school to find out about camp" is the person's own errand.
@@ -55,7 +56,8 @@ Search, then reply with ONLY a JSON object, no other text:
 - For questions that are not about a date (prices, opening hours, how to do something, what something is), answer the question and set date to null.
 - date: a single day as YYYY-MM-DD, only when a source states that exact day for the right year and place. Otherwise null. For a multi-day event give the first day.
 - sourceUrls: the pages your answer rests on, most direct first. Prefer the organiser's own site.
-The person's message may also ask for a reminder; ignore that part, it is handled separately.`;
+The person's message may also ask for a reminder; ignore that part, it is handled separately.
+${UNTRUSTED_CONTENT}`;
 
 // The model's reply (text) plus the pages the search really returned -> a finding, or null when there is nothing reliable.
 export function readFinding(text:string,returned:Source[],today:string):Finding|null{

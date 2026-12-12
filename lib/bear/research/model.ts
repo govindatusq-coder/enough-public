@@ -6,6 +6,7 @@
 //
 // This file is the pure part: what Bear sends, and reading what comes back.
 import type {Profile,Task} from '../domain/types.ts';
+import {UNTRUSTED_CONTENT} from '../ai/untrusted.ts';
 import {placeSaid,suburbOf} from '../rre/signup.ts';
 import {isValidISODate} from '../domain/dates.ts';
 import {isSensitive} from '../places/errands.ts';
@@ -56,7 +57,8 @@ Reply with ONLY a JSON object, no other text:
 - steps: up to three short, concrete actions that use what you found (for example "Register on PlayHQ: Rebels Netball Club, junior winter season"). No generic steps like "gather your documents".
 - sourceUrls: the pages the answer rests on, the one she should open first.
 - date: YYYY-MM-DD only if a page states a deadline or date for this job (closing date, due date, event day); dateWhat says what it is. Otherwise both null.
-Use Australian English.`;
+Use Australian English.
+${UNTRUSTED_CONTENT}`;
 
 export function researchQuestion(k:Known):string{
  const lines=[`The job: "${k.job}"`];
