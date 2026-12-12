@@ -20,7 +20,7 @@ export interface Plan{v:1;rules:string;kind:Kind;outcome:string;people:string[];
  pathways:Pathway[];selected:string;chosenBy:'bear'|'you';opportunities:Opportunity[];deadlines:Deadlines;dependencies:Dependency[];
  stepIndex:number;execution:{state:ExecState;log:{at:string;text:string}[];prepared:Prepared|null;key:string|null};
  dismissed:string[];builtAt:string;basis?:string}
-export const RULES_VERSION='rre-4';
+export const RULES_VERSION='rre-5';
 
 export interface PlanInput{id:string;title:string;original:string;dueAt:string|null;listId:string|null;today:string;children?:string[];minutesGuess:number;prefer?:{method?:Method|null;avoid?:Method|null};chosen?:string|null;
  /** Bear's AI read it as a sign-up the rules didn't (lib/bear/rre/signup-ai.ts). */
