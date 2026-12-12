@@ -4,8 +4,18 @@ import {serverClient} from '@/lib/supabase/server';
 import {removeOutbox} from '@/lib/bear/server/outbox-robot';
 import {sharesForRequest} from '@/lib/bear/server/robot-shares';
 import {delegationRows} from '@/lib/bear/server/sharebear-rows';
+import {exportMyData} from '@/lib/bear/services/export';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
+// A copy of everything this person has in Load Bear, as a JSON download: her own records, plus the hand-overs she sent by
+// text or link (they're kept apart from her records). Read-only.
+export const GET=(req:Request)=>withBear(req,async({store,user})=>{
+ const extra:Record<string,unknown>={};
+ try{const rows=await delegationRows();if(rows)extra.shareBearRequests=await rows.byOwner(user.id);}catch{/* listed as unavailable below */}
+ try{const mine=await (await sharesForRequest(store)).mine();extra.householdShares=mine;}catch{/* table not there yet */}
+ const data=await exportMyData(store,extra);
+ return new Response(JSON.stringify(data,null,1),{headers:{'content-type':'application/json; charset=utf-8','content-disposition':`attachment; filename="load-bear-data-${data.exportedAt.slice(0,10)}.json"`,'cache-control':'no-store'}});
+});
 // Delete everything this person has in Load Bear: records, stored files, forms, reminders, settings. Irreversible, and only after
 // the person types DELETE. If the owner has configured the service-role key the sign-in itself is removed too; otherwise the
 // sign-in (email and password) remains and the response says so, so Bear never claims more than it did.

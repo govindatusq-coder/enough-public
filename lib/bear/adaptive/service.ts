@@ -59,5 +59,9 @@ export async function resetAdaptive(store:BearStore,input:z.infer<typeof resetSc
  const p=await ensureProfile(store);
  if(input.what==='profile'){await store.update('profiles',p.id,{temporal:null});return adaptiveView(store);}
  // Category learning includes the older word-based learning (Bear Brain's "learned" suggestions).
- await store.update('profiles',p.id,{adaptive:resetLearning(p.adaptive,input.what),...(input.what==='category'||input.what==='all'?{listLearning:[]}:{})});return adaptiveView(store);
+ // "Everything" means everything learned: the word-to-area guesses and the preferences Bear inferred or observed go too.
+ // Preferences she stated herself stay (they are settings, not learning); she removes those one by one.
+ const words=input.what==='category'||input.what==='all'?{listLearning:[],areaLearning:[]}:{};
+ const prefs=input.what==='all'?{preferences:(p.preferences||[]).filter(x=>x.source==='explicit')}:{};
+ await store.update('profiles',p.id,{adaptive:resetLearning(p.adaptive,input.what),...words,...prefs});return adaptiveView(store);
 }

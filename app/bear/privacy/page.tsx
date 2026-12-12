@@ -51,7 +51,7 @@ export default function BearPrivacy(){
   <Part title="Keeping it safe, and for how long"><p style={{margin:0}}>Your information is sent encrypted, and only your signed-in account can open your items. Other Load Bear users can’t, unless you share something with them. We keep your information while you have an account. When you delete it, it’s removed from Load Bear straight away; copies in our providers’ backups are removed as those backups expire. If a data breach is likely to cause you serious harm, we’ll tell you and the Office of the Australian Information Commissioner (OAIC), as the law requires.</p></Part>
 
   <Part title="See, fix or delete it"><ul style={UL}>
-   <li>You can see and change almost everything in the app. To get a copy of anything else we hold about you, or to correct it, contact us. We’ll reply within 30 days.</li>
+   <li>You can see and change almost everything in the app, and download a copy of everything we hold about you from Settings (Download my data). To correct anything else, contact us. We’ll reply within 30 days.</li>
    <li>In <Link href="/bear/me" style={{textDecoration:'underline'}}>Settings</Link> you can <b>delete your account and everything Bear holds about you</b>. It can’t be undone.</li>
   </ul></Part>
 

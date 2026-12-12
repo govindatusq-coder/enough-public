@@ -7,6 +7,7 @@ import {stamp,type BearStore} from '../store/store.ts';
 import {recordBehaviour} from './behaviour.ts';
 import {loadMapSchema} from '../load/loadmap.ts';
 import {valuesMapSchema} from '../priority/schema.ts';
+import {AI_NOTICE_VERSION} from '../ai/consent.ts';
 
 export {areaLabels,rhythmPresets} from '../domain/labels.ts';
 export function defaultProfile(userId:string):Profile{
@@ -51,7 +52,11 @@ export type ProfilePatch=z.infer<typeof profilePatchSchema>;
 export async function saveProfile(store:BearStore,patch:ProfilePatch){
  const profile=await ensureProfile(store);
  const changedRhythm=patch.lifeRhythm&&JSON.stringify(patch.lifeRhythm)!==JSON.stringify(profile.lifeRhythm);
- const next=await store.update('profiles',profile.id,{...patch,revision:profile.revision+1});
+ // Her AI answer is timed by the server, not her device, and every change is kept so it can be shown later what she agreed to.
+ let history:Pick<Profile,'aiConsentHistory'>={};
+ if(patch.aiConsent){const at=new Date().toISOString();const on=patch.aiConsent.on;patch={...patch,aiConsent:{on,at}};
+  if(profile.aiConsent?.on!==on||!profile.aiConsentHistory?.length)history={aiConsentHistory:[...(profile.aiConsentHistory||[]),{on,at,notice:AI_NOTICE_VERSION}].slice(-20)};}
+ const next=await store.update('profiles',profile.id,{...patch,...history,revision:profile.revision+1});
  if(patch.areas)await syncAreas(store,patch.areas);
  if(patch.people)await syncPeople(store,patch.people);
  if(changedRhythm)await recordBehaviour(store,'rhythm_changed',{blocks:patch.lifeRhythm!.blocks.length});
