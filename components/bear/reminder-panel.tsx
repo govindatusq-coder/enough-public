@@ -13,9 +13,9 @@ type View={eligible:boolean;why:string|null;on:boolean;by:'bear'|'you';at:string
  snoozedUntil:string|null;dueAt:string|null;dueTime:string|null;suggested:{at:string;when:string;ahead:string;reasons:string[];risk:'low'|'medium'|'high'}|null;calendarUrl:string|null};
 const localInput=(iso:string)=>{const d=new Date(iso);const p=(n:number)=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;};
 
-export function ReminderPanel({taskId,onChanged}:{taskId:string;onChanged?:()=>void}){
+export function ReminderPanel({taskId,onChanged,compact}:{taskId:string;onChanged?:()=>void;compact?:boolean}){
  const [v,setV]=useState<View|null>(null);const [busy,setBusy]=useState(false);const [note,setNote]=useState<string|null>(null);const [err,setErr]=useState<string|null>(null);
- const [mode,setMode]=useState<'none'|'time'|'due'>('none');const [time,setTime]=useState('');const [due,setDue]=useState('');const [dueTime,setDueTime]=useState('');
+ const [mode,setMode]=useState<'none'|'time'|'due'>('none');const [open,setOpen]=useState(false);const [time,setTime]=useState('');const [due,setDue]=useState('');const [dueTime,setDueTime]=useState('');
  const load=useCallback(()=>apiGet<{reminder:View}>(`/api/bear/tasks/${taskId}/remind`).then(r=>{setV(r.reminder);return r.reminder;}).catch(()=>null),[taskId]);
  useEffect(()=>{void load().then(r=>{if(r&&new URLSearchParams(window.location.search).get('remind')==='due'){setMode('due');setDue(r.dueAt||'');setDueTime(r.dueTime||'');}});},[load]);
  if(!v)return null;
@@ -30,6 +30,8 @@ export function ReminderPanel({taskId,onChanged}:{taskId:string;onChanged?:()=>v
   setNote('Reminder on.');}
  const riskWord=(r:View['risk'])=>r==='high'?'It’s a risky one, so Bear reminds you early.':r==='medium'?'Bear leaves some margin.':null;
  const shown=v.on?{when:v.when,ahead:v.ahead,reasons:v.reasons,risk:v.risk}:v.suggested?{when:v.suggested.when,ahead:v.suggested.ahead,reasons:v.suggested.reasons,risk:v.suggested.risk}:null;
+ // Compact (a job's page): with no due date it's one quiet line, not a card. It opens to the same date form.
+ if(compact&&!v.eligible&&mode!=='due'&&!note&&!err)return v.why&&/due date/.test(v.why)?<p className="small muted" id="reminder" style={{marginTop:12}}>{v.dueAt?'':'No due date yet. '}<button type="button" className="linklike" onClick={()=>{setMode('due');setDue(v.dueAt||'');}}>{v.dueAt?'Move the due date':'Add one'}</button></p>:null;
  return <section className="v2-card v2-sec reminder-panel" aria-labelledby="remind-h" id="reminder">
   <h2 id="remind-h" className="v2-h3">Reminder</h2>
   {!v.eligible?<>
@@ -38,8 +40,9 @@ export function ReminderPanel({taskId,onChanged}:{taskId:string;onChanged?:()=>v
   </>:<>
    {shown&&<p className="small">{v.on?<><strong>{v.snoozedUntil?'Snoozed until':'On:'} {shown.when}</strong>{shown.ahead&&!v.snoozedUntil?` · ${shown.ahead}`:''}{v.by==='you'?' (your time)':''}</>
     :<>Bear would remind you <strong>{shown.when}</strong> · {shown.ahead}.</>}</p>}
-   {shown&&v.by==='bear'&&!v.snoozedUntil&&<ul className="here-caveats">{[...shown.reasons,...(riskWord(shown.risk)?[riskWord(shown.risk)!]:[])].map(r=><li key={r}>{r}</li>)}</ul>}
-   <div className="btn-row" style={{marginTop:10,flexWrap:'wrap'}}>
+   {shown&&v.by==='bear'&&!v.snoozedUntil&&!compact&&<ul className="here-caveats">{[...shown.reasons,...(riskWord(shown.risk)?[riskWord(shown.risk)!]:[])].map(r=><li key={r}>{r}</li>)}</ul>}
+   {compact&&v.on&&!open&&<button type="button" className="linklike small" onClick={()=>setOpen(true)}>Change</button>}
+   {(!compact||!v.on||open)&&<div className="btn-row" style={{marginTop:10,flexWrap:'wrap'}}>
     {!v.on?<button type="button" className="btn coral sm" disabled={busy} onClick={turnOn}>{busy?'One moment…':'Remind me'}</button>:<>
      <button type="button" className="btn ghost sm" disabled={busy} onClick={()=>act({action:'snooze',until:'hour'},'Snoozed for an hour.')}>Snooze 1 hour</button>
      <button type="button" className="btn ghost sm" disabled={busy} onClick={()=>act({action:'snooze',until:'evening'},'Snoozed until this evening.')}>This evening</button>
@@ -48,7 +51,7 @@ export function ReminderPanel({taskId,onChanged}:{taskId:string;onChanged?:()=>v
     </>}
     <button type="button" className="btn quiet sm" disabled={busy} onClick={()=>{setMode(mode==='due'?'none':'due');setDue(v.dueAt||'');setDueTime(v.dueTime||'');}}>Move the due date</button>
     {v.on&&<button type="button" className="btn quiet sm" disabled={busy} onClick={()=>act({action:'off'},'Reminder off.')}>Turn off</button>}
-   </div>
+   </div>}
    {v.on&&v.calendarUrl&&<p className="small" style={{marginTop:8}}><a href={v.calendarUrl} target="_blank" rel="noopener noreferrer">Add to Calendar</a> <span className="muted">· your iPhone’s Calendar alerts you at that time</span></p>}
   </>}
   {mode==='time'&&<form className="reminder-form" onSubmit={e=>{e.preventDefault();if(time)void act({action:'at',at:new Date(time).toISOString()},'Reminder moved.');}}>

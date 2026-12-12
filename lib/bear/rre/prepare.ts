@@ -16,9 +16,12 @@ export function prepareFor(p:Plan,task:Task,bill:Bill|null,ctx:{name:string;fami
   return {kind:'draft',title:'A message asking to borrow it',at,lines:[],links:[],draft:{to:'',subject:'',body},note:'Send it from your own phone. Bear never sends messages.'};}
  if(p.kind==='acquire')return null;
  if(p.kind==='gifts'){
-  const people=ctx.family;const ideas=ctx.giftIdeas||{};
+  // A gift for one person ("wife's birthday", "Ava's birthday"): only them. Christmas or no one named: the whole family.
+  const said=`${task.title} ${ctx.said||''}`;const xmas=/\b(christmas|xmas)\b/i.test(said);
+  const named=ctx.family.filter(f=>new RegExp(`\\b${f.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(said)||f.relation==='partner'&&/\b(wife|husband|partner|hubby|fianc[eé]e?|boyfriend|girlfriend)\b/i.test(said));
+  const people=!xmas&&named.length?named:ctx.family;const ideas=ctx.giftIdeas||{};
   if(!people.length)return null;
-  return {kind:'shortlist',title:'Christmas gift shortlist',at,lines:[...people.map(f=>`${f.name}: ${(ideas[f.name]||[]).join(', ')||'(add a few ideas)'}`),due?`Aim to have everything by: ${formatAU(due,'weekday')} ${formatAU(due,'short')}`:''].filter(Boolean),links:[],
+  return {kind:'shortlist',title:xmas?'Christmas gift shortlist':'Gift shortlist',at,lines:[...people.map(f=>`${f.name}: ${(ideas[f.name]||[]).join(', ')||'(add a few ideas)'}`),due?`Aim to have everything by: ${formatAU(due,'weekday')} ${formatAU(due,'short')}`:''].filter(Boolean),links:[],
    note:ctx.giftIdeas?'These are ideas only. Bear hasn’t checked prices or stock and won’t buy anything.':'Bear only knows the family details you’ve given it. Add or change anyone.'};
  }
  const step=currentStep(p);

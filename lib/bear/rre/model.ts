@@ -25,10 +25,13 @@ const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 export const withA=(item:string)=>/^(a|an|the|some|my|her|his|their)\s/i.test(item)||/s$/i.test(item)?item:`${/^[aeiou]/i.test(item)?'an':'a'} ${item}`;
 const clean=(s:string)=>s.replace(/\s+/g,' ').replace(/[.!?]+$/,'').trim();
 const STOP_NAMES=new Set(['I','Me','My','Mum','Mom','Dad','The','A','An','Call','Book','Pay','Order','Buy','Get','Need','Remind','Follow','Organise','Organize','Renew','Fix','Build','Email','Ring','Sign','Christmas','Friday','Monday','Tuesday','Wednesday','Thursday','Saturday','Sunday','Bear']);
+const MONTH_NAMES=new Set(['January','February','March','April','May','June','July','August','September','October','November','December']);
 export function peopleIn(text:string,children:string[]=[]):string[]{
  const found=new Set<string>();
  for(const c of children)if(c&&new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(text))found.add(c);
- for(const m of text.matchAll(/\b([A-Z][a-z]{2,})(?:[’']s)?\b/g)){const n=m[1];if(!STOP_NAMES.has(n)&&m.index!==0)found.add(n);}
+ // A month with a day next to it ("in May 5", "by June 3rd", "5 May") is a date, never a person.
+ for(const m of text.matchAll(/\b([A-Z][a-z]{2,})(?:[’']s)?\b/g)){const n=m[1];if(STOP_NAMES.has(n)||m.index===0)continue;
+  if(MONTH_NAMES.has(n)&&(/^\s+\d/.test(text.slice(m.index+m[0].length))||/\d(?:st|nd|rd|th)?\s+(?:of\s+)?$/.test(text.slice(0,m.index))))continue;found.add(n);}
  const lead=text.match(/^([A-Z][a-z]{2,})\s+(?:needs|wants|has|is)\b/);if(lead&&!STOP_NAMES.has(lead[1]))found.add(lead[1]);
  return [...found].slice(0,4);
 }
@@ -47,7 +50,7 @@ function kindByRules(title:string,original:string,listId:string|null):Kind{
  if(/\b(follow[- ]?up|chase|check (?:in|on|back) with|hear back|waiting (?:on|for))\b/i.test(t))return 'followup';
  // Money owed to her ("Get the refund from Myer", "bond back"): someone else has to act, so it's a follow-up, never a purchase.
  if(/\b(refund|reimburse(?:ment|d)?|money back|bond back|deposit back)\b/i.test(t)&&!/\b(?:pay|issue|give)\b.*\brefund\b/i.test(t))return 'followup';
- if(/\b(christmas|xmas|birthday|present|presents|gift|gifts)\b/i.test(t)&&/\b(organi[sz]e|buy|get|sort|plan|presents?|gifts?)\b/i.test(t)&&!/\b(party|cake)\b/i.test(t))return 'gifts';
+ if(/\b(christmas|xmas|birthday|present|presents|gift|gifts)\b/i.test(t)&&/\b(organi[sz]e|buy|get|sort|plan|presents?|gifts?|ideas?)\b/i.test(t)&&!/\b(party|cake)\b/i.test(t))return 'gifts';
  if(/\b(book|make|schedule|reschedule)\b.*\b(appointment|dentist|doctor|gp|physio\w*|podiatrist|optometrist|haircut|hairdresser|vet|service|check-?up|massage)\b/i.test(t))return 'appointment';
  // "Book the ute in for new tyres", "book Lily in": booking someone or something in is always an appointment.
  if(/(?<!\b(?:a|the|my|this|that|her|his|new|library)\s)\bbook\s+(?:(?:[a-z’']+\s+){1,3}in\b|in\s+(?:the|a|an|my|our)\s+)(?!\s*(?:a|the)?\s*(?:shop|store|bookshop))/i.test(t))return 'appointment';
@@ -63,13 +66,13 @@ function kindByRules(title:string,original:string,listId:string|null):Kind{
  if(/\b(call|ring|phone)\b/i.test(t))return 'call';
  // "Find out…", "find ways/time…" is working something out, and "find a babysitter/cleaner/tutor" is arranging a person:
  // neither is something to buy.
- if(/\b(needs?|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
+ if(/\b(needs?(?!\s+to\b)|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
  if(/\b(fix|clean|tidy|declutter|organi[sz]e|sort out|clear out|paint|mow|wash|repair)\b/i.test(t))return 'chore';
  return 'general';
 }
 // The thing to get, from "Sarah needs a red scrunchie for Friday" -> "a red scrunchie".
 export function itemOf(text:string):string|null{
- const m=clean(text).match(/\b(?:needs?|buy|get|order|pick up|grab|find)\s+(?:some |a |an |the |new )?(.+?)(?:\s+(?:for|by|before|on|this|next|from|at)\b.*)?$/i);
+ const m=clean(text).match(/\b(?:needs?(?!\s+to\b)|buy|get|order|pick up|grab|find)\s+(?:some |a |an |the |new )?(.+?)(?:\s+(?:for|by|before|on|this|next|from|at)\b.*)?$/i);
  if(!m)return null;const item=m[1].replace(/^(?:me|her|him|them|us)\s+/i,'').trim();return item&&item.length<=60?item:null;
 }
 function when(deadline:string|null){return deadline?`by ${formatAU(deadline,'weekday')} ${formatAU(deadline,'short')}`:'';}
@@ -147,9 +150,9 @@ export function pathwaysFor(u:Understood,ctx:{title:string;original?:string;toda
    }else{online.feasibility='feasible';online.confidence=0.6;shop.feasibility='feasible';}
    return [online,shop,borrow,have];
   }
-  case 'gifts':return [P({id:'shortlist',method:'online',label:'Shortlist, then buy',description:'Bear lists who you’re buying for and some ideas; you pick, then buy online or in person.',userMinutes:[5,10],elapsedDays:[3,14],cost:null,reliability:'medium',disruption:'low',needs:['Who you’re buying for','A rough budget'],leadDays:10,bearLevel:1,feasibility:'feasible',confidence:0.6,
+  case 'gifts':{const xmas=/\b(christmas|xmas)\b/i.test(`${ctx.title} ${ctx.original||''}`);return [P({id:'shortlist',method:'online',label:'Shortlist, then buy',description:'Bear lists who you’re buying for and some ideas; you pick, then buy online or in person.',userMinutes:[5,10],elapsedDays:[3,14],cost:null,reliability:'medium',disruption:'low',needs:['Who you’re buying for','A rough budget'],leadDays:10,bearLevel:1,feasibility:'feasible',confidence:0.6,
     evidence:[rule('Choosing early leaves time for delivery and avoids last-minute shopping.')],
-    steps:[step('ideas','Prepare a gift shortlist','bear','prepare',1),step('review','Review Christmas gift shortlist','you','decide',5,{context:'any'}),step('buy','Buy the gifts you picked','you','act',20,{context:'online'}),step('wrap','Wrap and label them','you','act',20,{context:'home'}),step('done','All gifts ready','you','confirm',1)]})];
+    steps:[step('ideas','Prepare a gift shortlist','bear','prepare',1),step('review',xmas?'Review Christmas gift shortlist':'Review the gift shortlist','you','decide',5,{context:'any'}),step('buy','Buy the gifts you picked','you','act',20,{context:'online'}),step('wrap','Wrap and label them','you','act',20,{context:'home'}),step('done','All gifts ready','you','confirm',1)]})];}
   case 'appointment':return [
    P({id:'phone',method:'phone',label:'Ring to book',description:'Call during opening hours to book a time.',userMinutes:[5,10],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['Their number','Opening hours'],leadDays:0,bearLevel:1,feasibility:'feasible',confidence:0.6,
     evidence:[rule('Most places take bookings by phone on weekdays, about 9 to 5.')],

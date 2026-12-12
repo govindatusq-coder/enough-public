@@ -200,3 +200,28 @@ test('a money goal is something to work towards, never a purchase; "find" alone 
  await s.update('tasks',id,{rre:{...t.rre,rules:'rre-3',kind:'acquire',outcome:'You have a ways to make $3k more a fortnight'}});
  const d=await detailView(s,id,MON);assert.equal(d.kind,'aspiration');assert.equal(d.pathway.label,'One small step');
 });
+
+test('a month next to a day is a date, a need to do something is not a thing to buy, and gift ideas are gifts',async()=>{
+ const {understand,peopleIn}=await import('../lib/bear/rre/model.ts');
+ const u=understand({title:"Track ideas for wife's birthday",original:'Need to track ideas for wife birthday in May 5 in 2027',dueAt:null,listId:null,today:'2026-12-12'});
+ assert.equal(u.kind,'gifts');assert.deepEqual(u.people,[]);
+ assert.deepEqual(peopleIn('Sarah needs a red scrunchie by June 3'),['Sarah']);
+ assert.deepEqual(peopleIn('Drinks on 5 May with Tom'),['Tom']);
+ assert.deepEqual(peopleIn('Lunch with May on Friday'),['May'],'May on her own is still a name');
+ assert.equal(understand({title:'Need to call the bank',original:'Need to call the bank',dueAt:null,listId:null,today:'2026-12-12'}).kind,'call');
+ assert.equal(understand({title:'Sarah needs a red scrunchie',original:'Sarah needs a red scrunchie',dueAt:null,listId:null,today:'2026-12-12'}).kind,'acquire');
+});
+
+test('a birthday gift is not a Christmas shortlist, and only lists who it is for',async()=>{
+ const {prepareFor}=await import('../lib/bear/rre/prepare.ts');
+ const u=understand({title:"Track ideas for wife's birthday",original:'Need to track ideas for wife birthday on 5 May',dueAt:'2027-05-05',listId:null,today:'2026-12-12'});
+ const ps=pathwaysFor(u,{title:"Track ideas for wife's birthday",original:'Need to track ideas for wife birthday on 5 May',today:'2026-12-12',minutesGuess:10});
+ assert.ok(ps[0].steps.some(s=>s.text==='Review the gift shortlist'));assert.ok(!ps[0].steps.some(s=>/Christmas/.test(s.text)));
+ const family=[{name:'Jess',relation:'partner'},{name:'Ava',relation:'child'}];
+ const plan={kind:'gifts',people:[],item:null,deadlines:{outcome:'2027-05-05'},pathways:ps,selected:ps[0].id,execution:{done:[],log:[]}};
+ const task={id:'t',title:"Track ideas for wife's birthday"};
+ const p=prepareFor(plan,task,null,{name:'Sam',family,said:'Need to track ideas for wife birthday on 5 May'},new Date('2026-12-12T00:00:00Z'));
+ assert.ok(p,'a shortlist is made');{assert.equal(p.title,'Gift shortlist');assert.ok(p.lines.some(l=>l.startsWith('Jess')));assert.ok(!p.lines.some(l=>l.startsWith('Ava')));}
+ const x=prepareFor(plan,{id:'t',title:'Christmas presents'},null,{name:'Sam',family},new Date('2026-12-12T00:00:00Z'));
+ assert.ok(x);{assert.equal(x.title,'Christmas gift shortlist');assert.equal(x.lines.filter(l=>/^(Jess|Ava):/.test(l)).length,2);}
+});

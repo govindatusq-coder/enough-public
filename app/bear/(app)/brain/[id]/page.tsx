@@ -110,30 +110,28 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}
   {err&&<p className="note coral" role="alert" style={{marginTop:10}}>{err}</p>}
 
-  <section className="v2-card v2-sec"><h2 className="v2-h3">What needs to happen</h2><p>{d.outcome}</p>{d.original&&d.original!==d.title&&<p className="tiny muted" style={{marginTop:4}}>You said: “{d.original}”</p>}</section>
-
   {/* The agent's card: one next action and what the evidence shows. When it's there, it replaces the plan's own Next. */}
   <AgentPanel taskId={id} onPresent={setAgentOn} onPackage={setPkg} onChanged={load}/>
-  {!done&&<ReminderPanel taskId={id} onChanged={load}/>}
   {!done&&<CollectionPanel taskId={id} title={d.title} collection={d.collection} onChanged={load}/>}
   {/* Someone has said yes: she isn't asked to do the next step; Bear watches and tells her if anything changes. */}
   {!done&&req?.status==='ACCEPTED'&&<p className="note" style={{marginTop:14}}>{req.to} is handling this. Bear will remind them on the day and tell you if anything changes.</p>}
+  {/* One card: the next step, its button, when it's needed by, and (folded away) other ways to do it. */}
   {!done&&!agentOn&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>
-   {cur?.who==='bear'&&<><p>{d.next?`${d.next.text} (about ${d.next.minutes} min of your time)`:cur.text}</p><p className="tiny muted">Bear does its part first: {cur.text.toLowerCase()}.</p>
+   {cur?.who==='bear'&&<><p>{d.next?`${d.next.text} (about ${d.next.minutes} min of your time)`:cur.text}</p>
     <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared?(n.prepared.kind==='note'&&!n.prepared.links.length?null:'Bear has prepared this for you to check.'):n.found?'Bear found something online for this.':'Bear had nothing specific to add, so it’s your step now.')}>{busy==='give'?'One moment…':'Give it to Bear'}</button></>}
    {cur&&cur.who==='you'&&cur.kind!=='wait'&&<><p><strong>{cur.text}</strong>{cur.userMinutes>1?` · about ${cur.userMinutes} min`:''}</p>
     <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('done',`/api/bear/rre/${id}/step`,{action:'done'})}>{busy==='done'?'Saving…':doneLabel[cur.id]||'Done'}</button></>}
    {cur?.kind==='wait'&&<><p>{cur.text}{d.dependencies.find(x=>x.status==='open')?.expectedBy?`: expected by ${fmt(d.dependencies.find(x=>x.status==='open')!.expectedBy)}. Bear will check back then.`:''}</p>
     <div className="btn-row">{d.dependencies.some(x=>x.kind==='delivery')?<><button type="button" className="btn coral sm" disabled={!!busy} onClick={()=>act('arr',`/api/bear/rre/${id}/step`,{action:'arrived'})}>It’s arrived</button><button type="button" className="btn ghost sm" disabled={!!busy} onClick={()=>act('no',`/api/bear/rre/${id}/step`,{action:'not_arrived'},'Bear has moved to another way to get it.')}>It hasn’t come</button></>
      :<button type="button" className="btn coral sm" disabled={!!busy} onClick={()=>act('rep',`/api/bear/rre/${id}/step`,{action:'replied'})}>They’ve replied</button>}</div></>}
+   {d.deadlines.outcome&&<p className="small muted" style={{marginTop:10}}>Needed by {fmt(d.deadlines.outcome)}{d.deadlines.opportunity&&d.pathway.id==='online'?` · order by about ${fmt(d.deadlines.opportunity)}`:''}</p>}
+   {d.alternatives.some(a=>a.feasibility!=='infeasible')&&<details className="v2-other"><summary className="small">Do it another way</summary><ul className="v2-alts" style={{marginTop:10}}>{d.alternatives.filter(a=>a.feasibility!=='infeasible').map(a=><li key={a.id}>
+    <div><strong>{a.label}</strong><span className="small muted"> · about {a.minutes[0]}–{a.minutes[1]} min</span></div>
+    <button type="button" className="btn ghost sm" disabled={!!busy} onClick={()=>act('sw'+a.id,`/api/bear/rre/${id}/step`,{action:'switch',pathway:a.id,explicit:true},`Done: Bear will ${a.label.toLowerCase()} instead${['online','shop'].includes(a.id)?', and remember you prefer this':''}.`)}>Switch</button>
+   </li>)}</ul></details>}
   </section>}
   {done&&<p className="note teal" style={{marginTop:14}}>Done. {d.outcome}.</p>}
-  {!done&&!agentOn&&d.carrying&&<section className="v2-card v2-sec carrying" aria-labelledby="carry-h"><h2 id="carry-h" className="v2-h3">Who’s carrying what</h2>
-   {d.carrying.latestUsefulActionAt&&d.dueAt&&d.carrying.latestUsefulActionAt<d.dueAt&&<p className="tiny" style={{marginBottom:6}}>Best started by {fmt(d.carrying.latestUsefulActionAt)}, to allow time before {fmt(d.dueAt)}.</p>}
-   <ul className="carry-list">{([['anticipation','Noticing it'],['identification','Working out the options'],['decision','Deciding'],['execution','Doing it'],['monitoring','Keeping track']] as const).map(([k,l])=>{const w=d.carrying.labour[k];
-    return <li key={k}><span>{l}</span><b className={`cw-${w}`}>{w==='bear'?'Bear':w==='you'?'You':w==='someone_else'?'Someone else':w==='done'?'Done':'Not needed'}</b></li>;})}</ul>
-   {d.watch&&<p className="tiny" style={{marginTop:8}}>{d.watch.now||d.watch.line}</p>}
-   {d.relief&&<p className="tiny" style={{marginTop:8}}>Taken off you so far: <b>{d.relief.label}</b>.{d.relief.achieved<d.relief.feasible?` Bear can take it as far as ${d.relief.feasibleLabel.toLowerCase()}.`:''}{d.relief.feasible<d.relief.target&&d.relief.limit?` ${d.relief.limit}`:''}</p>}</section>}
+  {!done&&<ReminderPanel taskId={id} onChanged={load} compact/>}
 
   {/* What Bear found on the web for this job (only when real pages back it; nothing otherwise). */}
   {!done&&d.found&&d.prepared?.title!=='What Bear found'&&<section className="v2-card v2-sec"><h2 className="v2-h3">What Bear found</h2>
@@ -161,34 +159,22 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {!searching&&!(d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&!d.prepared.links.length)&&<PreparedFeedback<Detail> taskId={id} onDone={(n,said)=>{setD(n);setSaved(said);}}/>}
   </section>}
 
-  {!agentOn&&<section className="v2-card v2-sec"><h2 className="v2-h3">The plan: {d.pathway.label.toLowerCase()}</h2><p className="small muted">{d.pathway.description} About {d.pathway.minutes[0]===d.pathway.minutes[1]?d.pathway.minutes[0]:`${d.pathway.minutes[0]}–${d.pathway.minutes[1]}`} min of your time.{d.pathway.chosenBy==='you'?' You chose this.':''}</p>
-   {d.pathway.why&&<p className="small" style={{color:'var(--coral)',marginTop:6}}>{d.pathway.why}</p>}
+  {/* The rest is there if she wants it, folded away: the plan, who's carrying what, category and history. */}
+  <details className="v2-card v2-sec"><summary className="v2-h3">More about this</summary>
+   {d.original&&d.original!==d.title&&<p className="small muted" style={{marginTop:8}}>You said: “{d.original}”</p>}
+   <p className="small" style={{marginTop:8}}><b>The plan: {d.pathway.label.toLowerCase()}.</b> {d.pathway.description}{d.pathway.chosenBy==='you'?' You chose this.':''}</p>
    <ol className="v2-steps">{d.steps.map(s=><li key={s.id} className={`st-${s.state}`}><span>{s.who==='bear'?'Bear: ':''}{s.text}</span></li>)}</ol>
-   <p className="tiny muted">{d.pathway.evidence.map(e=>e.note).join(' ')}</p>
-  </section>}
-
-  {(d.deadlines.outcome||d.deadlines.opportunity||d.deadlines.followUp)&&<section className="v2-card v2-sec"><h2 className="v2-h3">Dates</h2><ul className="v2-lines">
-   {d.deadlines.outcome&&<li>Needed by {fmt(d.deadlines.outcome)}{d.deadlineSource==='known_date'?' (Christmas; change it if you celebrate earlier)':''}</li>}
-   {d.deadlines.action&&d.deadlines.outcome&&d.deadlines.action<d.deadlines.outcome&&d.pathway.id!=='online'&&d.deadlines.action>=new Date().toLocaleDateString('en-CA')&&<li>Start by {fmt(d.deadlines.action)}, so there’s time to sort anything missing</li>}
-   {d.deadlines.opportunity&&d.pathway.id==='online'&&<li>Order by about {fmt(d.deadlines.opportunity)} for delivery in time (an estimate)</li>}
-   {d.deadlines.followUp&&<li>Bear checks back {fmt(d.deadlines.followUp)}</li>}
-  </ul></section>}
-
-  {d.dependencies.length>0&&<section className="v2-card v2-sec"><h2 className="v2-h3">Waiting on</h2><ul className="v2-lines">{d.dependencies.map(x=><li key={x.id}>{x.what}{x.expectedBy?` · expected ${fmt(x.expectedBy)}`:''} · {x.status==='met'?'done':'open'}</li>)}</ul></section>}
-
-  {!done&&!agentOn&&d.alternatives.length>0&&<section className="v2-card v2-sec"><h2 className="v2-h3">Other ways</h2><ul className="v2-alts">{d.alternatives.map(a=><li key={a.id}>
-   <div><strong>{a.label}</strong><span className="small muted"> · about {a.minutes[0]}–{a.minutes[1]} min</span><p className="small muted">{a.feasibility==='infeasible'?a.why:a.description}</p></div>
-   {a.feasibility!=='infeasible'&&<button type="button" className="btn ghost sm" disabled={!!busy} onClick={()=>act('sw'+a.id,`/api/bear/rre/${id}/step`,{action:'switch',pathway:a.id,explicit:true},`Done: Bear will ${a.label.toLowerCase()} instead${['online','shop'].includes(a.id)?', and remember you prefer this':''}.`)}>{a.id==='shop'?'I’d rather buy it in person':a.id==='online'?'I’d rather order it online':'Do it this way'}</button>}
-  </li>)}</ul></section>}
-
-  <section className="v2-card v2-sec"><h2 className="v2-h3">Category</h2>
-   <label className="ce-field">{d.category?.by==='bear'?'Bear filed this here. Change it if it belongs somewhere else.':'You put this here.'}
+   {d.pathway.evidence.length>0&&<p className="tiny muted">{d.pathway.evidence.map(e=>e.note).join(' ')}</p>}
+   {d.deadlines.followUp&&<p className="small" style={{marginTop:8}}>Bear checks back {fmt(d.deadlines.followUp)}.</p>}
+   {!done&&d.carrying&&<><p className="small" style={{marginTop:10}}><b>Who’s carrying what</b></p>
+    <ul className="carry-list">{([['anticipation','Noticing it'],['identification','Working out the options'],['decision','Deciding'],['execution','Doing it'],['monitoring','Keeping track']] as const).map(([k,l])=>{const w=d.carrying.labour[k];
+     return <li key={k}><span>{l}</span><b className={`cw-${w}`}>{w==='bear'?'Bear':w==='you'?'You':w==='someone_else'?'Someone else':w==='done'?'Done':'Not needed'}</b></li>;})}</ul></>}
+   <label className="ce-field" style={{marginTop:12}}>Category
     <select value={d.category?.id||''} disabled={busy==='cat'} onChange={e=>classify(e.target.value)}>{lists.map(l=><option key={l.id} value={l.id}>{l.icon} {l.title}</option>)}</select></label>
-   {area&&<label className="ce-field" style={{marginTop:10}}>Area: is this Work, Home, Family…?
+   {area&&<label className="ce-field" style={{marginTop:10}}>Area
     <select value={area} disabled={busy==='area'} onChange={e=>moveArea(e.target.value as AreaKey)}>{areaKeys.map(k=><option key={k} value={k}>{areaLabels[k]}</option>)}</select></label>}
-  </section>
-
-  {d.log.length>0&&<details className="v2-card v2-sec"><summary className="v2-h3">History</summary><ul className="v2-lines">{[...d.log].reverse().map((l,i)=><li key={i} className="small">{new Date(l.at).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}: {l.text}</li>)}</ul></details>}
-  <p className="small" style={{marginTop:16}}><Link href={`/bear/help/${id}`} className="link-btn">Notes and drafts</Link> · <Link href={`/bear/tasks/${id}`} className="link-btn">More details</Link></p>
+   {d.log.length>0&&<><p className="small" style={{marginTop:12}}><b>History</b></p><ul className="v2-lines">{[...d.log].reverse().map((l,i)=><li key={i} className="small">{new Date(l.at).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}: {l.text}</li>)}</ul></>}
+   <p className="small" style={{marginTop:12}}><Link href={`/bear/help/${id}`} className="link-btn">Notes and drafts</Link> · <Link href={`/bear/tasks/${id}`} className="link-btn">More details</Link></p>
+  </details>
  </main>;
 }
