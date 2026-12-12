@@ -2,6 +2,7 @@
 // Bear Brain: everything Bear is remembering, preparing, coordinating and helping resolve. Oversight, not a task system.
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
+import {RoomMade} from '@/components/bear/headspace';
 import {useRouter} from 'next/navigation';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
@@ -76,6 +77,7 @@ export default function BearBrain(){
   {searching?<BrainSearch/>:<>
    {week&&<WeekCard/>}
    <DoneCard say={say} onChanged={load}/>
+   <RoomMade/>
    <section className="v2-card v2-fold">
     <button type="button" className="v2-fold-head" aria-expanded={allOpen} onClick={()=>setAllOpen(o=>!o)}><span>All Tasks ({counts.all})</span><span className={`v2-chev${allOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {allOpen&&<>

@@ -16,6 +16,11 @@ export async function buildStudyExport(stores:BearStore[],o:{secret:string;study
   participants.push(row);const id=pseudonym(s.userId,o.secret);
   for(const x of (await s.list('study_responses')).filter(x=>x.studyId===o.studyId))
    responses.push({participant:id,phase:x.phase,week:x.week,instrument:x.instrument,completedOn:x.completedAt.slice(0,10),score:x.instrument==='tlx'?scoreTLX(x.answers):x.instrument==='sus'?scoreSUS(x.answers):null,answers:x.answers});
+  // Headspace answers given while in research mode only (consentScope 'research'), pseudonymous, numbers only, with versions.
+  for(const e of await s.list('behaviour_events',{where:[{column:'type',value:'capacity'}],limit:5000})){const d=e.detail as Record<string,unknown>;
+   if(d.kind!=='assessment'||d.consentScope!=='research')continue;
+   const raw=Object.fromEntries(Object.entries((d.raw||{}) as Record<string,unknown>).filter((kv):kv is [string,number]=>typeof kv[1]==='number'));
+   responses.push({participant:id,phase:'capacity',week:-1,instrument:`${d.instrument}@${d.version}/${d.scoringVersion}`,completedOn:e.at.slice(0,10),score:typeof d.score==='number'?d.score:null,answers:raw});}
  }
  return {participants,responses,excluded};
 }

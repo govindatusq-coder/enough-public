@@ -35,5 +35,14 @@ export const flags={
  // Bear's AI looks over a list of related jobs: which one next and why, and what usually comes next (lib/bear/lists/coach-ai.ts).
  // Off with BEAR_LIST_COACH_AI=off; the rules still keep track and suggest.
  listCoachAI:(env:Record<string,string|undefined>=process.env)=>env.BEAR_LIST_COACH_AI!=='off',
+ // Cognitive Capacity Engine (lib/bear/capacity). The optional headspace questions and pairing are on unless BEAR_CAPACITY=off.
+ // Everything past that is OFF unless switched on: the weekly work/time items, money estimates, research mode, calibrated
+ // prediction (also needs an approved model in the registry) and employer reporting (also needs governance sign-off).
+ capacity:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY!=='off',
+ capacityWeeklyItems:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY!=='off'&&env.BEAR_CAPACITY_WEEKLY==='on',
+ capacityEconomics:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY!=='off'&&env.BEAR_CAPACITY_ECONOMICS==='on',
+ capacityResearch:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY!=='off'&&env.BEAR_CAPACITY_RESEARCH==='on',
+ capacityCalibrated:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CAPACITY_CALIBRATED==='on',
+ employerReporting:(env:Record<string,string|undefined>=process.env)=>env.BEAR_EMPLOYER_REPORTING==='on',
  bearIdeasIntelligenceV2:()=>on('BEAR_IDEAS_V2'),                                        // one curated feed; recommendations live in Bear Ideas, not My Bear
 };

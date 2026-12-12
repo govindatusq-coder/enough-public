@@ -43,6 +43,7 @@ type View={temporal:unknown;explanation:string|null;recommended:string;style:str
 const guessCountry=()=>{try{const r=(navigator.language||'').split('-')[1]?.toUpperCase();return r==='AU'||r==='CA'||r==='US'?r:null;}catch{return null;}};
 
 import {AiConsentChoice} from '@/components/bear/ai-consent';
+import {HeadspaceScreen,useOnboardingHeadspace} from './headspace';
 export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
  const router=useRouter();
  // -2: the three-screen "How Bear works" (first time only); -1: the welcome; -3: "Can Bear use AI?" (once); 0+: one question per screen.
@@ -57,8 +58,10 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
  // Onboarding adds two "about you" screens after the questions: her work, and who she looks after (with names).
  // Then the four Proactive Help taps.
  const QS=mode==='onboarding'?QUESTIONS.filter(x=>!LEARNED.has(x.id)):QUESTIONS;
- const EXTRA=mode==='onboarding'?2+pro.length:0;const total=QS.length+EXTRA;const PRO_AT=QS.length+2;
- const q=step>=0&&step<QS.length?QS[step]:mode==='onboarding'&&step>=PRO_AT&&step<total?pro[step-PRO_AT]:null;
+ // Last, and optional: "How's your headspace?" (three taps), only if Bear may ask it (lib/bear/capacity).
+ const hs=useOnboardingHeadspace(mode==='onboarding');
+ const EXTRA=mode==='onboarding'?2+pro.length+(hs?1:0):0;const total=QS.length+EXTRA;const PRO_AT=QS.length+2;const HS_AT=hs?total-1:-9;
+ const q=step>=0&&step<QS.length?QS[step]:mode==='onboarding'&&step>=PRO_AT&&step<PRO_AT+pro.length?pro[step-PRO_AT]:null;
  useEffect(()=>{if(mode!=='onboarding'||step!==PRO_AT)return;
   // Already answered on the "people" and "work" screens: those two taps aren't asked again (the answers she gave are used).
   apiGet<{derived?:{household:string[]|null;week:string|null}}>('/api/bear/proactive').then(r=>{const h=r.derived?.household,w=r.derived?.week;
@@ -89,7 +92,7 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   {step>=0&&step<total&&<div className="ob-top">
    <button type="button" className="ob-back" onClick={()=>step>0?setStep(step-1):mode==='onboarding'?setStep(-1):router.back()} aria-label="Back">‹ Back</button>
    <div className="ob-dots" aria-label={`Question ${step+1} of ${total}`}>{Array.from({length:total},(_,i)=><i key={i} className={i<=step?'on':''}/>)}</div>
-   <button type="button" className="ob-skip" disabled={busy} onClick={skip}>Skip</button>
+   {step!==HS_AT?<button type="button" className="ob-skip" disabled={busy} onClick={skip}>Skip</button>:<span aria-hidden="true"/>}
   </div>}
   {step===-1&&<section className="ob-intro">
    <Art file="ob-welcome" className="ob-art ob-hero"/>
@@ -114,6 +117,7 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
   </section>}
   {EXTRA>0&&step===QS.length&&<AboutYou step="work" onNext={next}/>}
   {EXTRA>0&&step===QS.length+1&&<AboutYou step="people" onNext={next}/>}
+  {hs&&step===HS_AT&&<HeadspaceScreen offer={hs} onDone={next}/>}
   {step===total&&view&&<section className="ob-done" aria-live="polite">
    <Art file="ob-done" className="ob-art ob-hero"/>
    <h1 className="ob-h">{name.trim()?`Thanks, ${name.trim()}.`:'Thanks.'}</h1>

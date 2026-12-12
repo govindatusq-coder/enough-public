@@ -22,6 +22,7 @@ export default function BearPrivacy(){
    <li><b>Your account:</b> your name, email address and password (stored scrambled; we can’t read it).</li>
    <li><b>What you give Bear:</b> what you type or say, photos, screenshots, PDFs, links, and emails you forward or share to Bear, and what Bear reads from them (dates, amounts, who asked, what’s needed).</li>
    <li><b>What you set up:</b> tasks, lists, reminders, notes, answers to Bear’s questions, and what you mark done or put off.</li>
+   <li><b>Headspace answers (optional):</b> if you answer Bear’s short “how much room do you have?” questions, your answers and when you gave them. They’re only used to show you your own record and, in counts that identify no one, to see whether Bear is helping. They are never used for advertising or pricing, never sold, and never shared with an employer. Turn them off, hide the numbers or delete them in Settings.</li>
    <li><b>About your household:</b> only what you choose to tell Bear, such as your children’s first names, ages, school and allergies.</li>
    <li><b>Other people’s details you enter:</b> for example the name and mobile number of someone you ask to help through Share Bear. Please only give these if they’d expect it.</li>
    <li><b>Bills:</b> the biller, amount, dates and payment reference. Bear never asks for card numbers, CVVs or bank passwords.</li>

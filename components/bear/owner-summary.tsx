@@ -9,7 +9,14 @@ interface Summary{period:{from:string;to:string};
  experiment:{name:string;arms:Arm[];readout:string};
  gifts:{asked:number;searched:number;found:number;failed:number;tokens:{input:number;output:number}};
  changes:Record<string,number>;
- reports?:{wrong:number;dismissed:number;byReason:Record<string,number>;byKind:Record<string,number>}}
+ reports?:{wrong:number;dismissed:number;byReason:Record<string,number>;byKind:Record<string,number>};
+ capacity?:Cap}
+type Desc={n:number;mean:number|null;sd:number|null;median:number|null;ci95:number[]|null};
+type Fun={people:number;shown:number;complete:number;incomplete:number;skipped:number;dismissed:number;completionRate:number|null;dismissalRate:number|null;denominator:number;medianSeconds:number|null};
+type Cap={note:string;people:number;funnel:Record<string,Fun>;missingItems:Record<string,number>;cci3:Desc&{bins:Record<string,number>;floor:number;ceiling:number};cci1:Desc&{bins:Record<string,number>;floor:number;ceiling:number};
+ withinPersonSdCci1:Desc&{people:number};cci1VsCci3SameDay:{n:number;r:number|null};pairedChange:Desc&{negative:number;zero:number;unavailable:Record<string,number>;byFeature:Record<string,Desc>;multiFeatureBundles:number};wpi1:Record<string,number>;ati1:Record<string,number>;notCalculated:string[]}
+const f1=(x:number|null|undefined)=>x==null?'–':x.toFixed(1);
+const desc=(d:Desc)=>`n ${d.n} · mean ${f1(d.mean)}${d.ci95?` (95% CI ${f1(d.ci95[0])}–${f1(d.ci95[1])})`:''} · median ${f1(d.median)} · SD ${f1(d.sd)}`;
 const pct=(x:number|null)=>x===null?'–':`${Math.round(x*100)}%`;
 const list=(o:Record<string,number>)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' · ')||'–';
 // Asks for the owner key, then shows the numbers. The key is sent only to this app's own summary address and is not stored.
@@ -47,6 +54,14 @@ export function OwnerSummary(){
     {row('Corrected / forgot a fact',`${s.changes.factsCorrected} / ${s.changes.factsForgotten}`)}{row('Brought help back',s.changes.helpResumed)}</tbody></table></section>
    {s.reports&&<section className="card"><h2>When Bear got it wrong</h2><p className="small muted">From “Something’s wrong” and “Dismiss” under what Bear prepared. Reasons only, never anyone’s words.</p><table className="small"><tbody>
     {row('Something’s wrong',s.reports.wrong)}{row('Dismissed',s.reports.dismissed)}{row('Why',list(s.reports.byReason))}{row('On what',list(s.reports.byKind))}</tbody></table></section>}
+   {s.capacity&&<section className="card"><h2>Headspace questions</h2><p className="small muted">{s.capacity.note} People: {s.capacity.people}.</p><table className="small"><tbody>
+    {Object.entries(s.capacity.funnel).map(([k,f])=>row(k.toUpperCase(),`${f.complete}/${f.denominator} complete (${pct(f.completionRate)}) · dismissed ${pct(f.dismissalRate)} · skipped ${f.skipped} · median ${f.medianSeconds??'–'}s · ${f.people} people`))}
+    {row('CCI-3 missing items',list(s.capacity.missingItems))}{row('CCI-3',desc(s.capacity.cci3))}{row('CCI-3 spread',list(s.capacity.cci3.bins))}{row('CCI-1',desc(s.capacity.cci1))}
+    {row('Within-person SD (CCI-1)',`${s.capacity.withinPersonSdCci1.people} people · ${desc(s.capacity.withinPersonSdCci1)}`)}{row('CCI-1 ~ CCI-3 same day',`n ${s.capacity.cci1VsCci3SameDay.n} · r ${f1(s.capacity.cci1VsCci3SameDay.r)}`)}
+    {row('Paired change (after − before)',`${desc(s.capacity.pairedChange)} · negative ${s.capacity.pairedChange.negative}`)}{row('Unpaired',list(s.capacity.pairedChange.unavailable))}
+    {row('By single feature',Object.entries(s.capacity.pairedChange.byFeature).map(([k,d])=>`${k}: n ${d.n}, mean ${f1(d.mean)}`).join(' · ')||'–')}{row('Bundles (several features)',s.capacity.pairedChange.multiFeatureBundles)}
+    {row('WPI-1',list(s.capacity.wpi1))}{row('ATI-1',list(s.capacity.ati1))}</tbody></table>
+    {s.capacity.notCalculated.map(t=><p key={t} className="small muted">{t}</p>)}</section>}
   </div>}
  </>;
 }

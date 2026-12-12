@@ -45,7 +45,9 @@ export const leaveSchema=z.object({deleteAnswers:z.boolean()}).strict();
 export async function leaveStudy(store:BearStore,deleteAnswers:boolean,now=new Date()){
  const p=await ensureProfile(store);
  await store.update('profiles',p.id,{research:{...(p.research||{at:now.toISOString()}),consent:false,withdrawnAt:now.toISOString()}});
- if(deleteAnswers)for(const r of await store.list('study_responses'))await store.remove('study_responses',r.id);
+ if(deleteAnswers){for(const r of await store.list('study_responses'))await store.remove('study_responses',r.id);
+  // Headspace answers given for research go too; ordinary ones (her own record) stay unless she deletes them in Settings.
+  for(const e of await store.list('behaviour_events',{where:[{column:'type',value:'capacity'}],limit:5000}))if((e.detail as {consentScope?:string}).consentScope==='research')await store.remove('behaviour_events',e.id);}
  return {left:true,deleted:deleteAnswers};
 }
 export class StudyError extends Error{readonly status=400;}

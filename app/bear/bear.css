@@ -1558,3 +1558,19 @@
 .bear .ai-switch-row input:checked::after{transform:translateX(20px);}
 .bear .ai-switch-row input:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
 @media (prefers-reduced-motion:reduce){.bear .ai-switch-row input,.bear .ai-switch-row input::after{transition:none;}}
+/* Headspace questions (components/bear/headspace.tsx): compact, calm, nothing preselected. */
+.bear .hs .hs-item{border:0;margin:0 0 14px;padding:0;text-align:left;}
+.bear .hs-q{font-weight:600;font-size:16px;margin:0 0 8px;color:var(--ink);}
+.bear .hs-chips{gap:8px;}
+.bear .hs-chips .chip{min-height:44px;padding:0 14px;font-size:15px;}
+.bear .hs-compact .chip{min-height:40px;padding:0 12px;font-size:14px;}
+.bear .hs-chips .chip[aria-checked="true"]{background:var(--navy);color:#fff;border-color:var(--navy);}
+.bear .hs-room{margin:16px 0 4px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid var(--line);}
+.bear .hs-room-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.bear .hs-x{background:none;border:0;font-size:22px;line-height:1;color:var(--ink-2);min-width:44px;min-height:44px;margin:-10px -10px 0 0;cursor:pointer;}
+.bear .hs-thanks{text-align:center;margin:12px 0;}
+.bear .hs-list{list-style:none;padding:0;margin:12px 0 4px;display:grid;gap:6px;}
+.bear .hs-list li{display:flex;justify-content:space-between;gap:10px;font-size:15px;}
+.bear .hs-made{padding:14px 16px;}
+.bear .hs-made-h{font-weight:600;margin:0 0 4px;}
+.bear .hs-made .small{margin:2px 0;}

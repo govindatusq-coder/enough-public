@@ -4,6 +4,7 @@ import {ownerSummary,type OwnerEvent,type OwnerInference,type OwnerPerson} from 
 import {bestWindow,engagementOf} from '@/lib/bear/systems/opportunities';
 import {SYSTEMS} from '@/lib/bear/systems/catalogue';
 import type {Profile} from '@/lib/bear/domain/types';
+import {capacityAnalytics,excluded} from '@/lib/bear/capacity/analytics';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 // The owner's view of Proactive Help across everyone (see ownerSummary). Protected by BEAR_CRON_SECRET like /api/bear/health.
@@ -26,12 +27,16 @@ export async function GET(req:Request){
   for(const {body:{detail:x}} of reportRows){const a=x?.action;if(a!=='prepared_wrong'&&a!=='prepared_dismissed')continue;
    if(a==='prepared_wrong'){reports.wrong++;const k=String(x.reason||'other');reports.byReason[k]=(reports.byReason[k]||0)+1;}else reports.dismissed++;
    const kind=x.signUp?'sign-up':String(x.kind||'other');reports.byKind[kind]=(reports.byKind[kind]||0)+1;}
+  // Headspace questions: aggregate only, test accounts left out (BEAR_ANALYTICS_EXCLUDE).
+  const capRows=await all<{user_id:string;at:string;body:{detail:Record<string,unknown>}}>((a,b)=>db.from('bear_behaviour_events').select('user_id,at,body').eq('type','capacity').gte('at',from).range(a,b),20000);
+  const relRows=await all<{user_id:string;at:string;body:{detail:Record<string,unknown>}}>((a,b)=>db.from('bear_behaviour_events').select('user_id,at,body').eq('type','relief').gte('at',from).range(a,b),50000);
+  const capacity=capacityAnalytics(capRows.map(r=>({userId:r.user_id,at:r.at,detail:r.body.detail||{}})),relRows.map(r=>({userId:r.user_id,at:r.at,detail:r.body.detail||{}})),excluded());
   const gifts=await all<{body:{ok:boolean;rawOutput?:{found?:boolean}|null;usage?:{inputTokens:number;outputTokens:number}|null}}>((a,b)=>db.from('bear_ai_inferences').select('body').eq('service','GiftResearch').gte('created_at',from).range(a,b),5000);
   const people:OwnerPerson[]=profiles.map(({user_id,body:p})=>({userId:user_id,on:!!p.proactive?.on,notify:p.proactive?.notify||'daily',
    engagement:p.proactive?.on?engagementOf(p,now):null,learnedTime:!!(p.proactive?.on&&bestWindow(p,now)),
    outlook:p.proactive?.calendar===false?'off':p.calendarMoments?'on':null}));
   return json({...ownerSummary({people,events:events.map((e):OwnerEvent=>({userId:e.user_id,detail:e.body.detail||{}})),
    gifts:gifts.map(({body:g}):OwnerInference=>({ok:!!g.ok,found:!!g.rawOutput?.found,inputTokens:g.usage?.inputTokens||0,outputTokens:g.usage?.outputTokens||0})),
-   names:Object.fromEntries(SYSTEMS.map(s=>[s.id,s.name])),from,to:now.toISOString()}),reports});
+   names:Object.fromEntries(SYSTEMS.map(s=>[s.id,s.name])),from,to:now.toISOString()}),reports,capacity});
  }catch(e){return json({error:`Couldn’t read the numbers: ${(e as Error).message.slice(0,160)}`},503);}
 }

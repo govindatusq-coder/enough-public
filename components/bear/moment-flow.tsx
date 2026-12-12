@@ -5,6 +5,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
+import {RoomCheck} from './headspace';
 import {mailtoFor,smsFor} from '@/lib/bear/board/help';
 import {AppHeader,LabelChip,MamaBear} from './v2';
 import {MomentChat} from './moment-chat';
@@ -147,6 +148,8 @@ export function MomentFlow(){
      <li key={to}><button type="button" className="gm-choice" onClick={()=>go(to)}><span className="gm-choice-icon">{icon}</span><span className="gm-choice-text"><strong>{t}</strong><span>{sub}</span></span><span className="gm-chev" aria-hidden="true">{Ico.chevron}</span></button></li>)}
    </ul>
    <LoadGroups/>
+   {/* One optional question at most once a day, below the help (lib/bear/capacity/policy.ts). */}
+   <RoomCheck surface="lighten_load"/>
   </>}
 
   {cur==='break_time'&&<>{backBtn}<h1 className="gm-h">Let’s find you a little breathing room.</h1><p className="gm-q">How much time have you got?</p>{times('break')}
@@ -236,5 +239,7 @@ export function MomentFlow(){
    <div className="gm-actions"><button type="button" className="btn ghost wide" disabled={busy} onClick={()=>task(s.minutes||10,s.done)}>Another task</button><button type="button" className="btn quiet wide" onClick={()=>go('home')}>Back to Lighten Load</button></div>
    {note}
   </section>}
+  {/* Only if she answered the room question just before this: the matching "after" (at most one pair a week). */}
+  {cur==='task_complete'&&<RoomCheck surface="after_help"/>}
  </main>;
 }

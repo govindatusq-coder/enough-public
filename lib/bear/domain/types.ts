@@ -155,6 +155,9 @@ export interface Profile extends Owned{
  // Every answer she has given, newest last, with the server's time and the wording version she saw (a record, not a setting).
  aiConsentHistory?:{on:boolean;at:ISODateTime;notice:string}[];
  research?:{consent:boolean;at:ISODateTime;studyId?:string;enrolledOn?:ISODate;withdrawnAt?:ISODateTime|null}|null;
+ // Headspace questions (lib/bear/capacity): she can turn them off for good and hide the numbers. Answers themselves are behaviour
+ // events of type 'capacity'. Employer reporting consent is never set by the app until that feature exists and is reviewed.
+ measure?:{enabled:boolean;hideScores:boolean;startedAt:ISODateTime|null;changedAt:ISODateTime}|null;
  anticipations?:Record<string,{status:'watching'|'not_this_year';year:string;askOn:ISODate}>;
  ideaHistory?:Record<string,{status:'accepted'|'deferred'|'dismissed';at:ISODateTime;until?:ISODate|null}>;
  capacityToday?:{value:'5'|'15'|'30'|'block'|'none';date:ISODate}|null;
@@ -367,7 +370,7 @@ export type WealthReason='late_fee_avoided'|'early_discount_used'|'subscription_
 export interface ValueLedgerEntry extends Owned{kind:LedgerKind;reason:WealthReason|'care_task'|'protected_time';label:string;amountCents:number|null;minutes:number|null;occurredAt:ISODateTime;sourceTaskId:Id|null;sourceBillId:Id|null;defensible:boolean;isDemo:boolean;source?:'user'}
 
 // ---------- Behaviour ----------
-export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory'] as const;
+export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory','capacity'] as const;
 export type BehaviourType=typeof behaviourTypes[number];
 export interface BehaviourEvent extends Owned{type:BehaviourType;at:ISODateTime;hourLocal:number;weekday:Weekday;detail:Record<string,unknown>}
 

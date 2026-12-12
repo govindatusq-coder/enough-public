@@ -11,6 +11,7 @@ import {StudySettings} from '@/components/bear/study-settings';
 import {useCallback,useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
+import {HeadspaceSettings} from '@/components/bear/headspace';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {devicePermission,turnOnReminders,type Permission,type PushInfo} from '@/lib/bear/client-reminders';
 import {isNativeApp,openSettings} from '@/lib/bear/client-native';
@@ -87,6 +88,7 @@ export default function Me(){
    </div></section>
    <ValuesEditor onSaid={setToast}/>
    <section className="section"><p className="eyebrow">Today</p><div className="card"><p className="small">How&rsquo;s today? Bear goes gentler when you say it&rsquo;s a hard one. It asks again tomorrow.</p><div className="chips" role="group" aria-label="How's today" style={{marginTop:10}}>{(['good','full','wiped','chaos'] as const).map(m=><button key={m} type="button" className="chip" aria-pressed={data.dayMode===m} onClick={async()=>{await apiSend('/api/bear/day',{mode:data.dayMode===m?null:m});await load();}}>{{good:'Good',full:'Full',wiped:'Wiped',chaos:'Chaos'}[m]}</button>)}</div></div></section>
+   <section className="section"><p className="eyebrow">Headspace check-ins</p><HeadspaceSettings/></section>
    <section className="section"><p className="eyebrow">Reminders</p><div className="card">
     <p className="small">Bear only gets in touch when it can make something easier. Reminders always show up on My Bear{perm==='granted'?', and as notifications on this device':''}.</p>
     <p className="small muted" style={{marginTop:8}}>{native?<>Notifications on this iPhone: <strong>{perm==='granted'?'on':perm==='denied'?'off in iPhone Settings':'off'}</strong>{perm==='granted'&&<> · When Load Bear is closed: <strong>{push?.phones?(push.iphone?'on':'your phone reminds you'):'connecting…'}</strong></>}</>
