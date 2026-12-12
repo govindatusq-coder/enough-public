@@ -155,6 +155,26 @@ export async function momentFeedback(store:BearStore,input:z.infer<typeof moment
  if(input.response==='not_now')await noteDeferred(store,now);   // settled days: a day she puts things off
  if(accepted)await recordRelief(store,{event:'decision_simplified',taskId:input.taskId,source:'got_a_moment',verified:'user_confirmed',visible:false},now);
 }
+// "Something's wrong" or "Dismiss" on what Bear prepared. Either way it's set aside at once (nothing is sent anywhere). A report
+// also keeps what she said on the job, so the next look uses it, and is counted (the reason only, never her words) so whoever
+// runs Load Bear can see what Bear gets wrong. A sign-up Bear got wrong goes back to asking which club or suburb.
+export const PREPARED_REASONS=['wrong_place','wrong_details','message','not_asked','other'] as const;
+export const reportPreparedSchema=z.object({action:z.enum(['wrong','dismiss']),reason:z.enum(PREPARED_REASONS).optional(),note:z.string().trim().max(300).optional()}).strict();
+const REASON_WORDS:Record<typeof PREPARED_REASONS[number],string>={wrong_place:'wrong place or club',wrong_details:'details were wrong',message:'the message needs changing',not_asked:'not what I asked for',other:'something else'};
+export async function reportPrepared(store:BearStore,taskId:string,input:z.infer<typeof reportPreparedSchema>,now=new Date()){
+ const t=await store.get('tasks',taskId);if(!t||!t.rre)throw new Error('not_found');const plan=t.rre;const p=plan.execution.prepared;if(!p)throw new Error('already_done');
+ const ctx=await ctxOf(store,now);const at=now.toISOString();const wrong=input.action==='wrong';
+ const signUp=p.title===SIGNUP_TITLE;
+ const replaced:Prepared|null=wrong&&signUp?{kind:'note',title:SIGNUP_TITLE,lines:['You said this wasn’t right. Tell Bear which club, or your suburb, and it will look again.'],links:[],note:'',at}:null;
+ const next:Plan={...plan,execution:{...plan.execution,prepared:replaced,state:plan.execution.state==='ready_for_review'?'not_started':plan.execution.state,
+  log:[...plan.execution.log,{at,text:wrong?`You told Bear its ${p.title.toLowerCase()} wasn’t right`:`You set aside Bear’s ${p.title.toLowerCase()}`}].slice(-30)}};
+ const said=wrong?[input.reason?REASON_WORDS[input.reason]:'',input.note||''].filter(Boolean).join(': '):'';
+ // Her words go on her own job (for the next look), not into the report.
+ const notes=wrong&&said&&!signUp?[(t.notes||'').trim(),`Not right last time: ${said}`].filter(Boolean).join('\n').slice(-1000):t.notes??null;
+ const saved=await store.update('tasks',t.id,{rre:next,notes});
+ await recordBehaviour(store,'load_action',{action:wrong?'prepared_wrong':'prepared_dismissed',kind:p.kind,signUp,reason:wrong?input.reason||'other':null,taskId:t.id},now).catch(()=>null);
+ return detailFrom(saved,next,ctx);
+}
 export async function skip(store:BearStore,taskId:string,now=new Date()){
  const t=await store.get('tasks',taskId);if(!t)throw new Error('not_found');const ctx=await ctxOf(store,now);const plan=await ensurePlan(store,t,ctx,now);
  // A skip means "not now", not "not important": it's only held back for a day, and never if a deadline is close.

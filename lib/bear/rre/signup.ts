@@ -226,9 +226,20 @@ export async function searchSignUp(store:BearStore,researcher:Researcher|null,qu
 export const SIGNUP_TITLE='Where to sign up';
 const EMAIL=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 // The enquiry she can send (Bear never sends it). Who it's for is said by age and girl/boy only, never a name.
-export function enquiryFor(h:SignUpHints,club:string|null,to:string,from:string):{to:string;subject:string;body:string}{
- const act=h.activity||'the club';const kid=`${h.age?`${h.age}-year-old `:''}${h.gender==='girl'?'daughter':h.gender==='boy'?'son':'child'}`;
- return {to,subject:`Joining ${club||act}`,body:`Hi${club?` ${club}`:''},\n\nI’d like to sign my ${kid} up for ${h.activity||'the club'} this coming season. Could you let me know how to register, what age group they’d be in, the cost, and when and where training is?\n\nThanks${from?`,\n${from}`:''}`};
+// A club's own name, fit to greet ("CYMS Ipswich Swim Club"), or null. A description of what she's after ("Ipswich swim club
+// for an 11-year-old", "a local netball club") is not a name: the message then just says "Hi there".
+const SMALL=new Set(['and','of','the','for','at','on','de','&']);
+export function clubName(s:string|null|undefined):string|null{
+ if(!s)return null;
+ const c=s.replace(/\s+/g,' ').trim().replace(/\s+(?:for|near|in|around|close to|with)\b.*$/i,'').replace(/[\s.,;:!?–-]+$/,'').trim();
+ if(!c||c.length>60||c.split(' ').length>7||/\d+\s*-?\s*(?:year|yr)s?\b/i.test(c)||/^(?:a|an|the|local|any|nearby|some)\b/i.test(c))return null;
+ // Every main word starts with a capital (or is an initialism), as a name would.
+ if(!c.split(' ').every(w=>SMALL.has(w.toLowerCase())||/^[A-Z0-9'’(]/.test(w)))return null;
+ return c;
+}
+export function enquiryFor(h:SignUpHints,rawClub:string|null,to:string,from:string):{to:string;subject:string;body:string}{
+ const club=clubName(rawClub);const act=h.activity||'the club';const kid=`${h.age?`${h.age}-year-old `:''}${h.gender==='girl'?'daughter':h.gender==='boy'?'son':'child'}`;
+ return {to,subject:`Joining ${club||act}`,body:`Hi ${club||'there'},\n\nI’d like to sign my ${kid} up for ${h.activity||'the club'} this coming season. Could you let me know how to register, what age group they’d be in, the cost, and when and where training is?\n\nThanks${from?`,\n${from}`:''}`};
 }
 // What she sees. Found: the club, how to join (its page, or its email or Facebook page), and an enquiry ready to send.
 // Not found: one honest line, no generic advice.

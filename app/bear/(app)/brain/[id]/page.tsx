@@ -15,6 +15,7 @@ import {confetti} from '@/components/bear/celebrate';
 import {AgentPanel} from '@/components/bear/agent-panel';
 import {CollectionPanel} from '@/components/bear/places';
 import {ReminderPanel} from '@/components/bear/reminder-panel';
+import {PreparedFeedback} from '@/components/bear/prepared-feedback';
 import {nudgeText} from '@/lib/bear/domain/nudge';
 
 type Detail=Awaited<ReturnType<typeof import('@/lib/bear/rre/service').detailView>>;
@@ -157,6 +158,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
      <button type="submit" className="btn coral sm" disabled={!!busy||!hint.trim()}>{busy==='give'?'Looking…':'Look again'}</button></div></form>}
    {d.prepared.updated&&!d.prepared.stale&&<p className="tiny muted">Bear updated this because {d.prepared.updated.reason}.</p>}
    {d.prepared.stale&&<p className="tiny">Worth a quick check: {d.prepared.stale.reason} since Bear made this.</p>}
+   {!searching&&!(d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&!d.prepared.links.length)&&<PreparedFeedback<Detail> taskId={id} onDone={(n,said)=>{setD(n);setSaved(said);}}/>}
   </section>}
 
   {!agentOn&&<section className="v2-card v2-sec"><h2 className="v2-h3">The plan: {d.pathway.label.toLowerCase()}</h2><p className="small muted">{d.pathway.description} About {d.pathway.minutes[0]===d.pathway.minutes[1]?d.pathway.minutes[0]:`${d.pathway.minutes[0]}–${d.pathway.minutes[1]}`} min of your time.{d.pathway.chosenBy==='you'?' You chose this.':''}</p>

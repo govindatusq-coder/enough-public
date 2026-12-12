@@ -1537,3 +1537,9 @@
 .bear .skip-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:.95rem;}
 .bear .skip-list a{color:inherit;text-decoration:none;}
 .bear .skip-done{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px;}
+
+/* Something's wrong / Dismiss under Bear's prepared work */
+.bear .pf-row{margin-top:10px;}
+.bear .pf-form{margin-top:12px;display:grid;gap:8px;}
+.bear .pf-form fieldset{border:0;padding:0;margin:0;display:grid;gap:6px;}
+.bear .pf-form textarea{width:100%;}

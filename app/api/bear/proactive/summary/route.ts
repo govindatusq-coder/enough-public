@@ -20,12 +20,18 @@ export async function GET(req:Request){
  try{
   const profiles=await all<{user_id:string;body:Profile}>((a,b)=>db.from('bear_profiles').select('user_id,body').range(a,b));
   const events=await all<{user_id:string;body:{detail:Record<string,unknown>}}>((a,b)=>db.from('bear_behaviour_events').select('user_id,body').eq('type','proactive').gte('at',from).range(a,b));
+  // "Something's wrong" / "Dismiss" on Bear's prepared work: the reason and kind only.
+  const reportRows=await all<{body:{detail:Record<string,unknown>}}>((a,b)=>db.from('bear_behaviour_events').select('body').eq('type','load_action').gte('at',from).range(a,b),20000);
+  const reports={wrong:0,dismissed:0,byReason:{} as Record<string,number>,byKind:{} as Record<string,number>};
+  for(const {body:{detail:x}} of reportRows){const a=x?.action;if(a!=='prepared_wrong'&&a!=='prepared_dismissed')continue;
+   if(a==='prepared_wrong'){reports.wrong++;const k=String(x.reason||'other');reports.byReason[k]=(reports.byReason[k]||0)+1;}else reports.dismissed++;
+   const kind=x.signUp?'sign-up':String(x.kind||'other');reports.byKind[kind]=(reports.byKind[kind]||0)+1;}
   const gifts=await all<{body:{ok:boolean;rawOutput?:{found?:boolean}|null;usage?:{inputTokens:number;outputTokens:number}|null}}>((a,b)=>db.from('bear_ai_inferences').select('body').eq('service','GiftResearch').gte('created_at',from).range(a,b),5000);
   const people:OwnerPerson[]=profiles.map(({user_id,body:p})=>({userId:user_id,on:!!p.proactive?.on,notify:p.proactive?.notify||'daily',
    engagement:p.proactive?.on?engagementOf(p,now):null,learnedTime:!!(p.proactive?.on&&bestWindow(p,now)),
    outlook:p.proactive?.calendar===false?'off':p.calendarMoments?'on':null}));
-  return json(ownerSummary({people,events:events.map((e):OwnerEvent=>({userId:e.user_id,detail:e.body.detail||{}})),
+  return json({...ownerSummary({people,events:events.map((e):OwnerEvent=>({userId:e.user_id,detail:e.body.detail||{}})),
    gifts:gifts.map(({body:g}):OwnerInference=>({ok:!!g.ok,found:!!g.rawOutput?.found,inputTokens:g.usage?.inputTokens||0,outputTokens:g.usage?.outputTokens||0})),
-   names:Object.fromEntries(SYSTEMS.map(s=>[s.id,s.name])),from,to:now.toISOString()}));
+   names:Object.fromEntries(SYSTEMS.map(s=>[s.id,s.name])),from,to:now.toISOString()}),reports});
  }catch(e){return json({error:`Couldn’t read the numbers: ${(e as Error).message.slice(0,160)}`},503);}
 }

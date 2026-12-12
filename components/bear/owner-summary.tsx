@@ -8,7 +8,8 @@ interface Summary{period:{from:string;to:string};
  bySystem:{system:string;name:string;planned:number;helped:number;annoyed:number;helpRate:number|null;annoyRate:number|null}[];
  experiment:{name:string;arms:Arm[];readout:string};
  gifts:{asked:number;searched:number;found:number;failed:number;tokens:{input:number;output:number}};
- changes:Record<string,number>}
+ changes:Record<string,number>;
+ reports?:{wrong:number;dismissed:number;byReason:Record<string,number>;byKind:Record<string,number>}}
 const pct=(x:number|null)=>x===null?'–':`${Math.round(x*100)}%`;
 const list=(o:Record<string,number>)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' · ')||'–';
 // Asks for the owner key, then shows the numbers. The key is sent only to this app's own summary address and is not stored.
@@ -44,6 +45,8 @@ export function OwnerSummary(){
    <section className="card"><h2>Changes people made</h2><table className="small"><tbody>
     {row('Turned on / off',`${s.changes.turnedOn} / ${s.changes.turnedOff}`)}{row('Changed how often',s.changes.notifyChanged)}{row('Stopped calendar reading',s.changes.calendarOff)}
     {row('Corrected / forgot a fact',`${s.changes.factsCorrected} / ${s.changes.factsForgotten}`)}{row('Brought help back',s.changes.helpResumed)}</tbody></table></section>
+   {s.reports&&<section className="card"><h2>When Bear got it wrong</h2><p className="small muted">From “Something’s wrong” and “Dismiss” under what Bear prepared. Reasons only, never anyone’s words.</p><table className="small"><tbody>
+    {row('Something’s wrong',s.reports.wrong)}{row('Dismissed',s.reports.dismissed)}{row('Why',list(s.reports.byReason))}{row('On what',list(s.reports.byKind))}</tbody></table></section>}
   </div>}
  </>;
 }
