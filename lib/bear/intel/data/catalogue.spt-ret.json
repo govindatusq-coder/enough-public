@@ -1978,14 +1978,14 @@
    "title": "Find sport",
    "recognition": {
     "terms": [
-     "find a sport",
      "new sport",
      "which sport",
      "team sport",
      "join a team",
      "looking for a team",
      "sport for",
-     "try a sport"
+     "try a sport",
+     "find sport"
     ]
    },
    "intent": "Find a sport that suits the child and the family week.",
@@ -2023,7 +2023,11 @@
      "dance bag",
      "dance shoes",
      "dance tights",
-     "dance fees"
+     "dance fees",
+     "compare",
+     "session times",
+     "invoice",
+     "voucher"
     ]
    },
    "intent": "Find a dance class or studio that suits the child.",
@@ -2051,14 +2055,18 @@
      "piano lessons",
      "guitar lessons",
      "violin lessons",
-     "drum lessons",
      "singing lessons",
      "music teacher",
-     "piano teacher"
+     "piano teacher",
+     "singing teacher"
     ],
     "exclude": [
      "fees",
-     "pay"
+     "pay",
+     "sheet music",
+     "practice",
+     "practise",
+     "reeds"
     ]
    },
    "intent": "Find a music teacher or program for the child.",
@@ -2084,18 +2092,24 @@
     "terms": [
      "swimming lessons",
      "swim lessons",
-     "swim school",
      "learn to swim",
-     "swim squad",
-     "swim class",
-     "find swimming"
+     "find swimming",
+     "find swim school",
+     "join swim squad",
+     "swim school closer"
     ],
     "exclude": [
      "pay",
      "fees",
      "make up",
      "makeup",
-     "goggles"
+     "goggles",
+     "paying",
+     "refund",
+     "trial",
+     "delete",
+     "remove",
+     "cancel"
     ]
    },
    "intent": "Find a swim school or lesson program that fits.",
@@ -2172,7 +2186,7 @@
      "Isla wants to join girl guides or a coding club, check what's local"
     ],
     "abbreviated": [
-     "scouts/cubs 4 jack? tues nights"
+     "scouts or cubs 4 jack? tues nights"
     ],
     "negative": [
      "Mia's swimming holiday timetable came out, check the times"
@@ -2255,7 +2269,7 @@
      "age requirement",
      "too young",
      "age limit",
-     "how old do"
+     "min age"
     ]
    },
    "intent": "Check whether the child meets the activity's age range.",
@@ -2397,7 +2411,9 @@
      "tournament",
      "duty",
      "roster",
-     "sign up again"
+     "sign up again",
+     "form",
+     "due"
     ]
    },
    "intent": "Register the participant with the club or provider.",
@@ -2520,7 +2536,12 @@
      "add emergency contact",
      "second emergency contact",
      "emergency contact club",
-     "emergency contact playhq"
+     "emergency contact playhq",
+     "emerg contact"
+    ],
+    "exclude": [
+     "card",
+     "carnival"
     ]
    },
    "intent": "Give the club accurate emergency contacts during registration.",
@@ -2586,7 +2607,10 @@
     "exclude": [
      "play up",
      "move up",
-     "playing up"
+     "playing up",
+     "team manager",
+     "coach",
+     "moving up"
     ]
    },
    "intent": "Select the correct age group for registration.",
@@ -2677,9 +2701,9 @@
      "rego went through",
      "waitlist",
      "wait list",
-     "confirmation from club",
      "heard back from club",
-     "team allocation"
+     "team allocation",
+     "rego go through"
     ]
    },
    "intent": "Confirm the registration was accepted by the club.",
@@ -2745,7 +2769,7 @@
      "pull out of",
      "pull out",
      "deregister",
-     "withdraw from team"
+     "pulling out"
     ]
    },
    "intent": "Withdraw the participant's registration properly.",
@@ -2774,9 +2798,9 @@
      "registration fee",
      "pay footy rego",
      "pay netball rego",
-     "rego payment",
      "pay the rego",
-     "pay registration"
+     "pay registration",
+     "rego due"
     ]
    },
    "intent": "Pay the registration fee as invoiced.",
@@ -2922,6 +2946,10 @@
      "match fee",
      "pay comp",
      "team levy"
+    ],
+    "exclude": [
+     "manager",
+     "collect"
     ]
    },
    "intent": "Pay competition or game fees.",
@@ -2958,7 +2986,7 @@
      "term fees",
      "class fees",
      "pay swimming lessons",
-     "piano fees"
+     "lessons paying"
     ]
    },
    "intent": "Pay lesson or class fees for the term.",
@@ -2994,7 +3022,7 @@
      "belt grading",
      "exam fee",
      "ameb",
-     "grading payment"
+     "ameb exam"
     ]
    },
    "intent": "Pay for a grading or exam.",
@@ -3163,8 +3191,8 @@
      "receipt for",
      "file receipt",
      "download receipt",
-     "receipts folder",
-     "fees receipt"
+     "fees receipt",
+     "rcpt"
     ]
    },
    "intent": "Keep receipts for activity payments.",
@@ -3189,13 +3217,13 @@
    "recognition": {
     "terms": [
      "season draw",
-     "the draw",
-     "draw is out",
      "fixtures out",
      "import fixtures",
      "add fixtures",
      "fixture list",
-     "full draw"
+     "full draw",
+     "draw for the season",
+     "draw out"
     ],
     "exclude": [
      "updated draw",
@@ -3239,7 +3267,8 @@
      "holiday",
      "holidays",
      "next term timetable",
-     "next years"
+     "next years",
+     "hols"
     ]
    },
    "intent": "Read the term or training timetable for the child's sessions.",
@@ -3271,6 +3300,10 @@
      "where is the game",
      "where are they playing",
      "address for"
+    ],
+    "exclude": [
+     "tournament",
+     "carnival"
     ]
    },
    "intent": "Confirm where the game or session is.",
@@ -3331,7 +3364,7 @@
      "new time",
      "time changed",
      "changed to",
-     "now at"
+     "game rescheduled"
     ],
     "exclude": [
      "cancelled",
@@ -3365,8 +3398,8 @@
      "training cancelled",
      "no training",
      "game cancelled",
-     "forfeit",
-     "cancelled tonight"
+     "off today",
+     "training off"
     ],
     "exclude": [
      "rain",
@@ -3407,7 +3440,10 @@
      "both training",
      "extra session",
      "juggle training",
-     "same night training"
+     "juggle"
+    ],
+    "exclude": [
+     "back up"
     ]
    },
    "intent": "Coordinate several sessions across children or the week.",
@@ -3462,12 +3498,12 @@
    "recognition": {
     "terms": [
      "holiday timetable",
-     "school holidays training",
      "holiday training",
      "holiday schedule",
      "over the holidays",
      "easter training",
-     "holiday break"
+     "holiday break",
+     "hols timetable"
     ],
     "exclude": [
      "holiday program"
@@ -3532,7 +3568,7 @@
      "standings",
      "make finals",
      "results",
-     "finals series"
+     "gf"
     ]
    },
    "intent": "Follow the competition ladder and finals.",
@@ -3562,13 +3598,15 @@
      "in the calendar",
      "on the calendar",
      "family calendar",
-     "into the calendar"
+     "add cal"
     ],
     "exclude": [
      "remove",
      "delete",
      "clear",
-     "archive"
+     "archive",
+     "fixtures",
+     "draw"
     ]
    },
    "intent": "Put activity events into the shared family calendar.",
@@ -3605,7 +3643,8 @@
      "buy",
      "new bag",
      "new sports bag",
-     "order"
+     "order",
+     "ice pack"
     ]
    },
    "intent": "Pack the activity bag before the session.",
@@ -3666,7 +3705,7 @@
      "clean uniform",
      "washed and dry",
      "leotard washed",
-     "dry the uniform"
+     "needs washing"
     ]
    },
    "intent": "Have the activity uniform clean and ready.",
@@ -3693,11 +3732,11 @@
      "pump up ball",
      "pump ball",
      "clean boots",
-     "gear ready",
      "equipment ready",
-     "mouthguard in bag",
      "pack shin pads",
-     "stick tape"
+     "stick tape",
+     "boots cleaned",
+     "get the gear ready"
     ]
    },
    "intent": "Have the activity equipment ready to use.",
@@ -3729,6 +3768,9 @@
      "coach note",
      "teamapp",
      "team app"
+    ],
+    "exclude": [
+     "cancelled"
     ]
    },
    "intent": "Read and act on the coach's instructions.",
@@ -3820,7 +3862,10 @@
      "post game",
      "after swimming",
      "snack for after",
-     "dinner after"
+     "after trng"
+    ],
+    "exclude": [
+     "cancelled"
     ]
    },
    "intent": "Plan what happens straight after the session.",
@@ -3888,7 +3933,9 @@
      "duty",
      "roster",
      "bbq",
-     "scoring"
+     "scoring",
+     "collecting",
+     "collect"
     ]
    },
    "intent": "Tell the coach or teacher about an absence ahead of time.",
@@ -3915,11 +3962,11 @@
      "private lesson",
      "private lessons",
      "private coaching",
-     "one on one",
      "1 on 1",
      "private session",
      "extra coaching",
-     "personal coach"
+     "personal coach",
+     "one on one coaching"
     ]
    },
    "intent": "Arrange a private lesson or extra coaching.",
@@ -3950,7 +3997,7 @@
      "burning out",
      "tired from training",
      "commitment",
-     "too many sessions"
+     "too much"
     ]
    },
    "intent": "Review whether the current training commitment is sustainable.",
@@ -3982,6 +4029,12 @@
      "playing shirt",
      "club shorts",
      "club socks"
+    ],
+    "exclude": [
+     "preloved",
+     "second hand",
+     "check size",
+     "what size"
     ]
    },
    "intent": "Get the club or team uniform the activity requires.",
@@ -4048,7 +4101,15 @@
      "ballet shoes",
      "tap shoes",
      "jazz shoes",
-     "boots for"
+     "rugby boots"
+    ],
+    "exclude": [
+     "second hand",
+     "marketplace",
+     "preloved",
+     "label",
+     "laces",
+     "still fit"
     ]
    },
    "intent": "Get the footwear the activity requires.",
@@ -4135,13 +4196,13 @@
    "recognition": {
     "terms": [
      "what size",
-     "check size",
      "sizing",
      "size chart",
      "try on",
-     "which size",
      "measure feet",
-     "fitting"
+     "check size for",
+     "what size does",
+     "club fitting night"
     ]
    },
    "intent": "Check sizing before getting activity gear.",
@@ -4168,11 +4229,11 @@
      "broke at training",
      "snapped",
      "cracked",
-     "busted",
      "broken at",
-     "ripped at",
      "damaged at",
-     "smashed at"
+     "smashed at",
+     "ripped at training",
+     "busted at"
     ]
    },
    "intent": "Deal with activity gear damaged during use.",
@@ -4197,13 +4258,13 @@
    "recognition": {
     "terms": [
      "check condition",
-     "check if still",
      "still fits",
      "check gear",
      "check helmet",
      "condition of",
      "inspect",
-     "still good"
+     "still good",
+     "boots still fit"
     ]
    },
    "intent": "Check owned gear is still in safe, usable condition.",
@@ -4283,7 +4344,11 @@
      "couch",
      "furniture",
      "school uniform",
-     "laptop"
+     "laptop",
+     "bookshelf",
+     "mattress",
+     "desk",
+     "bed"
     ]
    },
    "intent": "Look for second-hand activity gear.",
@@ -4382,8 +4447,8 @@
      "take to training",
      "drive to swimming",
      "drive to dance",
-     "drive to lessons",
-     "who is taking"
+     "who is taking",
+     "lift trng"
     ],
     "exclude": [
      "carnival",
@@ -4420,6 +4485,11 @@
      "transport to comp",
      "drive to tournament",
      "bus to carnival"
+    ],
+    "exclude": [
+     "road trip",
+     "flights",
+     "fly"
     ]
    },
    "intent": "Arrange transport to games and competitions.",
@@ -4505,12 +4575,12 @@
    "recognition": {
     "terms": [
      "parking",
-     "where to park",
      "car park",
      "parking pass",
-     "parking near",
      "paid parking",
-     "street parking"
+     "street parking",
+     "where do we park",
+     "parking fills"
     ]
    },
    "intent": "Plan parking at the venue.",
@@ -4541,7 +4611,7 @@
      "who watches",
      "mind the others",
      "the little ones",
-     "babysit"
+     "who minds"
     ],
     "exclude": [
      "overnight",
@@ -4577,9 +4647,9 @@
      "pick up after",
      "collect from",
      "grab from",
-     "pick him up",
-     "pick her up",
-     "pick up at"
+     "pick up at",
+     "pick up",
+     "grabbing"
     ],
     "exclude": [
      "milk",
@@ -4625,7 +4695,7 @@
      "drop him",
      "drop her",
      "drop to",
-     "drop them"
+     "drop"
     ],
     "exclude": [
      "parcel",
@@ -4729,6 +4799,10 @@
      "whos collecting",
      "collecting today",
      "tell coach nan"
+    ],
+    "exclude": [
+     "flight",
+     "bus back"
     ]
    },
    "intent": "Update who is authorised to collect the child.",
@@ -4793,7 +4867,9 @@
     ],
     "exclude": [
      "expires",
-     "expiry"
+     "expiry",
+     "applications open",
+     "round"
     ]
    },
    "intent": "Find out what activity subsidies may exist for the household.",
@@ -4855,7 +4931,7 @@
      "health care card",
      "concession card",
      "criteria",
-     "income test"
+     "hcc"
     ]
    },
    "intent": "Check eligibility against the scheme's current rules.",
@@ -4886,7 +4962,7 @@
      "medicare number",
      "crn",
      "scan card",
-     "evidence"
+     "health care card number"
     ]
    },
    "intent": "Gather the evidence the voucher application needs.",
@@ -4925,7 +5001,11 @@
      "redeemed",
      "applied",
      "submit voucher",
-     "use voucher"
+     "use voucher",
+     "next round",
+     "round open",
+     "vouchers open",
+     "applications open"
     ]
    },
    "intent": "Prepare the voucher application for the parent to submit.",
@@ -4985,7 +5065,7 @@
      "fair play expiry",
      "voucher expire",
      "use voucher before",
-     "expiring voucher"
+     "voucher exp"
     ]
    },
    "intent": "Keep track of when a voucher expires.",
@@ -5052,7 +5132,7 @@
      "voucher processed",
      "voucher came off",
      "voucher gone through",
-     "voucher went through"
+     "voucher come off"
     ]
    },
    "intent": "Confirm the provider redeemed the voucher.",
@@ -5238,7 +5318,7 @@
      "emergency contact list",
      "update emergency contacts",
      "coach emergency contact",
-     "emergency contact for carnival"
+     "emerg contact card"
     ],
     "exclude": [
      "rego",
@@ -5271,10 +5351,10 @@
      "mouthguard still fit",
      "wearing mouthguard",
      "helmet fit",
-     "helmet fits",
      "shin pads on",
      "protection check",
-     "check protection"
+     "check protection",
+     "fit properly"
     ]
    },
    "intent": "Check protective gear fits and is worn.",
@@ -5498,7 +5578,7 @@
      "updated plan",
      "tell coach about",
      "new medication",
-     "care instructions"
+     "update asthma plan"
     ]
    },
    "intent": "Update the care instructions the club holds.",
@@ -5561,6 +5641,12 @@
      "roster",
      "our duty",
      "when is our duty"
+    ],
+    "exclude": [
+     "kiosk",
+     "duty done",
+     "recorded",
+     "levy"
     ]
    },
    "intent": "Check the volunteer roster for the household's duties.",
@@ -5727,8 +5813,13 @@
      "assistant coach",
      "team admin",
      "age coordinator",
-     "team rep",
-     "volunteer coach"
+     "volunteer coach",
+     "team mgr"
+    ],
+    "exclude": [
+     "blue card",
+     "hand back",
+     "return"
     ]
    },
    "intent": "Take on or coordinate team management.",
@@ -5789,8 +5880,8 @@
      "volunteer documents",
      "manager accreditation",
      "volunteer induction",
-     "coach certificate",
-     "coaching course"
+     "coaching course",
+     "accred"
     ]
    },
    "intent": "Have the documents a volunteer role needs.",
@@ -5863,7 +5954,8 @@
      "modem",
      "pack bag",
      "pack for",
-     "pack the bag"
+     "pack the bag",
+     "carpool"
     ]
    },
    "intent": "Help with setup or pack-down at the venue.",
@@ -5895,6 +5987,11 @@
      "cant make roster",
      "unable to do duty",
      "tell duty coordinator"
+    ],
+    "exclude": [
+     "trade",
+     "swap",
+     "cover"
     ]
    },
    "intent": "Tell the coordinator early when a duty cannot be done.",
@@ -6061,6 +6158,9 @@
      "book flights",
      "drive up to",
      "travel for nationals"
+    ],
+    "exclude": [
+     "back up"
     ]
    },
    "intent": "Coordinate travel to an away competition.",
@@ -6259,6 +6359,14 @@
      "someone to stay",
      "overnight",
      "stay over"
+    ],
+    "exclude": [
+     "mowing",
+     "lawn",
+     "dog",
+     "pet",
+     "cat",
+     "kennel"
     ]
    },
    "intent": "Arrange overnight care for children staying home during a competition trip.",
@@ -6318,9 +6426,9 @@
      "drive home from",
      "bus back",
      "arrive back",
-     "gets back",
      "return trip",
-     "home from"
+     "home from",
+     "bus back from"
     ]
    },
    "intent": "Coordinate the trip home after a competition.",
@@ -6349,9 +6457,16 @@
      "new season",
      "preseason",
      "pre season",
-     "next winter",
-     "next summer",
-     "upcoming season"
+     "summer season",
+     "winter season",
+     "next szn"
+    ],
+    "exclude": [
+     "team request",
+     "friend request",
+     "play up",
+     "move up",
+     "moving up"
     ]
    },
    "intent": "Look ahead to next season before registrations open.",
@@ -6444,7 +6559,10 @@
      "preferred day",
      "prefers",
      "play with",
-     "position"
+     "team req"
+    ],
+    "exclude": [
+     "fair play"
     ]
    },
    "intent": "Record team or session preferences for next placement.",
@@ -6474,8 +6592,8 @@
      "trophy night",
      "break up",
      "end of season party",
-     "wind up",
-     "recital"
+     "recital",
+     "pres night"
     ]
    },
    "intent": "Plan for the end-of-season event.",
@@ -6571,7 +6689,7 @@
      "archive",
      "stop reminders",
      "remove training",
-     "season over"
+     "remove from cal"
     ]
    },
    "intent": "Clear finished activity events from the calendar.",
@@ -6663,8 +6781,8 @@
      "quit",
      "cancel direct debit",
      "give notice",
-     "stop going",
-     "cancel gymnastics"
+     "cancel gymnastics",
+     "notice period"
     ]
    },
    "intent": "Stop an activity properly.",
@@ -6697,6 +6815,12 @@
      "activities next year",
      "drop an activity",
      "too much on"
+    ],
+    "exclude": [
+     "pull",
+     "withdraw",
+     "work around",
+     "fit around"
     ]
    },
    "intent": "Review all activities against family capacity.",
@@ -6949,6 +7073,10 @@
      "tea bags",
      "sparkling water",
      "cordial"
+    ],
+    "exclude": [
+     "thickener",
+     "hydralyte"
     ]
    },
    "intent": "Replenish drinks.",
@@ -7010,7 +7138,7 @@
      "vegan",
      "gf",
      "df",
-     "allergy friendly"
+     "gf bread"
     ],
     "exclude": [
      "action plan",
@@ -7046,8 +7174,8 @@
      "add to the list",
      "combine lists",
      "merge lists",
-     "one list",
-     "master list"
+     "master list",
+     "add list"
     ]
    },
    "intent": "Pull grocery needs into one list.",
@@ -7262,7 +7390,10 @@
      "razors",
      "liners",
      "hand sanitiser",
-     "sanitiser"
+     "pads and tampons"
+    ],
+    "exclude": [
+     "shin"
     ]
    },
    "intent": "Restock personal hygiene products.",
@@ -7356,10 +7487,10 @@
      "a4 paper",
      "envelopes",
      "stamps",
-     "sticky tape",
      "post it notes",
      "printer ink",
-     "ink cartridges"
+     "ink cartridges",
+     "stamps and envelopes"
     ]
    },
    "intent": "Restock household stationery.",
@@ -7491,7 +7622,11 @@
      "outgrown",
      "running shorts",
      "training shorts",
-     "club shorts"
+     "club shorts",
+     "stained",
+     "ripped",
+     "ruined",
+     "hole"
     ]
    },
    "intent": "Get everyday clothing that is needed.",
@@ -7523,6 +7658,10 @@
      "high vis",
      "scrubs",
      "work uniform"
+    ],
+    "exclude": [
+     "ironing",
+     "dry clean"
     ]
    },
    "intent": "Get clothing needed for work.",
@@ -7558,7 +7697,10 @@
     "exclude": [
      "grown out",
      "too small",
-     "outgrown"
+     "outgrown",
+     "winter clothes",
+     "summer clothes",
+     "storage"
     ]
    },
    "intent": "Get clothing for the children.",
@@ -7598,7 +7740,11 @@
      "netball shoes",
      "running shoes",
      "ballet shoes",
-     "tap shoes"
+     "tap shoes",
+     "outgrown",
+     "grown out",
+     "too small",
+     "bigger"
     ]
    },
    "intent": "Get everyday footwear.",
@@ -7630,6 +7776,11 @@
      "swimmers",
      "rashie",
      "boardies"
+    ],
+    "exclude": [
+     "compulsory",
+     "required",
+     "storage"
     ]
    },
    "intent": "Get clothing for the coming season.",
@@ -7661,6 +7812,14 @@
      "something to wear to",
      "funeral",
      "school formal"
+    ],
+    "exclude": [
+     "hem",
+     "hemmed",
+     "hemming",
+     "alterations",
+     "taken in",
+     "tailor"
     ]
    },
    "intent": "Get formal clothing for an occasion.",
@@ -7699,7 +7858,9 @@
      "sew",
      "fix",
      "repair",
-     "zip"
+     "zip",
+     "walker",
+     "wheel"
     ]
    },
    "intent": "Replace clothing that is damaged beyond use.",
@@ -7735,7 +7896,19 @@
     "exclude": [
      "what size",
      "which size",
-     "size chart"
+     "size chart",
+     "leotard",
+     "tap shoes",
+     "ballet shoes",
+     "footy boots",
+     "netball dress",
+     "jersey",
+     "charger",
+     "case",
+     "cable",
+     "plug",
+     "swap",
+     "exchange"
     ]
    },
    "intent": "Replace clothing the child has outgrown.",
@@ -7827,8 +8000,8 @@
      "fix the zip",
      "broken zip",
      "zip broke",
-     "darn",
-     "resole"
+     "resole",
+     "fix zip"
     ]
    },
    "intent": "Repair clothing instead of replacing it.",
@@ -7859,7 +8032,7 @@
      "take up",
      "taken in",
      "tailor",
-     "shorten"
+     "hemming"
     ]
    },
    "intent": "Get clothing altered to fit.",
@@ -7951,6 +8124,12 @@
      "school backpack",
      "bag for school",
      "new school bag"
+    ],
+    "exclude": [
+     "spf",
+     "sunscreen",
+     "pads",
+     "tampons"
     ]
    },
    "intent": "Get a school bag that suits the child.",
@@ -8017,7 +8196,8 @@
      "fill",
      "freeze",
      "freezer",
-     "frozen"
+     "frozen",
+     "label"
     ]
    },
    "intent": "Get a drink bottle for school.",
@@ -8136,6 +8316,12 @@
      "school ipad",
      "device for school",
      "chromebook"
+    ],
+    "exclude": [
+     "backpack",
+     "bag",
+     "sleeve",
+     "case"
     ]
    },
    "intent": "Get a device that meets the school's BYOD requirements.",
@@ -8291,6 +8477,11 @@
      "knee pads",
      "wrist guards",
      "elbow pads"
+    ],
+    "exclude": [
+     "busted",
+     "fit properly",
+     "still fit"
     ]
    },
    "intent": "Buy protective sports gear that meets the safety standard.",
@@ -8322,6 +8513,13 @@
      "martial arts gi",
      "dobok",
      "gi"
+    ],
+    "exclude": [
+     "write name",
+     "label",
+     "try on",
+     "swap",
+     "exchange"
     ]
    },
    "intent": "Buy an activity uniform from a retailer.",
@@ -8389,7 +8587,9 @@
      "restring",
      "regrip",
      "snapped",
-     "cracked"
+     "cracked",
+     "borrowed",
+     "return"
     ]
    },
    "intent": "Get a ball, bat, racquet or stick for the sport.",
@@ -8455,6 +8655,11 @@
      "kit bag",
      "cricket bag",
      "hockey bag"
+    ],
+    "exclude": [
+     "ice pack",
+     "bandage",
+     "first aid"
     ]
    },
    "intent": "Get a bag for sports gear.",
@@ -8757,7 +8962,9 @@
      "tablets",
      "tabs",
      "rinse aid",
-     "salt"
+     "salt",
+     "install",
+     "installation"
     ]
    },
    "intent": "Replace the dishwasher.",
@@ -9103,7 +9310,9 @@
      "byod",
      "case",
      "screen protector",
-     "repair"
+     "repair",
+     "charger",
+     "cable"
     ]
    },
    "intent": "Get a tablet or e-reader.",
@@ -9350,9 +9559,9 @@
      "usb stick",
      "sd card",
      "memory card",
-     "ssd",
      "icloud storage",
-     "cloud storage"
+     "cloud storage",
+     "back up"
     ]
    },
    "intent": "Get digital storage.",
@@ -9719,7 +9928,10 @@
      "hospital bed",
      "bed rail",
      "under bed",
-     "over bed"
+     "over bed",
+     "courier",
+     "deliver",
+     "removalist"
     ]
    },
    "intent": "Get furniture that is needed.",
@@ -9785,7 +9997,7 @@
      "knob",
      "replacement handle",
      "handle broke",
-     "spare"
+     "knob for"
     ]
    },
    "intent": "Get a replacement part.",
@@ -9878,6 +10090,10 @@
      "gift for party",
      "birthday pressie",
      "present for party"
+    ],
+    "exclude": [
+     "teacher",
+     "coach"
     ]
    },
    "intent": "Get a birthday present.",
@@ -9939,6 +10155,10 @@
      "educator gift",
      "daycare teacher",
      "end of year teacher"
+    ],
+    "exclude": [
+     "gift bag",
+     "wrapping"
     ]
    },
    "intent": "Get end-of-year or thank-you gifts for teachers.",
@@ -10325,7 +10545,8 @@
      "rent",
      "hire",
      "broken",
-     "brakes"
+     "brakes",
+     "ndis"
     ]
    },
    "intent": "Get a mobility aid that has been recommended.",
@@ -10421,7 +10642,7 @@
      "tena",
      "bed protector",
      "continence aids",
-     "pull ups for"
+     "conti pads"
     ]
    },
    "intent": "Restock continence supplies.",
@@ -11006,8 +11227,9 @@
      "best price",
      "price match",
      "price comparison",
-     "on sale",
-     "compare offers"
+     "compare offers",
+     "compare prices on",
+     "best price on"
     ]
    },
    "intent": "Compare offers neutrally before buying.",
@@ -11096,8 +11318,8 @@
      "delivery date",
      "how long to deliver",
      "shipping time",
-     "delivery estimate",
-     "arrive in time"
+     "arrive in time",
+     "shipping time for"
     ]
    },
    "intent": "Check delivery timing before ordering.",
@@ -11124,11 +11346,11 @@
      "add to cart",
      "cart",
      "checkout",
-     "basket",
      "ready to buy",
      "afterpay",
      "buy now",
-     "place order"
+     "place order",
+     "use afterpay for"
     ]
    },
    "intent": "Prepare a purchase for approval.",
@@ -11158,7 +11380,7 @@
      "parcel locker",
      "pickup order",
      "ready for collection",
-     "collection point"
+     "c&c"
     ]
    },
    "intent": "Collect an order.",
@@ -11247,19 +11469,21 @@
     "terms": [
      "send back",
      "return label",
-     "return to kmart",
-     "return it",
      "change of mind",
      "returns",
-     "return parcel",
-     "take back"
+     "take back",
+     "take back the",
+     "return to"
     ],
     "exclude": [
      "club",
      "borrowed",
      "jersey",
      "bibs",
-     "hired"
+     "hired",
+     "play",
+     "sport",
+     "club"
     ]
    },
    "intent": "Return a product.",
@@ -11290,8 +11514,8 @@
      "swap size",
      "exchange for",
      "wrong size",
-     "change size",
-     "bigger size"
+     "bigger size",
+     "for a bigger size"
     ],
     "exclude": [
      "wrong size case"
@@ -11325,7 +11549,7 @@
      "faulty",
      "stopped working",
      "consumer guarantee",
-     "guarantee"
+     "back under warranty"
     ]
    },
    "intent": "Make a warranty or consumer guarantee claim.",
