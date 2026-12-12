@@ -66,7 +66,9 @@ function kindByRules(title:string,original:string,listId:string|null):Kind{
  if(/\b(call|ring|phone)\b/i.test(t))return 'call';
  // "Find out…", "find ways/time…" is working something out, and "find a babysitter/cleaner/tutor" is arranging a person:
  // neither is something to buy.
- if(/\b(needs?(?!\s+to\b)|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
+ // "Need a plumber", "need someone to clean the gutters", "get a quote": a person to arrange, not something to order.
+ const person=/\b(?:needs?|get|getting|find|hire)\s+(?:(?:a|an|the|our|my|some|two|three|a few)\s+)?(?:someone|somebody|plumber|electrician|sparky|builder|tradie|mechanic|gardener|cleaner|handyman|carpenter|painter|locksmith|roofer|tiler|arborist|pest control|exterminator|babysitter|sitter|nanny|tutor|dog walker|carer|removalists?|quotes?)\b/i.test(t);
+ if(!person&&/\b(needs?(?!\s+to\b)|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
  if(/\b(fix|clean|tidy|declutter|organi[sz]e|sort out|clear out|paint|mow|wash|repair)\b/i.test(t))return 'chore';
  return 'general';
 }

@@ -44,6 +44,28 @@ Flagged off, pure functions, no callers yet: ranking · approval · providers (m
 - **Idempotent.** A `basis` hash covers the detector version, text, status, due date and corrections. The same basis means nothing is written. Opportunity ids (`taskId:sha(key)`) stay stable across re-analysis.
 - **One record per task**, stored on the task (`task.purchase`), so there are no copies and no duplicate tasks. It is exported and erased with the task.
 
+## 2a. Lighten Load: purchase help (phase 2)
+
+When she asks Bear to help with one job (Lighten Load → Let's do it, or Give it to Bear), and the job needs a trade, a repair, something hired or a tutor, Bear prepares a message she can send herself (`lib/bear/purchase/assist.ts`, wired in `lib/bear/rre/service.ts`). This uses the existing prepared card and one-tap send, so there is no new screen.
+
+- **Shown only when she asks.** It is never prepared while she is just dropping things in, and it never asks her a question.
+- **Only where Bear has nothing more specific.**
+  - A sign-up, a bill or a shopping list wins.
+  - If what Bear found online is already there, the message and its check-first lines are added beneath it.
+  - The note handing a job on to family gives way only when she said she wants to pay someone ("book a cleaner", "need someone to…").
+- **What it contains:**
+  - a quote request in her words ("Hi, our kitchen tap is leaking. Could you come and take a look? When could you do it, and roughly what would it cost?");
+  - what to have ready (brand and model, rego);
+  - what to check first (warranty, landlord if renting, repair or replace, and the safety step for a burst pipe or sparking);
+  - "ask two or three";
+  - a Google Maps search, labelled as a search.
+  For a tutor, it lists the teacher and the library first, then an enquiry.
+- **What it never does:** no supplier, price, stock or availability is named or claimed. The recipient is left blank, and nothing is sent, booked or paid.
+- **It reads only her own task.** Text that looks like an instruction, or that mentions credentials, gets nothing. So does anything the policy restricts.
+- **Fix in the same release:** "need a plumber", "need someone to clean the gutters" and "get a quote" are no longer treated as things to order online (they used to get "Order plumber → Delivery").
+- **Off switch:** `BEAR_PURCHASE_ASSIST=off`, or the master flag.
+- **Tests:** `tests/bear-purchase-assist.test.mjs`.
+
 ## 3. Data model
 
 `model.ts` (zod, `schema: 'pie-1'`). `Task.purchase` holds the reading:
@@ -173,6 +195,7 @@ On unless switched off (`=off`):
 | purchaseDecomposition | `BEAR_PURCHASE_DECOMPOSITION` |
 | purchaseResourceInference | `BEAR_PURCHASE_RESOURCE_INFERENCE` |
 | purchaseCombination | `BEAR_PURCHASE_COMBINATION` |
+| purchase help in Lighten Load | `BEAR_PURCHASE_ASSIST` |
 
 Rollout by person: `BEAR_PURCHASE_COHORT_PERCENT` (default 100).
 

@@ -39,6 +39,8 @@ import {flags} from '../flags.ts';
 import {PERSONAL_CALL} from '../board/help.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {describePreference,learn,purchasePreference} from './prefs.ts';
+import {assistOn,isPurchaseHelp,NAMES_A_TRADE,purchaseHelp,readingFor} from '../purchase/assist.ts';
+import {textOf} from '../purchase/service.ts';
 
 async function ctxOf(store:BearStore,now:Date){
  const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';
@@ -275,13 +277,31 @@ function researchPrepared(r:Research,kind:string,now:Date):Prepared{
   lines:[r.answer||'',...(r.steps||[]),date].filter(Boolean),links:(r.links||[]).map((l,i)=>({label:`${i===0?'Open':'Also'}: ${l.title.slice(0,48)}`,url:l.url})),
   note:`Bear found this online${r.areaFrom==='connection'&&r.area?` near ${r.area} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s right for you. Bear doesn’t send, book or pay for anything.`};
 }
+// Purchase Intelligence, phase 2 (lib/bear/purchase/assist.ts): a job that needs a trade, a repair or a tutor gets a quote
+// request she can send herself, only once she has asked Bear to help with it, and only where Bear has nothing more specific.
+// What Bear found online stays first; the draft and its check-first lines go with it rather than replacing it.
+function withPurchaseHelp(t:Task,plan:Plan,ctx:Ctx,now:Date,base:Prepared|null):Prepared|null{
+ if(!assistOn())return base;
+ const text=textOf(t);
+ // Bear's note handing it on to family gives way when she said she wants to pay someone ("book a cleaner").
+ if(base?.title==='A message to hand it on'&&NAMES_A_TRADE.test(text))base=null;
+ if(base&&base.title!==FOUND_TITLE||base?.draft)return base;
+ const help=purchaseHelp({title:t.title,text,record:readingFor(t,text,now),name:(ctx.profile.name||'').split(/\s+/)[0]||'',now});
+ if(!help)return base;
+ return {...(base?mergeHelp(base,help):help),basis:contentBasis(t,plan)};
+}
+const mergeHelp=(found:Prepared,help:Prepared):Prepared=>({...found,kind:'draft',draft:help.draft,
+ lines:[...found.lines,...help.lines.filter(l=>/^(?:Have ready|Check first|Renting\?|If )/.test(l))].slice(0,10),
+ links:[...found.links,...help.links].slice(0,6),note:`${found.note} The message is for you to send, if you want to.`});
 // Research came back after Bear had already made a rules-only starter: the starter gives way to what was found.
 export async function applyResearch(store:BearStore,t:Task,now:Date):Promise<void>{
  const plan=t.rre;const p=plan?.execution.prepared;if(!plan||t.research?.state!=='found'||!RESEARCH_KINDS.has(plan.kind))return;
  // With nothing prepared yet, what Bear found becomes the thing to check; a real draft or sign-up search is kept.
- if(p&&(p.title===SIGNUP_TITLE||p.title===FOUND_TITLE&&p.at>=t.research.at||p.draft))return;
- if(p&&!['form','call','steps','note'].includes(p.kind))return;
- const next=researchPrepared(t.research,plan.kind,now);
+ // A quote request Bear made earlier keeps its draft, with what was found put in front of it.
+ const help=p&&isPurchaseHelp(p)?p:null;
+ if(!help&&p&&(p.title===SIGNUP_TITLE||p.title===FOUND_TITLE&&p.at>=t.research.at||p.draft))return;
+ if(!help&&p&&!['form','call','steps','note'].includes(p.kind))return;
+ const found=researchPrepared(t.research,plan.kind,now);const next=help?mergeHelp(found,help):found;
  await store.update('tasks',t.id,{rre:{...plan,execution:{...plan.execution,prepared:{...next,basis:contentBasis(t,plan)},log:[...plan.execution.log,{at:now.toISOString(),text:'Bear looked this up online'}].slice(-30)}}});
 }
 // A sign-up: what Bear knows about where to look, then one web search for the club's own sign-up page. Nothing generic.
@@ -295,7 +315,9 @@ async function signUpFor(store:BearStore,t:Task,ctx:Ctx,now:Date,researcher:Rese
 async function prepareStep(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,opts:{openTasks?:Task[];only?:boolean;researcher?:Researcher|null;approx?:string|null}={}):Promise<Plan|null>{
  // Dropped in: a sign-up waits for a search (in the background, or when she gives it to Bear), never a rules-only guess.
  if(opts.only&&plan.kind==='form'&&isSignUpTask(t))return null;
- const prepared=await makePrepared(store,provider,t,plan,ctx,now,opts.openTasks,opts.researcher,opts.approx);
+ let prepared=await makePrepared(store,provider,t,plan,ctx,now,opts.openTasks,opts.researcher,opts.approx);
+ // Never while she's just dropping things in: only when she asks Bear to help with this one.
+ if(!opts.only)prepared=withPurchaseHelp(t,plan,ctx,now,prepared);
  if(!prepared||opts.only&&(prepared.kind==='steps'||prepared.kind==='note'))return null;
  if(prepared.kind!=='steps'&&prepared.kind!=='note')await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
  return {...plan,execution:{...plan.execution,state:'preparing',prepared,key:`${t.id}:${plan.selected}:${plan.stepIndex}`,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${prepared.title}`}]}};
@@ -361,6 +383,13 @@ export async function giveToBear(store:BearStore,provider:StructuredModelProvide
  if(s&&s.who==='you'&&plan.kind==='aspiration'&&!plan.execution.prepared){
   const p=await makePrepared(store,provider,t,plan,ctx,now);
   if(p){plan={...plan,execution:{...plan.execution,prepared:p,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${p.title}`}].slice(-30)}};await store.update('tasks',t.id,{rre:plan});}
+  return detailFrom(t,plan,ctx);
+ }
+ // Her step, and nothing ready for it: if it needs a trade or a tutor, Bear writes the quote request for her to send.
+ if(s&&s.who==='you'&&!plan.execution.prepared){
+  const p=withPurchaseHelp(t,plan,ctx,now,null);
+  if(p){plan={...plan,execution:{...plan.execution,prepared:p,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${p.title}`}].slice(-30)}};
+   await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);await store.update('tasks',t.id,{rre:plan});}
   return detailFrom(t,plan,ctx);
  }
  if(s&&s.who==='bear'){
