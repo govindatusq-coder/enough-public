@@ -1,4 +1,5 @@
 import type {StructuredModelProvider} from '../ai/provider.ts';
+import {aiAllowed} from '../ai/consent.ts';
 import {findSchoolMatch} from '../coverage/matching.ts';
 import {readSchoolNotice} from '../coverage/packs/school.ts';
 import {todayISO} from '../domain/dates.ts';
@@ -61,12 +62,14 @@ export async function processInbound(rawBody:string,headers:Headers|Record<strin
   const body=(email.text&&email.text.trim())||(email.html?htmlToText(email.html):'');
   const text=[subject,body].filter(Boolean).join('\n').slice(0,LIMITS.maxTextChars);
   let captures=0;
+  // The AI service reads the email only if she said Bear may use AI; otherwise Bear's own rules sort the text.
+  const ai=d.ai&&await aiAllowed(store)?d.ai:null;
   // Real confirmations first: they close things rather than create them.
   const confirmed=await applyConfirmation(store,text,now);
-  if(text.trim()&&!confirmed){const {extraction}=await createCapture(store,d.ai,{method:'email',text,referenceYear:now.getFullYear()});captures++;await maybeAutoSetup(store,extraction,now,d.ai).catch(()=>null);}
+  if(text.trim()&&!confirmed){const {extraction}=await createCapture(store,ai,{method:'email',text,referenceYear:now.getFullYear()});captures++;await maybeAutoSetup(store,extraction,now,ai).catch(()=>null);}
   // Attachments: only pictures and PDFs, within limits, and only when Bear can read them.
   const atts=(await d.mail.listAttachments(event.data.email_id)).filter(a=>ALLOWED.has(a.contentType.toLowerCase())&&a.size>0&&a.size<=LIMITS.maxAttachmentBytes&&!(a.contentType.startsWith('image/')&&a.size<LIMITS.minImageBytes)).slice(0,LIMITS.maxAttachments);
-  if(d.ai)for(const a of atts){try{const bytes=await d.mail.download(a.downloadUrl,LIMITS.maxAttachmentBytes);const {extraction}=await createCapture(store,d.ai,{method:'email',file:{bytes,mime:a.contentType.toLowerCase(),name:a.filename.slice(0,120)},referenceYear:now.getFullYear()});captures++;await maybeAutoSetup(store,extraction,now,d.ai).catch(()=>null);}catch{/* one bad attachment never blocks the rest */}}
+  if(ai)for(const a of atts){try{const bytes=await d.mail.download(a.downloadUrl,LIMITS.maxAttachmentBytes);const {extraction}=await createCapture(store,ai,{method:'email',file:{bytes,mime:a.contentType.toLowerCase(),name:a.filename.slice(0,120)},referenceYear:now.getFullYear()});captures++;await maybeAutoSetup(store,extraction,now,ai).catch(()=>null);}catch{/* one bad attachment never blocks the rest */}}
   await recordBehaviour(store,'research_signal',{signal:'inbound_email',captures,attachments:atts.length,confirmed:!!confirmed},now);
   await d.registry.finish(userId,key,captures||confirmed?'done':'ignored');
   return {status:200,outcome:'processed',captures};

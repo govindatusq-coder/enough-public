@@ -39,7 +39,7 @@ export async function turnOnReminders(notification?:Profile['notification'],push
   if(result==='denied')return {granted:false,message:'Notifications are off for Load Bear in your iPhone Settings. Tap Open Settings, then Notifications, and turn on Allow Notifications.'};
   return {granted:false,message:'That didn’t work. Try again in a moment.'};
  }
- if(inIPhoneApp())return {granted:false,message:'This version of the Load Bear app can’t send notifications. Update it in TestFlight, then try again.'};
+ if(inIPhoneApp())return {granted:false,message:'This version of the Load Bear app can’t send notifications. Update it from the App Store, then try again.'};
  if(!notificationsSupported())return {granted:false,message:'This browser cannot show notifications.'};
  const result=await Notification.requestPermission();
  const info=push??await apiGet<PushInfo>('/api/bear/push').catch(()=>null);

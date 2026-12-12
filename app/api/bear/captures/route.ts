@@ -91,7 +91,7 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  // A link: Bear reads the page behind it and lists what is on it, so nobody has to screenshot a long page piece by piece.
  const link=(body.method==='text'||body.method==='voice')&&!body.isDemo?linkIn(body.text):null;
  if(link){
-  const {today,children}=await todayFor(store);const read=await readLink(store,pageReaderFromEnv(),link,today);
+  const {today,children}=await todayFor(store);const read=await readLink(store,provider?pageReaderFromEnv():null,link,today);
   if(read.events.length){
    const sorted=await placePage(store,read.events,today,children);
    if(sorted.length)return json({sorted,page:{events:read.events.length,undated:read.events.filter(e=>!e.date&&!e.actionDue).length}},201);
@@ -113,7 +113,7 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
   const {today,children}=await todayFor(store);const parts=await sortParts(body.text,provider,today,children);
   // "Search for…", "find out when…": Bear looks it up and answers. Nothing is filed for the person unless the lookup comes
   // back empty, in which case the to-do is kept and Bear says why.
-  const researcher=researcherFromEnv();
+  const researcher=provider?researcherFromEnv():null;
   if(parts.length>1){
    const sorted=[];const found=[];
    for(const p of parts){

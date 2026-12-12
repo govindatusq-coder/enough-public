@@ -9,7 +9,7 @@ export default function BearPrivacy(){
  return <main id="main" className="bear-screen flow">
   <TopBar back={{href:'/bear/me',label:'Settings'}}/>
   <h1>Privacy</h1>
-  <p className="muted" style={{marginTop:8}}>What Load Bear keeps, who can see it, and how to delete it. Load Bear is an early version for invited parents.</p>
+  <p className="muted" style={{marginTop:8}}>What Load Bear keeps, who can see it, and how to delete it.</p>
   <section className="section"><p className="eyebrow">What Bear keeps</p><div className="card"><ul className="small" style={{paddingLeft:20,margin:0,display:'grid',gap:8}}>
    <li>What you give Bear: pasted text, photos, screenshots, PDFs and emails you choose to share, and what Bear reads out of them (dates, amounts, who asked, what is needed).</li>
    <li>The tasks, reminders, notes and answers you set up, and what you mark done.</li>

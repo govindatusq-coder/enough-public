@@ -8,13 +8,16 @@ import {backgroundWork} from '@/lib/bear/server/background';
 import {bearSession} from '@/lib/bear/server/session';
 import {trustedWrite} from '@/lib/public-auth';
 import {providerFromEnv,type StructuredModelProvider} from '@/lib/bear/ai/provider';
+import {aiAllowed} from '@/lib/bear/ai/consent';
 import {StoreError,type BearStore} from '@/lib/bear/store/store';
 import {CaptureError} from '@/lib/bear/services/capture';
 import {ConfirmError} from '@/lib/bear/services/task-inference';
 import {isValidTimeZone,setTimeZone} from '@/lib/bear/services/timezone';
 
 export const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
-export interface BearContext{store:BearStore;provider:StructuredModelProvider|null;user:{id:string;email:string|null;name:string;emailConfirmed?:boolean};aiAvailable:boolean}
+// provider is null unless the server has an AI key AND she said Bear may use AI; every web lookup follows the same rule
+// (routes ask for one only when provider is set). aiConsent: her own answer, so a screen can say why AI is off.
+export interface BearContext{store:BearStore;provider:StructuredModelProvider|null;user:{id:string;email:string|null;name:string;emailConfirmed?:boolean};aiAvailable:boolean;aiConsent:boolean}
 export class HttpError extends Error{readonly status:number;constructor(message:string,status:number){super(message);this.status=status;}}
 
 // Every /api/bear route: verify the user, build a request-scoped store (RLS applies),
@@ -30,14 +33,15 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
   const session=await bearSession(req);
   const tAuth=performance.now()-t0;
   if(!session)return json({error:'Sign in to give things to Bear.',signIn:'/bear/signin'},401);
-  const provider=providerFromEnv();
+  const aiConsent=await aiAllowed(session.store);
+  const provider=aiConsent?providerFromEnv():null;
   // Bear follows the clock of the device she is using: when it reports a different time zone (she travelled, or last used a
   // computer set to another zone), the saved one changes first, so what this request plans is in her local time.
   const path0=new URL(req.url).pathname;
   const tz=req.headers.get('x-bear-time-zone');
   if(tz&&isValidTimeZone(tz)&&(write||ZONE_READS.has(path0)))await setTimeZone(session.store,tz).catch(()=>null);
   const t1=performance.now();
-  const response=await handler({store:session.store,provider,user:session.user,aiAvailable:!!provider});
+  const response=await handler({store:session.store,provider,user:session.user,aiAvailable:!!provider,aiConsent});
   try{response.headers.set('Server-Timing',`auth;dur=${tAuth.toFixed(0)}, work;dur=${(performance.now()-t1).toFixed(0)}`);}catch{/* a response with fixed headers: no timing */}
   // After the person changes something (or opens the main screen), refresh what the reminder job will send for them.
   const path=new URL(req.url).pathname;

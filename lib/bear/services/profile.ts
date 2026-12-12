@@ -34,6 +34,8 @@ export const profilePatchSchema=z.object({
  valuesMap:valuesMapSchema.optional(),
  // When the person finished or skipped the "How Bear works" tour (shown once).
  tourSeenAt:z.string().datetime().nullable().optional(),
+ // Her answer to "Can Bear use AI to read what you give it?" (onboarding, the one-time card, or Settings).
+ aiConsent:z.object({on:z.boolean(),at:z.string().datetime()}).strict().optional(),
  // What the person said about offers for a group: only these four groups, only yes or no. Sensitive groups are not storable.
  formFacts:z.object({parentName:z.string().trim().max(80).optional(),phone:z.string().trim().max(40).optional(),email:z.string().trim().max(120).optional(),address:z.string().trim().max(200).optional()}).strict().optional(),
  formFactsAt:z.string().datetime().nullable().optional(),

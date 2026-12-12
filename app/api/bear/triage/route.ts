@@ -32,7 +32,7 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
   else if(i.kind==='pdf'&&i.mime==='application/pdf'&&bytes[0]===0x25)documents.push({mime:'application/pdf',bytes});
   else return json({error:'Bear can read photos (JPEG, PNG, WebP) and PDFs.',code:'unsupported'},415);
  }
- try{return json(await triage(store,provider,{images,documents,text:texts.join('\n\n')||null},new Date(),researcherFromEnv()),201);}
+ try{return json(await triage(store,provider,{images,documents,text:texts.join('\n\n')||null},new Date(),provider?researcherFromEnv():null),201);}
  // No AI key is an expected state, not a failure: said plainly with 200 so the app can use its older reading quietly.
  catch(e){if(e instanceof TriageError)return json({error:e.message,code:e.code},e.code==='missing_key'?200:e.status);throw e;}
 },{write:true});

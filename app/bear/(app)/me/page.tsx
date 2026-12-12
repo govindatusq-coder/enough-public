@@ -3,6 +3,7 @@ import {BriefSettings} from '@/components/bear/brief-settings';
 import {ForwardToBear} from '@/components/bear/forward-to-bear';
 import {CalendarConnect,GoogleConnect} from '@/components/bear/calendar-connect';
 import {DeleteMyData} from '@/components/bear/delete-my-data';
+import {AiConsentSetting} from '@/components/bear/ai-consent';
 import {FamilyDetails} from '@/components/bear/family-details';
 import {CoverageSettings} from '@/components/bear/coverage-settings';
 import {ProactiveSettings} from '@/components/bear/proactive-settings';
@@ -98,13 +99,13 @@ export default function Me(){
     {!native&&perm==='granted'&&push?.available&&!push.subscriptions&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Set up push on this device</Button></div>}
    </div></section>
    <ProactiveSettings onSaid={setToast}/>
-   <section className="section"><p className="eyebrow">Reading photos and documents</p><div className="card"><p className="small">{data.aiAvailable?'Photos, screenshots and PDFs of anything (bills, school notes, appointments, forms, messages) are read by the AI service on Bear\u2019s server. Nothing you give Bear is used to train anything, and nothing is paid without you.':'The AI service is not connected, so pictures and PDFs are off. Typed, pasted and spoken things still work.'}</p>{data.aiAvailable&&<div className="btn-row" style={{marginTop:10}}><Button className="sm" variant="ghost" disabled={aiTest==='running'} onClick={runAiTest}>{aiTest==='running'?'Testing…':'Test photo reading'}</Button></div>}{aiResult&&<p className="small" role="status" style={{marginTop:10,wordBreak:'break-word'}}>{aiResult}</p>}</div></section>
+   <section className="section"><p className="eyebrow">Reading photos and documents</p><div className="card"><p className="small">{data.aiAvailable?'Photos, screenshots and PDFs of anything (bills, school notes, appointments, forms, messages) are read by the AI service on Bear\u2019s server. Nothing you give Bear is used to train anything, and nothing is paid without you.':data.profile.aiConsent?.on!==true?'AI is off, so Bear can\u2019t read pictures or PDFs. Turn on \u201cLet Bear use AI\u201d under Privacy to use them. Typed, pasted and spoken things still work.':'The AI service is not connected, so pictures and PDFs are off. Typed, pasted and spoken things still work.'}</p>{data.aiAvailable&&<div className="btn-row" style={{marginTop:10}}><Button className="sm" variant="ghost" disabled={aiTest==='running'} onClick={runAiTest}>{aiTest==='running'?'Testing…':'Test photo reading'}</Button></div>}{aiResult&&<p className="small" role="status" style={{marginTop:10,wordBreak:'break-word'}}>{aiResult}</p>}</div></section>
    <CoverageSettings/>
    <StudySettings/>
    <ForwardToBear/>
    <CalendarConnect/>
    <GoogleConnect/>
-   <section className="section"><p className="eyebrow">Privacy</p><div className="card"><p className="small">Only you can see what you give Bear. For bills it keeps the biller, amount, dates and payment reference, never card numbers, CVVs or bank passwords. <Link href="/bear/privacy" style={{textDecoration:'underline'}}>Privacy notice</Link></p></div></section>
+   <section className="section"><p className="eyebrow">Privacy</p><div className="card"><p className="small">Only you can see what you give Bear. For bills it keeps the biller, amount, dates and payment reference, never card numbers, CVVs or bank passwords. <Link href="/bear/privacy" style={{textDecoration:'underline'}}>Privacy notice</Link></p></div><AiConsentSetting/></section>
    <section className="section"><p className="eyebrow">App</p><div className="card"><p className="small">Version <strong>{CURRENT_BUILD}</strong>. Bear checks for a newer version each time you open it.</p>
     <div className="btn-row">{updateState==='update'?<Button className="sm" variant="coral" onClick={applyUpdate}>Update now</Button>:<Button className="sm" variant="ghost" disabled={updateState==='checking'} onClick={async()=>{setUpdateState('checking');setUpdateState(await checkForUpdate());}}>{updateState==='checking'?'Checking…':'Check for updates'}</Button>}</div>
     {updateState==='current'&&<p className="faint" style={{marginTop:8}}>You&rsquo;re on the latest Bear.</p>}{updateState==='unknown'&&<p className="faint" style={{marginTop:8}}>Couldn&rsquo;t check right now. Try again when you&rsquo;re online.</p>}</div></section>

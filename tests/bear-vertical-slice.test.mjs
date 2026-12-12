@@ -166,7 +166,7 @@ test('invalid images, AI failure and network failure never produce a fake bill',
  const captures=await store.list('captures');assert.equal(captures.length,1);assert.equal(captures[0].status,'failed');assert.equal((await store.list('extractions')).length,0);
  assert.equal((await store.list('ai_inferences'))[0].ok,false);
  // no provider at all → images visibly unavailable, text still works through rules
- await assert.rejects(createCapture(store,null,{method:'photo',file:{bytes:png,mime:'image/png',name:'x.png'}}),e=>e.status===503&&/AI service is connected/.test(e.message));
+ await assert.rejects(createCapture(store,null,{method:'photo',file:{bytes:png,mime:'image/png',name:'x.png'}}),e=>e.status===503&&/while AI is off/.test(e.message));
  const text=await createCapture(store,null,{method:'text',text:'Origin Energy\nTotal amount due: $140.00\nDue date: 02/12/2026',referenceYear:2026});
  assert.equal(text.extraction.fields.amountDueCents.source,'rules');assert.equal(text.extraction.fields.dueDate.value,'2026-12-02');
  // model fails on text → rules fallback, failure recorded

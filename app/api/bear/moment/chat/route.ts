@@ -21,7 +21,7 @@ export const GET=(req:Request)=>withBear(req,async({store})=>{
 // Clear the conversation (her choice).
 export const DELETE=(req:Request)=>withBear(req,async({store})=>{await ensureProfile(store);await saveConversation(store,[]);return json({ok:true});},{write:true});
 
-export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
+export const POST=(req:Request)=>withBear(req,async({store,provider,aiConsent})=>{
  const {id,text}=sendSchema.parse(await readJson(req,32*1024));
  await ensureProfile(store);
  const history=await loadConversation(store);
@@ -41,7 +41,7 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  const ctx={today,weekday,name:(profile.name||'').split(/\s+/)[0]||'',children};
  // When she is talking about how she feels (and asking for nothing practical), Bear has no tools: no list or card comes back.
  const quiet=feelingsOnly(text);
- const chat=chatFromEnv((quiet?[]:momentTools) as unknown as Anthropic.Beta.BetaToolUnion[],{system:momentSystemPrompt(ctx)+(quiet?'\nRight now she is talking about how she feels. Respond to that only, briefly and kindly. No tasks, lists, plans or offers of help with tasks.':''),web:false});
+ const chat=aiConsent&&chatFromEnv((quiet?[]:momentTools) as unknown as Anthropic.Beta.BetaToolUnion[],{system:momentSystemPrompt(ctx)+(quiet?'\nRight now she is talking about how she feels. Respond to that only, briefly and kindly. No tasks, lists, plans or offers of help with tasks.':''),web:false});
  const since=Date.now()-24*3600000;
  const used=chat?(await store.list('ai_inferences',{where:[{column:'service',value:'MomentChat'}]})).filter(i=>Date.parse(i.createdAt)>=since).length:0;
  if(!chat||used>=DAILY_MOMENT_CHAT){const o=await offlineReply(store,text,now);return reply(o.text,o.actions);}

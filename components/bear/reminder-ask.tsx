@@ -86,10 +86,10 @@ export function ReminderAsk(){
  if(mode==='update')return <>
   <aside className="reminder-ask" role="region" aria-labelledby="reminder-ask-title" data-step="update">
    <h2 id="reminder-ask-title" className="reminder-ask-title">Update Load Bear for reminders</h2>
-   <p className="reminder-ask-text">This version of the app can’t use your location or send reminders. Open <strong>TestFlight</strong>, tap <strong>Update</strong> next to Load Bear, then open Load Bear again.</p>
+   <p className="reminder-ask-text">This version of the app can’t use your location or send reminders. Update Load Bear in the <strong>App Store</strong> (or TestFlight, if that’s where you got it), then open it again.</p>
    <div className="reminder-ask-actions">
     <button type="button" className="one-thing-link" onClick={later}>Not now</button>
-    <a className="btn coral sm" href="itms-beta://">Open TestFlight</a>
+    <a className="btn coral sm" href="itms-apps://apps.apple.com/">Open App Store</a>
    </div>
   </aside>
  </>;

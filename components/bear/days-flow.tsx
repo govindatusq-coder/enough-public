@@ -42,13 +42,14 @@ type View={temporal:unknown;explanation:string|null;recommended:string;style:str
  sets:{style:string;name:string;line:string;lists:{id:string;title:string;icon:string}[]}[]};
 const guessCountry=()=>{try{const r=(navigator.language||'').split('-')[1]?.toUpperCase();return r==='AU'||r==='CA'||r==='US'?r:null;}catch{return null;}};
 
+import {AiConsentChoice} from '@/components/bear/ai-consent';
 export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
  const router=useRouter();
- // -2: the three-screen "How Bear works" (first time only); -1: the welcome; 0+: one question per screen.
+ // -2: the three-screen "How Bear works" (first time only); -1: the welcome; -3: "Can Bear use AI?" (once); 0+: one question per screen.
  const [step,setStep]=useState(mode==='onboarding'?-1:0);const [pro,setPro]=useState<Q[]>(PRO);const [a,setA]=useState<Answers>({});const [name,setName]=useState('');const [hadName,setHadName]=useState(false);
  const [view,setView]=useState<View|null>(null);const [pick,setPick]=useState<string|null>(null);const [choosing,setChoosing]=useState(false);
- const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);const [started,setStarted]=useState<{title:string;repeat:string}[]>([]);
- useEffect(()=>{apiGet<{profile:{name:string;tourSeenAt?:string|null;temporal?:{answers:Answers}|null;country?:string|null};user?:{name?:string|null}}>('/api/bear/profile').then(({profile,user})=>{const n=profile.name?.trim()||user?.name?.trim()||'';setName(n);setHadName(!!n);
+ const [askAi,setAskAi]=useState(false);const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);const [started,setStarted]=useState<{title:string;repeat:string}[]>([]);
+ useEffect(()=>{apiGet<{profile:{name:string;aiConsent?:{on:boolean}|null;tourSeenAt?:string|null;temporal?:{answers:Answers}|null;country?:string|null};user?:{name?:string|null}}>('/api/bear/profile').then(({profile,user})=>{const n=profile.name?.trim()||user?.name?.trim()||'';setName(n);setHadName(!!n);if(mode==='onboarding'&&profile.aiConsent==null)setAskAi(true);
   // The three screens on what Bear does come before signing up; only someone who hasn't seen them gets them here.
   if(mode==='onboarding'&&!profile.tourSeenAt){let seen=false;try{seen=localStorage.getItem('bear-intro-seen')==='1';}catch{/* not available */}
    if(seen)void apiSend('/api/bear/profile',{tourSeenAt:new Date().toISOString()},'PUT').catch(()=>null);else setStep(-2);}
@@ -96,9 +97,10 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    <p className="ob-p">Tell Bear a little about how your days work, so she can help in a way that works for you.</p>
    {/* Her name comes from signing up; only asked here if Bear doesn't have it. */}
    {!hadName&&<label className="ob-name">What should Bear call you? <span>(optional)</span><input value={name} onChange={e=>setName(e.target.value)} maxLength={40} autoComplete="given-name" placeholder="Your first name"/></label>}
-   <button type="button" className="btn coral wide ob-go" onClick={()=>setStep(0)}>Let’s start</button>
+   <button type="button" className="btn coral wide ob-go" onClick={()=>setStep(askAi?-3:0)}>Let’s start</button>
    <p className="ob-small">About a minute. Skip anything.</p>
   </section>}
+  {step===-3&&<section className="ob-intro ob-ai"><AiConsentChoice onDone={()=>{setAskAi(false);setStep(0);window.scrollTo({top:0});}}/></section>}
   {q&&<section className="ob-q" aria-live="polite" key={q.id}>
    <Art file={q.art} className="ob-art"/>
    <h1 className="ob-h">{q.q}</h1>{q.sub&&<p className="ob-p">{q.sub}</p>}

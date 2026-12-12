@@ -24,7 +24,7 @@ export async function createCapture(store:BearStore,provider:StructuredModelProv
   if(file.bytes.byteLength>MAX_FILE_BYTES)throw new CaptureError('That file is bigger than 10 MB. Try a screenshot or a smaller photo.');
   if(!isImage(file.mime)&&!isDocument(file.mime))throw new CaptureError("Bear can read JPEG, PNG and WebP pictures and PDF files. That file is something else.");
   if(!looksLikeFile(file))throw new CaptureError("That file doesn't look like a valid picture or PDF.");
-  if(!provider)throw new CaptureError("Bear can't read pictures or PDFs until the AI service is connected. Paste or type it instead.",503);
+  if(!provider)throw new CaptureError("Bear can't read pictures or PDFs while AI is off. Turn on “Let Bear use AI” in Settings, or type it instead.",503);
  }
  if(!file&&!(input.text&&input.text.trim()))throw new CaptureError('Tell Bear something first.');
  const capture=await store.insert('captures',stamp<Capture>(store.userId,{method:input.method,status:'received',text:input.text?.trim()||null,documentId:null,extractionId:null,error:null,isDemo:!!input.isDemo}));

@@ -9,12 +9,12 @@ export const dynamic='force-dynamic';export const maxDuration=240;// a sign-up s
 // hasn't been looked into yet, Bear does that now (what it knows, and a web search where that helps). A sign-up gets its
 // own search for the club's page. Roughly where she is is used only if Bear has nothing better, and never stored.
 export const POST=(req:Request,{params}:{params:Promise<{id:string}>})=>withBear(req,async({store,provider})=>{const {id}=await params;
- const approx=approxPlace(req.headers);const researcher=researcherFromEnv();
+ const approx=approxPlace(req.headers);const researcher=provider?researcherFromEnv():null;
  // A sign-up search can take a couple of minutes: Bear answers now ("looking") and searches after answering; the page checks back.
  const s=await startSignUpSearch(store,id,new Date(),{researcher,approx,provider});
  if(s.detail){
   if(s.start)after(async()=>{await giveToBear(store,provider,id,new Date(),{researcher,approx,resume:true}).catch(()=>null);});
   return json(s.detail);
  }
- await researchPending(store,webAgentFromEnv(),new Date(),{ids:[id],limit:1,approx}).catch(()=>null);
+ await researchPending(store,provider?webAgentFromEnv():null,new Date(),{ids:[id],limit:1,approx}).catch(()=>null);
  return json(await giveToBear(store,provider,id,new Date(),{researcher,approx}));});

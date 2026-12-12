@@ -149,6 +149,9 @@ export interface Profile extends Owned{
  // Research participation: off unless the person explicitly opts in (study export is pseudonymous).
  // The "How Bear works" tour: shown once, then replayable from Settings.
  tourSeenAt?:ISODateTime|null;
+ // Whether Bear may send what she gives it to the AI service (Anthropic, United States) to be read, and use it to look things
+ // up on the web. Not asked yet (undefined) or no: nothing goes to the AI service and Bear works on its own rules.
+ aiConsent?:{on:boolean;at:ISODateTime}|null;
  research?:{consent:boolean;at:ISODateTime;studyId?:string;enrolledOn?:ISODate;withdrawnAt?:ISODateTime|null}|null;
  anticipations?:Record<string,{status:'watching'|'not_this_year';year:string;askOn:ISODate}>;
  ideaHistory?:Record<string,{status:'accepted'|'deferred'|'dismissed';at:ISODateTime;until?:ISODate|null}>;
