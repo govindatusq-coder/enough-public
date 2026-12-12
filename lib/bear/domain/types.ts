@@ -282,6 +282,8 @@ export interface Task extends Owned{
  reliance?:'yes'|'little'|'no'|null;
  // Who chose time-sensitive / no rush: the person's own choice is never overridden.
  timingBy?:'user'|'bear'|null;
+ /** A due date Bear read from her own words after the task was filed (once only: if she clears it, it stays cleared). */
+ dateFromWords?:ISODate|null;
  // Responsibility Engine: fields the person set themselves (never silently overwritten), and a change a
  // newer document proposes for one of them, waiting for the person's yes.
  confirmedFields?:string[];pendingUpdate?:{field:'dueAt';from:string|null;to:string|null;at:ISODateTime}|null;

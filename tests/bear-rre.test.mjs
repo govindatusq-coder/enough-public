@@ -225,3 +225,18 @@ test('a birthday gift is not a Christmas shortlist, and only lists who it is for
  const x=prepareFor(plan,{id:'t',title:'Christmas presents'},null,{name:'Sam',family},new Date('2026-12-12T00:00:00Z'));
  assert.ok(x);{assert.equal(x.title,'Christmas gift shortlist');assert.equal(x.lines.filter(l=>/^(Jess|Ava):/.test(l)).length,2);}
 });
+
+test('a date she said that missed the task is filled in once, from her own words',async()=>{
+ const {updateTask}=await import('../lib/bear/services/task-edit.ts');
+ const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sam',onboardingComplete:true});
+ await unload(s,null,{text:'Buy milk',via:'text'});const t=(await openTasks(s))[0];
+ await s.update('tasks',t.id,{title:"Track ideas for wife's birthday",dueAt:null,sorted:{...t.sorted,originalInput:'Need to track ideas for wife birthday in May 5 in 2027'}});
+ const now=new Date('2026-12-12T10:00:00+11:00');
+ const d=await detailView(s,t.id,now);assert.equal((await s.get('tasks',t.id)).dueAt,'2027-05-05');assert.equal(d.kind??'gifts','gifts');
+ await updateTask(s,t.id,{dueAt:null});await detailView(s,t.id,now);
+ assert.equal((await s.get('tasks',t.id)).dueAt,null,'cleared by her, it stays cleared');
+ // Unsure or in the past: left alone.
+ await unload(s,null,{text:'Buy bread',via:'text'});const b=(await openTasks(s)).find(x=>/bread/i.test(x.title));
+ await s.update('tasks',b.id,{dueAt:null,sorted:{...b.sorted,originalInput:'Party was on May 5 in 2025'}});await detailView(s,b.id,now);
+ assert.equal((await s.get('tasks',b.id)).dueAt,null);
+});

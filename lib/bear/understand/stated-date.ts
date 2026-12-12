@@ -17,8 +17,15 @@ export function statedDate(text:string,today:string):string|null{
   let y=ty,m=tm;if(d<td){m++;if(m>12){m=1;y++;}}
   if(d>daysIn(y,m))return null;return iso(y,m,d);}
  // "February 7", "May 8th" (month first; "7 February" is already read elsewhere)
- const md=new RegExp(`\\b(${MONTHS.join('|')}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\s*(?:,?\\s*\\d{4}|:|am|pm))`,'i').exec(text);
- if(md){const m=MONTHS.findIndex(x=>x.startsWith(md[1].toLowerCase().slice(0,3)))+1;const d=Number(md[2]);if(!m||d<1||d>daysIn(ty,m))return null;
-  const y=(m<tm||m===tm&&d<td)?ty+1:ty;return iso(y,m,d);}
+ // A year she said with it ("May 5 in 2027") is used as said; a past year is never filed.
+ const md=new RegExp(`\\b(${MONTHS.join('|')}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:\\s+in\\s+(\\d{4})\\b)?(?!\\s*(?:,?\\s*\\d{4}|:|am|pm))`,'i').exec(text);
+ if(md)return onDay(Number(md[2]),MONTHS.findIndex(x=>x.startsWith(md[1].toLowerCase().slice(0,3)))+1,md[3]?Number(md[3]):null);
+ // "5th May", "the 5th of May", "5th May in 2027" (day first with st/nd/rd/th, which the general reader leaves alone)
+ const dm=new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)\\s+(?:of\\s+)?(${MONTHS.join('|')}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\b(?:,?\\s+(?:in\\s+)?(\\d{4})\\b)?`,'i').exec(text);
+ if(dm)return onDay(Number(dm[1]),MONTHS.findIndex(x=>x.startsWith(dm[2].toLowerCase().slice(0,3)))+1,dm[3]?Number(dm[3]):null);
  return null;
+ function onDay(d:number,m:number,year:number|null):string|null{
+  if(!m||d<1)return null;
+  if(year!==null){if(year<ty||year>ty+5||d>daysIn(year,m))return null;const out=iso(year,m,d);return out>=today?out:null;}
+  const y=(m<tm||m===tm&&d<td)?ty+1:ty;return d>daysIn(y,m)?null:iso(y,m,d);}
 }

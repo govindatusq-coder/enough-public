@@ -18,6 +18,9 @@ import {advance,buildPlan,currentStep,RULES_VERSION,resolveWait,selectedPath,sta
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
+import {updateTask} from '../services/task-edit.ts';
+import {saidDate} from '../services/sorter.ts';
+import {statedDate} from '../understand/stated-date.ts';
 import {aiSignUp,isSearching,isSignUpTask,isSignUpMiss,searchingPrepared,searchSignUp,searchStalled,signUpHints,signUpPrepared,signUpQuestion,SIGNUP_TITLE} from './signup.ts';
 import type {Researcher} from '../services/lookup.ts';
 import type {Research} from '../research/model.ts';
@@ -50,7 +53,18 @@ const basisOf=(t:Task)=>`${t.title}|${t.dueAt||''}|${t.listId||''}|${t.rreChoice
 
 // Bear's plan for a task, built the first time it's needed and rebuilt when the task changes. Progress already made
 // (a step done, something prepared, a delivery being waited on) is carried over, never thrown away.
+// A date she said ("wife's birthday, May 5") that didn't make it onto the task when it was filed: Bear fills it in once,
+// from her own words only. Never when she wasn't sure, never a past date, and never again if she later clears it.
+async function withStatedDate(store:BearStore,task:Task,today:string):Promise<Task>{
+ if(task.dueAt||task.dateFromWords!==undefined&&task.dateFromWords!==null||task.status!=='open')return task;
+ const u=task.understood;if(u?.unsureDate||u?.tentative||u?.condition)return task;
+ const said=task.sorted?.originalInput||'';if(!said)return task;
+ const d=saidDate(said,today).date??statedDate(said,today);if(!d||d<today)return task;
+ const next=await updateTask(store,task.id,{dueAt:d}).catch(()=>null);if(!next)return task;
+ return store.update('tasks',task.id,{dateFromWords:d,...(task.timingBy!=='user'?{timing:'time_sensitive' as const}:{})});
+}
 export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Promise<Plan>{
+ task=await withStatedDate(store,task,ctx.today);
  const cur=task.rre;
  if(cur&&cur.rules===RULES_VERSION&&cur.basis===basisOf(task)){
   const fresh=await freshen(store,task,cur,ctx,now);if(fresh!==cur)await store.update('tasks',task.id,{rre:fresh});return fresh;}
