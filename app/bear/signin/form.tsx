@@ -28,6 +28,7 @@ export function SignInForm(){
     <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></div>
     <div className="field"><label htmlFor="password">Password</label><input id="password" type="password" autoComplete={create?'new-password':'current-password'} required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/>{create&&<span className="hint">At least 8 characters.</span>}</div>
     {message&&<p className="note" role="status" style={{marginTop:14}}>{message}</p>}
+    {create&&<p className="small muted" style={{margin:'4px 0 12px'}}>By creating a Bear you agree to the <Link href="/bear/terms" style={{textDecoration:'underline'}}>Terms of use</Link> and the <Link href="/bear/privacy" style={{textDecoration:'underline'}}>Privacy policy</Link>.</p>}
     <div className="btn-stack"><button type="submit" className="btn primary wide" disabled={busy}>{busy?'One moment…':create?'Create my Bear':'Sign in'}</button>
      <button type="button" className="btn quiet wide" onClick={()=>{setCreate(!create);setMessage('');}}>{create?'Already have a Bear? Sign in':'New here? Create a Bear'}</button>
      {!create&&<Link href="/recover" className="btn quiet wide">Forgot your password?</Link>}

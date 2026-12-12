@@ -78,9 +78,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 		<key>NSCameraUsageDescription</key>
-	<string>Take a photo of a paper bill to give it to Bear.</string>
+	<string>Take a photo of a school note, bill, form or anything else you want to give to Bear.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a screenshot or photo of a bill to give it to Bear.</string>
+	<string>Choose a screenshot or photo (a school note, bill, form or anything else) to give to Bear.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Say what is on your mind and Bear will turn it into words.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

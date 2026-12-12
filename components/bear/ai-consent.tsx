@@ -23,7 +23,7 @@ export function AiConsentChoice({onDone,heading='h1'}:{onDone:(on:boolean)=>void
    <button type="button" className="btn coral wide" disabled={busy!==null} onClick={()=>choose(true)}>{busy===true?'One moment…':'Yes, use AI'}</button>
    <button type="button" className="btn ghost wide" disabled={busy!==null} onClick={()=>choose(false)}>{busy===false?'One moment…':'No thanks'}</button>
   </div>
-  <p className="ob-small">You can change this any time in Settings. <Link href="/bear/privacy" style={{textDecoration:'underline'}}>Privacy notice</Link></p>
+  <p className="ob-small">You can change this any time in Settings. <Link href="/bear/privacy" style={{textDecoration:'underline'}}>Privacy policy</Link></p>
   {err&&<p className="note coral" role="alert">{err}</p>}
  </div>;
 }
