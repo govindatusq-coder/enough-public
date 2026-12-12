@@ -2,13 +2,22 @@ import UIKit
 import Capacitor
 import CoreLocation
 import UserNotifications
+import WebKit
 
 /// The Load Bear screen: Capacitor's web view, plus Load Bear's own native features registered with it.
 class BearViewController: CAPBridgeViewController {
     static weak var current: BearViewController?
+    private var loadFailures: LoadFailureFilter?
 
     override func capacitorDidLoad() {
         BearViewController.current = self
+        // No connection: Capacitor shows the bundled "No connection right now" page (server.errorPath in capacitor.config.json),
+        // but only for real load failures, not for a load that was cut short by another one (see LoadFailureFilter).
+        if let web = webView, let capacitorDelegate = web.navigationDelegate {
+            let filter = LoadFailureFilter(forwardingTo: capacitorDelegate)
+            loadFailures = filter
+            web.navigationDelegate = filter
+        }
         bridge?.registerPluginInstance(BearNativePlugin())
         // Taps on Load Bear's own notifications (location reminders, leave-by reminders, "Saved to Load Bear").
         bridge?.notificationRouter.localNotificationHandler = NotificationTaps.shared
@@ -25,6 +34,50 @@ class BearViewController: CAPBridgeViewController {
     func open(path: String) {
         guard path.hasPrefix("/bear"), let url = URL(string: BearGroup.server + path) else { return }
         if let web = webView { web.load(URLRequest(url: url)) } else { NotificationTaps.shared.pendingPath = path }
+    }
+}
+
+/// Sits in front of Capacitor's navigation delegate and passes everything through, except load failures that only mean one page
+/// load replaced another (a notification tap opening a page while the first page is still loading, a link handed to another
+/// app). Capacitor would answer those with the offline page (server.errorPath) even though the phone is online. A failure of
+/// the bundled offline page itself is also kept from Capacitor, so a missing file can't reload itself in a loop.
+final class LoadFailureFilter: NSObject, WKNavigationDelegate {
+    // Read from responds(to:) and forwardingTarget(for:), which are not tied to the main actor; it is set once and never changes.
+    nonisolated(unsafe) private let target: WKNavigationDelegate
+
+    init(forwardingTo target: WKNavigationDelegate) {
+        self.target = target
+        super.init()
+    }
+
+    nonisolated override func responds(to aSelector: Selector!) -> Bool {
+        super.responds(to: aSelector) || target.responds(to: aSelector)
+    }
+
+    nonisolated override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        target.responds(to: aSelector) ? target : super.forwardingTarget(for: aSelector)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if Self.isRealFailure(error) { target.webView?(webView, didFailProvisionalNavigation: navigation, withError: error) }
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if Self.isRealFailure(error) { target.webView?(webView, didFail: navigation, withError: error) }
+    }
+
+    static func isRealFailure(_ error: Error) -> Bool {
+        let e = error as NSError
+        // Cancelled because another load started.
+        if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return false }
+        // WebKit stopped it on purpose: 102 "frame load interrupted" (handed to another app or a download), 204 "plug-in will
+        // handle load" (media).
+        if e.domain == "WebKitErrorDomain" && (e.code == 102 || e.code == 204) { return false }
+        // The failing page is the app's own bundled page (capacitor://localhost/...), not the live site.
+        let failed = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)
+            ?? (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String).flatMap(URL.init(string:))
+        if let scheme = failed?.scheme?.lowercased(), scheme != "https", scheme != "http" { return false }
+        return true
     }
 }
 

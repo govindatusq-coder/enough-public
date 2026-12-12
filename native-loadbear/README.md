@@ -62,6 +62,27 @@ bundle identifier before uploading, or Xcode will offer to create it.
 * The site must be live at the origin you pass in `LOADBEAR_SERVER_URL`.
 * Supabase Auth redirect URLs must include `https://YOUR-APP.vercel.app/auth/callback?next=/bear`.
 
+## When there's no connection
+
+If the live site can't be loaded (no internet, flight mode, the site unreachable), the app shows its own bundled page,
+`www/offline.html` ("No connection right now"), instead of a blank screen. Capacitor opens it through `server.errorPath` in
+`capacitor.config.json`, which `configure.mjs` writes. `configure.mjs` also writes the site address into the page's
+`loadbear-app-url` tag, so "Try again" opens the same site the build loads; keep that tag on one line. The page tries again by
+itself when the phone comes back online, and quietly checks every 15 seconds while it is on screen (at most three automatic
+tries in two minutes). `LoadFailureFilter` in `ios/App/App/BearNativePlugin.swift` stops a load that was only cut short by
+another one (for example a notification tap during start-up) from showing this page. The bear picture is `www/bear.webp`, a
+copy of `public/bear/art/head.webp`.
+
+## Privacy manifest
+
+`ios/App/App/PrivacyInfo.xcprivacy` (in the App target's resources) tells Apple: no tracking; `UserDefaults` is used for the
+app's own settings (reason `CA92.1`: the notification address and whether "Always" location was asked for); and the data
+Load Bear collects, all linked to her account and used only to run the app: email address, name, photos she gives Bear,
+other things she gives Bear (lists, notes, documents), and precise location (only when she saves "I'm at home" from where she
+is). Place reminders are checked on the phone and are not collected. Keep it in step with the App Privacy answers in App Store
+Connect when the app starts collecting something new. The share add-on reaches no "required reason" APIs and sends nothing
+itself, so it has no manifest of its own.
+
 ## App icon
 
 The Xcode AppIcon (`ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`) is a copy of `public/bear/art/icon-master-square.png` (1024×1024, full square, no rounded corners). When the artwork changes, copy it there too, then archive and upload a new build: TestFlight only shows a new icon in a new build. iOS rounds the corners itself. `public/bear/art/icon-master.png` has rounded corners baked in, so it would show black slivers.

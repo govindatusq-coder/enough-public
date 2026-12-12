@@ -26,6 +26,7 @@
 		E43CD796532C7CD4D1C25C10 /* bear-core.js in Resources */ = {isa = PBXBuildFile; fileRef = AC00B32F6B4473B0F0C9C494 /* bear-core.js */; };
 		10D33C6EE963F56431D2EA86 /* BearShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC55B77FBB114208C76B5F6D /* BearShared.swift */; };
 		349250065B7B5829554E3BA9 /* bear-core.js in Resources */ = {isa = PBXBuildFile; fileRef = AC00B32F6B4473B0F0C9C494 /* bear-core.js */; };
+		79B6ED35C24208D57EF39FF9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A80ADD9FB05795A546A8BF19 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +76,7 @@
 		01176BB020E0CFBBB82BBB04 /* PlacePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacePicker.swift; sourceTree = "<group>"; };
 		AC55B77FBB114208C76B5F6D /* BearShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BearShared.swift; sourceTree = "<group>"; };
 		AC00B32F6B4473B0F0C9C494 /* bear-core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "bear-core.js"; sourceTree = "<group>"; };
+		A80ADD9FB05795A546A8BF19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -163,6 +165,7 @@
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 				9E488ADCFC0EEBA6DF793127 /* App.entitlements */,
+				A80ADD9FB05795A546A8BF19 /* PrivacyInfo.xcprivacy */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -271,6 +274,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				E43CD796532C7CD4D1C25C10 /* bear-core.js in Resources */,
+				79B6ED35C24208D57EF39FF9 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
