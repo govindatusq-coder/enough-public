@@ -71,9 +71,19 @@ jobs:
           BUILD="$(date -u +%Y).$((10#$(date -u +%m%d))).$((10#$(date -u +%H%M)))"
           echo "Build number $BUILD"
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # The archive is signed "to run locally" (no certificate), so a fresh build machine never makes a new Apple
+          # Development certificate (the account allows only a few, and each run used to add one). Apple's cloud signing
+          # signs it for the App Store at export. The local signature still carries the entitlements (App Group, push).
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/LoadBear.xcarchive" \
-            "${AUTH[@]}" DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD" -quiet archive
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" PROVISIONING_PROFILE_SPECIFIER="" -quiet archive
+          APP="$RUNNER_TEMP/LoadBear.xcarchive/Products/Applications/App.app"
+          for b in "$APP" "$APP/PlugIns/ShareExtension.appex"; do
+            ents="$(codesign -d --entitlements - --xml "$b" 2>/dev/null || true)"
+            echo "$ents" | grep -q 'group.au.loadbear.app' || { echo "::error::$(basename "$b") lost its App Group entitlement"; exit 1; }
+          done
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q 'aps-environment' || { echo "::error::App lost its push entitlement"; exit 1; }
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
