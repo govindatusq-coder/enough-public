@@ -116,6 +116,8 @@ export async function ensureList(store:BearStore,p:Profile,title:string,icon:str
  const id=newId();await store.update('profiles',p.id,{lists:[...lists,{id,title:title.slice(0,40),icon,order:(lists.length?Math.max(...lists.map(l=>l.order)):0)+1}]});return id;
 }
 const ICON:Record<string,string>={food:'🥫',family:'🎁',planning:'🗓️',children:'🎒',travel:'🧳',home:'🏠',money:'💳',health:'🩺',work:'💼',shared:'🤝',life:'📌'};
+// A list's own icon where its group's would mislead (a wishlist isn't a health matter).
+const iconOf=(s:{title:string;group:string})=>/\b(?:wish|gift|present)/i.test(s.title)?'🎁':/\bbooks?\b/i.test(s.title)?'📚':ICON[s.group];
 
 export async function saveSystem(store:BearStore,input:SaveInput,now=new Date()){
  const s=systemById(input.systemId);if(!s)throw Object.assign(new Error('Unknown system'),{status:404});
@@ -134,12 +136,12 @@ export async function saveSystem(store:BearStore,input:SaveInput,now=new Date())
  const title=titleFor(s,person,input.place||null);let listId=prev?.listId||null;
  const taskIds=(input.taskIds||[]).slice(0,40);
  if(s.use==='file'&&taskIds.length){
-  listId=listId&&listsOf(p).some(l=>l.id===listId)?listId:await ensureList(store,p,title,ICON[s.group]);
+  listId=listId&&listsOf(p).some(l=>l.id===listId)?listId:await ensureList(store,p,title,iconOf({title,group:s.group}));
   if(listId)for(const id of taskIds){const t=await store.get('tasks',id);if(t&&t.userId===store.userId&&t.status==='open'&&t.listId!==listId)await store.update('tasks',id,{listId});}
  }
  if(s.use==='checklist'){
   // The chosen items become a short checklist for this occasion (ordinary tasks in one list); the template is kept for next time.
-  p=await ensureProfile(store);listId=await ensureList(store,p,title,ICON[s.group]);
+  p=await ensureProfile(store);listId=await ensureList(store,p,title,iconOf({title,group:s.group}));
   if(listId){const tz=p.lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);
    const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});let rank=0;
    for(const it of items){if(open.some(t=>t.listId===listId&&norm(t.title)===norm(it.text)))continue;await createOne(store,sortOne(it.text,today),null,today,rank++,listId,now);}}

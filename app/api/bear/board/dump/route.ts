@@ -34,6 +34,8 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  else{try{tip=await afterDrop(store,afterIds,new Date(),process.env,provider);}catch{/* planning can happen later; nothing is lost */}}
  // Proactive Help: at most one quiet suggestion about a system this could start (Bear's own rules; no AI). Never alongside a tip.
  let suggestion=null;
- if(!tip){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
+ // A list she just started ("gift ideas for…") is the answer to what she said: no second idea for another list beside it.
+ const started=(r.routed?.groups||[]).some(g=>g.created);
+ if(!tip&&!started){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
  return json({...r,tip,suggestion,undoId:await undo()},201);
 });

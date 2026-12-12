@@ -19,6 +19,8 @@ import {todayISO} from '../domain/dates.ts';
 import {understand,INJECTION,type Seg,type Understanding} from './read.ts';
 import {statedDate} from './stated-date.ts';
 import {updateTask} from '../services/task-edit.ts';
+import {joinBrokenLines} from './join-lines.ts';
+import {ideasList} from '../lists/router.ts';
 import {doneHistory,alreadyDone,pastContext,noteHeld,overrideOf,notHeldKeys,NOT_HELD_DAYS,type Done} from './history.ts';
 import {KEEP_DAYS,forgetExpired} from '../memory/context.ts';
 import {recordRelief} from '../adaptive/relief.ts';
@@ -128,6 +130,7 @@ async function applyRhythm(store:BearStore,id:string,said:string,today:string,rh
 }
 
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
+ input={...input,text:joinBrokenLines(input.text)};
  const profile=await forgetExpired(store,await ensureProfile(store),now).catch(()=>ensureProfile(store));const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);
  const children=(profile.people||[]).filter(p=>p.role==='child').map(p=>p.name).filter(Boolean);
  const partner=(profile.people||[]).find(p=>p.role==='partner')?.name||null;
@@ -248,8 +251,14 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const said=(lines.length>1?lines.filter(l=>!INJECTION.test(l)):lines).join('\n').trim();
  const meta={original:u.redacted??(u.normalised!==input.text||sent!==input.text.trim()?said||null:null),understood:summaryOf(u)};
  const parts:DumpResult[]=[];
+ // One sentence asking for a list of ideas ("a list of ideas for Christmas that I can send to my wife") is that list, whole:
+ // never cut at "that I…" into pieces that mean nothing on their own.
+ const wholeIdeas=!input.text.trim().includes('\n')&&tasks.length>1&&!!ideasList(input.text.trim(),today);
+ if(wholeIdeas)parts.push(await unload(store,provider,{text:input.text.trim(),via:input.via,when:input.when},now,{meta}));
+ else{
  for(const s of listy)parts.push(await unload(store,provider,{text:s.text,via:input.via},now,{meta}));
  if(rest.length)parts.push(await unload(store,provider,{text:rest.map(s=>s.text).join('\n'),via:input.via,when:input.when},now,{meta}));
+ }
  const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);

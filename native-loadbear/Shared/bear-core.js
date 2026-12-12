@@ -659,6 +659,17 @@
     const m = /^(?:(?:i\s+)?(?:need|want|have|got)\s+to\s+|please\s+|can you\s+|i[’']?d like to\s+)?(?:(track|keep track of|keep|collect|jot down|jot|gather|note down|note|start|save|write down|think of|come up with|brainstorm)\s+(?:a\s+list\s+of\s+|some\s+|a\s+few\s+|my\s+)?)?((?:gift|present|pressie)\s+)?ideas?\s+(?:for|about)\s+(.+?)\s*[.!]?$/i.exec(text.trim());
     const bare = /^(?:(?:my|our|the)\s+)?(.{2,40}?)\s+(?:gift|present|pressie)\s+ideas$/i.exec(text.trim().replace(/[.!]+$/, ""));
     if (bare && !/\b(?:need|want|buy|get|order)\b/i.test(bare[1])) return { title: cap2(`${bare[1]} gift ideas`).slice(0, 40), day: null };
+    const of = /^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+(?:make|start|keep)\s+)?|(?:make|start|keep)\s+(?:me\s+)?)?(?:a\s+|my\s+)?list\s+of\s+((?:gift|present)\s+)?ideas(?:\s+(?:of|for)\s+(?:things|stuff|presents|gifts))?\s+for\s+(.+?)\s*[.!]?$/i.exec(text.trim());
+    if (of) {
+      const cut = /^(.+?)\s+(?:that|which|so)\s+(.+)$/i.exec(of[2]) || /^(.+?)\s+(to\s+(?:send|share|give)\b.+)$/i.exec(of[2]);
+      const head = cut ? cut[1] : of[2], tail = cut ? cut[2] : "";
+      const to = /\bsend\s+(?:it\s+|them\s+|this\s+)?to\s+(?:me|my|our)\s+([a-z]+)/i.exec(tail) || /\b(?:share|give)\s+(?:it\s+|them\s+)?(?:with|to)\s+(?:me|my|our)\s+([a-z]+)/i.exec(tail);
+      const what = head.replace(DATE_WORDS, "").replace(/^(?:my|our)\s+/i, "").trim();
+      if (!what || what.split(/\s+/).length > 6) return null;
+      const kind = of[1] ? "gift ideas" : "ideas";
+      const name = OCCASION.test(what) ? `${what} ${kind}` : `${kind} for ${what}`;
+      return { title: cap2(`${name}${to ? ` to send to my ${to[1].toLowerCase()}` : ""}`).slice(0, 40), day: null };
+    }
     if (!m || !m[1] && !m[2]) return null;
     const raw = m[3];
     const gift = !!m[2] || OCCASION.test(raw);
@@ -709,7 +720,7 @@
     const ideas = ideasList(t2, today);
     if (ideas) {
       const mine = listNamed(ideas.title, lists);
-      const group = mine && !mine.preference ? { action: "append", listId: mine.id, title: mine.title, icon: iconFor(mine.title), members: [], explicit: true, why: "your ideas list" } : { action: "create", listId: null, title: ideas.title, icon: "🎁", members: [], explicit: true, why: "a list to collect ideas" };
+      const group = mine && !mine.preference ? { action: "append", listId: mine.id, title: mine.title, icon: iconFor(mine.title), members: [], explicit: true, why: "your ideas list" } : { action: "create", listId: null, title: ideas.title, icon: /\b(gift|present|christmas|xmas|birthday)\b/i.test(ideas.title) || OCCASION.test(ideas.title) ? "🎁" : iconFor(ideas.title), members: [], explicit: true, why: "a list to collect ideas" };
       return { kind: "route", groups: [group], loose: ideas.day ? [{ text: ideas.day, listId: null, whole: true }] : [] };
     }
     if (recent) {

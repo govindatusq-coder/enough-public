@@ -238,6 +238,13 @@ export function ideasList(text:string,today:string):{title:string;day:string|nul
  // "Christmas gift ideas", "Ava's birthday present ideas": the list's name on its own.
  const bare=/^(?:(?:my|our|the)\s+)?(.{2,40}?)\s+(?:gift|present|pressie)\s+ideas$/i.exec(text.trim().replace(/[.!]+$/,''));
  if(bare&&!/\b(?:need|want|buy|get|order)\b/i.test(bare[1]))return {title:cap(`${bare[1]} gift ideas`).slice(0,40),day:null};
+ // "A list of ideas of things for Christmas that I can send to my wife": the list, named for what it's for and who gets it.
+ const of=/^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+(?:make|start|keep)\s+)?|(?:make|start|keep)\s+(?:me\s+)?)?(?:a\s+|my\s+)?list\s+of\s+((?:gift|present)\s+)?ideas(?:\s+(?:of|for)\s+(?:things|stuff|presents|gifts))?\s+for\s+(.+?)\s*[.!]?$/i.exec(text.trim());
+ if(of){const cut=/^(.+?)\s+(?:that|which|so)\s+(.+)$/i.exec(of[2])||/^(.+?)\s+(to\s+(?:send|share|give)\b.+)$/i.exec(of[2]);const head=cut?cut[1]:of[2],tail=cut?cut[2]:'';
+  const to=/\bsend\s+(?:it\s+|them\s+|this\s+)?to\s+(?:me|my|our)\s+([a-z]+)/i.exec(tail)||/\b(?:share|give)\s+(?:it\s+|them\s+)?(?:with|to)\s+(?:me|my|our)\s+([a-z]+)/i.exec(tail);
+  const what=head.replace(DATE_WORDS,'').replace(/^(?:my|our)\s+/i,'').trim();if(!what||what.split(/\s+/).length>6)return null;
+  const kind=of[1]?'gift ideas':'ideas';const name=OCCASION.test(what)?`${what} ${kind}`:`${kind} for ${what}`;
+  return {title:cap(`${name}${to?` to send to my ${to[1].toLowerCase()}`:''}`).slice(0,40),day:null};}
  if(!m||(!m[1]&&!m[2]))return null;
  const raw=m[3];const gift=!!m[2]||OCCASION.test(raw);
  const occasion=raw.replace(DATE_WORDS,'').replace(/\b(wife|husband|partner|mum|mom|dad|sister|brother|son|daughter|nan|nana|grandma|grandpa|pop|boss|friend)\s+(birthday|bday|anniversary)\b/gi,'$1’s $2').replace(/\s+/g,' ').replace(/[\s,.;:]+$/,'').trim();
@@ -290,7 +297,7 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  const ideas=ideasList(t,today);
  if(ideas){const mine=listNamed(ideas.title,lists);
   const group:Group=mine&&!mine.preference?{action:'append',listId:mine.id,title:mine.title,icon:iconFor(mine.title),members:[],explicit:true,why:'your ideas list'}
-   :{action:'create',listId:null,title:ideas.title,icon:'🎁',members:[],explicit:true,why:'a list to collect ideas'};
+   :{action:'create',listId:null,title:ideas.title,icon:/\b(gift|present|christmas|xmas|birthday)\b/i.test(ideas.title)||OCCASION.test(ideas.title)?'🎁':iconFor(ideas.title),members:[],explicit:true,why:'a list to collect ideas'};
   return {kind:'route',groups:[group],loose:ideas.day?[{text:ideas.day,listId:null,whole:true}]:[]};}
 
  // 6. Follow-ups and corrections lean on the list she was just adding to.
