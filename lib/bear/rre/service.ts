@@ -236,10 +236,26 @@ async function ideasFromLists(store:BearStore,t:Task,lists:BearList[]):Promise<{
  const open=(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(x=>x.listId===hit.l.id).sort((a,b)=>(a.rank??0)-(b.rank??0));
  return {title:hit.l.title,ideas:open.map(x=>x.title).slice(0,12)};
 }
+const SMALL_STEPS_SCHEMA={type:'object',additionalProperties:false,required:['steps'],properties:{steps:{type:'array',items:{type:'string'}}}} as const;
+const smallStepsOut=z.object({steps:z.array(z.string().trim().min(3).max(140)).min(2).max(6)});
+const SMALL_STEPS_PROMPT=`Someone wrote down a goal they want to work towards at their own pace. Suggest 3 to 5 small, concrete first steps that fit this exact goal, each doable in 10 to 20 minutes, written as short plain Australian English instructions in order. For a money goal: working out the gap, what they could offer or charge for, one real option to look into. No guarantees, no specific products, brands, companies or prices, no investment, tax or legal advice, no deadlines or pressure. Use only what you were told.`;
+async function smallSteps(provider:StructuredModelProvider,t:Task):Promise<string[]|null>{
+ const r=await provider.extract({schema:SMALL_STEPS_SCHEMA as unknown as Record<string,unknown>,system:SMALL_STEPS_PROMPT,text:[t.title,t.sorted?.originalInput&&t.sorted.originalInput!==t.title?t.sorted.originalInput:'',t.notes||''].filter(Boolean).join('\n').slice(0,800),images:[],documents:[],maxOutputTokens:800,meter:'SmallSteps'});
+ const p=smallStepsOut.safeParse(r.output);return p.success?p.data.steps.slice(0,5):null;
+}
+// Without AI: a money goal still gets real first steps (general ones, true for anyone). Other goals get nothing invented.
+function moneySteps(title:string):string[]|null{
+ if(!/\b(?:make|earn|save|bring in|income|money|side hustle)\b|\$\s?\d/i.test(title))return null;
+ return ['Write down what comes in and goes out each fortnight now, so you know the gap','List three things you’re good at or could charge for','Look into one option: more hours, a side job, or selling things you don’t use','Pick the one that suits you best and take one step on it this week'];
+}
 async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared|null>{
  if(plan.kind==='form'&&isSignUpTask(t))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
  // What Bear found on the web for this job takes the place of a rules-made starter.
  if(t.research?.state==='found'&&RESEARCH_KINDS.has(plan.kind))return {...researchPrepared(t.research,plan.kind,now),basis:contentBasis(t,plan)};
+ // Something she's working towards: a few concrete small steps for this goal (AI when it's on), never "take a step".
+ if(plan.kind==='aspiration'){const ai=provider?await smallSteps(provider,t).catch(()=>null):null;
+  const lines=ai||moneySteps(t.title);if(!lines)return null;
+  return {kind:'steps',title:'Small steps to start',at:now.toISOString(),lines,links:[],note:ai?'Ideas from Bear’s AI, for this goal. Pick any one; there’s no deadline. Check anything about money with someone you trust before acting on it.':'Pick any one; there’s no deadline.',basis:contentBasis(t,plan)};}
  const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
  const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
  const listIdeas=plan.kind==='gifts'?await ideasFromLists(store,t,ctx.lists):null;
@@ -341,6 +357,12 @@ export async function giveToBear(store:BearStore,provider:StructuredModelProvide
   await store.update('tasks',t.id,{rre:plan});return detailFrom(t,plan,ctx);
  }
  const s=currentStep(plan);
+ // A goal whose small steps Bear never filled in ("Take the first small step" with nothing beside it): Bear does it now.
+ if(s&&s.who==='you'&&plan.kind==='aspiration'&&!plan.execution.prepared){
+  const p=await makePrepared(store,provider,t,plan,ctx,now);
+  if(p){plan={...plan,execution:{...plan.execution,prepared:p,log:[...plan.execution.log,{at:now.toISOString(),text:`Bear prepared: ${p.title}`}].slice(-30)}};await store.update('tasks',t.id,{rre:plan});}
+  return detailFrom(t,plan,ctx);
+ }
  if(s&&s.who==='bear'){
   if(!plan.execution.prepared)plan=(await prepareStep(store,provider,t,plan,ctx,now,{researcher:deps.researcher,approx:deps.approx}))||plan;
   // Nothing found for a sign-up: it stays Bear's step, so giving it to Bear again looks again.

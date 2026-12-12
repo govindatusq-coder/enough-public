@@ -259,3 +259,18 @@ test('"track ideas for wife birthday" starts a gift ideas list, and the dated pr
  await dropBear(s,null,{text:'Add a spa voucher to my gift ideas for wife’s birthday list',via:'text'},{},NOW);
  assert.deepEqual((await detailView(s,job.id,NOW)).prepared.lines.slice(0,2),['Silk scarf','Spa voucher'],'ideas added later show up');
 });
+
+test('a goal gets real small steps, not just "take the first small step"',async()=>{
+ const NOW=new Date('2026-12-12T10:00:00+11:00');
+ const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sam',onboardingComplete:true});
+ const r=await unload(s,null,{text:'Find ways to make $3k more a fortnight',via:'text'},NOW);const id=r.added[0].id;
+ assert.equal((await detailView(s,id,NOW)).kind??'aspiration','aspiration');
+ // Without AI: general money steps that are true for anyone.
+ const d=await giveToBear(s,null,id,NOW);assert.equal(d.prepared.title,'Small steps to start');assert.ok(d.prepared.lines.length>=3);
+ // Already on her step with nothing beside it (as before this change): asking Bear fills it in, with AI when it's on.
+ const s2=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s2);await saveProfile(s2,{name:'Sam',onboardingComplete:true});
+ const r2=await unload(s2,null,{text:'Learn to play the piano one day',via:'text'},NOW);const id2=r2.added[0].id;
+ const none=await giveToBear(s2,null,id2,NOW);assert.equal(none.prepared??null,null,'nothing invented without AI for a non-money goal');
+ let seen=null;const fake={name:'fake',model:'f',supportsVision:false,extract:async i=>{seen=i;return {output:{steps:['Find a free beginner lesson online','Try ten minutes on a keyboard app','Ask around for a second-hand keyboard']},raw:{},provider:'fake',model:'f',latencyMs:3};}};
+ const got=await giveToBear(s2,fake,id2,NOW);assert.equal(got.prepared.lines[0],'Find a free beginner lesson online');assert.equal(seen.meter,'SmallSteps');assert.match(seen.system,/no investment, tax or legal advice/);
+});
