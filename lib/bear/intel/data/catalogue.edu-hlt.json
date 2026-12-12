@@ -3320,7 +3320,10 @@
      "schoolbag",
      "backpack",
      "new bag",
-     "bag for school"
+     "bag for school",
+     "lunch box and school bag",
+     "school bag for prep",
+     "bag for prep"
     ],
     "exclude": [
      "pack bag",
@@ -7507,7 +7510,10 @@
      "new medicare card",
      "replacement medicare card",
      "medicare address",
-     "medicare bank details"
+     "medicare bank details",
+     "address with medicare",
+     "medicare after the move",
+     "update address with medicare"
     ]
    },
    "intent": "Update Medicare details.",
@@ -9766,7 +9772,10 @@
      "availability",
      "capacity",
      "spots yet",
-     "no availability"
+     "no availability",
+     "support worker availability",
+     "worker availability",
+     "follow up support worker"
     ]
    },
    "intent": "Follow up provider availability.",

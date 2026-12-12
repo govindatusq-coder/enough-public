@@ -7,7 +7,11 @@ import {readFileSync,readdirSync} from 'node:fs';
 
 const dir=new URL('../supabase/migrations/',import.meta.url);
 const sql=readdirSync(dir).filter(f=>f.endsWith('.sql')).sort().map(f=>readFileSync(new URL(f,dir),'utf8')).join('\n').replace(/--[^\n]*/g,'');
-const SHARED_REFERENCE=new Set(['bear_workflow_contracts']);   // the same workflow definitions for everyone; no personal data
+const SHARED_REFERENCE=new Set(['bear_workflow_contracts',   // the same workflow definitions for everyone; no personal data
+ // Unified intelligence public knowledge (20261212120000): sources, citations, catalogue, policies and workflow templates.
+ // Read-only for signed-in people, written only by the service role; never household data.
+ 'bear_intel_sources','bear_intel_source_versions','bear_intel_claims','bear_intel_organisations','bear_intel_patterns','bear_intel_policies',
+ 'bear_intel_policy_mappings','bear_intel_workflow_templates','bear_intel_workflow_steps']);
 
 const tables=[...new Set([...sql.matchAll(/create table (?:if not exists )?public\.(bear_[a-z_]+)/gi)].map(m=>m[1]))];
 // A policy statement runs to the next semicolon.

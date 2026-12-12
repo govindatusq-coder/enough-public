@@ -2571,7 +2571,13 @@
      "upload photo",
      "upload documents",
      "photo for rego",
-     "id for rego"
+     "id for rego",
+     "registration documents",
+     "rugby registration documents",
+     "footy registration documents",
+     "birth certificate for rego",
+     "birth certificate for the rugby",
+     "birth certificate for footy"
     ]
    },
    "intent": "Provide documents the registration requires, such as proof of age.",
@@ -2703,7 +2709,10 @@
      "wait list",
      "heard back from club",
      "team allocation",
-     "rego go through"
+     "rego go through",
+     "on the waitlist for",
+     "waitlist for saturday",
+     "waitlist follow up"
     ]
    },
    "intent": "Confirm the registration was accepted by the club.",
@@ -2800,7 +2809,10 @@
      "pay netball rego",
      "pay the rego",
      "pay registration",
-     "rego due"
+     "rego due",
+     "netball rego fee",
+     "footy rego fee",
+     "rego fee due"
     ]
    },
    "intent": "Pay the registration fee as invoiced.",
@@ -2908,7 +2920,10 @@
      "split the fees",
      "pay fortnightly",
      "part payment",
-     "pay it off"
+     "pay it off",
+     "footy fees in instalments",
+     "fees in instalments",
+     "email the treasurer"
     ]
    },
    "intent": "Arrange to pay activity fees in instalments.",
@@ -3087,7 +3102,9 @@
      "refund rego",
      "refund fees",
      "pro rata",
-     "credit for missed"
+     "credit for missed",
+     "pro rata refund",
+     "stopping mid term"
     ],
     "exclude": [
      "refund came",
@@ -3473,7 +3490,10 @@
      "double booked",
      "same time as",
      "conflict with",
-     "overlap"
+     "overlap",
+     "clash on saturday",
+     "and the school fete clash",
+     "sort out who does what"
     ]
    },
    "intent": "Resolve a clash between an activity and something else.",
@@ -4065,7 +4085,9 @@
      "costume",
      "base layer",
      "thermals",
-     "gymnastics leotard"
+     "gymnastics leotard",
+     "new leotard",
+     "leotard for gym"
     ],
     "exclude": [
      "wash",
@@ -5163,7 +5185,9 @@
      "hardship fund",
      "fee waiver",
      "financial assistance",
-     "waiver"
+     "waiver",
+     "hardship rep fees",
+     "rep fees hardship"
     ]
    },
    "intent": "Ask about hardship support for activity fees.",
@@ -6882,7 +6906,10 @@
      "sourdough",
      "crumpets",
      "english muffins",
-     "raisin toast"
+     "raisin toast",
+     "need bread",
+     "bread for lunches",
+     "white loaf"
     ]
    },
    "intent": "Replenish bread and bread products.",
@@ -7138,7 +7165,10 @@
      "vegan",
      "gf",
      "df",
-     "gf bread"
+     "gf bread",
+     "vegan snacks",
+     "guest is vegan",
+     "gluten free snacks"
     ],
     "exclude": [
      "action plan",
@@ -8032,7 +8062,11 @@
      "take up",
      "taken in",
      "tailor",
-     "hemming"
+     "hemming",
+     "hem formal dress",
+     "needs hemming",
+     "dress is too long",
+     "too long hem"
     ]
    },
    "intent": "Get clothing altered to fit.",
@@ -8995,7 +9029,10 @@
      "microwave",
      "rangehood",
      "freestanding oven",
-     "gas cooktop"
+     "gas cooktop",
+     "oven element",
+     "repair or new oven",
+     "new oven"
     ]
    },
    "intent": "Replace a cooking appliance.",
@@ -10861,7 +10898,9 @@
      "end of lease clean",
      "bond clean",
      "cleaning service",
-     "regular clean"
+     "regular clean",
+     "bond clean for the rental",
+     "bond cleaner"
     ]
    },
    "intent": "Find a house cleaner.",
@@ -11549,7 +11588,10 @@
      "faulty",
      "stopped working",
      "consumer guarantee",
-     "back under warranty"
+     "back under warranty",
+     "warranty claim on",
+     "stopped working after",
+     "kettle warranty"
     ]
    },
    "intent": "Make a warranty or consumer guarantee claim.",

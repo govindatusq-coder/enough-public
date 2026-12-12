@@ -1,0 +1,52 @@
+{
+ "dataset": "evaluation/intel/holdout-independent.jsonl",
+ "items": 700,
+ "patternsEnriched": 1008,
+ "byKind": {
+  "single": {
+   "n": 480,
+   "top1": 60.8,
+   "top3": 81.9,
+   "abstained": 4,
+   "categoryTop1": 67.5,
+   "domainTop1": 72.5
+  },
+  "none": {
+   "n": 50,
+   "abstained": 84
+  },
+  "abbrev": {
+   "n": 80,
+   "top1": 33.8,
+   "top3": 40,
+   "abstained": 27.5,
+   "categoryTop1": 42.5,
+   "domainTop1": 45
+  },
+  "multi": {
+   "n": 60,
+   "top1": 68.3,
+   "top3": 95,
+   "abstained": 0,
+   "categoryTop1": 78.3,
+   "domainTop1": 83.3,
+   "allInTop3": 46.7
+  },
+  "ambiguous": {
+   "n": 30,
+   "top1": 26.7,
+   "top3": 26.7,
+   "abstained": 60,
+   "categoryTop1": 26.7,
+   "domainTop1": 33.3
+  }
+ },
+ "coverage": 90.9,
+ "noneAbstention": 84,
+ "latencyMs": {
+  "p50": 0.62,
+  "p95": 1.342,
+  "max": 10.419
+ },
+ "caveat": "Synthetic, written by an AI agent of the same model family; one annotator, no second review. Not real user data."
+}

@@ -10089,7 +10089,7 @@
  },
  {
   "id": "HHD-R039",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "domain": "HHD",
   "seed": {
    "trigger": "child location",
@@ -10103,7 +10103,7 @@
    "monitor"
   ],
   "patterns": [
-   "HHD"
+   "*"
   ],
   "jurisdiction": "*",
   "when": {

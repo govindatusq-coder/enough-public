@@ -50,7 +50,7 @@ The procurement link is deliberate. The purchase reading (`lib/bear/purchase`) r
 | `lib/bear/intel/domains.ts` | Danger, health, advice, scam, credential, injection and weather signals; screening of prepared text |
 | `lib/bear/intel/triggers.ts` | 22 anticipatory triggers |
 | `lib/bear/intel/load.ts` | Loads and re-validates the compiled knowledge once per server instance |
-| `lib/bear/intel/shadow.ts` | `readIntel`, `syncIntel`, analytics summary (ids and counts only, never her words) |
+| `lib/bear/intel/shadow.ts` | `readIntel`, `syncIntel`, analytics summary (ids and counts only, never the person's words) |
 | `lib/bear/intel/data/` | Compiled knowledge: `fields.*`, `policies.*`, `catalogue.*`, `workflows.json` |
 | `lib/bear/intel/seeds/` | The spec's seed files, unchanged (checksums in `implementation-ledger.md`) |
 | `scripts/intel/validate.mjs` | Validates every data file against the seeds and the schemas |

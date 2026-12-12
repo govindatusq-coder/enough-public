@@ -2880,7 +2880,10 @@
      "nanny",
      "au pair",
      "family day care",
-     "extra day"
+     "extra day",
+     "extra daycare day",
+     "daycare day",
+     "go back to work"
     ],
     "exclude": [
      "closed",
@@ -3899,7 +3902,9 @@
      "under warranty",
      "warranty claim",
      "extended warranty",
-     "proof of purchase"
+     "proof of purchase",
+     "file the warranty card",
+     "warranty card"
     ]
    },
    "intent": "Keep warranty details and use them when something fails",
@@ -4240,7 +4245,9 @@
      "tax receipts",
      "keep receipts",
      "shoebox",
-     "expenses"
+     "expenses",
+     "photograph receipts",
+     "receipts for tax time"
     ],
     "exclude": [
      "medicare",
@@ -4344,7 +4351,9 @@
      "rego",
      "licence",
      "due for renewal",
-     "insurance renewal"
+     "insurance renewal",
+     "car rego due",
+     "rego due renew"
     ],
     "exclude": [
      "library",
@@ -4592,7 +4601,9 @@
      "carer break",
      "break from caring",
      "carer gateway",
-     "day respite"
+     "day respite",
+     "respite weekend",
+     "respite through the ndis"
     ],
     "exclude": [
      "heat"
@@ -5715,7 +5726,9 @@
      "go for a run",
      "workout",
      "swim laps",
-     "morning walk"
+     "morning walk",
+     "back to parkrun",
+     "parkrun on saturdays"
     ],
     "exclude": [
      "membership",
