@@ -86,14 +86,15 @@ test('Scenario 5: transfer responsibility: ownership moves only on acceptance, a
  const r=await respond(james,new MemoryShares(james.userId),share.id,{answer:'accept',message:null},title=>addOne(james,{title,listId:null},NOW));
  assert.equal(r.status,'accepted');
  const his=await james.get('tasks',r.recipientTaskId);assert.equal(his.title,'Organise the holiday');assert.equal(his.sharedIn.from,'Sarah');
- await syncMine(sarah,new MemoryShares(sarah.userId),id=>completeTask(sarah,{taskId:id,method:'shared',evidence:'user'},NOW));
+ await syncMine(sarah,new MemoryShares(sarah.userId),id=>completeTask(sarah,{taskId:id,method:'shared',evidence:'helper'},NOW));
  const hers=await sarah.get('tasks',t.id);assert.equal(hers.readiness,'waiting');
  assert.equal((await boardView(sarah,NOW)).byList.week.length,0,'off her lists');
  // He finishes it; she doesn't have to chase.
  await completeTask(james,{taskId:his.id,method:null},NOW);
  await syncMine(james,new MemoryShares(james.userId),async()=>{});
- await syncMine(sarah,new MemoryShares(sarah.userId),id=>completeTask(sarah,{taskId:id,method:'shared',evidence:'user'},NOW));
+ await syncMine(sarah,new MemoryShares(sarah.userId),id=>completeTask(sarah,{taskId:id,method:'shared',evidence:'helper'},NOW));
  assert.equal((await sarah.get('tasks',t.id)).status,'done');
+ const ev=(await sarah.list('completions')).find(c=>c.taskId===t.id).evidence;assert.equal(ev.source,'helper','his word, not hers');assert.equal(ev.level,'inferred');
  // Her other tasks stay private.
  await addOne(sarah,{title:'Private thing',listId:null},NOW);
  assert.ok(!(await openTasks(james)).some(x=>x.title==='Private thing'));

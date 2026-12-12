@@ -16,7 +16,7 @@ import {resolveLoad,syncNextInProject} from './load.ts';
 export const completeSchema=z.object({taskId:z.string().uuid(),method:z.string().max(40).nullable().default(null),paidOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),expectNext:z.boolean().nullable().default(null)}).strict();
 // How Bear knows it's done: the person said so (default), time closed a load whose steps the person
 // had already confirmed, or a real document. Never inferred from a reminder or a passing deadline alone.
-export type CompleteInput=z.infer<typeof completeSchema>&{evidence?:'user'|'time'|'email'|'receipt'};
+export type CompleteInput=z.infer<typeof completeSchema>&{evidence?:'user'|'time'|'email'|'receipt'|'helper'};
 
 export async function completeTask(store:BearStore,input:CompleteInput,now=new Date()){
  const task=await store.get('tasks',input.taskId);if(!task)throw new Error('not_found');
@@ -34,7 +34,7 @@ export async function completeTask(store:BearStore,input:CompleteInput,now=new D
  const completion=await store.insert('completions',stamp<Completion>(store.userId,{taskId:task.id,billId:bill?.id||null,completedAt:now.toISOString(),daysBeforeDue,method:input.method,timing,evidence:evidenceFor(input.evidence||'user',task,now)}));
  // Cancel outstanding reminders quietly and close dependencies.
  for(const r of await store.list('reminders',{where:[{column:'task_id',value:task.id},{column:'status',op:'in',value:['scheduled','snoozed','delivered']}]}))await store.update('reminders',r.id,{status:'actioned'});
- for(const d of await store.list('task_dependencies',{where:[{column:'task_id',value:task.id}]})){const dep=await store.get('tasks',d.dependsOnTaskId);if(dep&&dep.status==='open')await store.update('tasks',dep.id,{status:'done'});}
+ for(const d of await store.list('task_dependencies',{where:[{column:'task_id',value:task.id}]})){const dep=await store.get('tasks',d.dependsOnTaskId);if(dep&&dep.status==='open')await store.update('tasks',dep.id,{status:'done',closedWith:{taskId:task.id,at:now.toISOString()}});}
  const lastDelivered=(await store.list('reminders',{where:[{column:'task_id',value:task.id}]})).map(r=>r.deliveredAt).filter(Boolean).sort().pop();
  // Responsibility Transferred (internal): which operations Bear really carried for this obligation.
  try{const {flags}=await import('../flags.ts');if(flags.responsibilityEngine()&&task.load){const {responsibilityOf}=await import('../coverage/responsibility.ts');const r=responsibilityOf(task.load);
@@ -117,8 +117,10 @@ export async function dropTask(store:BearStore,taskId:string){
  await syncState(store,taskId,'user').catch(()=>null);
 }
 
-function evidenceFor(source:'user'|'time'|'email'|'receipt',task:Task,now:Date):NonNullable<Completion['evidence']>{
+function evidenceFor(source:'user'|'time'|'email'|'receipt'|'helper',task:Task,now:Date):NonNullable<Completion['evidence']>{
  const at=now.toISOString();
+ // The person she asked said it's done (Share Bear): their word, recorded as theirs, not hers and not checked by Bear.
+ if(source==='helper')return {level:'inferred',source:'helper',confidence:0.7,verifiedAt:at};
  if(source==='time'){
   // Time closed it: confirmed by the person only if every step they had to do carries their word.
   const humanDone=(task.load?.nodes||[]).flatMap(n=>n.evidence).some(e=>e.source==='user');

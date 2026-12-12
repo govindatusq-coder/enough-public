@@ -259,7 +259,11 @@ export interface Project extends Owned{areaKey:AreaKey;title:string;status:'acti
 export const taskKinds=['pay_bill','check_balance','confirm_discount','confirm_discrepancy','transfer_money','save_receipt','appointment','school','form','errand','shopping','message','note','event','custom'] as const;
 export type TaskKind=typeof taskKinds[number];
 export interface ShoppingItem{id:string;name:string;quantity:string|null;estimatedCents:number|null;done:boolean;doneAt:ISODateTime|null}
-export interface Task extends Owned{projectId:Id;kind:TaskKind;title:string;status:'open'|'done'|'dropped'|'archived';dueAt:ISODate|null;dueTime?:string|null;location?:string|null;
+export interface Task extends Owned{
+ // Set when this step was closed because the job it belongs to was finished, not on its own: kept so a step never looks
+ // separately confirmed when it wasn't.
+ closedWith?:{taskId:Id;at:ISODateTime}|null;
+ projectId:Id;kind:TaskKind;title:string;status:'open'|'done'|'dropped'|'archived';dueAt:ISODate|null;dueTime?:string|null;location?:string|null;
  // Whether Bear's AI read this as signing someone up for a sport, lesson, club or care (lib/bear/rre/signup-ai.ts), and for
  // which wording ("for"): asked once, and again only if the wording changes. Absent when the rules alone decided.
  signUp?:{is:boolean;activity:string|null;forWhom:string|null;for:string;at:string;model:string}|null;

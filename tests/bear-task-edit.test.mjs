@@ -328,6 +328,9 @@ test('bigger tasks are broken into small steps by the AI service, only when aske
  assert.equal((await store.list('task_dependencies',{where:[{column:'task_id',value:task.id}]})).length,4);
  await assert.rejects(breakDownTask(store,provider,task.id),e=>e.code==='already_steps');
  assert.equal((await areaView(store,'me',NOW)).current.length,1,'the steps stay inside the task');
+ // Finishing the whole job closes its steps, and each step records that it closed with the job (not confirmed on its own).
+ await completeTask(store,{taskId:task.id,method:null,expectNext:false},NOW);
+ for(const s of steps){const t=await store.get('tasks',s.id);assert.equal(t.status,'done');assert.equal(t.closedWith?.taskId,task.id);}
 });
 
 test('choosing bigger on a task with no steps breaks it down when the AI service is connected',async()=>{

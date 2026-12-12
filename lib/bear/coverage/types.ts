@@ -25,7 +25,7 @@ export interface CoveragePack{
 // Evidence levels. Inferred is never shown as confirmed. A deadline passing, a reminder being
 // delivered or a drafted message are not evidence that anything happened.
 export type EvidenceLevel='confirmed'|'user_confirmed'|'inferred'|'unknown';
-export type EvidenceSource='user'|'receipt'|'email'|'provider'|'time'|'system'|null;
+export type EvidenceSource='user'|'receipt'|'email'|'provider'|'time'|'system'|'helper'|null;
 export interface CompletionEvidence{level:EvidenceLevel;source:EvidenceSource;confidence:number;verifiedAt:string|null}
 
 // Responsibility per cognitive operation (metadata over the existing LoadGraph, not a new lifecycle).

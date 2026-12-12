@@ -252,7 +252,7 @@ Rollback for each is a revert of its commit.
 | C-12 | Activation, 7/28-day retention and cost per active household, counts only, in the owner summary | P3 commercial | systems/insights.ts | Counts only | None | None | Insights tests | Planned |
 | C-13 | Live-model regression run on a small labelled set | P1 model degradation | scripts | – | – | **Paid: needs approval** (about $1–3 per run) | Scores per prompt version | Needs approval |
 | C-14 | One deadline view (`due`: date, kind hard/soft/inferred, source), read by reminders and risk | P2 | domain + reminders/timing.ts | None | None | None | Inferred dates get gentler reminders | Planned |
-| C-15 | Prerequisites close only with their own evidence; `agentAct` uses `goals.actionable()` | P2 integrity | engine/completion.ts, agent/service.ts | None | None | None | Parent done ≠ prerequisites done | Planned |
+| C-15 | Prerequisites close only with their own evidence; `agentAct` uses `goals.actionable()` | P2 integrity | engine/completion.ts, agent/service.ts | None | None | None | Parent done ≠ prerequisites done | **Partly done**: steps closed with their job now record `closedWith` (not shown as separately confirmed); a Share Bear or household "done" is stored as the helper's word (`source:'helper'`, inferred), no longer as hers. `agentAct` and `goals.actionable()` not changed. The provider's event id stays out of the append-only log by design (tests/bear-execution.test.mjs); keeping it on the task instead is deferred |
 
 ### Owner decisions (not done without approval)
 
