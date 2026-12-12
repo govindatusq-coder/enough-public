@@ -10,7 +10,7 @@ import {handable,withA} from './model.ts';
 // Only what's specific to this job: a draft ready to send, a bill or form Bear has actually read, gift ideas for her family.
 // No generic checklists, call scripts, shopping searches or step lists: when Bear has nothing specific, it prepares nothing,
 // and what it found on the web (lib/bear/research) is shown instead.
-export function prepareFor(p:Plan,task:Task,bill:Bill|null,ctx:{name:string;family:{name:string;relation:string}[];giftIdeas?:Record<string,string[]>|null;said?:string|null;today?:string|null},now:Date):Prepared|null{
+export function prepareFor(p:Plan,task:Task,bill:Bill|null,ctx:{name:string;family:{name:string;relation:string}[];giftIdeas?:Record<string,string[]>|null;listIdeas?:{title:string;ideas:string[]}|null;said?:string|null;today?:string|null},now:Date):Prepared|null{
  const at=now.toISOString();const path=selectedPath(p);const item=p.item||task.title;const due=p.deadlines.outcome;
  if(p.kind==='acquire'&&path.method==='borrow'){const body=`Hi! Do you happen to have ${withA(item)}${p.people[0]?` ${p.people[0]} could borrow`:' I could borrow'}${due?` for ${formatAU(due,'weekday')}`:''}? Thank you!${ctx.name?` ${ctx.name}`:''}`;
   return {kind:'draft',title:'A message asking to borrow it',at,lines:[],links:[],draft:{to:'',subject:'',body},note:'Send it from your own phone. Bear never sends messages.'};}
@@ -20,8 +20,12 @@ export function prepareFor(p:Plan,task:Task,bill:Bill|null,ctx:{name:string;fami
   const said=`${task.title} ${ctx.said||''}`;const xmas=/\b(christmas|xmas)\b/i.test(said);
   const named=ctx.family.filter(f=>new RegExp(`\\b${f.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(said)||f.relation==='partner'&&/\b(wife|husband|partner|hubby|fianc[eé]e?|boyfriend|girlfriend)\b/i.test(said));
   const people=!xmas&&named.length?named:ctx.family;const ideas=ctx.giftIdeas||{};
+  // Her own ideas list for this occasion comes first: what she's jotted down, and where to add more.
+  const mine=ctx.listIdeas;
+  if(mine)return {kind:'shortlist',title:xmas?'Christmas gift shortlist':'Gift shortlist',at,lines:[...(mine.ideas.length?mine.ideas:[`Nothing on “${mine.title}” yet. Add ideas there as they come to you.`]),due?`Aim to have it by: ${formatAU(due,'weekday')} ${formatAU(due,'short')}`:''].filter(Boolean),
+   links:[{label:`Open “${mine.title.slice(0,32)}”`,url:'/bear/brain'}],note:`From your “${mine.title}” list. Bear won’t buy anything.`};
   if(!people.length)return null;
-  return {kind:'shortlist',title:xmas?'Christmas gift shortlist':'Gift shortlist',at,lines:[...people.map(f=>`${f.name}: ${(ideas[f.name]||[]).join(', ')||'(add a few ideas)'}`),due?`Aim to have everything by: ${formatAU(due,'weekday')} ${formatAU(due,'short')}`:''].filter(Boolean),links:[],
+  return {kind:'shortlist',title:xmas?'Christmas gift shortlist':'Gift shortlist',at,lines:[...people.map(f=>`${f.name}: ${(ideas[f.name]||[]).join(', ')||'no ideas yet'}`),due?`Aim to have everything by: ${formatAU(due,'weekday')} ${formatAU(due,'short')}`:''].filter(Boolean),links:[],
    note:ctx.giftIdeas?'These are ideas only. Bear hasn’t checked prices or stock and won’t buy anything.':'Bear only knows the family details you’ve given it. Add or change anyone.'};
  }
  const step=currentStep(p);

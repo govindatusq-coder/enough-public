@@ -25,9 +25,9 @@
     const date = new Date(y, m - 1, d, 12, 0, 0, 0);
     return date.getMonth() === m - 1 && date.getDate() === d ? date : null;
   }
-  function addDays(iso, days) {
-    const d = parseISODate(iso);
-    if (!d) throw new Error("Invalid date " + iso);
+  function addDays(iso2, days) {
+    const d = parseISODate(iso2);
+    if (!d) throw new Error("Invalid date " + iso2);
     d.setDate(d.getDate() + days);
     return toISODate(d);
   }
@@ -73,8 +73,8 @@
   }
   function finish(y, m, d) {
     if (y < 2e3 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
-    const iso = `${y}-${pad(m)}-${pad(d)}`;
-    return parseISODate(iso) ? iso : null;
+    const iso2 = `${y}-${pad(m)}-${pad(d)}`;
+    return parseISODate(iso2) ? iso2 : null;
   }
 
   // lib/bear/services/split-todos.ts
@@ -174,9 +174,9 @@
   // lib/bear/services/sorter.ts
   var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
   var DAY_RE = "(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)";
-  var dow = (iso) => parseISODate(iso).getDay();
-  var endOfMonth = (iso, plus) => {
-    const d = parseISODate(iso);
+  var dow = (iso2) => parseISODate(iso2).getDay();
+  var endOfMonth = (iso2, plus) => {
+    const d = parseISODate(iso2);
     return toISODate(new Date(d.getFullYear(), d.getMonth() + 1 + plus, 0, 12));
   };
   function saidDate(text, today) {
@@ -354,8 +354,8 @@
   }
   var NEEDS_PREP = /\b(form|report|plan|organise|organize|prepare|presentation|application|assignment|party|celebration|tax|pack|gift|present|trip|holiday)\b/i;
   var QUICK_WIN = /\b(book|call|ring|phone|reply|respond|email|message|text|rsvp|confirm|renew|cancel)\b/i;
-  var weekdayOnOrAfter = (iso) => {
-    let d = iso;
+  var weekdayOnOrAfter = (iso2) => {
+    let d = iso2;
     while ([0, 6].includes(dow(d))) d = addDays(d, 1);
     return d;
   };
@@ -392,6 +392,47 @@
   var POLITE_WORDS = "bear|mama bear|for now|for today|at the moment|right now|i think";
   var CLOSING = new RegExp(`^(?:${CLOSE_WORDS})(?:\\s+(?:${CLOSE_WORDS}|${POLITE_WORDS}))*$`, "i");
   var LINK_STOP = new Set("the a an and or for to of on in at by with from my our your his her their this that next new some please book pay return complete fill sign send reply rsvp call ring email text buy get pick drop organise organize plan check make take bring collect register enrol renew cancel order fix clean find ask tell confirm arrange sort finish start submit prepare remind remember need needs due bill bills fee fees appointment appointments form forms note notes slip school family thing things today tomorrow week month".split(" "));
+
+  // lib/bear/understand/stated-date.ts
+  var MONTHS2 = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  var pad2 = (n) => String(n).padStart(2, "0");
+  var iso = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+  var daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  var DOUBT = /\b(?:i think|not sure|can'?t remember|cant remember|maybe|or so|ish|double check|i reckon|pretty sure)\b|\b(?:\d{1,2}(?:st|nd|rd|th)?|the \d{1,2}(?:st|nd|rd|th))\s+or\s+/i;
+  function statedDate(text, today) {
+    if (DOUBT.test(text)) return null;
+    const [ty, tm, td] = today.split("-").map(Number);
+    const ord = /\b(?:by|due|before|until|on|paid by|due on|due by)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\b(?!\s+(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|floor|birthday|anniversary|time|grade|place))/i.exec(text);
+    if (ord) {
+      const d = Number(ord[1]);
+      if (d < 1 || d > 31) return null;
+      let y = ty, m = tm;
+      if (d < td) {
+        m++;
+        if (m > 12) {
+          m = 1;
+          y++;
+        }
+      }
+      if (d > daysIn(y, m)) return null;
+      return iso(y, m, d);
+    }
+    const md = new RegExp(`\\b(${MONTHS2.join("|")}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:\\s+in\\s+(\\d{4})\\b)?(?!\\s*(?:,?\\s*\\d{4}|:|am|pm))`, "i").exec(text);
+    if (md) return onDay(Number(md[2]), MONTHS2.findIndex((x) => x.startsWith(md[1].toLowerCase().slice(0, 3))) + 1, md[3] ? Number(md[3]) : null);
+    const dm = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)\\s+(?:of\\s+)?(${MONTHS2.join("|")}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\b(?:,?\\s+(?:in\\s+)?(\\d{4})\\b)?`, "i").exec(text);
+    if (dm) return onDay(Number(dm[1]), MONTHS2.findIndex((x) => x.startsWith(dm[2].toLowerCase().slice(0, 3))) + 1, dm[3] ? Number(dm[3]) : null);
+    return null;
+    function onDay(d, m, year) {
+      if (!m || d < 1) return null;
+      if (year !== null) {
+        if (year < ty || year > ty + 5 || d > daysIn(year, m)) return null;
+        const out2 = iso(year, m, d);
+        return out2 >= today ? out2 : null;
+      }
+      const y = m < tm || m === tm && d < td ? ty + 1 : ty;
+      return d > daysIn(y, m) ? null : iso(y, m, d);
+    }
+  }
 
   // lib/bear/lists/router.ts
   var RECENT_MS = 45 * 6e4;
@@ -611,6 +652,24 @@
     const group = own ? { action: "append", listId: own.id, title: own.title, icon: iconFor(own.title), members: ms, explicit: false, why: `all about ${title.toLowerCase()}` } : { action: "create", listId: null, title, icon: iconFor(title), members: ms, explicit: false, why: `all about ${title.toLowerCase()}` };
     return { group, rest: jobs.filter((j2) => !members.includes(j2)) };
   }
+  var MONTH_RE = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+  var DATE_WORDS = new RegExp(`\\s*(?:\\b(?:in|on|by|for|due)\\s+)?(?:(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_RE}|${MONTH_RE}\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b(?:,?\\s*(?:in\\s+)?\\d{4})?|\\s+in\\s+\\d{4}\\b`, "gi");
+  var OCCASION = /\b(birthdays?|bday|christmas|xmas|anniversary|wedding|mother[’']?s day|father[’']?s day|valentine[’']?s|graduation|baby shower|housewarming|retirement|\d{1,3}(?:st|nd|rd|th))\b/i;
+  function ideasList(text, today) {
+    const m = /^(?:(?:i\s+)?(?:need|want|have|got)\s+to\s+|please\s+|can you\s+|i[’']?d like to\s+)?(?:(track|keep track of|keep|collect|jot down|jot|gather|note down|note|start|save|write down|think of|come up with|brainstorm)\s+(?:a\s+list\s+of\s+|some\s+|a\s+few\s+|my\s+)?)?((?:gift|present|pressie)\s+)?ideas?\s+(?:for|about)\s+(.+?)\s*[.!]?$/i.exec(text.trim());
+    const bare = /^(?:(?:my|our|the)\s+)?(.{2,40}?)\s+(?:gift|present|pressie)\s+ideas$/i.exec(text.trim().replace(/[.!]+$/, ""));
+    if (bare && !/\b(?:need|want|buy|get|order)\b/i.test(bare[1])) return { title: cap2(`${bare[1]} gift ideas`).slice(0, 40), day: null };
+    if (!m || !m[1] && !m[2]) return null;
+    const raw = m[3];
+    const gift = !!m[2] || OCCASION.test(raw);
+    const occasion = raw.replace(DATE_WORDS, "").replace(/\b(wife|husband|partner|mum|mom|dad|sister|brother|son|daughter|nan|nana|grandma|grandpa|pop|boss|friend)\s+(birthday|bday|anniversary)\b/gi, "$1’s $2").replace(/\s+/g, " ").replace(/[\s,.;:]+$/, "").trim();
+    if (!occasion || occasion.split(/\s+/).length > 8) return null;
+    const title = cap2(`${gift ? "Gift ideas" : "Ideas"} for ${occasion}`).slice(0, 40);
+    const flat = raw.replace(/(\w)[’']s\b/g, "$1");
+    const due = saidDate(flat, today).date ?? statedDate(flat, today);
+    const day = due && OCCASION.test(occasion) ? `Get ${occasion} ${/\b(christmas|xmas)\b/i.test(occasion) ? "presents" : "present"} by ${(/* @__PURE__ */ new Date(due + "T00:00:00Z")).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : null;
+    return { title, day };
+  }
   function planCapture(text, lists, recentRoute, today, now = /* @__PURE__ */ new Date()) {
     const ctx = { lists, recent: recentRoute, today, now };
     const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
@@ -646,6 +705,12 @@
       if (named2) return { kind: "route", groups: [{ action: "append", listId: named2.id, title: named2.title, icon: iconFor(named2.title), members, explicit: true, why: "you named the list" }], loose: [] };
       if (shop) return { kind: "route", groups: [forFamily(GROCERIES, members, ctx, recent, "you asked for the shopping list")], loose: [] };
       if (/\blist\b/i.test(t2)) return { kind: "route", groups: [{ action: "create", listId: null, title: occasionTitle(target).slice(0, 40), icon: iconFor(target), members, explicit: true, why: "you named a new list" }], loose: [] };
+    }
+    const ideas = ideasList(t2, today);
+    if (ideas) {
+      const mine = listNamed(ideas.title, lists);
+      const group = mine && !mine.preference ? { action: "append", listId: mine.id, title: mine.title, icon: iconFor(mine.title), members: [], explicit: true, why: "your ideas list" } : { action: "create", listId: null, title: ideas.title, icon: "🎁", members: [], explicit: true, why: "a list to collect ideas" };
+      return { kind: "route", groups: [group], loose: ideas.day ? [{ text: ideas.day, listId: null, whole: true }] : [] };
     }
     if (recent) {
       const fix = /^(?:actually|sorry|oops|no wait|make that|correction)[,:\s]+(.+?)(?:,?\s+not\s+(.+?))?\s*[.!]?$/i.exec(t2);
@@ -950,7 +1015,7 @@
   var STALE_VISIT_HOURS = 12;
   var MIN = 6e4;
   var emptyVisitState = () => ({ v: 1, visits: {}, lastPrompt: {}, offLocal: [], outbox: [], log: [] });
-  var t = (iso) => Date.parse(iso);
+  var t = (iso2) => Date.parse(iso2);
   var note = (s, at, placeId, what) => {
     s.log = [...s.log, { at, placeId, what }].slice(-40);
   };

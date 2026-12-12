@@ -226,17 +226,28 @@ export function staleReason(p:Prepared,t:Pick<Task,'title'|'dueAt'>,plan:Pick<Pl
  if(p.kind!=='shortlist'&&now.getTime()-Date.parse(p.at)>PREPARED_STALE_DAYS*864e5)return 'it was a while ago';
  return null;
 }
+// Her own gift-ideas list for this occasion ("Gift ideas for wife’s birthday" for "Wife’s birthday"): what she's jotted there.
+const IDEA_LIST=/\b(?:gift|present|pressie)\s+ideas\b|^ideas\s+for\b/i;
+const FILLER=new Set(['gift','gifts','present','presents','pressie','ideas','idea','for','the','a','my','our','plan','buy','get','on','by','and']);
+const words=(x:string)=>new Set(x.toLowerCase().replace(/[’']s\b/g,'').split(/[^a-z0-9]+/).filter(w=>w&&!FILLER.has(w)));
+async function ideasFromLists(store:BearStore,t:Task,lists:BearList[]):Promise<{title:string;ideas:string[]}|null>{
+ const mine=words(t.title);const hit=lists.filter(l=>IDEA_LIST.test(l.title)).map(l=>({l,n:[...words(l.title)].filter(w=>mine.has(w)).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)[0];
+ if(!hit)return null;
+ const open=(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(x=>x.listId===hit.l.id).sort((a,b)=>(a.rank??0)-(b.rank??0));
+ return {title:hit.l.title,ideas:open.map(x=>x.title).slice(0,12)};
+}
 async function makePrepared(store:BearStore,provider:StructuredModelProvider|null,t:Task,plan:Plan,ctx:Ctx,now:Date,openTasks?:Task[],researcher?:Researcher|null,approx?:string|null):Promise<Prepared|null>{
  if(plan.kind==='form'&&isSignUpTask(t))return {...await signUpFor(store,t,ctx,now,researcher??null,approx??null),basis:contentBasis(t,plan)};
  // What Bear found on the web for this job takes the place of a rules-made starter.
  if(t.research?.state==='found'&&RESEARCH_KINDS.has(plan.kind))return {...researchPrepared(t.research,plan.kind,now),basis:contentBasis(t,plan)};
  const bill=(await store.list('bills',{where:[{column:'task_id',value:t.id}]}))[0]||null;
  const ideas=plan.kind==='gifts'?await giftIdeas(store,provider,ctx.family,now):null;
+ const listIdeas=plan.kind==='gifts'?await ideasFromLists(store,t,ctx.lists):null;
  // Her whole message, when it became just this one thing: the budget or "no extra trips" she said beside it belongs to it.
  const cap=t.dumpId?await store.get('captures',t.dumpId):null;
  const open=cap?.text?openTasks||await store.list('tasks',{where:[{column:'status',value:'open'}]}):[];
  const said=cap?.text&&open.filter(x=>x.dumpId===t.dumpId).length<=1?cap.text:null;
- const made=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,said,today:ctx.today},now);
+ const made=prepareFor(plan,t,bill,{name:(ctx.profile.name||'').split(/\s+/)[0]||'',family:ctx.family,giftIdeas:ideas,listIdeas,said,today:ctx.today},now);
  return made?{...made,basis:contentBasis(t,plan)}:null;
 }
 // ---------- What Bear found on the web (lib/bear/research) ----------
@@ -276,7 +287,11 @@ async function prepareStep(store:BearStore,provider:StructuredModelProvider|null
 // Keeps what Bear prepared true to the job. Rules-made notes are redone quietly (her own edits live elsewhere and are never
 // touched) and say why; gift ideas, which came from AI, are kept and marked for her to check rather than redone.
 async function freshen(store:BearStore,t:Task,plan:Plan,ctx:Ctx,now:Date):Promise<Plan>{
- const p=plan.execution.prepared;if(!p||t.status!=='open')return plan;
+ let p=plan.execution.prepared;if(!p||t.status!=='open')return plan;
+ // A shortlist from her own ideas list shows what's on the list now (ideas she's added since), no AI needed.
+ if(p.kind==='shortlist'&&p.note.startsWith('From your “')){const li=await ideasFromLists(store,t,ctx.lists).catch(()=>null);
+  const re=li?prepareFor(plan,t,null,{name:'',family:[],listIdeas:li,today:ctx.today},now):null;
+  if(re&&JSON.stringify(re.lines)!==JSON.stringify(p.lines)){p={...p,lines:re.lines};plan={...plan,execution:{...plan.execution,prepared:p}};}}
  const why=staleReason(p,t,plan,now);if(!why||p.stale?.reason===why)return plan;
  const log=(text:string)=>[...plan.execution.log,{at:now.toISOString(),text}].slice(-30);
  if(p.kind==='shortlist'||p.title===SIGNUP_TITLE)return {...plan,execution:{...plan.execution,prepared:{...p,stale:{at:now.toISOString(),reason:why}},log:log(`Bear’s ${p.title.toLowerCase()} may need a check: ${why}`)}};

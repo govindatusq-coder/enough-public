@@ -9,6 +9,7 @@
 import catalogue from './catalogue.json' with {type:'json'};
 import extraTitles from './extra-titles.json' with {type:'json'};
 import {saidDate} from '../services/sorter.ts';
+import {statedDate} from '../understand/stated-date.ts';
 
 export interface RouteList{id:string;title:string;members:string[];preference:boolean}
 export interface RecentRoute{listId:string;at:string}
@@ -227,6 +228,26 @@ export function relatedJobs(texts:string[],lists:RouteList[],today:string):{grou
  return {group,rest:jobs.filter(j=>!members.includes(j))};
 }
 
+const MONTH_RE='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const DATE_WORDS=new RegExp(`\\s*(?:\\b(?:in|on|by|for|due)\\s+)?(?:(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_RE}|${MONTH_RE}\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b(?:,?\\s*(?:in\\s+)?\\d{4})?|\\s+in\\s+\\d{4}\\b`,'gi');
+const OCCASION=/\b(birthdays?|bday|christmas|xmas|anniversary|wedding|mother[’']?s day|father[’']?s day|valentine[’']?s|graduation|baby shower|housewarming|retirement|\d{1,3}(?:st|nd|rd|th))\b/i;
+// "Need to track ideas for wife birthday in May 5 in 2027" -> a list "Gift ideas for wife's birthday", and "Get wife's birthday
+// present by 5 May 2027" as the dated job (its shortlist is what she puts on the list). Only when she says she wants to keep or track ideas, or names gift/present ideas.
+export function ideasList(text:string,today:string):{title:string;day:string|null}|null{
+ const m=/^(?:(?:i\s+)?(?:need|want|have|got)\s+to\s+|please\s+|can you\s+|i[’']?d like to\s+)?(?:(track|keep track of|keep|collect|jot down|jot|gather|note down|note|start|save|write down|think of|come up with|brainstorm)\s+(?:a\s+list\s+of\s+|some\s+|a\s+few\s+|my\s+)?)?((?:gift|present|pressie)\s+)?ideas?\s+(?:for|about)\s+(.+?)\s*[.!]?$/i.exec(text.trim());
+ // "Christmas gift ideas", "Ava's birthday present ideas": the list's name on its own.
+ const bare=/^(?:(?:my|our|the)\s+)?(.{2,40}?)\s+(?:gift|present|pressie)\s+ideas$/i.exec(text.trim().replace(/[.!]+$/,''));
+ if(bare&&!/\b(?:need|want|buy|get|order)\b/i.test(bare[1]))return {title:cap(`${bare[1]} gift ideas`).slice(0,40),day:null};
+ if(!m||(!m[1]&&!m[2]))return null;
+ const raw=m[3];const gift=!!m[2]||OCCASION.test(raw);
+ const occasion=raw.replace(DATE_WORDS,'').replace(/\b(wife|husband|partner|mum|mom|dad|sister|brother|son|daughter|nan|nana|grandma|grandpa|pop|boss|friend)\s+(birthday|bday|anniversary)\b/gi,'$1’s $2').replace(/\s+/g,' ').replace(/[\s,.;:]+$/,'').trim();
+ if(!occasion||occasion.split(/\s+/).length>8)return null;
+ const title=cap(`${gift?'Gift ideas':'Ideas'} for ${occasion}`).slice(0,40);
+ const flat=raw.replace(/(\w)[’']s\b/g,'$1');const due=saidDate(flat,today).date??statedDate(flat,today);
+ const day=due&&OCCASION.test(occasion)?`Get ${occasion} ${/\b(christmas|xmas)\b/i.test(occasion)?'presents':'present'} by ${new Date(due+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}`:null;
+ return {title,day};
+}
+
 // ---------- the decision ----------
 export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRoute|null,today:string,now=new Date()):RouteDecision{
  const ctx:Ctx={lists,recent:recentRoute,today,now};
@@ -263,6 +284,14 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
   // A list she names that doesn't exist yet is started only when she says "list" ("add the tent to my camping list").
   if(/\blist\b/i.test(t))return {kind:'route',groups:[{action:'create',listId:null,title:occasionTitle(target).slice(0,40),icon:iconFor(target),members,explicit:true,why:'you named a new list'}],loose:[]};
  }
+
+ // "Track ideas for wife's birthday", "gift ideas for Mum's 60th", "keep a list of present ideas for Ava": a place to collect
+ // ideas, not a job to buy something today. The ideas get their own list; the day itself, if she gave one, stays a dated job.
+ const ideas=ideasList(t,today);
+ if(ideas){const mine=listNamed(ideas.title,lists);
+  const group:Group=mine&&!mine.preference?{action:'append',listId:mine.id,title:mine.title,icon:iconFor(mine.title),members:[],explicit:true,why:'your ideas list'}
+   :{action:'create',listId:null,title:ideas.title,icon:'🎁',members:[],explicit:true,why:'a list to collect ideas'};
+  return {kind:'route',groups:[group],loose:ideas.day?[{text:ideas.day,listId:null,whole:true}]:[]};}
 
  // 6. Follow-ups and corrections lean on the list she was just adding to.
  if(recent){

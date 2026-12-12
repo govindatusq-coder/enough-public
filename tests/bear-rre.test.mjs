@@ -69,11 +69,11 @@ test('Christmas gifts: "Worth doing now", shortlist from the family Bear knows, 
  const det=await detailView(s,rec.taskId,MON);assert.equal(det.deadlines.outcome,'2026-12-24');assert.equal(det.deadlineSource,'known_date');
  let seen=null;const fake={name:'fake',model:'f',supportsVision:false,extract:async i=>{seen=i;return {output:{people:[{name:'Mia',ideas:['A craft kit','A chapter book']},{name:'Leo',ideas:['Building blocks']},{name:'Stranger',ideas:['x']}]},raw:{},provider:'fake',model:'f',latencyMs:3};}};
  const d=await giveToBear(s,fake,rec.taskId,MON);
- assert.equal(d.prepared.kind,'shortlist');assert.ok(d.prepared.lines.some(l=>l==='Mia: A craft kit, A chapter book'));assert.ok(d.prepared.lines.some(l=>/^James: \(add a few ideas\)/.test(l)));
+ assert.equal(d.prepared.kind,'shortlist');assert.ok(d.prepared.lines.some(l=>l==='Mia: A craft kit, A chapter book'));assert.ok(d.prepared.lines.some(l=>/^James: no ideas yet/.test(l)));
  assert.ok(!d.prepared.lines.some(l=>/Stranger/.test(l)),'nobody invented');assert.match(seen.system,/not specific products, brands, prices or shops/);assert.match(d.prepared.note,/won’t buy anything/);
  // Without AI it still works, from the family details alone.
  const s2=await person('Sarah',{family:fam});const r2=await unload(s2,null,{text:'Organise Christmas presents',via:'text'},MON);
- const d2=await giveToBear(s2,null,r2.added[0].id,MON);assert.ok(d2.prepared.lines.some(l=>l==='Mia: (add a few ideas)'));
+ const d2=await giveToBear(s2,null,r2.added[0].id,MON);assert.ok(d2.prepared.lines.some(l=>l==='Mia: no ideas yet'));
 });
 
 test('Scenario A: a small thing with an expiring opportunity beats a flexible chore',async()=>{
@@ -239,4 +239,23 @@ test('a date she said that missed the task is filled in once, from her own words
  await unload(s,null,{text:'Buy bread',via:'text'});const b=(await openTasks(s)).find(x=>/bread/i.test(x.title));
  await s.update('tasks',b.id,{dueAt:null,sorted:{...b.sorted,originalInput:'Party was on May 5 in 2025'}});await detailView(s,b.id,now);
  assert.equal((await s.get('tasks',b.id)).dueAt,null);
+});
+
+test('"track ideas for wife birthday" starts a gift ideas list, and the dated present job shortlists what she puts on it',async()=>{
+ const {ideasList}=await import('../lib/bear/lists/router.ts');
+ const {dropBear}=await import('../lib/bear/understand/drop.ts');
+ assert.deepEqual(ideasList('Need to track ideas for wife birthday in May 5 in 2027','2026-12-12'),{title:'Gift ideas for wife’s birthday',day:'Get wife’s birthday present by 5 May 2027'});
+ assert.equal(ideasList('Keep a list of present ideas for Ava','2026-12-12').title,'Gift ideas for Ava');
+ assert.equal(ideasList('Christmas gift ideas','2026-12-12').title,'Christmas gift ideas');
+ for(const x of ['ideas for dinner','Buy a present for Tom','Need ideas for the party'])assert.equal(ideasList(x,'2026-12-12'),null,x);
+ const NOW=new Date('2026-12-12T10:00:00+11:00');
+ const s=new MemoryBackend().for(crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sam',onboardingComplete:true});
+ await dropBear(s,null,{text:'Need to track ideas for wife birthday in May 5 in 2027',via:'text'},{},NOW);
+ await dropBear(s,null,{text:'Add a silk scarf to my gift ideas for wife’s birthday list',via:'text'},{},NOW);
+ const job=(await openTasks(s)).find(t=>t.title==='Get wife’s birthday present');assert.ok(job);assert.equal(job.dueAt,'2027-05-05');assert.equal(job.listId??null,null);
+ assert.ok((await openTasks(s)).some(t=>t.title==='Silk scarf'&&t.listId));
+ await giveToBear(s,null,job.id,NOW);
+ assert.deepEqual((await detailView(s,job.id,NOW)).prepared.lines.slice(0,1),['Silk scarf']);
+ await dropBear(s,null,{text:'Add a spa voucher to my gift ideas for wife’s birthday list',via:'text'},{},NOW);
+ assert.deepEqual((await detailView(s,job.id,NOW)).prepared.lines.slice(0,2),['Silk scarf','Spa voucher'],'ideas added later show up');
 });
