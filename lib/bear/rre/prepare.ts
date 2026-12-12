@@ -43,7 +43,10 @@ const budgetIn=(t:string)=>/(?:\b(?:A|AU|C|CA|US|NZ)\$|\$)\s?\d+(?:\.\d{2})?/i.e
 
 // Handing it on: a message she can send as it is, to whoever could take it. Nothing else.
 function handOn(p:Plan,task:Task,askOnly:boolean,name:string,at:string,message:string):Prepared|null{
- if(!askOnly&&!handable(task.title))return null;
+ // Only when someone else could take it (she said so) or she chose to ask someone: a stock message to nobody in particular
+ // isn't help, it's one more thing to read.
+ const other=task.understood?.owner&&task.understood.owner.kind!=='child'?task.understood.owner.who:null;
+ if(!askOnly&&p.selected!=='ask'&&!(handable(task.title)&&other))return null;
  const said=`${task.title} ${task.sorted?.originalInput||''} ${message}`;const budget=budgetIn(said);
  const due=p.deadlines.outcome;const when=due?`${formatAU(due,'weekday')} ${formatAU(due,'short')}${task.dueTime?` at ${task.dueTime}`:''}`:null;
  const what=task.title.charAt(0).toLowerCase()+task.title.slice(1);

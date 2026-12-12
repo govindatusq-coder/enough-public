@@ -64,7 +64,7 @@ test('end to end: giving the job to Bear gets the quote request ready, her words
 test('she said she wants to pay someone: the quote request replaces the note to family; otherwise the note stays',async()=>{
  const s=await user();
  const a=await giveToBear(s,null,await drop(s,'Book a cleaner'),NOW);assert.equal(a.prepared.title,'A quote request for a cleaner');
- const b=await giveToBear(s,null,await drop(s,'Clean the gutters before Friday'),NOW);assert.equal(b.prepared.title,'A message to hand it on');
+ const b=await giveToBear(s,null,await drop(s,'Clean the gutters before Friday'),NOW);assert.equal(b.prepared,null,'no stock note to nobody in particular');
 });
 test('what Bear finds online goes in front of the quote request, and the draft is kept',async()=>{
  const s=await user();const id=await drop(s,'Kitchen tap leaking, need a plumber');await giveToBear(s,null,id,NOW);

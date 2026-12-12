@@ -14,7 +14,7 @@ import {acceptPlan} from '../services/reminder-planning.ts';
 import {listsOf,minutesFor,suggestList,type BearList} from '../board/logic.ts';
 import {openTasks} from '../board/service.ts';
 import type {Kind,Method} from './model.ts';
-import {advance,buildPlan,currentStep,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf,switchPathway,type Plan,type Prepared,type RStatus} from './plan.ts';
+import {advance,buildPlan,currentStep,isStockMessage,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf,switchPathway,type Plan,type Prepared,type RStatus} from './plan.ts';
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
@@ -467,7 +467,7 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   pathway:{id:path.id,label:path.label,description:path.description,minutes:path.userMinutes,feasibility:path.feasibility,why:path.why,evidence:path.evidence,chosenBy:plan.chosenBy},
   steps:path.steps.map((s,i)=>({...s,state:i<plan.stepIndex?'done':i===plan.stepIndex?'now':'later'})),
   next:n?{text:n.step.text,minutes:n.step.userMinutes,needsBear:n.needsBear}:null,current:currentStep(plan),
-  prepared:plan.execution.prepared,log:plan.execution.log,
+  prepared:isStockMessage(plan.execution.prepared)&&!(t.understood?.owner&&t.understood.owner.kind!=='child')&&plan.selected!=='ask'&&currentStep(plan)?.id!=='ask-draft'?null:plan.execution.prepared,log:plan.execution.log,
   // What Bear found on the web, when real pages stand behind it. Nothing otherwise.
   found:t.research?.state==='found'?{answer:t.research.answer||'',steps:t.research.steps||[],links:t.research.links||[],date:t.research.date||null,dateWhat:t.research.dateWhat||null,area:t.research.area||null,areaFrom:t.research.areaFrom||null}:null,dependencies:plan.dependencies,opportunities:plan.opportunities,
   alternatives:plan.pathways.filter(p=>p.id!==path.id).map(p=>({id:p.id,label:p.label,description:p.description,minutes:p.userMinutes,feasibility:p.feasibility,why:p.why})),

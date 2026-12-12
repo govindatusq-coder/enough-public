@@ -21,7 +21,14 @@ test('a wait wins: nothing for her to do until they come back',()=>{
 
 test('ready: Bear has done its part; due: past, today or tomorrow; hand it off: someone else could',()=>{
  assert.equal(groupOf(item({status:'awaiting_approval'}),task())?.key,'ready');
- assert.equal(groupOf(item({reason:'Needed today'}),task({prepared:{actionType:'email',member:null,work:'',blocker:null,confidence:1,payload:email}}))?.key,'ready');
+ // Only real work she can see on the job's page: AI steps or an email read off a notice that Bear never put on the page don't count.
+ assert.equal(groupOf(item({reason:'Needed today'}),task({prepared:{actionType:'email',member:null,work:'',blocker:null,confidence:1,payload:email}}))?.key,'due');
+ assert.equal(groupOf(item(),task({prepared:{actionType:'other',member:null,work:'',blocker:null,confidence:1,payload:{...email,email:null,steps:['Check the pantry','Write a list']}}})),null);
+ const real={rre:{execution:{prepared:{kind:'draft',title:'Bear drafted this email from the notice',lines:[],links:[],draft:{to:'office@school.edu.au',subject:'Excursion form',body:'Hi, attached is the signed form for Ava.'}}}}};
+ assert.equal(groupOf(item({reason:'Needed today'}),task(real))?.key,'ready');
+ assert.equal(groupOf(item(),task({rre:{execution:{prepared:{kind:'note',title:'Where to sign up',lines:[],links:[]}}}})),null,'a search that found nothing is not ready');
+ assert.equal(groupOf(item(),task({rre:{execution:{prepared:{kind:'note',title:'Where to sign up',lines:[],links:[{label:'Club',url:'https://club.example'}]}}}}))?.key,'ready');
+ assert.equal(groupOf(item(),task({rre:{execution:{prepared:{kind:'steps',title:'Small steps to start',lines:['a'],links:[]}}}})),null,'ideas to start are not work done');
  assert.equal(groupOf(item({reason:'Needed tomorrow'}),task())?.key,'due');
  assert.equal(groupOf(item({reason:'Coming up'}),task()),null,'coming up later is not due now');
  assert.deepEqual(groupOf(item(),task({understood:{owner:{who:'Sam',kind:'proposed'}}})),{key:'handoff',line:'Sam could take this',who:'Sam'});

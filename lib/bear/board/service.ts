@@ -29,6 +29,10 @@ const tz=async(store:BearStore)=>(await ensureProfile(store)).lifeRhythm.timezon
 export async function openTasks(store:BearStore):Promise<Task[]>{
  const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
  const deps=await store.list('task_dependencies');const steps=new Set(deps.map(d=>d.dependsOnTaskId));
+ // The "Restock the basics" starter is called what it is now: Grocery shopping. Bear named it, so Bear renames it (only
+ // while it still has Bear's name: one she renamed herself is left alone). Here, so every screen that lists jobs shows it.
+ for(const t of open)if(t.routineStarter==='restock'&&t.title==='Restock the basics'){t.title='Grocery shopping';await store.update('tasks',t.id,{title:t.title}).catch(()=>null);
+  const p=await store.get('projects',t.projectId).catch(()=>null);if(p?.title==='Restock the basics')await store.update('projects',p.id,{title:t.title}).catch(()=>null);}
  return open.filter(t=>!t.isDemo&&!t.wishlist&&!t.part&&!steps.has(t.id));
 }
 function view(t:Task,billIds:Set<string>,suggestFor:(title:string)=>{listId:string;by:'bear'|'learned'}|null):BoardTask{
@@ -45,10 +49,6 @@ export async function boardView(store:BearStore,now=new Date()):Promise<BoardVie
  await archiveFinished(store,now).catch(()=>[]);
  const profile=await ensureProfile(store);const lists=listsOf(profile);const ids=new Set(lists.map(l=>l.id));
  const tasks=await openTasks(store);
- // The "Restock the basics" starter is called what it is now: Grocery shopping. Bear named it, so Bear renames it (only
- // while it still has Bear's name: one she renamed herself is left alone).
- for(const t of tasks)if(t.routineStarter==='restock'&&t.title==='Restock the basics'){t.title='Grocery shopping';await store.update('tasks',t.id,{title:t.title}).catch(()=>null);
-  const p=await store.get('projects',t.projectId).catch(()=>null);if(p?.title==='Restock the basics')await store.update('projects',p.id,{title:t.title}).catch(()=>null);}
  const bills=new Set((await store.list('bills')).filter(b=>b.status!=='dropped'&&b.status!=='archived').map(b=>b.taskId));
  const inbox:BoardTask[]=[];const byList:Record<string,BoardTask[]>=Object.fromEntries(lists.map(l=>[l.id,[]]));
  for(const t of tasks){

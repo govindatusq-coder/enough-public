@@ -12,6 +12,7 @@ import {brainView,type BrainItem} from './service.ts';
 import {missedAll,type Missed} from './missed.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {todayISO} from '../domain/dates.ts';
+import {isStockMessage,realWork} from './plan.ts';
 
 export type LoadGroupKey='ready'|'due'|'handoff'|'waiting';
 export interface LoadItem{id:string;title:string;line:string;who:string|null;
@@ -26,10 +27,10 @@ const SHOWN=5;
 
 const asked=(t:Task)=>t.sharedOut&&!['declined','done'].includes(t.sharedOut.status||'invited')?t.sharedOut.to
  :t.delegation&&['SENT','ACCEPTED'].includes(t.delegation.status)?t.delegation.to:null;  // sent and not answered no, or said yes
-const hasPrepared=(t:Task)=>{const p=t.prepared?.payload;return !!p&&!!(p.email||p.sms||p.calendar_hold||p.shopping_list?.length||p.steps?.length);};
-// Bear's generic "could you take care of …" message (made for any job someone else could do) is a way to hand it on, not work
-// done for her to check: it never puts a job in Ready for you on its own.
-const handOnDraft=(t:Task|undefined)=>/^A message (?:to hand it on|asking someone to do it)$/.test(t?.rre?.execution?.prepared?.title||'');
+// Ready for you means Bear has done real work she can see on the job's page (rre/plan.ts realWork). Steps the AI suggested
+// when a job was first read are never shown there, so they don't count. Bear's stock "could you take care of …" message is a
+// way to hand it on, not work done for her to check.
+const handOnDraft=(t:Task|undefined)=>isStockMessage(t?.rre?.execution?.prepared);
 
 /** Which group a job is in, and the line that says why, or null when it's in none. Pure. */
 export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;line:string;who:string|null}|null{
@@ -38,7 +39,8 @@ export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;li
  if(item.status==='waiting'||task?.readiness==='waiting'||to)
   return {key:'waiting',line:to?`Asked ${to}`:cond?`Waiting for: ${cond}`:item.statusLabel||'Waiting',who:to};
  const handOn=handOnDraft(task);
- if((item.status==='awaiting_approval'&&!handOn)||(task&&hasPrepared(task)))return {key:'ready',line:'Bear has got this ready for you to check',who:null};
+ const work=task?.rre?.execution?.prepared||null;
+ if(realWork(work)||(item.status==='awaiting_approval'&&!work))return {key:'ready',line:'Bear has got this ready for you to check',who:null};
  if(item.reason&&DUE.has(item.reason))return {key:'due',line:item.reason,who:null};
  const owner=task?.understood?.owner;
  const ready=handOn?'. Bear has the message ready':'';

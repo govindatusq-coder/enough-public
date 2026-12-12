@@ -27,13 +27,20 @@ test('small one-offs stay a plain "Do it"; personal things are never offered to 
 });
 
 async function user(){const s=new MemoryBackend().for(globalThis.crypto.randomUUID());await ensureProfile(s);await saveProfile(s,{name:'Sarah',onboardingComplete:true});return s;}
-test('a job someone else could take: just a message she can send, carrying her budget and the time; no generic plan',async()=>{
+test('nobody else named: no stock “could you take care of …” message, and nothing claims to be ready to check',async()=>{
  const s=await user();
  const r=await unload(s,null,{text:'Can you handle planning weekly breakfasts, lunches, and dinners before Friday 09:00? I am working most of the day. Please avoid extra errands if possible. Budget around A$45 if we need to buy something.',via:'text'},NOW);
- assert.equal(r.added.length,1);const d=await giveToBear(s,null,r.added[0].id,NOW);const p=d.prepared;
+ assert.equal(r.added.length,1);const d=await giveToBear(s,null,r.added[0].id,NOW);
+ assert.equal(d.prepared,null,'a message to nobody in particular is not help');assert.notEqual(d.status,'awaiting_approval');
+});
+test('someone else could take it: just a message she can send, carrying her budget and the time; no generic plan',async()=>{
+ const s=await user();
+ const r=await unload(s,null,{text:'Can you handle planning weekly breakfasts, lunches, and dinners before Friday 09:00? I am working most of the day. Please avoid extra errands if possible. Budget around A$45 if we need to buy something.',via:'text'},NOW);
+ const id=r.added[0].id;const t=await s.get('tasks',id);await s.update('tasks',id,{understood:{...(t.understood||{schema:'lbuit-1',labels:[],condition:null,unsureDate:false,tentative:false}),owner:{who:'Sam',kind:'proposed'}}});
+ const d=await giveToBear(s,null,id,NOW);const p=d.prepared;
  assert.equal(p.kind,'draft');assert.deepEqual(p.lines,[],'no generic checklist lines');
  assert.match(p.draft.body,/Could you take care of .*by Friday 27 Nov at 09:00\? There’s up to A\$45 for it\./);
- assert.match(p.note,/Bear never sends messages/);assert.equal(d.status,'awaiting_approval','shown as Ready to check, like everything Bear prepares');
+ assert.match(p.note,/Bear never sends messages/);assert.notEqual(d.status,'awaiting_approval','a stock hand-on message is not work to check');
 });
 test('a budget said beside a different task in the same message is not borrowed',async()=>{
  const s=await user();const r=await unload(s,null,{text:'Clean the gutters before Friday\nBuy a birthday present, budget $30',via:'text'},NOW);

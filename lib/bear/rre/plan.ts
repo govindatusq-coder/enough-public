@@ -16,6 +16,23 @@ export interface Prepared{kind:'shopping'|'draft'|'call'|'steps'|'shortlist'|'bi
  searching?:string|null;
  /** Bear couldn't search because today's searching allowance is used up: nothing she types now would help. */
  limit?:boolean}
+// Whether what Bear prepared is real work she can check on the job's page: a message with something real to say, a page it
+// found on the web, payment details, a filled form, a shortlist with ideas in it. Bear's stock "could you take care of …"
+// message, ideas to get started, a search still running and an empty shortlist are not: they never make a job "Ready for
+// you", and its status never says "Ready for you to check" because of them.
+const STOCK_MESSAGES=/^A message (?:to hand it on|asking someone to do it)$/;
+export function realWork(p:Prepared|null|undefined):boolean{
+ if(!p||p.searching||p.stale)return false;
+ switch(p.kind){
+  case 'draft':return !STOCK_MESSAGES.test(p.title)&&!!p.draft?.body?.trim()&&!/\[[^\]]+\]/.test(p.draft.body);
+  case 'note':case 'call':return p.links.length>0;
+  case 'shortlist':return p.lines.some(l=>!/no ideas yet|^Nothing on .* yet|^Aim to have/i.test(l));
+  case 'shopping':return p.lines.length>0;
+  case 'bill':case 'form':return true;
+  default:return false;
+ }
+}
+export const isStockMessage=(p:Prepared|null|undefined)=>!!p&&STOCK_MESSAGES.test(p.title);
 export interface Plan{v:1;rules:string;kind:Kind;outcome:string;people:string[];item:string|null;deadlineSource:'stated'|'known_date'|null;
  pathways:Pathway[];selected:string;chosenBy:'bear'|'you';opportunities:Opportunity[];deadlines:Deadlines;dependencies:Dependency[];
  stepIndex:number;execution:{state:ExecState;log:{at:string;text:string}[];prepared:Prepared|null;key:string|null};
@@ -44,7 +61,8 @@ export function statusOf(p:Plan,taskStatus:string,today:string):RStatus{
  const openDep=p.dependencies.find(d=>d.status==='open');
  if(openDep)return openDep.expectedBy&&openDep.expectedBy<today?'ready':'waiting';
  if(selectedPath(p).feasibility==='infeasible')return 'blocked';
- if(p.execution.state==='ready_for_review'||p.execution.state==='awaiting_approval')return 'awaiting_approval';
+ // Something to check: real work only (an approval with nothing prepared, like a purchase to confirm, still counts).
+ if((p.execution.state==='ready_for_review'||p.execution.state==='awaiting_approval')&&(!p.execution.prepared||realWork(p.execution.prepared)))return 'awaiting_approval';
  if(p.stepIndex===0&&s.who==='bear')return p.execution.state==='not_started'?'captured':'planning';
  if(p.stepIndex>0)return 'in_progress';
  return 'ready';
