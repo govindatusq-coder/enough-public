@@ -10,9 +10,10 @@ import {stamp,type BearStore} from '../store/store.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {flags} from '../flags.ts';
 import {basisOf,type Advice,type DoneItem,type ProgressItem} from './progress.ts';
+import {modelFor} from '../ai/models.ts';
 
 // A short look over a handful of jobs: the small, fast, cheap model is plenty. BEAR_COACH_MODEL changes it.
-export const COACH_AI_MODEL=()=>process.env.BEAR_COACH_MODEL||'claude-haiku-5-5';
+export const COACH_AI_MODEL=()=>modelFor('cheap',process.env,'BEAR_COACH_MODEL');
 export const COACH_AI_SCHEMA={type:'object',additionalProperties:false,required:['next','why','suggest'],properties:{
  next:{type:['string','null'],description:'Exactly the wording of one job from the "Still to do" list that is best done next. Null only when nothing is left to do.'},
  why:{type:['string','null'],description:'One short, plain sentence (under 25 words) on why that one comes first, in Australian English. No exclamation marks.'},
@@ -53,7 +54,7 @@ export async function coachList(store:BearStore,provider:StructuredModelProvider
    .filter((x):x is {title:string;why:string}=>!!x.title&&!!x.why&&!have.has(norm(x.title))&&!/https?:|@|\$\s?\d/.test(x.title)).slice(0,2)
    .map(x=>({title:x.title.charAt(0).toUpperCase()+x.title.slice(1).replace(/[.!]+$/,''),why:x.why}));
   const advice:Advice={for:basis,next:hit&&why?{title:hit.title,why}:null,suggest,at:now.toISOString(),model:r.model};
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'ListCoach',provider:r.provider,model:r.model,promptHash:'list-coach-1',rawOutput:{next:!!advice.next,suggest:suggest.length},latencyMs:r.latencyMs,ok:true,error:null})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'ListCoach',provider:r.provider,model:r.model,promptHash:'list-coach-1',rawOutput:{next:!!advice.next,suggest:suggest.length},latencyMs:r.latencyMs,usage:r.usage??null,ok:true,error:null})).catch(()=>null);
   // Read again just before saving: another list may have been coached meanwhile.
   const fresh=await ensureProfile(store);const coach={...(fresh.listCoach||{})};
   coach[list.id]={...(coach[list.id]||{}),advice};

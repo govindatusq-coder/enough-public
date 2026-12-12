@@ -10,6 +10,7 @@ import {todayISO,daysBetween} from '../domain/dates.ts';
 import {ensureProfile} from '../services/profile.ts';
 import type {PrepRequest} from './types.ts';
 import {webCallsLeft} from '../ai/spend.ts';
+import {providerName} from '../ai/models.ts';
 
 const norm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const IDEAS:Record<string,string[]>={
@@ -101,7 +102,7 @@ export async function researchGiftRequests(store:BearStore,search:GiftSearch|nul
   try{const res=await Promise.race([search(giftSystemPrompt(today),giftQuestion(whos,r.systemId,p.country||null)),new Promise<null>(ok=>setTimeout(()=>ok(null),60000))]);
    if(res){byWho=readGiftResearch(res.text,res.returned,whos);model=res.model;usage=res.usage;searches=res.searches;}else error='timeout';}
   catch{error='failed';}
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'GiftResearch',provider:'anthropic',model,promptHash:'gift-research-1',
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'GiftResearch',provider:providerName(),model,promptHash:'gift-research-1',
    rawOutput:{found:!!byWho,searches},latencyMs:Date.now()-started,ok:!error,error,usage:usage||undefined})).catch(()=>null);
   if(byWho)await mark({research:{at:now.toISOString(),byWho}});
   if(byWho)done++;

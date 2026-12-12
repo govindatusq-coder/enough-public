@@ -100,7 +100,7 @@ export async function estimateTaskCost(store:BearStore,provider:StructuredModelP
  if(!provider)throw new ConfirmError('Estimating needs the AI service connected.',503,'ai_unavailable');
  const missing=items.filter(i=>i.estimatedCents===null);
  if(!missing.length)return task;
- let parsed;try{const r=await provider.extract({schema:PRICE_SCHEMA as unknown as Record<string,unknown>,system:PRICE_PROMPT,text:missing.map(i=>i.name).join('\n'),images:[],documents:[],maxOutputTokens:3000});parsed=priceOutput.parse(r.output);}
+ let parsed;try{const r=await provider.extract({schema:PRICE_SCHEMA as unknown as Record<string,unknown>,system:PRICE_PROMPT,text:missing.map(i=>i.name).join('\n'),images:[],documents:[],maxOutputTokens:3000,meter:'PriceEstimate'});parsed=priceOutput.parse(r.output);}
  catch(e){throw new ConfirmError(e instanceof ProviderError?e.message:'Bear could not estimate that just now.',503,'estimate_failed');}
  const byName=new Map(parsed.prices.map(p=>[p.name.trim().toLowerCase(),p.cents]));
  const next=items.map(i=>{if(i.estimatedCents!==null)return i;const c=byName.get(i.name.trim().toLowerCase());return c&&c>0?{...i,estimatedCents:c}:i;});
@@ -209,7 +209,7 @@ export async function breakDownTask(store:BearStore,provider:StructuredModelProv
  if(task.status!=='open')throw new ConfirmError('Only open things can be broken down.',400,'not_open');
  if((await store.list('task_dependencies',{where:[{column:'task_id',value:task.id}]})).length)throw new ConfirmError('This is already broken into steps.',409,'already_steps');
  if(!provider)throw new ConfirmError('Breaking things down needs the AI service connected.',503,'ai_unavailable');
- let parsed;try{const r=await provider.extract({schema:STEPS_SCHEMA as unknown as Record<string,unknown>,system:STEPS_PROMPT,text:[task.title,task.notes||'',(task.items||[]).map(i=>i.name).join(', ')].filter(Boolean).join('\n'),images:[],documents:[],maxOutputTokens:1500});parsed=stepsOutput.parse(r.output);}
+ let parsed;try{const r=await provider.extract({schema:STEPS_SCHEMA as unknown as Record<string,unknown>,system:STEPS_PROMPT,text:[task.title,task.notes||'',(task.items||[]).map(i=>i.name).join(', ')].filter(Boolean).join('\n'),images:[],documents:[],maxOutputTokens:1500,meter:'Breakdown'});parsed=stepsOutput.parse(r.output);}
  catch(e){throw new ConfirmError(e instanceof ProviderError?e.message:'Bear could not break that down just now.',503,'breakdown_failed');}
  const steps:Task[]=[];
  for(const title of parsed.steps.slice(0,6)){

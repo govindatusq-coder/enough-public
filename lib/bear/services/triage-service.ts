@@ -17,6 +17,7 @@ export function webAnswerable(q:string,names:string[]=[]):boolean{
  return /\b(when|what time|what date|which day|where|address|venue|location|how much|cost|price|fee|email|phone|contact|website|link|open|close|start|finish)\b/i.test(q);
 }
 import {anchorsFor,checkTriage,cleanEmailInput,triageJsonSchema,triageSystemPrompt,type CheckedCard,type FamilyMember} from './triage-core.ts';
+import {providerName} from '../ai/models.ts';
 
 export interface TriageInput{images:{mime:string;bytes:Uint8Array}[];documents:{mime:string;bytes:Uint8Array}[];text:string|null}
 // conflict_flags: the deterministic critic's duplicates, clashes and tight transit for this card (amber pills).
@@ -85,7 +86,7 @@ export async function triage(store:BearStore,provider:StructuredModelProvider|nu
  }catch(e){
   if(e instanceof TriageError)throw e;
   const message=e instanceof Error?e.message:'The reading service had a problem.';
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Triage',provider:'anthropic',model:'',promptHash:'triage-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:message.slice(0,400)})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Triage',provider:providerName(),model:'',promptHash:'triage-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:message.slice(0,400)})).catch(()=>null);
   throw new TriageError(message,'upstream',502);
  }
 }

@@ -10,6 +10,7 @@ import {agentIntake} from '@/lib/bear/agent/service';
 import {agentDeps} from '@/lib/bear/server/agent';
 import {stamp} from '@/lib/bear/store/store';
 import type {AIInference} from '@/lib/bear/domain/types';
+import {providerName} from '@/lib/bear/ai/models';
 export const dynamic='force-dynamic';
 export const maxDuration=120;
 // Mama Bear's chat. Each message goes to the AI with the recent conversation; it decides whether the person is chatting,
@@ -41,12 +42,12 @@ export const POST=(req:Request)=>withBear(req,async({store,aiConsent})=>{
    if(name!=='add_tasks')return 'Unknown tool.';
    const out=await runAddTasks(store,input,said,today,children);items.push(...out.items);return out.result;
   });
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Chat',provider:'anthropic',model:r.model,promptHash:'chat-1',rawOutput:{tools:r.toolCalls.map(c=>c.name),added:items.length,changed:changed.length,retried:r.notes},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Chat',provider:providerName(),model:r.model,promptHash:'chat-1',rawOutput:{tools:r.toolCalls.map(c=>c.name),added:items.length,changed:changed.length,retried:r.notes},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
   return json({reply:r.text,sorted:items,changed});
  }catch(e){
   const why=e instanceof ChatError?e.message:describeError(e);const code=e instanceof ChatError&&e.status?String(e.status):'net';
   console.error('[bear] chat failed:',why);   // the service's error only; never the person's words
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Chat',provider:'anthropic',model:'',promptHash:'chat-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:why.slice(0,600)})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Chat',provider:providerName(),model:'',promptHash:'chat-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:why.slice(0,600)})).catch(()=>null);
   // Anything already added stays added; the person is told, and the app takes the message its own way if nothing was.
   return json(items.length?{reply:'I’ve added what I could. Something went wrong after that, so check the list.',sorted:items}:{fallback:true,reason:'error',code},200);
  }

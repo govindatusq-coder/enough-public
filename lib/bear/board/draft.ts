@@ -39,7 +39,7 @@ export async function writeDraft(store:BearStore,provider:StructuredModelProvide
  try{
   const r=await provider.extract({schema:draftJsonSchema,system:draftSystemPrompt(input.kind,name),text:given,images:[],documents:[],maxOutputTokens:1500,effort:'low'});
   const draft=checkDraft(r.output,given,input.kind);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Draft',provider:r.provider,model:r.model,promptHash:'draft-1',rawOutput:null,latencyMs:r.latencyMs,ok:!!draft,error:draft?null:'invalid_output'}));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'Draft',provider:r.provider,model:r.model,promptHash:'draft-1',rawOutput:null,latencyMs:r.latencyMs,usage:r.usage??null,ok:!!draft,error:draft?null:'invalid_output'}));
   if(!draft)throw new DraftError('Bear’s draft didn’t come out right. Try again, or edit the one here.',502);
   return draft;
  }catch(e){

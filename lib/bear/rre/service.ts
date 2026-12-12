@@ -193,7 +193,7 @@ async function giftIdeas(store:BearStore,provider:StructuredModelProvider|null,f
   const r=await provider.extract({schema,system:'You suggest Christmas gift ideas for an Australian family. Give two or three short, general gift ideas per person (types of gift, not specific products, brands, prices or shops). Use only the details given. Australian English.',text:family.map(f=>`${f.name} (${f.relation}${f.age?`, age ${f.age}`:''})`).join('\n'),images:[],documents:[],maxOutputTokens:800,effort:'low'});
   const out=r.output as {people?:{name:string;ideas:string[]}[]};const names=new Set(family.map(f=>f.name));
   const ideas=Object.fromEntries((out.people||[]).filter(p=>names.has(p.name)&&Array.isArray(p.ideas)).map(p=>[p.name,p.ideas.filter(x=>typeof x==='string').map(x=>x.slice(0,60)).slice(0,3)]));
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'GiftIdeas',provider:r.provider,model:r.model,promptHash:'gifts-1',rawOutput:null,latencyMs:r.latencyMs,ok:true,error:null}));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'GiftIdeas',provider:r.provider,model:r.model,promptHash:'gifts-1',rawOutput:null,latencyMs:r.latencyMs,usage:r.usage??null,ok:true,error:null}));
   return Object.keys(ideas).length?ideas:null;
  }catch(e){await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'GiftIdeas',provider:provider.name,model:provider.model,promptHash:'gifts-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:String((e as Error)?.message||e).slice(0,200)})).catch(()=>null);return null;}
 }

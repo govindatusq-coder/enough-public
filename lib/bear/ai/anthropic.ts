@@ -44,15 +44,17 @@ export class AnthropicProvider implements StructuredModelProvider{
    // A safety filter can decline an ordinary school note by mistake. The service first re-runs a declined request on its own
    // backup model; if that also declines (or the option is not accepted), Bear tries once more on a second model itself.
    let response:Anthropic.Message|Anthropic.Beta.BetaMessage;const declined:string[]=[];
-   const opts={...(input.timeoutMs?{timeout:input.timeoutMs}:{}),...(input.maxRetries!==undefined?{maxRetries:input.maxRetries}:{})};
+   const opts={...(input.timeoutMs?{timeout:input.timeoutMs}:{}),...(input.maxRetries!==undefined?{maxRetries:input.maxRetries}:{}),...(input.signal?{signal:input.signal}:{})};
    // Haiku models have no server-side fallback (a declined request just stays declined), so it isn't asked for there.
    if(/haiku/i.test(model))response=await this.client.messages.create({...base,model},opts);
    else try{response=await this.client.beta.messages.create({...base,model,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'} as Anthropic.Beta.MessageCreateParamsNonStreaming,opts);}
    catch(e){if(!(e instanceof Anthropic.BadRequestError))throw e;response=await this.client.messages.create({...base,model},opts);}
+   // Every response is billed, including a declined one that is then re-run: add them all up.
+   let inTok=response.usage?.input_tokens||0,outTok=response.usage?.output_tokens||0;
    if(response.stop_reason==='refusal'){
     declined.push(`${response.model}:${(response as {stop_details?:{category?:string|null}}).stop_details?.category??'?'}`);
     const second=model===BACKUP_MODEL?OTHER_BACKUP:BACKUP_MODEL;
-    response=await this.client.messages.create({...base,model:second},opts);
+    response=await this.client.messages.create({...base,model:second},opts);inTok+=response.usage?.input_tokens||0;outTok+=response.usage?.output_tokens||0;
     if(response.stop_reason==='refusal')declined.push(`${response.model}:${(response as {stop_details?:{category?:string|null}}).stop_details?.category??'?'}`);
    }
    if(response.stop_reason==='refusal')throw new ProviderError(`The AI service’s safety filter declined to read this (${declined.join(', ')}).`,'refused');
@@ -60,7 +62,7 @@ export class AnthropicProvider implements StructuredModelProvider{
    const text=response.content.filter((b):b is Anthropic.TextBlock=>b.type==='text').map(b=>b.text).join('');
    let output:unknown;try{output=restoreNullables(input.schema,JSON.parse(text));}catch{throw new ProviderError('The AI service returned something Bear could not read.','invalid_output');}
    const thinking=input.thinkingSummary?(response.content as {type:string;thinking?:string}[]).filter(b=>b.type==='thinking'&&b.thinking).map(b=>b.thinking).join('\n\n')||null:null;
-   return {output,raw:{id:response.id,usage:response.usage,stop:response.stop_reason},provider:this.name,model:response.model,latencyMs:Date.now()-started,thinking};
+   return {output,raw:{id:response.id,usage:{...response.usage,input_tokens:inTok,output_tokens:outTok},stop:response.stop_reason},provider:this.name,model:response.model,latencyMs:Date.now()-started,thinking,usage:{inputTokens:inTok,outputTokens:outTok}};
   }catch(error){
    if(error instanceof ProviderError)throw error;
    if(error instanceof Anthropic.AuthenticationError)throw new ProviderError('The AI service key is not valid.','unavailable');

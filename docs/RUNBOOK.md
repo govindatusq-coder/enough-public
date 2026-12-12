@@ -4,7 +4,7 @@
 
 ## Is it healthy?
 `curl -H "Authorization: Bearer $BEAR_CRON_SECRET" https://<host>/api/bear/health`
-It lists missing config, missing database tables, the last reminder run, reminders overdue and unsent, AI calls/failures and (if you set `BEAR_PRICE_*`) an estimated cost. `problems` should be empty. It returns counts only, never anyone's content.
+It lists missing config, missing database tables, the last reminder run, reminders overdue and unsent, AI calls/failures, the AI service and models in use, and an estimated cost by service (list prices in `lib/bear/ai/spend.ts`). `problems` should be empty. It returns counts only, never anyone's content.
 
 ## Common problems
 - **Reminders not arriving:** health shows `problems`? Check GitHub → Actions → "Bear reminders" ran in the last 15 min; check repo variable `BEAR_REMINDERS_ENABLED=true` and secrets `BEAR_APP_URL`, `BEAR_CRON_SECRET`; check Vercel has `SUPABASE_SERVICE_ROLE_KEY` and the VAPID keys. Parents still see reminders on the home screen.

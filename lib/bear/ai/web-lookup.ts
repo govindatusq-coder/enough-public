@@ -2,17 +2,18 @@ import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import {lookupSystemPrompt,readFinding,type PageReader,type Researcher,type Source} from '@/lib/bear/services/lookup';
 import {pageEventsPrompt} from '@/lib/bear/services/page-events';
+import {modelFor,providerKey} from './models.ts';
 // Web lookup through the AI service's own search tool (it runs on the service's side: nothing is fetched from this server).
 // A paid extra, switched on by the owner; capped per person per day by the caller. At most three searches per question.
 export function researcherFromEnv():Researcher|null{
- const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off')return null;
- const model=process.env.BEAR_MODEL||'claude-opus-5-5';
+ const key=providerKey();if(!key||process.env.BEAR_WEB_LOOKUP==='off')return null;
+ const model=modelFor('main');
  return async(question,today,opts)=>{
   const read=Math.max(0,Math.min(3,opts?.read||0));
   // Reading pages is the long kind of search: one try with room to finish (a retry doubles the wait and the bill), on the
   // quicker, cheaper search model unless the owner sets another.
   const client=new Anthropic({apiKey:key,maxRetries:read?0:1,timeout:read?160_000:80_000});
-  const useModel=read?process.env.BEAR_SEARCH_MODEL||'claude-sonnet-5-5':model;
+  const useModel=read?modelFor('search'):model;
   // With `read`, it can also open a few pages it found (fetched on the service's side; long pages capped to keep the cost down).
   const tools:Anthropic.ToolUnion[]=[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country:'AU'}},
    ...(read?[{type:'web_fetch_20260209',name:'web_fetch',max_uses:read,max_content_tokens:12000} as Anthropic.ToolUnion]:[])];
@@ -43,8 +44,8 @@ export function researcherFromEnv():Researcher|null{
 // Reading a page from its address, through the AI service's own fetch tool (the page is fetched on the service's side: this
 // server never opens the link itself). One fetch per link; long pages are capped so a huge page cannot run up a huge bill.
 export function pageReaderFromEnv():PageReader|null{
- const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off')return null;
- const model=process.env.BEAR_MODEL||'claude-opus-5-5';
+ const key=providerKey();if(!key||process.env.BEAR_WEB_LOOKUP==='off')return null;
+ const model=modelFor('main');
  return async(url,today)=>{
   const client=new Anthropic({apiKey:key,maxRetries:1,timeout:100_000});
   const tools:Anthropic.ToolUnion[]=[{type:'web_fetch_20260209',name:'web_fetch',max_uses:1,max_content_tokens:40000}];
@@ -70,8 +71,8 @@ export function pageReaderFromEnv():PageReader|null{
 // Gift ideas she asked for, searched by who each person is to her (never by name). Same switch and model as other lookups;
 // the daily allowance is kept by the caller (researchGiftRequests). At most three searches.
 export function giftSearchFromEnv():import('@/lib/bear/systems/gifts').GiftSearch|null{
- const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off'||process.env.BEAR_GIFT_RESEARCH==='off')return null;
- const model=process.env.BEAR_MODEL||'claude-opus-5-5';
+ const key=providerKey();if(!key||process.env.BEAR_WEB_LOOKUP==='off'||process.env.BEAR_GIFT_RESEARCH==='off')return null;
+ const model=modelFor('main');
  return async(system,question)=>{
   const client=new Anthropic({apiKey:key,maxRetries:1,timeout:80_000});
   const country=/United States/.test(question)?'US':/Canada/.test(question)?'CA':/New Zealand/.test(question)?'NZ':/United Kingdom/.test(question)?'GB':'AU';
@@ -98,8 +99,8 @@ export function giftSearchFromEnv():import('@/lib/bear/systems/gifts').GiftSearc
 // near her area when Bear knows it. Same switch and model as the other lookups; the caller keeps the daily allowance.
 export type WebAgent=(system:string,question:string,near:{city?:string;region?:string}|null)=>Promise<{text:string;returned:{title:string;url:string}[];usage:{inputTokens:number;outputTokens:number};searches:number;model:string}>;
 export function webAgentFromEnv():WebAgent|null{
- const key=process.env.ANTHROPIC_API_KEY;if(!key||process.env.BEAR_WEB_LOOKUP==='off'||process.env.BEAR_RESEARCH==='off')return null;
- const model=process.env.BEAR_RESEARCH_MODEL||process.env.BEAR_MODEL||'claude-opus-5-5';
+ const key=providerKey();if(!key||process.env.BEAR_WEB_LOOKUP==='off'||process.env.BEAR_RESEARCH==='off')return null;
+ const model=modelFor('research');
  return async(system,question,near)=>{
   const client=new Anthropic({apiKey:key,maxRetries:1,timeout:50_000});
   const tools:Anthropic.ToolUnion[]=[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country:'AU',...(near?.city?{city:near.city}:{}),...(near?.region?{region:near.region}:{})}}];

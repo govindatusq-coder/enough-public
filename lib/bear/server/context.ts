@@ -8,6 +8,7 @@ import {backgroundWork} from '@/lib/bear/server/background';
 import {bearSession} from '@/lib/bear/server/session';
 import {trustedWrite} from '@/lib/public-auth';
 import {providerFromEnv,type StructuredModelProvider} from '@/lib/bear/ai/provider';
+import {metered} from '@/lib/bear/ai/logged';
 import {aiAllowed} from '@/lib/bear/ai/consent';
 import {StoreError,type BearStore} from '@/lib/bear/store/store';
 import {CaptureError} from '@/lib/bear/services/capture';
@@ -34,7 +35,8 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
   const tAuth=performance.now()-t0;
   if(!session)return json({error:'Sign in to give things to Bear.',signIn:'/bear/signin'},401);
   const aiConsent=await aiAllowed(session.store);
-  const provider=aiConsent?providerFromEnv():null;
+  // Metered: calls that name a `meter` are logged with their token use (lib/bear/ai/logged.ts).
+  const base=aiConsent?providerFromEnv():null;const provider=base&&metered(base,session.store);
   // Bear follows the clock of the device she is using: when it reports a different time zone (she travelled, or last used a
   // computer set to another zone), the saved one changes first, so what this request plans is in her local time.
   const path0=new URL(req.url).pathname;

@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 // Mama Bear's chat: the AI reads each message in the light of the conversation and decides what it is (a chat, a question, a
 // link, or things to do) and acts through the tools it is given. Web search and page reading run on the AI service's side.
 import {chatSystemPrompt,type ChatContext,type ChatTurn} from '@/lib/bear/services/chat-prompt';
+import {modelFor,providerKey} from './models.ts';
 export type {ChatContext,ChatTurn};
 
 export interface ChatResult{text:string;toolCalls:{name:string;input:unknown;id:string}[];usage:{inputTokens:number;outputTokens:number};model:string;notes:string[]}
@@ -15,8 +16,8 @@ export function describeError(e:unknown):string{
 export type ToolRunner=(name:string,input:unknown)=>Promise<string>;
 // `system` replaces the Drop Bear chat instructions (Lighten Load brings its own); `web` false leaves out web search.
 export function chatFromEnv(tools:Anthropic.Beta.BetaToolUnion[],opts:{system?:string;web?:boolean}={}):((history:ChatTurn[],ctx:ChatContext,run:ToolRunner)=>Promise<ChatResult>)|null{
- const key=process.env.ANTHROPIC_API_KEY;if(!key)return null;
- const model=process.env.BEAR_MODEL||'claude-opus-5-5';const web=process.env.BEAR_WEB_LOOKUP!=='off'&&opts.web!==false;
+ const key=providerKey();if(!key)return null;
+ const model=modelFor('main');const web=process.env.BEAR_WEB_LOOKUP!=='off'&&opts.web!==false;
  const all:Anthropic.Beta.BetaToolUnion[]=[...tools,...(web?[{type:'web_search_20260209',name:'web_search',max_uses:3,user_location:{type:'approximate',country:'AU'}},{type:'web_fetch_20260209',name:'web_fetch',max_uses:2,max_content_tokens:40000}] as Anthropic.Beta.BetaToolUnion[]:[])];
  return async(history,ctx,run)=>{
   const client=new Anthropic({apiKey:key,maxRetries:1,timeout:110_000});

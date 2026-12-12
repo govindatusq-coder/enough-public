@@ -10,6 +10,7 @@ import {webCallsLeft} from '@/lib/bear/ai/spend';
 import {stamp,type BearStore} from '@/lib/bear/store/store';
 import type {AIInference} from '@/lib/bear/domain/types';
 import type {AgentDeps} from '@/lib/bear/agent/service';
+import {providerName} from '@/lib/bear/ai/models';
 // What the agent may use for THIS person: Outlook only if she connected it (mail only with the mail permission), and the web
 // lookup only when the owner switched it on, within the same daily cap as every other lookup.
 export async function agentDeps(store:BearStore):Promise<AgentDeps>{
@@ -20,7 +21,7 @@ export async function agentDeps(store:BearStore):Promise<AgentDeps>{
   const since=Date.now()-24*3600000;const used=(await store.list('ai_inferences',{where:[{column:'service',value:'WebLookup'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
   if(used>=DAILY_LOOKUPS||await webCallsLeft(store)<1)return {finding:null,usage:null,searches:0,model:''};
   const started=Date.now();const r=await base(q,today);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r.model,promptHash:'agent-research-1',rawOutput:{found:!!r.finding,searches:r.searches},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:r.model,promptHash:'agent-research-1',rawOutput:{found:!!r.finding,searches:r.searches},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage})).catch(()=>null);
   return r;
  }:null;
  return {mailer,meetings,researcher};

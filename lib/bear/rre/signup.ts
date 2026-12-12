@@ -14,6 +14,7 @@ import {webCallsLeft} from '../ai/spend.ts';
 import {stamp,type BearStore} from '../store/store.ts';
 import type {AIInference} from '../domain/types.ts';
 import {formatAU} from '../domain/dates.ts';
+import {providerName} from '../ai/models.ts';
 
 const ACT='netball|footy|aussie rules|afl|auskick|football|soccer|futsal|rugby(?: league| union)?|league tag|cricket|blast cricket|basketball|hockey|tennis|swim(?:ming)?(?: lessons| squad| club)?|nippers|little athletics|athletics|gymnastics|calisthenics|dance|ballet|jazz ballet|hip hop|karate|taekwondo|jiu[- ]?jitsu|judo|martial arts|kung fu|boxing|scouts|cubs|joeys|girl guides|guides|cheer(?:leading)?|softball|baseball|volleyball|touch footy|touch football|oztag|water polo|surf life ?saving|rowing|sailing|cycling|bmx|skateboarding|horse riding|pony club|golf|squash|badminton|table tennis|fencing|archery|climbing|lacrosse|ultimate frisbee|music lessons|piano lessons|guitar lessons|singing lessons|drama|theatre|choir|chess club|coding club|robotics|vacation care|holiday program|holiday camp|yoga|kids yoga|pilates|parkour|ninja warrior|trampolining|tumbling|acrobatics|aerials?|circus|ice skating|roller skating|skating|rollerblading|skiing|snowboarding|surfing|bodyboarding|rock climbing|bouldering|mountain biking|tee[- ]?ball|t-ball|cross country|orienteering|triathlon|dragon boating|kayaking|canoeing|diving|life saving|equestrian|ten pin bowling|lawn bowls|netta|futsal|orchestra|string ensemble|debating|public speaking|lego club|playgroup|kindy gym|kinder gym|swim school|tutoring|kumon|oshc|outside school hours care|before school care|after school care|before and after school care';
 const ACTIVITY=new RegExp(`\\b(${ACT})\\b`,'i');
@@ -212,13 +213,13 @@ export async function searchSignUp(store:BearStore,researcher:Researcher|null,qu
  try{
   let timer:ReturnType<typeof setTimeout>|undefined;
   const r=await Promise.race([researcher(question,today,{read:3}),new Promise<null>(res=>{timer=setTimeout(()=>res(null),ms);})]).finally(()=>clearTimeout(timer));
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r?.model||'',promptHash:'signup-2',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:r?.model||'',promptHash:'signup-2',rawOutput:{found:!!r?.finding,searches:r?.searches??0},latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
   return r?{finding:r.finding,why:r.finding?'found':'nothing',pages:r.pages||''}:{finding:null,why:'error',detail:'it took too long'};
  }catch(e){
   // What went wrong, briefly (an error status and type, never the question or anything of hers), so she can pass it on.
   const err=e as {status?:number;name?:string;message?:string};
   const detail=(err.status?`${err.status} `:'')+(err.name||'error')+(err.message?`: ${err.message}`:'');
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'signup-2',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:`lookup_failed: ${detail}`.slice(0,300)})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:'',promptHash:'signup-2',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:`lookup_failed: ${detail}`.slice(0,300)})).catch(()=>null);
   return {finding:null,why:'error',detail:err.status?`error ${err.status}`:(err.name||'error')};
  }
 }

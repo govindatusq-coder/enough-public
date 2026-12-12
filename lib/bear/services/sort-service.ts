@@ -14,6 +14,7 @@ import {ensureProfile} from './profile.ts';
 import {lightFor,parseCorrection,relatedTo,segment,soonByNature,sortOne,suggestStart,type Light,type Sorted} from './sorter.ts';
 import {setTaskArea,updateTask} from './task-edit.ts';
 import {acceptPlan,recommendPlan} from './reminder-planning.ts';
+import {providerName} from '../ai/models.ts';
 
 export interface SortedItem{linkedFrom?:string|null;taskId:string|null;title:string;domain:AreaKey;light:Light;reason:string;deadline:string|null;deadlineSource:'stated'|'web'|null;window:string|null;suggestedStart:string|null;when:string;nextAction:string|null;already:boolean;check:string|null;error:string|null}
 const norm=(s:string)=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\b(the|a|an|my|our|to|for|please)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -86,7 +87,7 @@ export function cleanModelTitle(title:string,original:string,said:string):string
 }
 async function modelParts(provider:StructuredModelProvider,text:string):Promise<{original:string;title:string;domain:AreaKey}[]|null>{
  try{
-  const r=await provider.extract({schema:sortJsonSchema as unknown as Record<string,unknown>,system:sortSystemPrompt,text,images:[],documents:[],maxOutputTokens:2000});
+  const r=await provider.extract({schema:sortJsonSchema as unknown as Record<string,unknown>,system:sortSystemPrompt,text,images:[],documents:[],maxOutputTokens:2000,meter:'SortParts'});
   const parsed=modelSchema.safeParse(r.output);if(!parsed.success)return null;
   const said=words(text);const low=text.toLowerCase();
   for(const t of parsed.data.tasks){
@@ -195,11 +196,11 @@ export async function lookUp(store:BearStore,researcher:Researcher|null,question
  const started=Date.now();
  try{
   const r=await researcher(question,today);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r.model,promptHash:'web-lookup-1',rawOutput:{found:!!r.finding,searches:r.searches},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:r.model,promptHash:'web-lookup-1',rawOutput:{found:!!r.finding,searches:r.searches},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
   if(!r.finding)return {found:null,why:'nothing'};
   return {found:{question,answer:r.finding.answer,subject:r.finding.subject,date:r.finding.date,dateLabel:r.finding.date?formatAU(r.finding.date,'long'):null,sources:r.finding.sources},why:null};
  }catch{
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'web-lookup-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'lookup_failed'})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:'',promptHash:'web-lookup-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'lookup_failed'})).catch(()=>null);
   return {found:null,why:'nothing'};
  }
 }
@@ -244,10 +245,10 @@ export async function readLink(store:BearStore,reader:PageReader|null,url:string
  const started=Date.now();
  try{
   const r=await reader(url,today);const events=r.failed?[]:checkEvents(r.events,today,null);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:r.model,promptHash:'page-link-1',rawOutput:{opened:!r.failed,events:events.length},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:r.model,promptHash:'page-link-1',rawOutput:{opened:!r.failed,events:events.length},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
   return {events,why:r.failed?'unreadable':events.length?null:'nothing'};
  }catch{
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:'anthropic',model:'',promptHash:'page-link-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'link_failed'})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'WebLookup',provider:providerName(),model:'',promptHash:'page-link-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'link_failed'})).catch(()=>null);
   return {events:[],why:'unreadable'};
  }
 }

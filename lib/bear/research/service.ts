@@ -10,6 +10,7 @@ import {isSignUpTask} from '../rre/signup.ts';
 import {knownFor,readResearch,researchBasis,researchQuestion,researchSystem,worthResearching,RESEARCH_PER_DAY,RESEARCH_PER_RUN,type Research} from './model.ts';
 import {applyResearch} from '../rre/service.ts';
 import {webCallsLeft} from '../ai/spend.ts';
+import {providerName} from '../ai/models.ts';
 
 export type WebAgent=(system:string,question:string,near:{city?:string;region?:string}|null)=>Promise<{text:string;returned:{title:string;url:string}[];usage:{inputTokens:number;outputTokens:number};searches:number;model:string}>;
 const RUNNING_MS=3*60e3,RETRY_ERROR_MS=6*3600e3;
@@ -63,11 +64,11 @@ async function researchOne(store:BearStore,agent:WebAgent,t:Task,profile:Awaited
  let out:Research;
  try{
   const r=await Promise.race([agent(researchSystem(today),researchQuestion(k),near(k.area)),new Promise<null>(res=>setTimeout(()=>res(null),48000))]);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'TaskResearch',provider:'anthropic',model:r?.model||'',promptHash:'task-research-1',rawOutput:r?{searches:r.searches,found:null}:null,latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'TaskResearch',provider:providerName(),model:r?.model||'',promptHash:'task-research-1',rawOutput:r?{searches:r.searches,found:null}:null,latencyMs:Date.now()-started,ok:!!r,error:r?null:'timeout',usage:r?.usage||null})).catch(()=>null);
   const found=r?readResearch(r.text,r.returned,today):null;
   out=!r?{v:1,at:now.toISOString(),state:'error',basis}:found?{v:1,at:now.toISOString(),state:'found',basis,...found,area:k.area,areaFrom:k.areaFrom}:{v:1,at:now.toISOString(),state:'nothing',basis};
  }catch{
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'TaskResearch',provider:'anthropic',model:'',promptHash:'task-research-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'research_failed'})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'TaskResearch',provider:providerName(),model:'',promptHash:'task-research-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:'research_failed'})).catch(()=>null);
   out={v:1,at:now.toISOString(),state:'error',basis};
  }
  const fresh=await store.get('tasks',t.id);if(!fresh||fresh.status!=='open')return;

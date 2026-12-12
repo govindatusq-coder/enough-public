@@ -6,6 +6,7 @@ import {ensureProfile} from '@/lib/bear/services/profile';
 import {stamp} from '@/lib/bear/store/store';
 import type {AIInference} from '@/lib/bear/domain/types';
 import {DAILY_MOMENT_CHAT,SITTING_GAP_MS,contextTurns,draftMessage,feelingsOnly,findResponsibilities,proposeTasks,loadConversation,momentSystemPrompt,momentTools,offlineReply,prepareHelp,saveConversation,sendSchema,suggestForTime,withSafety,type MomentAction,type MomentMessage} from '@/lib/bear/services/moment-chat';
+import {providerName} from '@/lib/bear/ai/models';
 export const dynamic='force-dynamic';
 export const maxDuration=120;
 // Lighten Load: the one entry point for talking to Bear. The conversation is private to the person (kept on her own
@@ -56,13 +57,13 @@ export const POST=(req:Request)=>withBear(req,async({store,provider,aiConsent})=
    if(name==='propose_tasks'){const o=proposeTasks(input);actions.push(...o.actions);return o.result;}
    return 'Unknown tool.';
   });
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'MomentChat',provider:'anthropic',model:r.model,promptHash:'moment-1',rawOutput:{tools:r.toolCalls.map(c=>c.name),actions:actions.map(a=>a.kind)},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'MomentChat',provider:providerName(),model:r.model,promptHash:'moment-1',rawOutput:{tools:r.toolCalls.map(c=>c.name),actions:actions.map(a=>a.kind)},latencyMs:Date.now()-started,ok:true,error:null,usage:r.usage}));
   // A responsibility already shown as a suggestion or as prepared work is not shown again as a plain card.
   const shown=new Set(actions.filter(a=>a.kind!=='responsibility').map(a=>a.taskId));
   return reply(r.text,actions.filter(a=>a.kind!=='responsibility'||!shown.has(a.taskId)).slice(0,6));
  }catch(e){
   const why=e instanceof ChatError?e.message:describeError(e);console.error('[bear] moment chat failed:',why);
-  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'MomentChat',provider:'anthropic',model:'',promptHash:'moment-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:why.slice(0,600)})).catch(()=>null);
+  await store.insert('ai_inferences',stamp<AIInference>(store.userId,{captureId:null,service:'MomentChat',provider:providerName(),model:'',promptHash:'moment-1',rawOutput:null,latencyMs:Date.now()-started,ok:false,error:why.slice(0,600)})).catch(()=>null);
   if(actions.length)return reply('I got part of the way there, then something went wrong. Here’s what I have.',actions);
   const o=await offlineReply(store,text,now);
   return reply(o.actions.length?o.text:'Sorry, I lost my train of thought just then. Could you say that again?',o.actions);

@@ -57,7 +57,7 @@ export function checkEvents(raw:unknown,today:string,transcript:string|null):Pag
 }
 export async function readPageEvents(provider:StructuredModelProvider,input:{text:string|null;images:{mime:string;bytes:Uint8Array}[];documents:{mime:string;bytes:Uint8Array}[]},today:string,transcript:string|null=null):Promise<PageEvent[]>{
  try{
-  const r=await provider.extract({schema:pageEventsJsonSchema as unknown as Record<string,unknown>,system:pageEventsPrompt(today),text:input.text,images:input.images,documents:input.documents,maxOutputTokens:6000});
+  const r=await provider.extract({schema:pageEventsJsonSchema as unknown as Record<string,unknown>,system:pageEventsPrompt(today),text:input.text,images:input.images,documents:input.documents,maxOutputTokens:6000,meter:'PageEvents'});
   return checkEvents(r.output,today,transcript||input.text);
  }catch{return [];}
 }
