@@ -21,7 +21,7 @@ Deliverables 5 and 7, 12 December 2026. Five releases, all live on the productio
 | AutoResearch dev split (rules-only, 898 cases) | 720 passed, composite ≈ 86.85 | 720 passed, composite ≈ 86.85 | Passed (no change; the composite moves in the second decimal with machine speed, which the scorer counts) |
 | Relief benchmark (8 scenarios) | no failed checks | no failed checks | Passed |
 | Browser check: Settings "Download my data" | – | renders in the existing style; downloads a JSON file; no page errors | Passed |
-| Live: unauthenticated export and health requests refused | – | see the release check | Passed if the poll confirms |
+| Live: unauthenticated export and health requests refused | – | both return 401; privacy page shows the download line | Passed |
 | Validation and holdout splits | – | – | Not executed (holdout is reserved; running it for routine changes would spend it) |
 | Live-model regression (extraction quality on the real model) | – | – | Blocked: paid, needs approval (AUDIT C-13) |
 | RLS against a real Postgres database | – | – | Requires external integration (the static guard runs instead) |
