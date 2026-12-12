@@ -12,7 +12,7 @@ name: Load Bear iPhone app
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['native-loadbear/**', '.github/workflows/loadbear-ios.yml']
+    paths: ['native-loadbear/**', '.github/workflows/loadbear-ios.yml', '.github/scripts/revoke-ci-dev-certs.mjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -70,6 +70,8 @@ jobs:
           # Year.monthday.time (UTC): always higher than the build before, whoever uploaded it.
           BUILD="$(date -u +%Y).$((10#$(date -u +%m%d))).$((10#$(date -u +%H%M)))"
           echo "Build number $BUILD"
+          # Clear out certificates earlier build machines made (they can't be used again), so Apple's limit is never reached.
+          ASC_KEY_ID="$ASC_KEY_ID" ASC_ISSUER_ID="$ASC_ISSUER_ID" KEY_PATH="$KEY" node ../.github/scripts/revoke-ci-dev-certs.mjs
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/LoadBear.xcarchive" \
