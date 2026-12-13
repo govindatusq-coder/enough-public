@@ -46,6 +46,11 @@ const ord=(n:number)=>`${n}${n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===
 export function routineKey(t:Pick<RoutineTask,'title'|'routineStarter'|'routine'>):string|null{
  return t.routine?.key||t.routineStarter||ROUTINE_CHIPS.find(c=>c.match.test(t.title))?.key||null;
 }
+// A routine tapped in onboarding ("Kids’ sport", "Pay the bills") that she hasn't said anything about yet: no date, so it's
+// only a name. It isn't shown as a routine or a task until she tells Bear when it happens; Bear Brain invites her to.
+export function blankStarter(t:Pick<RoutineTask,'repeat'|'dueAt'|'routineStarter'>&{items?:unknown[]|null;itemCount?:number;notes?:string|null}):boolean{
+ return !!t.routineStarter&&!!t.repeat&&!t.dueAt&&!t.items?.length&&!t.itemCount&&!t.notes;
+}
 // A routine that only happens on school days (school lunches, the school run).
 export function schoolish(t:RoutineTask):boolean{
  if(!t.repeat||!['day','weekday','week'].includes(t.repeat))return false;
@@ -94,7 +99,7 @@ export function firstOccurrence(today:string,repeat:Repeat,r:RoutineSettings|nul
  const days=r?.days?.length?r.days:null;let d:string|null=null;
  if(days&&['day','weekday','week','fortnight'].includes(repeat)){d=today;while(!days.includes(dow(d)))d=addDays(d,1);}
  else if(repeat==='month'&&r?.monthDay){d=step(addDays(today,-1),'month',r);}
- else if(termsFor(r)&&['day','weekday'].includes(repeat)){d=repeat==='weekday'&&[0,6].includes(dow(today))?step(today,'weekday',r):today;}
+ else if((termsFor(r)||r?.school)&&['day','weekday'].includes(repeat)){d=repeat==='weekday'&&[0,6].includes(dow(today))?step(today,'weekday',r):today;}
  else d=current&&current>=today?current:current?nextAfterToday(current,today,repeat,r):null;
  return d?skipHolidays(d,repeat,r):null;
 }

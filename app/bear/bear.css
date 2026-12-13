@@ -1599,3 +1599,6 @@
 .bear .routine-input{flex:1 1 200px;min-height:36px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff;font-size:15px;}
 .bear .routine-own{margin-top:8px;}
 .bear .routine-own summary{cursor:pointer;}
+.bear .routine-invite{margin:8px 4px 12px;padding:12px;border-radius:14px;background:var(--cream,#fff8ef);}
+.bear .routine-invite>p{margin:0 0 8px;}
+.bear .routine-invite .routine-ask{margin:10px 0 4px;}

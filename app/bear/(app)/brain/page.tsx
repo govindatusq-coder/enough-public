@@ -18,7 +18,7 @@ import {PlaceAction,useNativeApp} from '@/components/bear/places';
 import {needsAppUpdate} from '@/lib/bear/client-native';
 import {ListProgressCard} from '@/components/bear/list-progress';
 import type {ListProgress} from '@/lib/bear/lists/progress';
-import {binsLine,routineQuestion,routineWords} from '@/lib/bear/understand/routine-settings';
+import {binsLine,blankStarter,routineQuestion,routineWords} from '@/lib/bear/understand/routine-settings';
 import {RoutineAsk,RoutineEdit} from '@/components/bear/routine-ask';
 import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
 
@@ -54,7 +54,7 @@ export default function BearBrain(){
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
  const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const sb=useShareBear();
- const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);const [finishedOpen,setFinishedOpen]=useState(false);
+ const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [inviting,setInviting]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);const [finishedOpen,setFinishedOpen]=useState(false);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -94,7 +94,10 @@ export default function BearBrain(){
  const listed=filter==='attention'?brain.priority.filter(i=>byId.has(i.id)):filter==='waiting'?all.filter(i=>i.status==='waiting'):filter==='check'?all.filter(i=>i.status==='awaiting_approval'):all;
  const prio=brain.priority.filter(i=>byId.has(i.id));
  // Her routines: what comes round again, by how often.
- const routines=[...byId.values()].filter(t=>t.repeat);
+ // One she only tapped in onboarding, with nothing said about it yet, isn't a routine until she says when it happens.
+ const routines=[...byId.values()].filter(t=>t.repeat&&!blankStarter(t));
+ const starters=[...byId.values()].filter(t=>t.repeat&&blankStarter(t));const invite=starters.find(t=>t.id===inviting)||null;
+ const notForMe=async(id:string)=>{try{await apiSend(`/api/bear/tasks/${id}/drop`,{});setInviting(null);load();}catch(e){say((e as Error).message);}};
  const rhythm=([['Every day',['day','weekday']],['Every week',['week','fortnight']],['Every month',['month']],['Every year',['year']]] as const).map(([h,ks])=>({h,items:routines.filter(t=>(ks as readonly string[]).includes(t.repeat!)).sort((a,b)=>(a.dueAt||'9').localeCompare(b.dueAt||'9'))})).filter(g=>g.items.length);
  // One question at a time across her routines: the first one Bear still needs to know about.
  const asking=rhythm.flatMap(g=>g.items).find(t=>routineQuestion(t,{timeZone:board.timeZone,schools:schools||[]}))?.id||null;
@@ -127,7 +130,13 @@ export default function BearBrain(){
     {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><li key={t.id}><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
       <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
       {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li>)}</ul></div>)
-     :<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
+     :!starters.length&&<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
+    {rhythmOpen&&starters.length>0&&<div className="routine-invite">
+     <p className="small">You {routines.length?'also ':''}said these come round. Tell Bear when, and they’ll go in your routines:</p>
+     <div className="routine-chips">{starters.map(t=><button key={t.id} type="button" className={`chip${inviting===t.id?' on':''}`} aria-expanded={inviting===t.id} onClick={()=>setInviting(i=>i===t.id?null:t.id)}>{t.title}</button>)}</div>
+     {invite&&schools!==null&&<><RoutineAsk key={invite.id+JSON.stringify(invite.routine||{})} task={{...invite,routine:{...(invite.routine||{}),asked:[]}}} timeZone={board.timeZone} schools={schools} onSaved={load} say={say} onSkip={()=>setInviting(null)}/>
+      <button type="button" className="link-btn small" onClick={()=>notForMe(invite.id)}>Not for me, remove it</button></>}
+    </div>}
    </section>
    {!!sb.state?.requests.length&&<section className="v2-card v2-fold" aria-labelledby="sw-h">
     <button type="button" className="v2-fold-head" aria-expanded={sharedOpen} onClick={()=>setSharedOpen(o=>!o)}><span id="sw-h">Shared with others ({sb.state.requests.filter(r=>!['CANCELLED'].includes(r.status)).length})</span><span className={`v2-chev${sharedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>

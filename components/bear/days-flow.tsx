@@ -10,7 +10,6 @@ import {HowBearWorks} from './how-bear-works';
 import {AboutYou} from './about-you';
 import {CATEGORIES,HOUSEHOLD,WINDOWS} from '@/lib/bear/systems/types';
 import {ROUTINE_CHIPS} from '@/lib/bear/understand/routine-chips';
-import {rhythmWords} from '@/lib/bear/understand/rhythm';
 
 type One={key:string;label:string};
 type ProId='p_routines'|'p_categories'|'p_household'|'p_week'|'p_windows';
@@ -122,8 +121,8 @@ export function DaysFlow({mode}:{mode:'onboarding'|'settings'}){
    <Art file="ob-done" className="ob-art ob-hero"/>
    <h1 className="ob-h">{name.trim()?`Thanks, ${name.trim()}.`:'Thanks.'}</h1>
    {view.explanation&&<p className="ob-explain">{view.explanation}</p>}
-   {started.length>0&&<div className="ob-routines"><p className="ob-p">Bear has started your routines:</p>
-    <ul className="ob-lists">{started.map(r=><li key={r.title}><span aria-hidden="true">🔁</span>{r.title} <span className="muted">· {rhythmWords(r.repeat as never,null)}</span></li>)}</ul>
+   {started.length>0&&<div className="ob-routines"><p className="ob-p">Tell Bear when these happen (Bear Brain, Routines) and they’ll come round by themselves:</p>
+    <ul className="ob-lists">{started.map(r=><li key={r.title}><span aria-hidden="true">🔁</span>{r.title}</li>)}</ul>
     <p className="ob-small">They’re in Bear Brain under Routines. Tell Drop Bear the day any time and Bear fills it in.</p></div>}
    {!choosing&&pick==='custom'&&<>
     <p className="ob-p">You’ll name your own lists next: as many as you like, called whatever makes sense to you. Bear learns what goes where as you move things.</p>

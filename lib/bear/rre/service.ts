@@ -4,7 +4,7 @@ import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
 import {addDays,formatAU,localParts,todayISO,zonedDateTime} from '../domain/dates.ts';
-import {notYet} from '../understand/routine-settings.ts';
+import {blankStarter,notYet} from '../understand/routine-settings.ts';
 import {areaLabels} from '../domain/labels.ts';
 import type {AIInference,Profile,Task} from '../domain/types.ts';
 import {stamp,type BearStore} from '../store/store.ts';
@@ -542,7 +542,8 @@ export async function brainView(store:BearStore,now=new Date()){
  await archiveFinished(store,now).catch(()=>[]);
  const {ctx,rows:r}=await rows(store,now);const nowMinute=localParts(now,ctx.tz).minuteOfDay;
  const projects=new Map((await store.list('projects')).map(p=>[p.id,p.areaKey]));
- const items:BrainItem[]=r.filter(x=>!(x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')).map(({task,plan,status})=>{
+ // A routine she only tapped in onboarding, with nothing said about it yet, isn't a task to show (Bear Brain invites her to say when).
+ const items:BrainItem[]=r.filter(x=>!(x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')&&!blankStarter(x.task)).map(({task,plan,status})=>{
   const cat=categoryOf(task,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status:statusOf(plan,task.status,ctx.today)});
   const d=plan.deadlines.opportunity&&plan.deadlines.opportunity>=ctx.today?plan.deadlines.opportunity:plan.deadlines.outcome;
   const left=d?Math.round((Date.parse(d)-Date.parse(ctx.today))/86400000):null;

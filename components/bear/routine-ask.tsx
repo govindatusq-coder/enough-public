@@ -28,7 +28,7 @@ function Terms({value,onChange}:{value:Term[];onChange:(t:Term[])=>void}){
 const filled=(t:Term[])=>t.filter(x=>x.start&&x.end&&x.start<=x.end);
 
 /** The next question about one routine, inline under it in the list. */
-export function RoutineAsk({task,timeZone,schools,onSaved,say}:{task:BoardTask;timeZone:string;schools:string[];onSaved:()=>void;say:(t:string)=>void}){
+export function RoutineAsk({task,timeZone,schools,onSaved,say,onSkip}:{task:BoardTask;timeZone:string;schools:string[];onSaved:()=>void;say:(t:string)=>void;onSkip?:()=>void}){
  const q=routineQuestion(task,{timeZone,schools});
  const [days,setDays]=useState<number[]>([]);const [md,setMd]=useState(1);const [terms,setTerms]=useState<Term[]>([]);const [busy,setBusy]=useState(false);
  const [text,setText]=useState<string|null>(null);const [touched,setTouched]=useState(false);
@@ -39,7 +39,7 @@ export function RoutineAsk({task,timeZone,schools,onSaved,say}:{task:BoardTask;t
  const typed=(text??q.input?.value??'').trim();
  const lookingUp=q.id==='suburb'||(q.id==='terms'&&!task.routine?.school?.looked);
  const send=async(body:Body)=>{setBusy(true);try{await save(task.id,{...body,asked:[q.id]});setDays([]);setTerms([]);onSaved();}catch(e){say((e as Error).message);}finally{setBusy(false);}};
- const skip=<button type="button" className="link-btn small" disabled={busy} onClick={()=>send({})}>Skip</button>;
+ const skip=<button type="button" className="link-btn small" disabled={busy} onClick={()=>onSkip?onSkip():send({})}>{onSkip?'Not now':'Skip'}</button>;
  const school=task.routine?.school||null;
  return <div className="routine-ask" role="group" aria-label={`About ${task.title}`}>
   <p className="routine-q">{q.text}</p>

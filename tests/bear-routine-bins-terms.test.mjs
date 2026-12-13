@@ -98,3 +98,18 @@ test('school terms: she names the school, Bear looks up its dates',async()=>{
  assert.equal(u.routine.school.looked,'not_found');assert.equal(u.routine.school.terms??null,null);
  ask=q(u);assert.equal(ask.id,'terms');assert.match(ask.text,/couldn’t find term dates for Riverside/);
 });
+
+test('a routine only tapped in onboarding is not a task or a routine until she says when',async()=>{
+ const {blankStarter,firstOccurrence}=await import('../lib/bear/understand/routine-settings.ts');
+ const {brainView}=await import('../lib/bear/rre/service.ts');
+ assert.equal(blankStarter({routineStarter:'sport',repeat:'week',dueAt:null}),true);
+ assert.equal(blankStarter({routineStarter:'sport',repeat:'week',dueAt:'2026-12-17'}),false,'a day said: a routine');
+ assert.equal(blankStarter({routineStarter:'restock',repeat:'week',dueAt:null,itemCount:3}),false,'items added: hers');
+ assert.equal(blankStarter({routineStarter:null,repeat:'year',dueAt:null}),false,'from her own words: always shown');
+ const s=await fresh();await startRoutines(s,['sport','cleaning','bills'],NOW);
+ const titles=async()=>(await brainView(s,NOW)).items.map(i=>i.title);
+ assert.deepEqual(await titles(),[],'only names: not shown as tasks');
+ const sport=(await s.list('tasks')).find(t=>t.title==='Kids’ sport');await set(s,sport.id,{days:[4]});
+ assert.deepEqual(await titles(),['Kids’ sport'],'once she says Thursdays, it is hers');
+ assert.equal(firstOccurrence('2026-12-12','weekday',{school:{system:'every'}},null),'2026-12-14','every weekday: from the next weekday');
+});

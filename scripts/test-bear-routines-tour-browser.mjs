@@ -56,8 +56,12 @@ try{
   assert.equal(await p.$('.sheet'),null,'nothing left open');
  });
  const row=t=>p.locator('.routine-row',{hasText:t}).first();
- await step('Routines ask one thing at a time: school lunches only in term, then the time of day',async()=>{
-  await p.click('button:has-text("Routines")');await p.waitForSelector('.routine-ask');
+ await step('Routines: an invite, not generic rows; school lunches only in term, then the time of day',async()=>{
+  await p.click('button:has-text("Routines")');await p.waitForSelector('.routine-invite');
+  // Tapped in onboarding with nothing said yet: not listed as routines ("Every week"), but an invite to say when.
+  assert.equal(await p.locator('.routine-row').count(),0,'no generic routines listed');
+  assert.match(await p.textContent('.routine-invite'),/Tell Bear when/);await p.screenshot({path:`${out}/5-invite.png`});
+  await p.click('.routine-invite button.chip:has-text("School lunches")');await p.waitForSelector('.routine-ask');
   assert.equal(await p.locator('.routine-ask').count(),1,'one question at a time');
   assert.match(await p.textContent('.routine-ask'),/Only on school days, not in the holidays\?/);
   assert.ok(await p.$('text=Grocery shopping'),'Restock the basics is now Grocery shopping');
@@ -71,6 +75,7 @@ try{
   await p.screenshot({path:`${out}/6-lunches-set.png`});
  });
  await step('Bins: collection day, out the evening before, which bins this week; then edit Laundry to Mon & Thu mornings',async()=>{
+  await p.click('.routine-invite button.chip:has-text("Bins out")');
   await p.waitForSelector('.routine-ask >> text=Which day are the bins collected?');await p.click('.routine-ask button:has-text("Tue")');await p.click('.routine-ask button:has-text("Save")');
   await p.waitForFunction(()=>/Mondays · evenings · for Tue pick-up · next \d+ \w+, 7 pm/.test(document.body.textContent||''));
   await p.waitForSelector('.routine-ask >> text=Which suburb?');await p.fill('.routine-ask input','Ashgrove QLD');await p.click('.routine-ask button:has-text("Look it up")');
@@ -78,12 +83,17 @@ try{
   await p.waitForSelector('.routine-ask >> text=Which bin goes out');await p.screenshot({path:`${out}/7a-which-bin.png`});
   await p.click('.routine-ask button:has-text("Yellow recycling")');
   await p.waitForFunction(()=>/Red general waste \+ Yellow recycling/.test(document.body.textContent||''));
-  await p.waitForSelector('.routine-ask >> text=Which days do you do the washing?');
+  await p.click('.routine-invite button.chip:has-text("Laundry")');await p.waitForSelector('.routine-ask >> text=Which days do you do the washing?');
+  await p.click('.routine-ask button:has-text("Mon")');await p.click('.routine-ask button:has-text("Thu")');await p.click('.routine-ask button:has-text("Save")');
+  await p.waitForFunction(()=>/Mon & Thu · next/.test(document.body.textContent||''));
   await row('Laundry').locator('button.routine-edit').click();await p.waitForSelector('.routine-edit-panel');
-  await p.click('.routine-edit-panel button:has-text("Mon")');await p.click('.routine-edit-panel button:has-text("Thu")');await p.click('.routine-edit-panel button:has-text("Morning")');
+  await p.click('.routine-edit-panel button:has-text("Morning")');
   await p.screenshot({path:`${out}/7-edit-laundry.png`});
   await p.click('.routine-edit-panel button:has-text("Save")');await p.waitForSelector('.routine-edit-panel',{state:'detached'});
   await p.waitForFunction(()=>/Mon & Thu · mornings/.test(document.body.textContent||''));
+  // Not for her: removed, not listed.
+  await p.click('.routine-invite button.chip:has-text("Pay the bills")');await p.click('button:has-text("Not for me, remove it")');
+  await p.waitForFunction(()=>!/Pay the bills/.test(document.querySelector('.routine-invite')?.textContent||''));
   await p.screenshot({path:`${out}/8-routines.png`,fullPage:true});
  });
  await step('Bear Brain tour is not shown again',async()=>{await p.goto(base+'/bear/brain');await p.waitForSelector('.v2-brain-head');await delay(900);assert.equal(await p.$('.spotlight'),null);});
