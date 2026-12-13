@@ -84,11 +84,3 @@ export function HeadspaceSettings(){
   {h.answers.length>0&&<div className="btn-row" style={{marginTop:10}}><button type="button" className="linklike small" onClick={async()=>{if(!confirm('Delete all your headspace answers? This can’t be undone.'))return;await apiSend('/api/bear/capacity',{},'DELETE').catch(()=>null);setMsg('Deleted.');await load();}}>Delete my answers</button></div>}
  </div>;
 }
-
-/** Bear Brain: a few plain lines about what Bear actually did this week. Nothing when there's nothing recorded. */
-export function RoomMade(){
- const [lines,setLines]=useState<string[]>([]);
- useEffect(()=>{apiGet<{feedback:string[]}>('/api/bear/capacity?view=feedback').then(r=>setLines(r.feedback||[])).catch(()=>null);},[]);
- if(!lines.length)return null;
- return <section className="v2-card hs-made" aria-label="This week"><p className="hs-made-h">{lines[0]}</p>{lines.slice(1).map(l=><p key={l} className="small">{l}</p>)}</section>;
-}

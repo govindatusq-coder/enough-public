@@ -1571,9 +1571,6 @@
 .bear .hs-thanks{text-align:center;margin:12px 0;}
 .bear .hs-list{list-style:none;padding:0;margin:12px 0 4px;display:grid;gap:6px;}
 .bear .hs-list li{display:flex;justify-content:space-between;gap:10px;font-size:15px;}
-.bear .hs-made{padding:14px 16px;}
-.bear .hs-made-h{font-weight:600;margin:0 0 4px;}
-.bear .hs-made .small{margin:2px 0;}
 
 /* Bear Brain routines: the edit button beside each one, and the one-question-at-a-time box under it. */
 .bear .routine-row{display:flex;align-items:center;border-top:1px solid var(--line);}
