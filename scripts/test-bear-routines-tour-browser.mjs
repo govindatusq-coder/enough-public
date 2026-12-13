@@ -70,10 +70,14 @@ try{
   assert.match(await row('School lunches').textContent(),/· evenings · next \d+ \w+, 7 pm/);
   await p.screenshot({path:`${out}/6-lunches-set.png`});
  });
- await step('Bins: which day (multi-select), skip the time; then edit Laundry to Mon & Thu mornings',async()=>{
-  await p.waitForSelector('.routine-ask >> text=Which day do the bins go out?');await p.click('.routine-ask button:has-text("Tue")');await p.click('.routine-ask button:has-text("Save")');
-  await p.waitForFunction(()=>/Tuesdays · next \d+ \w+/.test(document.body.textContent||''));
-  await p.waitForSelector('.routine-ask >> text=When do the bins usually go out?');await p.click('.routine-ask button:has-text("Skip")');
+ await step('Bins: collection day, out the evening before, which bins this week; then edit Laundry to Mon & Thu mornings',async()=>{
+  await p.waitForSelector('.routine-ask >> text=Which day are the bins collected?');await p.click('.routine-ask button:has-text("Tue")');await p.click('.routine-ask button:has-text("Save")');
+  await p.waitForFunction(()=>/Mondays · evenings · for Tue pick-up · next \d+ \w+, 7 pm/.test(document.body.textContent||''));
+  await p.waitForSelector('.routine-ask >> text=Which suburb?');await p.fill('.routine-ask input','Ashgrove QLD');await p.click('.routine-ask button:has-text("Look it up")');
+  // No AI in this test: Bear says so and asks which bin goes out, rather than guessing.
+  await p.waitForSelector('.routine-ask >> text=Which bin goes out');await p.screenshot({path:`${out}/7a-which-bin.png`});
+  await p.click('.routine-ask button:has-text("Yellow recycling")');
+  await p.waitForFunction(()=>/Red general waste \+ Yellow recycling/.test(document.body.textContent||''));
   await p.waitForSelector('.routine-ask >> text=Which days do you do the washing?');
   await row('Laundry').locator('button.routine-edit').click();await p.waitForSelector('.routine-edit-panel');
   await p.click('.routine-edit-panel button:has-text("Mon")');await p.click('.routine-edit-panel button:has-text("Thu")');await p.click('.routine-edit-panel button:has-text("Morning")');

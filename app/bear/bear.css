@@ -1596,3 +1596,6 @@
 .bear .help-brief .b-edit{width:100%;box-sizing:border-box;}
 .bear .help-brief textarea.b-edit{resize:vertical;font:inherit;}
 .bear .help-brief .help-list{display:grid;gap:6px;}
+.bear .routine-input{flex:1 1 200px;min-height:36px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff;font-size:15px;}
+.bear .routine-own{margin-top:8px;}
+.bear .routine-own summary{cursor:pointer;}

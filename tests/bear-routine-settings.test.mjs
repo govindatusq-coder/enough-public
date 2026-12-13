@@ -68,10 +68,12 @@ test('one question at a time, in a sensible order, each skippable',()=>{
  assert.equal(q({title:'School lunches',repeat:'weekday',routine:{school:{system:'state',state:null}}}),'state');
  assert.equal(q({title:'School lunches',repeat:'weekday',routine:{school:{system:'independent'}}}),'terms');
  assert.equal(q({title:'School lunches',repeat:'weekday',routine:{school:{system:'state',state:'QLD'}}}),'part');
- assert.equal(q({title:'Bins out',repeat:'week',routineStarter:'bins'}),'days');
- assert.equal(routineQuestion({title:'Bins out',repeat:'week',dueAt:null,routineStarter:'bins'}).text,'Which day do the bins go out?');
+ assert.equal(q({title:'Bins out',repeat:'week',routineStarter:'bins'}),'collect');
+ assert.equal(routineQuestion({title:'Bins out',repeat:'week',dueAt:null,routineStarter:'bins'}).text,'Which day are the bins collected?');
  assert.equal(q({title:'Bins out',repeat:'week',routine:{asked:['days']}}),'part','skipped: on to the next');
- assert.equal(q({title:'Bins go out',repeat:'week',dueAt:'2026-12-15'}),'part','a day she already said is not asked again');
+ assert.equal(q({title:'Bins go out',repeat:'week',dueAt:'2026-12-15'}),'collect','the collection day, guessed from the day she said');
+ assert.equal(routineQuestion({title:'Bins go out',repeat:'week',dueAt:'2026-12-15',dueTime:null}).suggest,'3','out Tuesday → collected Wednesday');
+ assert.equal(q({title:'Gym',repeat:'week',dueAt:'2026-12-15'}),'part','a day she already said is not asked again');
  assert.equal(q({title:'Pay the bills',repeat:'month',routineStarter:'bills'}),'monthDay');
  assert.equal(q({title:'Laundry',repeat:'week',routine:{days:[1],part:'morning'}}),null,'nothing left to ask');
  assert.equal(q({title:'Netball',repeat:'week',dueAt:'2026-12-17',dueTime:'16:00'}),null,'she gave the day and the time');

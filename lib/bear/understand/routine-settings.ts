@@ -10,11 +10,28 @@ import {covered,inTerm,stateFromTimezone,systemFromName,termsOf,STATE_TERMS,type
 export type DayPart='morning'|'afternoon'|'evening'|'any';
 // The time each part of the day stands for (when a reminder is due). Chosen ones only: a time she typed stays hers.
 export const PART_TIME:Record<Exclude<DayPart,'any'>,string>={morning:'08:00',afternoon:'15:00',evening:'19:00'};
-export const QUESTION_IDS=['school','state','terms','days','monthDay','part'] as const;
+export const QUESTION_IDS=['school','state','terms','days','monthDay','part','collect','suburb','binWeek'] as const;
 export type QuestionId=typeof QUESTION_IDS[number];
-export interface SchoolSetting{system:SchoolSystem;state?:AuState|null;terms?:Term[]|null}
-export interface RoutineSettings{key?:string|null;days?:number[]|null;part?:DayPart|null;monthDay?:number|null;school?:SchoolSetting|null;asked?:QuestionId[]}
+export interface LookupSource{title:string;url:string}
+// How a web lookup went: found (with its source), not found, or not tried because Bear's AI is off for her.
+export type Looked='found'|'not_found'|'off';
+// `name`: her school, so Bear can look up its own term dates; `source` is the page they came from.
+export interface SchoolSetting{system:SchoolSystem;state?:AuState|null;terms?:Term[]|null;name?:string|null;source?:LookupSource|null;looked?:Looked|null}
+// Bins: the day(s) they're collected (they go out the evening before), and which bins go out which week, from her council's
+// own site or from her. `weekA` goes out on the week of `anchor` (a collection day), `weekB` the week after, `weekly` every week.
+export interface BinSettings{collect:number[];suburb?:string|null;council?:string|null;weekly?:string[]|null;weekA?:string[]|null;weekB?:string[]|null;
+ anchor?:string|null;confirmed?:boolean;source?:LookupSource|null;looked?:Looked|null}
+export interface RoutineSettings{key?:string|null;days?:number[]|null;part?:DayPart|null;monthDay?:number|null;school?:SchoolSetting|null;bins?:BinSettings|null;asked?:QuestionId[]}
 export interface RoutineTask{title:string;repeat?:Repeat|null;dueAt:string|null;dueTime?:string|null;routineStarter?:string|null;routine?:RoutineSettings|null}
+
+// A routine with a time of day needs her only from a couple of hours before it, on the day: the bins on Monday evening, not all
+// of Monday, and not the day before. Without a time, a routine is due all day as before.
+export const WINDOW_BEFORE_MIN=120;
+export function notYet(t:{repeat?:Repeat|null;dueTime?:string|null},daysLeft:number|null,nowMinute:number):boolean{
+ if(!t.repeat||!t.dueTime||daysLeft===null||daysLeft<0)return false;
+ if(daysLeft>0)return true;
+ const [h,m]=t.dueTime.split(':').map(Number);return Number.isFinite(h)&&nowMinute<h*60+(m||0)-WINDOW_BEFORE_MIN;
+}
 
 const DAY_LONG=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
 export const DAY_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -100,6 +117,29 @@ function schoolWords(s:SchoolSetting):string|null{
  if(!STATE_TERMS[s.state])return `add your term dates`;
  return s.system==='catholic'?`${s.state} terms, check your school’s`:`${s.state} state school terms`;
 }
+// ---------- bins ----------
+/** The collection day after a put-out day (the bins go out the evening before). */
+export function collectionAfter(putOut:string,b:BinSettings):string{
+ let d=addDays(putOut.slice(0,10),1);for(let i=0;i<7&&b.collect.length&&!b.collect.includes(dow(d));i++)d=addDays(d,1);return d;
+}
+const weeksApart=(a:string,b:string)=>Math.round((Date.parse(`${b}T12:00:00Z`)-Date.parse(`${a}T12:00:00Z`))/(7*86400000));
+/** Which bins go out for a collection day, or null when Bear doesn't know the weeks yet. */
+export function binsFor(b:BinSettings|null|undefined,collection:string):string[]|null{
+ if(!b)return null;const weekly=b.weekly||[];
+ if(!b.weekA?.length&&!b.weekB?.length)return weekly.length&&b.confirmed?weekly:null;
+ if(!b.anchor)return null;
+ const alt=weeksApart(b.anchor,collection)%2===0?b.weekA||[]:b.weekB||[];
+ return [...weekly,...alt];
+}
+const joinBins=(l:string[])=>l.length<2?l.join(''):`${l.slice(0,-1).join(', ')} + ${l[l.length-1]}`;
+/** "Red general waste + Yellow recycling" for this put-out day, or null when the weeks aren't known. */
+export function binsLine(t:Pick<RoutineTask,'dueAt'|'routine'>):string|null{
+ const b=t.routine?.bins;if(!b||!t.dueAt)return null;const l=binsFor(b,collectionAfter(t.dueAt,b));
+ return l?.length?joinBins(l):null;
+}
+/** The day before each collection day: when the bins go out. */
+export const putOutDays=(collect:number[])=>[...new Set(collect.map(d=>(d+6)%7))].sort();
+
 /** How a routine reads in the list: "Mon & Thu · mornings", "School days · QLD state school terms", "The 15th of each month". */
 export function routineWords(t:RoutineTask):string{
  const r=t.routine||null;const repeat=t.repeat||'week';
@@ -107,12 +147,15 @@ export function routineWords(t:RoutineTask):string{
  const school=r?.school?schoolWords(r.school):null;
  if(school)base=`${r?.days?.length?base:'School days'} · ${school}`;
  const part=r?.part&&r.part!=='any'?PART_WORDS[r.part]:null;
- return part?`${base} · ${part}`:base;
+ const pickUp=r?.bins?.collect?.length?` · for ${[...r.bins.collect].sort((a,b)=>pos(a)-pos(b)).map(d=>DAY_SHORT[d]).join(' & ')} pick-up`:'';
+ return (part?`${base} · ${part}`:base)+pickUp;
 }
 
-export interface RoutineQuestion{id:QuestionId;text:string;multi?:boolean;suggest?:string|null;options?:{value:string;label:string}[]}
+export interface RoutineQuestion{id:QuestionId;text:string;multi?:boolean;suggest?:string|null;options?:{value:string;label:string}[];
+ /** Days: the bins' collection day(s), saved as `collect` (they go out the evening before). */collect?:boolean;
+ /** A typed answer (a school or a suburb), with Bear's guess filled in. */input?:{label:string;value:string|null;placeholder:string}}
 const DAY_ASK:Record<string,{text:string;multi:boolean}>={
- bins:{text:'Which day do the bins go out?',multi:true},meals:{text:'Which day do you plan the week’s meals?',multi:false},
+ bins:{text:'Which day are the bins collected?',multi:true},meals:{text:'Which day do you plan the week’s meals?',multi:false},
  laundry:{text:'Which days do you do the washing?',multi:true},sport:{text:'Which days is sport?',multi:true},
  restock:{text:'Which day do you do the grocery shopping?',multi:true},cleaning:{text:'Which days do you clean?',multi:true},
 };
@@ -120,7 +163,7 @@ const PART_ASK:Record<string,string>={laundry:'When do you usually do the washin
  meals:'When do you plan the meals?',restock:'When do you usually shop?',cleaning:'When do you usually clean?',bills:'When do you like to pay bills?',sport:'When is sport, usually?'};
 
 /** The one thing worth asking about this routine next, or null when Bear knows enough (or she skipped the rest). */
-export function routineQuestion(t:RoutineTask,ctx:{timeZone?:string|null;schools?:string[]}={}):RoutineQuestion|null{
+export function routineQuestion(t:RoutineTask,ctx:{timeZone?:string|null;schools?:string[];today?:string}={}):RoutineQuestion|null{
  if(!t.repeat)return null;
  const r=t.routine||{};const asked=new Set(r.asked||[]);const key=routineKey(t);
  if(schoolish(t)&&!r.school&&!asked.has('school')){
@@ -130,13 +173,35 @@ export function routineQuestion(t:RoutineTask,ctx:{timeZone?:string|null;schools
  }
  if(r.school&&['state','catholic'].includes(r.school.system)&&!r.school.state&&!asked.has('state'))
   return {id:'state',text:'Which state is the school in?',suggest:stateFromTimezone(ctx.timeZone),options:['QLD','NSW','VIC','WA','TAS','SA','ACT','NT'].map(s=>({value:s,label:s}))};
+ // Her school's own term dates: she names the school and Bear looks them up (or, if it can't, she adds them herself).
  if(r.school&&r.school.system!=='every'&&!termsFor(r)&&!asked.has('terms'))
-  return {id:'terms',text:r.school.system==='independent'?'Independent schools set their own terms. Add your school’s dates and Bear will skip the holidays.':`Bear doesn’t have official ${r.school.state?r.school.state+' ':''}term dates yet. Add your school’s and Bear will skip the holidays.`};
+  return {id:'terms',text:r.school.looked==='off'?'Bear can only look up term dates with AI switched on. Add your school’s dates and Bear will skip the holidays.'
+   :r.school.looked&&r.school.name?`Bear couldn’t find term dates for ${r.school.name} online. Add them yourself and Bear will skip the holidays.`
+   :'Which school? Bear will look up its term dates and skip the holidays.',
+   input:{label:'School',value:r.school.name||(ctx.schools||[])[0]||null,placeholder:'For example, Ashgrove State School'}};
+ // Bins: the collection day, not the put-out day. They go out the evening before.
+ const binsKey=key==='bins'&&(t.repeat==='week'||t.repeat==='fortnight');
+ // Asked even when she gave the put-out day before (the older question), so Bear can check the right week's bins.
+ if(binsKey&&!r.bins?.collect?.length&&!asked.has('collect')&&!(asked.has('days')&&!r.days?.length))
+  return {id:'collect',text:DAY_ASK.bins.text,multi:true,collect:true,suggest:r.days?.length?r.days.map(d=>(d+1)%7).join(','):t.dueAt?String((dow(t.dueAt)+1)%7):null};
  if((t.repeat==='week'||t.repeat==='fortnight')&&!r.days?.length&&!t.dueAt&&!asked.has('days')){
   const a=key?DAY_ASK[key]:null;return {id:'days',text:a?.text||`Which day${t.repeat==='fortnight'?'':'s'} for “${t.title}”?`,multi:a?.multi??true};
  }
+ const b=r.bins;
+ if(binsKey&&b?.collect?.length&&!b.suburb&&!asked.has('suburb'))
+  return {id:'suburb',text:'Which suburb? Bear will check your council’s bin weeks: recycling or green waste.',input:{label:'Suburb',value:null,placeholder:'For example, Marrickville NSW'}};
+ if(binsKey&&b?.collect?.length&&b.suburb&&!b.confirmed&&!asked.has('binWeek')){
+  const next=t.dueAt?collectionAfter(t.dueAt,b):null;const when=next?`${DAY_SHORT[dow(next)]} ${Number(next.slice(8,10))}`:'next collection';
+  if(next&&b.anchor&&b.weekA?.length&&b.weekB?.length){
+   const onA=weeksApart(b.anchor,next)%2===0;const [now,other]=onA?[b.weekA,b.weekB]:[b.weekB,b.weekA];
+   return {id:'binWeek',text:`${b.council?b.council+': ':''}${joinBins(b.weekA)} and ${joinBins(b.weekB)} take turns. On ${when}: ${joinBins([...(b.weekly||[]),...now])}. Right for your street?`,
+    options:[{value:'yes',label:'Yes'},{value:'swap',label:`No, it’s ${joinBins(other)}`}]};
+  }
+  return {id:'binWeek',text:`${b.looked==='off'?'Bear can only check the council’s bin weeks with AI switched on.':b.looked==='found'?`${b.council||'The council'} alternates the bins, but Bear couldn’t tell which week your street is on.`:b.looked==='not_found'?`Bear couldn’t find ${b.suburb}’s bin weeks on the council’s own site.`:''} Which bin goes out on ${when}, with the red one?`.trim(),
+   options:[{value:'recycling',label:'Yellow recycling'},{value:'green',label:'Green garden waste'},{value:'none',label:'Just the red one, every week'}]};
+ }
  if(t.repeat==='month'&&!r.monthDay&&!t.dueAt&&!asked.has('monthDay'))return {id:'monthDay',text:key==='bills'?'Which day of the month do the bills go out?':`Which day of the month for “${t.title}”?`};
- if(!r.part&&!t.dueTime&&!asked.has('part'))return {id:'part',text:(key&&PART_ASK[key])||`What time of day suits “${t.title}”?`,options:[
+ if(!r.part&&!t.dueTime&&!asked.has('part')&&!r.bins?.collect?.length)return {id:'part',text:(key&&PART_ASK[key])||`What time of day suits “${t.title}”?`,options:[
   {value:'morning',label:'Morning'},{value:'afternoon',label:'Afternoon'},{value:'evening',label:'Evening'},{value:'any',label:'Any time'}]};
  return null;
 }

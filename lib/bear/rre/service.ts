@@ -3,7 +3,8 @@
 import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
-import {addDays,formatAU,todayISO,zonedDateTime} from '../domain/dates.ts';
+import {addDays,formatAU,localParts,todayISO,zonedDateTime} from '../domain/dates.ts';
+import {notYet} from '../understand/routine-settings.ts';
 import {areaLabels} from '../domain/labels.ts';
 import type {AIInference,Profile,Task} from '../domain/types.ts';
 import {stamp,type BearStore} from '../store/store.ts';
@@ -539,7 +540,7 @@ export interface BrainItem{id:string;title:string;category:string;categoryBy:'yo
 export async function brainView(store:BearStore,now=new Date()){
  // Lists whose jobs are all done put themselves away first, so what she sees is what's still going.
  await archiveFinished(store,now).catch(()=>[]);
- const {ctx,rows:r}=await rows(store,now);
+ const {ctx,rows:r}=await rows(store,now);const nowMinute=localParts(now,ctx.tz).minuteOfDay;
  const projects=new Map((await store.list('projects')).map(p=>[p.id,p.areaKey]));
  const items:BrainItem[]=r.filter(x=>!(x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')).map(({task,plan,status})=>{
   const cat=categoryOf(task,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status:statusOf(plan,task.status,ctx.today)});
@@ -548,8 +549,10 @@ export async function brainView(store:BearStore,now=new Date()){
   const dep=plan.dependencies.find(x=>x.status==='open');
   const opp=plan.opportunities.find(o=>o.status==='expiring'&&(o.id!=='order-online'||plan.selected==='online'));
   // Why it needs attention, if it does: a real deadline, a closing opportunity, something ready to check, an overdue reply.
-  const reason=plan.kind==='aspiration'?null:left!==null&&left<=1?(left<0?'Past its date':left===0?'Needed today':'Needed tomorrow'):opp?'Opportunity closing':status==='awaiting_approval'?'Ready for you to check':dep&&dep.expectedBy&&dep.expectedBy<ctx.today?'No answer yet: check in':left!==null&&left<=3?'Coming up':null;
-  return {id:task.id,title:task.title,category:cat.id,categoryBy:cat.by,domain:areaLabels[projects.get(task.projectId)||'']||'Me',when:d,dot:reason?(left!==null&&left<=1?'red':'amber'):status==='waiting'?'grey':'green',status,statusLabel:labelFor(status,plan),reason,minutes:nextForHer(plan)?.step.userMinutes??null,rank:task.listId?task.rank??0:Number.MAX_SAFE_INTEGER,createdAt:task.createdAt};
+  // A routine with a time of day (the bins, Monday evening) isn't due until a little before then on the day.
+  const later=notYet(task,left,nowMinute);
+  const reason=plan.kind==='aspiration'?null:left!==null&&left<=1&&!later?(left<0?'Past its date':left===0?'Needed today':'Needed tomorrow'):opp?'Opportunity closing':status==='awaiting_approval'?'Ready for you to check':dep&&dep.expectedBy&&dep.expectedBy<ctx.today?'No answer yet: check in':left!==null&&left<=3&&!later?'Coming up':null;
+  return {id:task.id,title:task.title,category:cat.id,categoryBy:cat.by,domain:areaLabels[projects.get(task.projectId)||'']||'Me',when:d,dot:reason?(left!==null&&left<=1&&!later?'red':'amber'):status==='waiting'?'grey':'green',status,statusLabel:labelFor(status,plan),reason,minutes:nextForHer(plan)?.step.userMinutes??null,rank:task.listId?task.rank??0:Number.MAX_SAFE_INTEGER,createdAt:task.createdAt};
  });
  // The same task can also show in another list (a call inside an event list shows in Phone Calls too): one task, one tick.
  const also=new Map(r.map(({task})=>[task.id,task.alsoIn||[]]));

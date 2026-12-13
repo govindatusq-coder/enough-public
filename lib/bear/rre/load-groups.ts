@@ -13,6 +13,7 @@ import {missedAll,type Missed} from './missed.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {todayISO} from '../domain/dates.ts';
 import {isStockMessage,realWork} from './plan.ts';
+import {binsLine} from '../understand/routine-settings.ts';
 
 export type LoadGroupKey='ready'|'due'|'handoff'|'waiting';
 export interface LoadItem{id:string;title:string;line:string;who:string|null;
@@ -41,7 +42,8 @@ export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;li
  const handOn=handOnDraft(task);
  const work=task?.rre?.execution?.prepared||null;
  if(realWork(work)||(item.status==='awaiting_approval'&&!work))return {key:'ready',line:'Bear has got this ready for you to check',who:null};
- if(item.reason&&DUE.has(item.reason))return {key:'due',line:item.reason,who:null};
+ // The bins say which ones go out ("Needed today · Red general waste + Yellow recycling"), once Bear knows the weeks.
+ if(item.reason&&DUE.has(item.reason)){const bins=task?binsLine(task):null;return {key:'due',line:bins?`${item.reason} · ${bins}`:item.reason,who:null};}
  const owner=task?.understood?.owner;
  const ready=handOn?'. Bear has the message ready':'';
  if(owner&&owner.kind!=='child')return {key:'handoff',line:`${owner.who} could take this${ready}`,who:owner.who};
