@@ -15,7 +15,7 @@ import {acceptPlan} from '../services/reminder-planning.ts';
 import {listsOf,minutesFor,suggestList,type BearList} from '../board/logic.ts';
 import {openTasks} from '../board/service.ts';
 import type {Kind,Method} from './model.ts';
-import {advance,buildPlan,currentStep,isStockMessage,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf,switchPathway,type Plan,type Prepared,type RStatus} from './plan.ts';
+import {advance,buildPlan,currentStep,isStockMessage,realWork,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf as planStatus,switchPathway,type Plan,type Prepared,type RStatus} from './plan.ts';
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
@@ -46,6 +46,12 @@ import {asText,briefFor,missing} from './brief.ts';
 import {workFromBrief} from './brief-work.ts';
 import {ConfirmError} from '../services/task-inference.ts';
 
+// A routine (the washing, the bins) is never "Ready for you to check" unless Bear really made something for it: it's just done
+// each time it comes round.
+function statusOf(p:Plan,taskStatus:string,today:string,t?:Pick<Task,'repeat'>):RStatus{
+ const s=planStatus(p,taskStatus,today);
+ return s==='awaiting_approval'&&t?.repeat&&!realWork(p.execution.prepared)?'ready':s;
+}
 async function ctxOf(store:BearStore,now:Date){
  const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';
  const family=[...(profile.family||[]).map(f=>({name:f.name,relation:f.relation,age:f.age})),...(profile.people||[]).filter(p=>p.name&&!['me','pet'].includes(p.role)).map(p=>({name:p.name,relation:p.role,age:null}))]
@@ -122,7 +128,7 @@ const byKindIds=new Set(Object.values(byKind));
 async function rows(store:BearStore,now:Date){
  const ctx=await ctxOf(store,now);const tasks=await openTasks(store);
  const out:{task:Task;plan:Plan;status:RStatus}[]=[];
- for(const t of tasks){try{const plan=await ensurePlan(store,t,ctx,now);out.push({task:t,plan,status:statusOf(plan,t.status,ctx.today)});}catch{/* one odd record never stops the rest */}}
+ for(const t of tasks){try{const plan=await ensurePlan(store,t,ctx,now);out.push({task:t,plan,status:statusOf(plan,t.status,ctx.today,t)});}catch{/* one odd record never stops the rest */}}
  return {ctx,rows:out};
 }
 
@@ -505,9 +511,9 @@ export async function answerBrief(store:BearStore,provider:StructuredModelProvid
 
 // ---------- Views ----------
 function detailFrom(t:Task,plan:Plan,ctx:Ctx){
- const status=statusOf(plan,t.status,ctx.today);const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status});const list=ctx.lists.find(l=>l.id===cat.id)||null;
+ const status=statusOf(plan,t.status,ctx.today,t);const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status});const list=ctx.lists.find(l=>l.id===cat.id)||null;
  const n=nextForHer(plan);const path=selectedPath(plan);
- return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,routineStarter:t.routineStarter??null,briefAnswered:t.helpBrief?.at??null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
+ return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,routineStarter:t.routineStarter??null,repeat:t.repeat??null,routine:t.routine??null,briefAnswered:t.helpBrief?.at??null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
   deadlines:plan.deadlines,deadlineSource:plan.deadlineSource,category:list?{id:list.id,title:list.title,icon:list.icon,by:cat.by}:null,
   pathway:{id:path.id,label:path.label,description:path.description,minutes:path.userMinutes,feasibility:path.feasibility,why:path.why,evidence:path.evidence,chosenBy:plan.chosenBy},
   steps:path.steps.map((s,i)=>({...s,state:i<plan.stepIndex?'done':i===plan.stepIndex?'now':'later'})),

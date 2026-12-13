@@ -48,8 +48,9 @@ export function routineKey(t:Pick<RoutineTask,'title'|'routineStarter'|'routine'
 }
 // A routine tapped in onboarding ("Kids’ sport", "Pay the bills") that she hasn't said anything about yet: no date, so it's
 // only a name. It isn't shown as a routine or a task until she tells Bear when it happens; Bear Brain invites her to.
-export function blankStarter(t:Pick<RoutineTask,'repeat'|'dueAt'|'routineStarter'>&{items?:unknown[]|null;itemCount?:number;notes?:string|null}):boolean{
- return !!t.routineStarter&&!!t.repeat&&!t.dueAt&&!t.items?.length&&!t.itemCount&&!t.notes;
+// (Notes she added don't make it one: Bear still doesn't know when it comes round.)
+export function blankStarter(t:Pick<RoutineTask,'repeat'|'dueAt'|'routineStarter'>&{items?:unknown[]|null;itemCount?:number}):boolean{
+ return !!t.routineStarter&&!!t.repeat&&!t.dueAt&&!t.items?.length&&!t.itemCount;
 }
 // A routine that only happens on school days (school lunches, the school run).
 export function schoolish(t:RoutineTask):boolean{

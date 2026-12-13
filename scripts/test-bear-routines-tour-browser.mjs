@@ -96,6 +96,16 @@ try{
   await p.waitForFunction(()=>!/Pay the bills/.test(document.querySelector('.routine-invite')?.textContent||''));
   await p.screenshot({path:`${out}/8-routines.png`,fullPage:true});
  });
+ await step('A routine’s page: when it’s next, Done, ask someone, remind me; no plan or questions',async()=>{
+  await row('Laundry').locator('a.v2-prow').click();await p.waitForSelector('#routine-h');
+  const page=await p.textContent('main');
+  assert.match(await p.textContent('.v2-status'),/Mon & Thu · mornings/);assert.match(await p.textContent('#routine-h'),/^Next: \w+ \d+ \w+, 8 am$/);
+  for(const no of ['Ready for you to check','Bear, help me with this','The plan:','Give it to Bear'])assert.ok(!page.includes(no),`no “${no}”`);
+  assert.ok(await p.$('button:has-text("Ask someone to do it")'));assert.equal(await p.$('text=Move the due date'),null,'the days set the dates, not a due date');
+  await p.screenshot({path:`${out}/9-routine-page.png`,fullPage:true});
+  await p.click('#routine-h ~ button:has-text("Done")');await p.waitForSelector('text=The next one is');
+  await p.click('a:has-text("Open it")');await p.waitForSelector('#routine-h');assert.match(await p.textContent('#routine-h'),/^Next: /);
+ });
  await step('Bear Brain tour is not shown again',async()=>{await p.goto(base+'/bear/brain');await p.waitForSelector('.v2-brain-head');await delay(900);assert.equal(await p.$('.spotlight'),null);});
 }finally{await b.close();stop();}
 process.exit(failed?1:0);
