@@ -109,7 +109,8 @@ export function Swipe({onDelete,label,children,className,...rest}:{onDelete:()=>
  </li>;
 }
 
-export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHref,meta}:{task:BoardTask;lists:BearList[];index:number;count:number;actions:RowActions;dragging:boolean;fresh?:boolean;detailHref?:string;meta?:string|null}){
+// `tour`: this row is the one Bear Brain's first-visit walk-through points at (tick it off, open it, its options).
+export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHref,meta,tour}:{task:BoardTask;lists:BearList[];index:number;count:number;actions:RowActions;dragging:boolean;fresh?:boolean;detailHref?:string;meta?:string|null;tour?:boolean}){
  // Reorder from the keyboard: arrow keys on the handle. Focus follows the row to its new place.
  const nudge=(d:-1|1)=>{const to=index+d;if(to<0||to>=count)return;actions.move(task,task.listId,to);actions.say(`Moved ${d<0?'up':'down'}: ${task.title}`);requestAnimationFrame(()=>requestAnimationFrame(()=>(document.querySelector(`[data-row="${task.id}"] .b-handle`) as HTMLElement|null)?.focus()));};
  const [editing,setEditing]=useState(false);const [title,setTitle]=useState(task.title);const [menu,setMenu]=useState(false);
@@ -117,7 +118,7 @@ export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHre
  const [crossing,setCrossing]=useState(false);
  function tick(e:React.MouseEvent<HTMLButtonElement>){if(crossing)return;setCrossing(true);confetti(e.currentTarget);setTimeout(()=>actions.complete(task),reducedMotion()?150:750);}
  function save(){setEditing(false);const t=title.trim();if(t&&t!==task.title)actions.rename(task,t);else setTitle(task.title);}
- return <Swipe className="b-swipe-row" data-row={task.id} data-list={task.listId||'inbox'} data-index={index} label={task.title} onDelete={()=>actions.remove(task)}><div className={`b-row${dragging?' dragging':''}${fresh?' fresh':''}${crossing?' crossing':''}`}>
+ return <Swipe className="b-swipe-row" data-row={task.id} data-list={task.listId||'inbox'} data-index={index} label={task.title} onDelete={()=>actions.remove(task)}><div className={`b-row${dragging?' dragging':''}${fresh?' fresh':''}${crossing?' crossing':''}`} data-tour={tour?'task-row':undefined}>
   <button type="button" className={`b-check${crossing?' on':''}`} role="checkbox" aria-checked={crossing} aria-label={`Done: ${task.title}`} onClick={tick}><span/></button>
   <div className="b-main">
    {editing?<input className="b-edit" value={title} autoFocus maxLength={120} onChange={e=>setTitle(e.target.value)} onBlur={save} onKeyDown={e=>{if(e.key==='Enter')save();if(e.key==='Escape'){setTitle(task.title);setEditing(false);}}} aria-label="Edit"/>
@@ -132,8 +133,8 @@ export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHre
     {task.shared?.direction==='out'&&task.readiness!=='waiting'&&<span className="b-tag">Shared with {task.shared.who}</span>}
    </div>
   </div>
-  {detailHref&&<Link href={detailHref} className="b-more b-detail" aria-label={`Open ${task.title}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></Link>}
-  <button type="button" className="b-more" aria-label={`More for ${task.title}`} aria-haspopup="dialog" onClick={()=>setMenu(true)}>
+  {detailHref&&<Link href={detailHref} className="b-more b-detail" data-tour={tour?'task-detail':undefined} aria-label={`Open ${task.title}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></Link>}
+  <button type="button" className="b-more" data-tour={tour?'task-more':undefined} aria-label={`More for ${task.title}`} aria-haspopup="dialog" onClick={()=>setMenu(true)}>
    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <button type="button" className="b-handle" aria-label={`Reorder ${task.title}. Use the up and down arrow keys`} onPointerDown={e=>actions.dragStart(e,task)} onKeyDown={e=>{if(e.key==='ArrowUp'){e.preventDefault();nudge(-1);}else if(e.key==='ArrowDown'){e.preventDefault();nudge(1);}}}>
    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
@@ -153,12 +154,12 @@ function RowMenu({task,lists,actions,onClose,onEdit,canUp,canDown,onNudge}:{task
   try{await navigator.clipboard.writeText(`${text} ${link}`);actions.say('Link copied. Paste it in a message to them.');}catch{actions.say('Copy this link and send it to them: '+link);}}
  return <Sheet label={task.title} onClose={onClose}>
   <h2 style={{fontSize:19,marginBottom:12}}>{task.title}</h2>
-  {view==='main'&&<div className="menu-list">
+  {view==='main'&&<div className="menu-list" data-tour="task-menu">
    <button type="button" onClick={onEdit}>Edit</button>
    <button type="button" onClick={()=>setView('move')}>Move to list</button>
    {canUp&&<button type="button" onClick={()=>onNudge(-1)}>Move up</button>}
    {canDown&&<button type="button" onClick={()=>onNudge(1)}>Move down</button>}
-   <Link href={`/bear/brain/${task.id}?give=1`}>Bear, help me with this</Link>
+   <Link href={`/bear/brain/${task.id}?give=1`} data-tour="task-help">Bear, help me with this</Link>
    {!task.shared||task.shared.direction==='out'?<button type="button" onClick={()=>{setView('share');apiGet<{people:Person[]}>('/api/bear/board/household').then(r=>setPeople(r.people)).catch(()=>{});}}>Share Bear</button>:null}
    <button type="button" onClick={()=>setView('remind')}>Remind me</button>
    <Link href={`/bear/brain/${task.id}`}>Details</Link>

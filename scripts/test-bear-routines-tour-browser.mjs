@@ -33,11 +33,27 @@ try{
  });
  await api('/api/bear/board/routines',{keys:['lunches','bins','laundry','restock','bills']});
  await api('/api/bear/board/dump',{text:'Book the dentist for Ava'});
- await step('Bear Brain, first visit: all tasks, priorities, routines, lists, tick off, move/edit, Bear help me, search',async()=>{
-  await p.goto(base+'/bear/brain');await p.waitForSelector('.spotlight >> text=1 of 8');
-  const t=await titles(3);await p.screenshot({path:`${out}/3-brain-routines.png`});t.push(...(await titles(6)).slice(1));
-  assert.deepEqual(t,['All your tasks','Priority Actions','Routines','Your lists','Tick it off','Move or edit','Bear, help me','Search']);
+ await step('Bear Brain, first visit: tasks, priorities, routines, lists; then a real task opened up: tick it off, its details, its ⋯ options, Bear help me; search',async()=>{
+  await p.goto(base+'/bear/brain');await p.waitForSelector('.spotlight >> text=1 of 9');
+  const t=await titles(3);await p.screenshot({path:`${out}/3-brain-routines.png`});
+  await p.click('.spotlight button:has-text("Next")');await delay(300);t.push(await p.textContent('.spotlight .coach-title'));
+  // Tick it off: the first list with a task is opened and that task is highlighted.
+  await p.click('.spotlight button:has-text("Next")');await p.waitForSelector('[data-tour="task-row"]');await delay(600);t.push(await p.textContent('.spotlight .coach-title'));
+  const inside=async sel=>p.evaluate(sel=>{const a=document.querySelector('.coach-spot')?.getBoundingClientRect(),b=document.querySelector(sel)?.getBoundingClientRect();return !!a&&!!b&&a.left<=b.left+1&&a.top<=b.top+1&&a.right>=b.right-1&&a.bottom>=b.bottom-1;},sel);
+  assert.ok(await inside('[data-tour="task-row"]'),'the task itself is highlighted');assert.match(await p.textContent('.spotlight'),/circle on the left/);
+  await p.screenshot({path:`${out}/3a-tick.png`});
+  await p.click('.spotlight button:has-text("Next")');await delay(600);t.push(await p.textContent('.spotlight .coach-title'));assert.ok(await inside('[data-tour="task-detail"]'),'the arrow to open it');
+  await p.screenshot({path:`${out}/3b-details.png`});
+  // Move or edit: the task's ⋯ options are opened and shown.
+  await p.click('.spotlight button:has-text("Next")');await p.waitForSelector('.sheet [data-tour="task-menu"]');await delay(700);t.push(await p.textContent('.spotlight .coach-title'));
+  const opts=await p.textContent('.sheet [data-tour="task-menu"]');for(const o of ['Edit','Move to list','Bear, help me with this','Remind me','Details','Delete'])assert.ok(opts.includes(o),o);
+  assert.ok(await inside('.sheet [data-tour="task-menu"]'),'the options are highlighted');await p.screenshot({path:`${out}/3c-options.png`});
+  await p.click('.spotlight button:has-text("Next")');await delay(600);t.push(await p.textContent('.spotlight .coach-title'));assert.ok(await inside('[data-tour="task-help"]'));
+  await p.screenshot({path:`${out}/3d-help.png`});
+  await p.click('.spotlight button:has-text("Next")');await p.waitForSelector('.sheet',{state:'detached'});await delay(400);t.push(await p.textContent('.spotlight .coach-title'));
+  assert.deepEqual(t,['All your tasks','Priority Actions','Routines','Your lists','Tick it off','Task details','Move or edit','Bear, help me','Search']);
   await p.screenshot({path:`${out}/4-brain-search.png`});await p.click('.spotlight button:has-text("Got it")');await p.waitForSelector('.spotlight',{state:'detached'});
+  assert.equal(await p.$('.sheet'),null,'nothing left open');
  });
  const row=t=>p.locator('.routine-row',{hasText:t}).first();
  await step('Routines ask one thing at a time: school lunches only in term, then the time of day',async()=>{

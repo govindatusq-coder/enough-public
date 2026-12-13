@@ -36,11 +36,19 @@ const BRAIN_TOUR:SpotStep[]=[
  {target:'brain-priority',title:'Priority Actions',text:'The few things that matter most right now, from due dates, who’s relying on you and how big each one is.'},
  {target:'brain-routines',title:'Routines',text:'Things that come round again, like bins, lunches and bills. Bear asks which days and times suit you, and school lunches can skip the holidays. Tap ✎ to change one.'},
  {target:'brain-lists',title:'Your lists',text:'My Brain Dump, groceries, calls to make and your other lists. Tap one to open it. New lists you make show here too.'},
- {target:'brain-list',title:'Tick it off',text:'Open a list and tap the circle next to a task to mark it done. Swipe left on a task to delete it.'},
- {target:'brain-list',title:'Move or edit',text:'Tap ⋯ on a task to edit it, move it to another list or set a reminder. Or hold the dotted handle and drag it.'},
- {target:'brain-list',title:'Bear, help me',text:'Tap ⋯ then “Bear, help me with this” and Bear does its part: looks things up, finds the contact or gets a draft ready.'},
  {target:'brain-search',title:'Search',text:'Find anything by a word or a due date, including things you’ve already finished.'},
 ];
+// The middle of the Bear Brain walk-through works on a real task: it opens the first list that has one, points at the task,
+// then opens that task's ⋯ options so each one can be seen while it's explained. Closed again when the walk-through moves on.
+function taskSteps(openList:()=>void,openMenu:()=>void,closeMenu:()=>void):SpotStep[]{
+ return [
+  {target:'task-row',fallback:'brain-list',title:'Tick it off',text:'Tap the circle on the left to mark a task done. It’s crossed off, and Undo shows for a moment in case you didn’t mean it. Swipe left on a task to delete it.',enter:openList},
+  {target:'task-detail',fallback:'brain-list',title:'Task details',text:'Tap the arrow to open a task: what’s next, when it’s due and anything Bear has got ready. Tap its name to rename it.',enter:openList},
+  {target:'task-menu',fallback:'brain-list',title:'Move or edit',text:'Tap ⋯ on a task for these: edit it, move it to another list or up and down, share it, set a reminder, see its details or delete it. You can also hold the dotted handle and drag it.',enter:openMenu,opens:true},
+  {target:'task-help',fallback:'brain-list',title:'Bear, help me',text:'Tap “Bear, help me with this” and Bear asks a couple of quick questions, then does its part: writes the email, plans the dinners, finds the page.',enter:openMenu,opens:true},
+  {...BRAIN_TOUR[4],enter:closeMenu},
+ ];
+}
 export default function BearBrain(){
  const router=useRouter();
  const [brain,setBrain]=useState<Brain|null>(null);const [board,setBoard]=useState<BoardView|null>(null);const [err,setErr]=useState<string|null>(null);
@@ -72,6 +80,14 @@ export default function BearBrain(){
  const native=useNativeApp();const [remind,setRemind]=useState<Record<string,string>>({});
  useEffect(()=>{if(!native&&!needsAppUpdate())return;apiGet<{lists:{id:string;label:string|null}[]}>('/api/bear/places').then(r=>setRemind(Object.fromEntries(r.lists.filter(l=>l.label).map(l=>[l.id,l.label!])))).catch(()=>{});},[native,board]);
  const byId=useMemo(()=>{const m=new Map<string,BoardTask>();if(board){for(const t of board.inbox)m.set(t.id,t);for(const l of Object.values(board.byList))for(const t of l)m.set(t.id,t);}return m;},[board]);
+ // The walk-through's real task: the first one in the first list that has any.
+ const tourCat=useMemo(()=>brain?.categories.find(c=>c.items.some(i=>byId.has(i.id)))?.id||null,[brain,byId]);
+ // Only a sheet the walk-through opened itself is closed by it (marked on the page, not kept in React).
+ const closeTourMenu=useCallback(()=>{if(!document.body.dataset.tourMenu)return;delete document.body.dataset.tourMenu;document.querySelector<HTMLElement>('.sheet-backdrop')?.click();},[]);
+ const openTourList=useCallback(()=>{if(tourCat)setOpen(o=>o[tourCat]?o:{...o,[tourCat]:true});},[tourCat]);
+ const openTourMenu=useCallback(()=>{openTourList();let n=0;const go=()=>{if(document.querySelector('.sheet [data-tour="task-menu"]'))return;const b=document.querySelector<HTMLElement>('[data-tour="task-more"]');
+  if(b&&!document.querySelector('.sheet')){document.body.dataset.tourMenu='1';b.click();return;}if(++n<10)setTimeout(go,80);};go();},[openTourList]);
+ const brainTour=useMemo<SpotStep[]>(()=>[...BRAIN_TOUR.slice(0,4),...taskSteps(openTourList,openTourMenu,closeTourMenu)],[openTourList,openTourMenu,closeTourMenu]);
  if(err&&!brain)return <main id="main" className="bear-screen"><ErrorCard message={err} retry={load}/></main>;
  if(!brain||!board)return <main id="main" className="bear-screen"><Skeleton/></main>;
  const all=brain.categories.flatMap(c=>c.items).filter(i=>byId.has(i.id));
@@ -127,7 +143,7 @@ export default function BearBrain(){
     {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
     {/* A list of related jobs keeps track: done, left, the one thing next and why. */}
     {isOpen&&c.progress&&<ListProgressCard listId={c.id} title={c.title} progress={c.progress} openIds={items.map(i=>i.id).join(',')} onAdded={load} say={say}/>}
-    {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><TaskRow key={i.id} task={{...byId.get(i.id)!,listId:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
+    {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><TaskRow key={i.id} task={{...byId.get(i.id)!,listId:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} tour={c.id===tourCat&&ix===0} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
    </section>;})}
    {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
    {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">
@@ -136,7 +152,7 @@ export default function BearBrain(){
      <button type="button" className="lp-btn ghost" onClick={()=>apiSend('/api/bear/lists/restore',{listId:f.id}).then(()=>{say(`${f.title} is back in your lists.`);load();}).catch(e=>say((e as Error).message))}>Bring back</button></li>)}</ul>}
    </section>}
   </>}
-  {!searching&&<Spotlight id="bear-brain" steps={BRAIN_TOUR}/>}
+  {!searching&&<Spotlight id="bear-brain" steps={brainTour} onDone={closeTourMenu}/>}
   {toast&&<div key={toast.key} className="undo-toast glass-strong" role="status"><span>{toast.text}</span>{toast.undo&&<button type="button" onClick={()=>{toast.undo!();setToast(null);}}>Undo</button>}</div>}
  </main>;
 }
