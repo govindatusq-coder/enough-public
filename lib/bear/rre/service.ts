@@ -41,6 +41,9 @@ import {recordBehaviour} from '../services/behaviour.ts';
 import {describePreference,learn,purchasePreference} from './prefs.ts';
 import {assistOn,isPurchaseHelp,NAMES_A_TRADE,purchaseHelp,readingFor} from '../purchase/assist.ts';
 import {textOf} from '../purchase/service.ts';
+import {asText,briefFor,missing} from './brief.ts';
+import {workFromBrief} from './brief-work.ts';
+import {ConfirmError} from '../services/task-inference.ts';
 
 async function ctxOf(store:BearStore,now:Date){
  const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';
@@ -458,11 +461,52 @@ export async function stepAction(store:BearStore,taskId:string,input:z.infer<typ
  const fresh=(await store.get('tasks',t.id))||t;return detailFrom(fresh,plan,ctx);
 }
 
+// ---------- Bear, help me with this ----------
+// A few answers first (lib/bear/rre/brief.ts), then Bear does real work from them: the email written, the week's dinners and
+// the shopping for them, the usual shop as a list. Anything else: the answers go on the job's notes and Bear does its part.
+export const briefSchema=z.object({answers:z.record(z.string().max(20),z.union([z.string().max(8000),z.array(z.string().max(120)).max(60)]))}).strict();
+const GROCERY_TITLE=/\b(?:grocer(?:y|ies)|restock|food shop|big shop|weekly shop|supermarket)\b/i;
+async function addItems(store:BearStore,target:Task,names:string[]):Promise<number>{
+ const have=new Set((target.items||[]).map(i=>i.name.toLowerCase()));
+ const add=names.map(n=>n.trim().slice(0,80)).filter(n=>n&&!have.has(n.toLowerCase())&&(have.add(n.toLowerCase()),true));
+ const room=Math.max(0,60-(target.items||[]).length);const take=add.slice(0,room);if(!take.length)return 0;
+ await updateTask(store,target.id,{items:[...(target.items||[]).map(i=>({id:i.id,name:i.name,quantity:i.quantity,estimatedCents:i.estimatedCents,done:i.done})),...take.map(name=>({name,quantity:null,estimatedCents:null,done:false}))]});
+ return take.length;
+}
+export async function answerBrief(store:BearStore,provider:StructuredModelProvider|null,researcher:Researcher|null,taskId:string,input:z.infer<typeof briefSchema>,now=new Date()){
+ const t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
+ const b=briefFor(t);const a=input.answers;
+ if(missing(b,a).length)throw new ConfirmError('Bear needs a couple more answers first.',400,'missing_answers');
+ const at=now.toISOString();await store.update('tasks',t.id,{helpBrief:{kind:b.kind,answers:a,at}});
+ if(b.kind==='general'){
+  const said=[`Done when: ${asText(a.done)}`,asText(a.know)?`Good to know: ${asText(a.know)}`:''].filter(Boolean).join('\n');
+  await store.update('tasks',t.id,{notes:[t.notes||'',said].filter(Boolean).join('\n').slice(-1000)});
+  return giveToBear(store,provider,t.id,now,{researcher});
+ }
+ const ctx=await ctxOf(store,now);let plan=await ensurePlan(store,t,ctx,now);
+ const name=(ctx.profile.name||'').split(/\s+/)[0]||'';
+ const work=await workFromBrief(b,a,{provider,researcher,name,title:t.title,today:ctx.today,at});
+ if(!work)return detailFrom(t,plan,ctx);
+ let p=work.prepared;
+ if(work.items.length){
+  // The shopping goes on the Grocery shopping list when there is one, so it's all in one place; otherwise on this job.
+  const open=b.kind==='groceries'?[]:await openTasks(store);
+  const grocery=open.find(x=>x.id!==t.id&&(x.routineStarter==='restock'||GROCERY_TITLE.test(x.title)))||t;
+  const fresh=(await store.get('tasks',grocery.id))||grocery;const n=await addItems(store,fresh,work.items);
+  p={...p,lines:[...p.lines,n?`Added ${n} thing${n===1?'':'s'} to “${fresh.title}” to tick off.`:`Everything was already on “${fresh.title}”.`]};
+ }
+ plan={...plan,execution:{...plan.execution,prepared:p,state:'ready_for_review',log:[...plan.execution.log,{at,text:`Bear prepared from your answers: ${p.title}`}].slice(-30)}};
+ if(currentStep(plan)?.who==='bear')plan=handBack(plan,ctx.today,now);
+ await store.update('tasks',t.id,{rre:plan});
+ await recordRelief(store,{event:'information_prepared',taskId:t.id,source:'bear',verified:'system_record',visible:true},now);
+ return detailFrom((await store.get('tasks',t.id))||t,plan,ctx);
+}
+
 // ---------- Views ----------
 function detailFrom(t:Task,plan:Plan,ctx:Ctx){
  const status=statusOf(plan,t.status,ctx.today);const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status});const list=ctx.lists.find(l=>l.id===cat.id)||null;
  const n=nextForHer(plan);const path=selectedPath(plan);
- return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
+ return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,routineStarter:t.routineStarter??null,briefAnswered:t.helpBrief?.at??null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
   deadlines:plan.deadlines,deadlineSource:plan.deadlineSource,category:list?{id:list.id,title:list.title,icon:list.icon,by:cat.by}:null,
   pathway:{id:path.id,label:path.label,description:path.description,minutes:path.userMinutes,feasibility:path.feasibility,why:path.why,evidence:path.evidence,chosenBy:plan.chosenBy},
   steps:path.steps.map((s,i)=>({...s,state:i<plan.stepIndex?'done':i===plan.stepIndex?'now':'later'})),

@@ -17,6 +17,8 @@ import {CollectionPanel} from '@/components/bear/places';
 import {ReminderPanel} from '@/components/bear/reminder-panel';
 import {PreparedFeedback} from '@/components/bear/prepared-feedback';
 import {nudgeText} from '@/lib/bear/domain/nudge';
+import {briefFor,type BriefAnswers} from '@/lib/bear/rre/brief';
+import {HelpBrief} from '@/components/bear/help-brief';
 
 type Detail=Awaited<ReturnType<typeof import('@/lib/bear/rre/service').detailView>>;
 // What her button says for each kind of step.
@@ -32,7 +34,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  useEffect(()=>{load();},[load]);
  // Opened from a notification: "Done ✓" (tick it off now, with Undo) or "Did you get to it?" (ask, one tap answers).
  const [check,setCheck]=useState<'done'|'ask'|'ticked'|'later'|null>(null);const ticking=useRef(false);
- const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|'give'|null>(null);const [giving,setGiving]=useState(false);const [draftCopied,setDraftCopied]=useState(false);const prepping=useRef(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
+ const [arrived,setArrived]=useState<'ready'|'chase'|'remind'|'give'|null>(null);const [giving,setGiving]=useState(false);const [draftCopied,setDraftCopied]=useState(false);const prepping=useRef(false);const [briefOpen,setBriefOpen]=useState(false);const [nudged,setNudged]=useState<'copied'|'replied'|'later'|null>(null);
  useEffect(()=>{const q=new URLSearchParams(window.location.search);const c=q.get('done')==='1'?'done':q.get('checkin')==='1'?'ask':null;
   const a=q.get('ready')==='1'?'ready':q.get('chase')==='1'?'chase':q.get('remind')==='1'?'remind':q.get('give')==='1'?'give':null;if(a)queueMicrotask(()=>setArrived(a));
   if(c||a==='ready'||a==='chase'||a==='give'){if(c)queueMicrotask(()=>setCheck(c));q.delete('done');q.delete('checkin');q.delete('ready');q.delete('chase');q.delete('give');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));}},[]);
@@ -42,6 +44,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  // and what it prepared is the first thing she sees; she doesn't have to find Give it to Bear herself.
  useEffect(()=>{if(!d||arrived!=='give'||prepping.current)return;const finished=d.taskStatus==='done'||d.status==='completed';
   if(finished){queueMicrotask(()=>setArrived(null));return;}
+  // Nothing prepared and Bear hasn't asked yet: a few quick questions first, so what Bear makes is built from what the person knows.
+  if(!d.prepared&&!d.briefAnswered){prepping.current=true;queueMicrotask(()=>{setArrived(null);setBriefOpen(true);requestAnimationFrame(()=>document.getElementById('brief-h')?.scrollIntoView({block:'start',behavior:'smooth'}));});return;}
   prepping.current=true;queueMicrotask(()=>{setGiving(true);void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(e=>{setErr((e as Error).message);setArrived(null);}).finally(()=>setGiving(false));});},[arrived,d,id]);
  useEffect(()=>{if(!d||(arrived!=='ready'&&arrived!=='remind'))return;const finished=d.taskStatus==='done'||d.status==='completed';if(finished)return;
   if(!d.prepared&&d.current?.who==='bear'&&!prepping.current){prepping.current=true;queueMicrotask(()=>{void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(()=>{});});return;}
@@ -84,6 +88,13 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  const req=d.delegation?sb.state?.requests.find(r=>r.id===d.delegation!.id)||null:null;
  const helping=!!req&&['PENDING_SEND','SENT','ACCEPTED'].includes(req.status);
  const refresh=()=>{load();sb.reload();};
+ const brief=briefFor({title:d.title,routineStarter:d.routineStarter});
+ const openBrief=()=>{setBriefOpen(true);requestAnimationFrame(()=>document.getElementById('brief-h')?.scrollIntoView({block:'start',behavior:'smooth'}));};
+ const give=()=>act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared?(n.prepared.kind==='note'&&!n.prepared.links.length?null:/^A message (?:to hand it on|asking someone to do it)$/.test(n.prepared.title)?'Bear wrote a message you can send to hand it on.':'Bear has prepared this for you to check.'):n.found?'Bear found something online for this.':'Bear had nothing specific to add, so it’s your step now.');
+ // The answers stay on the card if saving fails, so nothing typed is lost.
+ const answer=async(a:BriefAnswers)=>{setBusy('brief');setErr(null);
+  try{const n=await apiSend<Detail>(`/api/bear/rre/${id}/brief`,{answers:a});setD(n);setBriefOpen(false);if(n.prepared){prepping.current=true;setArrived('ready');}else setSaved('Saved. Bear had nothing more to add, so it’s your step now.');}
+  catch(e){setErr((e as Error).message||'That didn’t go through. Your answers are still here; try again.');}finally{setBusy(null);}};
  return <main id="main" className="bear-screen v2-screen">
   <TopBar back={{href:'/bear/brain',label:'Bear Brain'}}/>
   <p className={`v2-status s-${d.status}`}>{d.statusLabel}</p>
@@ -115,12 +126,14 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   {!done&&<CollectionPanel taskId={id} title={d.title} collection={d.collection} onChanged={load}/>}
   {/* Someone has said yes: she isn't asked to do the next step; Bear watches and tells her if anything changes. */}
   {!done&&req?.status==='ACCEPTED'&&<p className="note" style={{marginTop:14}}>{req.to} is handling this. Bear will remind them on the day and tell you if anything changes.</p>}
+  {!done&&briefOpen&&<HelpBrief brief={brief} busy={busy==='brief'||busy==='give'} onGo={a=>void answer(a)} onCancel={()=>setBriefOpen(false)} onSkip={brief.kind==='general'?()=>{setBriefOpen(false);void give();}:undefined}/>}
   {/* One card: the next step, its button, when it's needed by, and (folded away) other ways to do it. */}
   {!done&&!agentOn&&req?.status!=='ACCEPTED'&&<section className="v2-card v2-sec v2-next" aria-labelledby="next-h"><h2 id="next-h" className="v2-h3">Next</h2>
    {cur?.who==='bear'&&<><p>{d.next?`${d.next.text} (about ${d.next.minutes} min of your time)`:cur.text}</p>
-    <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared?(n.prepared.kind==='note'&&!n.prepared.links.length?null:/^A message (?:to hand it on|asking someone to do it)$/.test(n.prepared.title)?'Bear wrote a message you can send to hand it on.':'Bear has prepared this for you to check.'):n.found?'Bear found something online for this.':'Bear had nothing specific to add, so it’s your step now.')}>{busy==='give'?'One moment…':'Give it to Bear'}</button></>}
+    <button type="button" className="btn coral wide" disabled={!!busy||briefOpen} onClick={()=>brief.kind!=='general'&&!d.briefAnswered&&!d.prepared?openBrief():void give()}>{busy==='give'?'One moment…':'Give it to Bear'}</button></>}
    {cur&&cur.who==='you'&&cur.kind!=='wait'&&<><p><strong>{cur.text}</strong>{cur.userMinutes>1?` · about ${cur.userMinutes} min`:''}</p>
     <button type="button" className="btn coral wide" disabled={!!busy} onClick={()=>act('done',`/api/bear/rre/${id}/step`,{action:'done'})}>{busy==='done'?'Saving…':doneLabel[cur.id]||'Done'}</button>
+    {cur.id!=='first'&&!briefOpen&&<button type="button" className="btn ghost wide" style={{marginTop:8}} disabled={!!busy} onClick={openBrief}>Bear, help me with this</button>}
     {cur.id==='first'&&!d.prepared&&<button type="button" className="btn ghost wide" style={{marginTop:8}} disabled={!!busy} onClick={()=>act('give',`/api/bear/rre/${id}/give`,{},n=>n.prepared?'Bear has some small steps for you below.':'Bear couldn’t come up with anything specific for this one.')}>{busy==='give'?'One moment…':'Ask Bear for small steps'}</button>}</>}
    {cur?.kind==='wait'&&<><p>{cur.text}{d.dependencies.find(x=>x.status==='open')?.expectedBy?`: expected by ${fmt(d.dependencies.find(x=>x.status==='open')!.expectedBy)}. Bear will check back then.`:''}</p>
     <div className="btn-row">{d.dependencies.some(x=>x.kind==='delivery')?<><button type="button" className="btn coral sm" disabled={!!busy} onClick={()=>act('arr',`/api/bear/rre/${id}/step`,{action:'arrived'})}>It’s arrived</button><button type="button" className="btn ghost sm" disabled={!!busy} onClick={()=>act('no',`/api/bear/rre/${id}/step`,{action:'not_arrived'},'Bear has moved to another way to get it.')}>It hasn’t come</button></>

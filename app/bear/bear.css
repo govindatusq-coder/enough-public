@@ -1593,3 +1593,9 @@
 .bear .routine-term{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:end;}
 .bear .routine-term input{min-height:34px;border-radius:8px;border:1px solid var(--line);padding:0 6px;font-size:13px;min-width:0;}
 .bear .routine-edit-panel .routine-q{margin-top:10px;}
+/* "Bear, help me with this": the few questions before Bear starts. */
+.bear .help-brief .help-q{margin-top:12px;}
+.bear .help-brief .help-q .routine-q{display:block;}
+.bear .help-brief .b-edit{width:100%;box-sizing:border-box;}
+.bear .help-brief textarea.b-edit{resize:vertical;font:inherit;}
+.bear .help-brief .help-list{display:grid;gap:6px;}
