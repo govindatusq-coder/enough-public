@@ -35,6 +35,8 @@ export const profilePatchSchema=z.object({
  valuesMap:valuesMapSchema.optional(),
  // When the person finished or skipped the "How Bear works" tour (shown once).
  tourSeenAt:z.string().datetime().nullable().optional(),
+ // A first-visit spotlight walk-through finished or skipped (Drop Bear, Lighten Load, Bear Brain…): kept per account.
+ spotSeen:z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
  // Her answer to "Can Bear use AI to read what you give it?" (onboarding, the one-time card, or Settings).
  aiConsent:z.object({on:z.boolean(),at:z.string().datetime()}).strict().optional(),
  // What the person said about offers for a group: only these four groups, only yes or no. Sensitive groups are not storable.
@@ -56,7 +58,8 @@ export async function saveProfile(store:BearStore,patch:ProfilePatch){
  let history:Pick<Profile,'aiConsentHistory'>={};
  if(patch.aiConsent){const at=new Date().toISOString();const on=patch.aiConsent.on;patch={...patch,aiConsent:{on,at}};
   if(profile.aiConsent?.on!==on||!profile.aiConsentHistory?.length)history={aiConsentHistory:[...(profile.aiConsentHistory||[]),{on,at,notice:AI_NOTICE_VERSION}].slice(-20)};}
- const next=await store.update('profiles',profile.id,{...patch,...history,revision:profile.revision+1});
+ const {spotSeen,...rest}=patch;const spots=spotSeen?{spotsSeen:{...(profile.spotsSeen||{}),[spotSeen]:new Date().toISOString()}}:{};
+ const next=await store.update('profiles',profile.id,{...rest,...history,...spots,revision:profile.revision+1});
  if(patch.areas)await syncAreas(store,patch.areas);
  if(patch.people)await syncPeople(store,patch.people);
  if(changedRhythm)await recordBehaviour(store,'rhythm_changed',{blocks:patch.lifeRhythm!.blocks.length});

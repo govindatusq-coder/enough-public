@@ -20,7 +20,7 @@ export function LoadGroups(){
  const load=()=>apiGet<{groups:LoadGroup[];missed?:Missed[]}>('/api/bear/rre/load').then(r=>{setGroups(r.groups);setMissed(r.missed||[]);}).catch(()=>setGroups(g=>g||[]));
  useEffect(()=>{void load();},[]);
  if(!groups?.length&&!sent&&!missed.length)return null;
- return <section className="gm-load" aria-label="Your load at a glance">
+ return <section className="gm-load" aria-label="Your load at a glance" data-tour="lighten-groups">
   {sent&&<SentNote taskId={sent} onUndone={()=>void load()} onClose={()=>setSent(null)}/>}
   <SkipMissed missed={missed} onChange={()=>void load()}/>
   {(groups||[]).map(g=>{const on=open===g.key;return <div key={g.key} className="v2-card v2-fold">

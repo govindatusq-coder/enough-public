@@ -16,6 +16,14 @@ import {LoadGroups} from './load-groups';
 import {SendDraftButton,SentNote} from './send-draft';
 import {Spotlight,type SpotStep} from './spotlight';
 import {FOLLOW_UPS,type FollowUp,type Help} from '@/lib/bear/services/break-followup';
+// Lighten Load's own first visit: the three ways in, then (when they're there) the jobs at a glance and the room question.
+const LIGHTEN_TOUR:SpotStep[]=[
+ {target:'lighten-break_time',title:'Recharge',text:'Take a proper break that fits the time you’ve got, or look back at what you’ve already done this week.'},
+ {target:'lighten-talk',title:'Talk it out',text:'Get something off your chest. Talk or type, and Bear listens.'},
+ {target:'lighten-task_time',title:'Get it Done',text:'Got a few minutes? Bear picks one thing you can finish (or hand to someone) in the time you have.'},
+ {target:'lighten-groups',optional:true,title:'Your load at a glance',text:'What Bear has ready for you to check, what’s due, what someone else could take and what you’re waiting on. Tap one to open it.'},
+ {target:'lighten-room',optional:true,title:'A quick question, sometimes',text:'Now and then Bear asks how much room you have, so it suggests the right size of thing. Skip it any time with ×.'},
+];
 const GET_IT_DONE_TOUR:SpotStep[]=[
  {target:'gm-time',title:'How much time have you got?',text:'Pick roughly how long you have right now, even 2 minutes. Bear only suggests something you can finish (or hand off) in that time. Not sure? Tap “Not sure”.'},
  {target:'gm-calendar',title:'See what’s coming up',text:'Your calendar: everything with a date, day by day. You can add things to it, and to your phone’s calendar.'},
@@ -145,11 +153,12 @@ export function MomentFlow(){
    <p className="gm-headline">What do you need right now?</p>
    <ul className="gm-choices">
     {([['break_time',Ico.cup,'Recharge','Take a break or celebrate your wins'],['talk',Ico.talk,'Talk it out','Get something off your chest'],['task_time',Ico.check,'Get it Done','Finish or share a task']] as const).map(([to,icon,t,sub])=>
-     <li key={to}><button type="button" className="gm-choice" onClick={()=>go(to)}><span className="gm-choice-icon">{icon}</span><span className="gm-choice-text"><strong>{t}</strong><span>{sub}</span></span><span className="gm-chev" aria-hidden="true">{Ico.chevron}</span></button></li>)}
+     <li key={to}><button type="button" className="gm-choice" data-tour={`lighten-${to}`} onClick={()=>go(to)}><span className="gm-choice-icon">{icon}</span><span className="gm-choice-text"><strong>{t}</strong><span>{sub}</span></span><span className="gm-chev" aria-hidden="true">{Ico.chevron}</span></button></li>)}
    </ul>
    <LoadGroups/>
    {/* One optional question at most once a day, below the help (lib/bear/capacity/policy.ts). */}
    <RoomCheck surface="lighten_load"/>
+   <Spotlight id="lighten-load" steps={LIGHTEN_TOUR}/>
   </>}
 
   {cur==='break_time'&&<>{backBtn}<h1 className="gm-h">Let’s find you a little breathing room.</h1><p className="gm-q">How much time have you got?</p>{times('break')}

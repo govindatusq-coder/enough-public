@@ -53,7 +53,7 @@ export function RoomCheck({surface}:{surface:Exclude<Surface,'onboarding'|'setti
  const pick=(v:number|string)=>{void send({action:'record',instrument:offer.id,version:offer.version,answers:{[item.id]:v},context:surface,source:'prompted',pair:offer.pair,seconds:Math.round((Date.now()-shown.current)/1000)});
   setOffer(null);setThanks(true);setTimeout(()=>setThanks(false),1800);};
  const notNow=()=>{void send({action:'mark',instrument:offer.id,mark:'dismissed',context:surface,pair:offer.pair});setOffer(null);};
- return <section className="hs-room" aria-label="Optional quick question">
+ return <section className="hs-room" aria-label="Optional quick question" data-tour="lighten-room">
   <div className="hs-room-head"><p className="hs-q">{item.text}</p><button type="button" className="hs-x" aria-label="Not now" onClick={notNow}>×</button></div>
   <Choices item={item} value={undefined} onPick={pick} compact/>
  </section>;
