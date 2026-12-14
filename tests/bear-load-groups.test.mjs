@@ -57,3 +57,23 @@ test('from real drops: due, hand it off and still waiting',async()=>{
  assert.ok(g.handoff?.items.some(i=>/bins/i.test(i.title)&&i.who==='Sam'),JSON.stringify(g.handoff));
  assert.ok(g.waiting?.items.some(i=>/bus/i.test(i.title)),JSON.stringify(g.waiting));
 });
+
+test('Ready for you: Bear’s draft can be dismissed, and Bear doesn’t make it again by itself',async()=>{
+ const {MemoryBackend}=await import('../lib/bear/store/memory.ts');const {ensureProfile:ep}=await import('../lib/bear/services/profile.ts');
+ const {reportPrepared,detailView}=await import('../lib/bear/rre/service.ts');const {dueForPrep}=await import('../lib/bear/services/prepare-ahead.ts');
+ const s=new MemoryBackend().for(globalThis.crypto.randomUUID());await ep(s);
+ const now=new Date('2026-12-14T09:00:00+10:00');const at=now.toISOString();
+ await dropBear(s,null,{text:'Follow up with Kirsten re: contract by Tuesday',via:'text'},{},now);
+ const t0=(await s.list('tasks')).find(t=>/Kirsten/.test(t.title));await detailView(s,t0.id,now);
+ const t1=await s.get('tasks',t0.id);
+ const draft={to:'kirsten@example.com',subject:'Contract',body:'Hi Kirsten, following up on the contract.'};
+ await s.update('tasks',t1.id,{rre:{...t1.rre,execution:{...t1.rre.execution,state:'ready_for_review',prepared:{kind:'draft',title:'A follow-up email',lines:[],links:[],note:'',at,draft}}}});
+ let g=await loadGroups(s,now);const ready=g.find(x=>x.key==='ready');
+ assert.equal(ready?.items[0]?.dismiss,true,JSON.stringify(g));assert.ok(ready.items[0].draft);
+ await reportPrepared(s,t1.id,{action:'dismiss'},now);
+ const after=await s.get('tasks',t1.id);
+ assert.equal(after.rre.execution.prepared,null);assert.equal(after.rre.execution.state,'not_started');assert.ok(after.rre.execution.setAside);
+ g=await loadGroups(s,now);assert.equal(g.find(x=>x.key==='ready'),undefined,'gone from Ready for you');
+ assert.deepEqual(dueForPrep([after],'2026-12-14',now),[],'not made again by itself');
+ assert.equal(after.status,'open','the job itself stays');
+});

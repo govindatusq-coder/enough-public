@@ -16,13 +16,18 @@ const HINT:Record<LoadGroupKey,string>={ready:'Bear has done its part. You just 
 
 export function LoadGroups(){
  const [groups,setGroups]=useState<LoadGroup[]|null>(null);const [open,setOpen]=useState<LoadGroupKey|null>(null);const [sent,setSent]=useState<string|null>(null);
- const [missed,setMissed]=useState<Missed[]>([]);
+ const [missed,setMissed]=useState<Missed[]>([]);const [setAside,setSetAside]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [err,setErr]=useState<string|null>(null);
  const load=()=>apiGet<{groups:LoadGroup[];missed?:Missed[]}>('/api/bear/rre/load').then(r=>{setGroups(r.groups);setMissed(r.missed||[]);}).catch(()=>setGroups(g=>g||[]));
  useEffect(()=>{void load();},[]);
- if(!groups?.length&&!sent&&!missed.length)return null;
+ // Dismiss: Bear's draft or prep is set aside (the job itself stays in Bear Brain), and Bear won't make it again by itself.
+ async function dismiss(id:string,title:string){setBusy(id);setErr(null);
+  try{await apiSend(`/api/bear/rre/${id}/report`,{action:'dismiss'});setSetAside(title);await load();}catch{setErr('That didn’t go through. Try again.');}finally{setBusy(null);}}
+ if(!groups?.length&&!sent&&!missed.length&&!setAside)return null;
  return <section className="gm-load" aria-label="Your load at a glance" data-tour="lighten-groups">
   {sent&&<SentNote taskId={sent} onUndone={()=>void load()} onClose={()=>setSent(null)}/>}
   <SkipMissed missed={missed} onChange={()=>void load()}/>
+  {setAside&&<p className="note" role="status">Set aside: {setAside}. The job is still in Bear Brain, and Bear won’t make this again unless you ask.</p>}
+  {err&&<p className="note coral" role="alert">{err}</p>}
   {(groups||[]).map(g=>{const on=open===g.key;return <div key={g.key} className="v2-card v2-fold">
    <button type="button" className="v2-fold-head" aria-expanded={on} onClick={()=>setOpen(on?null:g.key)}>
     <span><i className="v2-dot" style={{background:DOT[g.key],display:'inline-block',marginRight:10,verticalAlign:'middle'}} aria-hidden="true"/>{g.title} ({g.count})</span>
@@ -30,7 +35,8 @@ export function LoadGroups(){
    {on&&<><p className="small muted" style={{margin:'0 4px 6px'}}>{HINT[g.key]}</p>
     <ul className="v2-plist">{g.items.map(i=><li key={i.id}><Link href={g.key==='handoff'&&i.who?`/bear/brain/${i.id}?share=${encodeURIComponent(i.who)}`:`/bear/brain/${i.id}`} className="v2-prow">
      <span className="v2-prow-main"><strong>{i.title}</strong><span>{i.line}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
-     {i.draft&&<div style={{padding:'0 4px 12px'}}><SendDraftButton taskId={i.id} draft={i.draft} onSent={()=>{setSent(i.id);void load();}}/></div>}</li>)}</ul>
+     {(i.draft||i.dismiss)&&<div className="btn-row" style={{padding:'0 4px 12px'}}>{i.draft&&<SendDraftButton taskId={i.id} draft={i.draft} onSent={()=>{setSent(i.id);void load();}}/>}
+      {i.dismiss&&<button type="button" className="btn quiet sm" disabled={busy===i.id} onClick={()=>void dismiss(i.id,i.title)}>{busy===i.id?'One moment…':'Dismiss'}</button>}</div>}</li>)}</ul>
     {g.count>g.items.length&&<Link href="/bear/brain" className="small" style={{display:'block',margin:'2px 4px 10px'}}>{g.count-g.items.length} more in Bear Brain</Link>}</>}
   </div>;})}
  </section>;

@@ -35,7 +35,8 @@ export function realWork(p:Prepared|null|undefined):boolean{
 export const isStockMessage=(p:Prepared|null|undefined)=>!!p&&STOCK_MESSAGES.test(p.title);
 export interface Plan{v:1;rules:string;kind:Kind;outcome:string;people:string[];item:string|null;deadlineSource:'stated'|'known_date'|null;
  pathways:Pathway[];selected:string;chosenBy:'bear'|'you';opportunities:Opportunity[];deadlines:Deadlines;dependencies:Dependency[];
- stepIndex:number;execution:{state:ExecState;log:{at:string;text:string}[];prepared:Prepared|null;key:string|null};
+ stepIndex:number;execution:{state:ExecState;log:{at:string;text:string}[];prepared:Prepared|null;key:string|null;
+  /** When she set aside what Bear made: Bear doesn't make it again by itself (she can still ask). */setAside?:string|null};
  dismissed:string[];builtAt:string;basis?:string}
 export const RULES_VERSION='rre-5';
 

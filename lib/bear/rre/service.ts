@@ -84,7 +84,7 @@ export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Pro
  let plan=buildPlan({id:task.id,title:task.title,original:task.sorted?.originalInput||task.title,dueAt:task.dueAt,listId:task.listId??null,today:ctx.today,children:ctx.children,aiSignUp:aiSignUp(task)?{activity:task.signUp?.activity??null,forWhom:task.signUp?.forWhom??null}:null,minutesGuess:minutesFor(task),prefer:{method:IN_PERSON.test(task.title)?'in_person':pref.method},chosen:task.rreChoice??cur?.selected??null},now);
  // A sign-up still holding the old generic form checklist starts again, so Bear looks for the club's page instead.
  const oldSignUp=plan.kind==='form'&&isSignUpTask(task)&&!!cur?.execution.prepared&&cur.execution.prepared.title!==SIGNUP_TITLE;
- if(cur&&!oldSignUp&&cur.kind===plan.kind&&(cur.stepIndex>0||cur.execution.prepared||cur.dismissed.length)&&plan.pathways.some(p=>p.id===cur.selected)){
+ if(cur&&!oldSignUp&&cur.kind===plan.kind&&(cur.stepIndex>0||cur.execution.prepared||cur.execution.setAside||cur.dismissed.length)&&plan.pathways.some(p=>p.id===cur.selected)){
   // Notes prepared before Bear kept their basis: worked out from the plan they were carried over from.
   const old=cur.execution.prepared,was=cur.basis?.split('|');
   const execution=old&&!old.basis&&was&&was.length>=2?{...cur.execution,prepared:{...old,basis:`${was[0]}|${was[1]}|${cur.selected}`}}:cur.execution;
@@ -192,7 +192,7 @@ export async function reportPrepared(store:BearStore,taskId:string,input:z.infer
  const ctx=await ctxOf(store,now);const at=now.toISOString();const wrong=input.action==='wrong';
  const signUp=p.title===SIGNUP_TITLE;
  const replaced:Prepared|null=wrong&&signUp?{kind:'note',title:SIGNUP_TITLE,lines:['You said this wasn’t right. Tell Bear which club, or your suburb, and it will look again.'],links:[],note:'',at}:null;
- const next:Plan={...plan,execution:{...plan.execution,prepared:replaced,state:plan.execution.state==='ready_for_review'?'not_started':plan.execution.state,
+ const next:Plan={...plan,execution:{...plan.execution,prepared:replaced,state:['ready_for_review','awaiting_approval'].includes(plan.execution.state)?'not_started':plan.execution.state,setAside:wrong&&signUp?null:at,
   log:[...plan.execution.log,{at,text:wrong?`You told Bear its ${p.title.toLowerCase()} wasn’t right`:`You set aside Bear’s ${p.title.toLowerCase()}`}].slice(-30)}};
  const said=wrong?[input.reason?REASON_WORDS[input.reason]:'',input.note||''].filter(Boolean).join(': '):'';
  // Her words go on her own job (for the next look), not into the report.
