@@ -20,7 +20,7 @@ export interface LoadItem{id:string;title:string;line:string;who:string|null;
  /** Ready for you: what Bear made can be set aside from here ("Dismiss"). */dismiss?:boolean;
  /** Ready for you: Bear's draft, to send from her own Mail or Messages in one tap. */
  draft?:{to:string;subject:string;body:string}|null}
-export interface LoadGroup{key:LoadGroupKey;title:string;count:number;items:LoadItem[]}
+export interface LoadGroup{key:LoadGroupKey;title:string;count:number;items:LoadItem[];/** Every job in the group (for Dismiss all). */allIds?:string[]}
 
 export const GROUP_TITLES:Record<LoadGroupKey,string>={ready:'Ready for you',due:'Due now',handoff:'Hand it off',waiting:'Still waiting'};
 const ORDER:LoadGroupKey[]=['ready','due','handoff','waiting'];
@@ -62,7 +62,7 @@ export function groupLoad(items:BrainItem[],tasks:Map<string,Task>):LoadGroup[]{
    dismiss:g.key==='ready'&&!!t?.rre?.execution?.prepared});}
  return ORDER.filter(k=>by[k].length).map(k=>{
   const list=by[k].sort((a,b)=>k==='due'?(a.when||'9999').localeCompare(b.when||'9999'):String(b.at).localeCompare(String(a.at)));
-  return {key:k,title:GROUP_TITLES[k],count:list.length,items:list.slice(0,SHOWN).map(({id,title,line,who,draft,dismiss})=>({id,title,line,who,...(draft?{draft}:{}),...(dismiss?{dismiss}:{})}))};});
+  return {key:k,title:GROUP_TITLES[k],count:list.length,allIds:list.map(i=>i.id),items:list.slice(0,SHOWN).map(({id,title,line,who,draft,dismiss})=>({id,title,line,who,...(draft?{draft}:{}),...(dismiss?{dismiss}:{})}))};});
 }
 
 export async function loadGroups(store:BearStore,now=new Date()):Promise<LoadGroup[]>{return (await loadView(store,now)).groups;}
@@ -70,5 +70,15 @@ export async function loadGroups(store:BearStore,now=new Date()):Promise<LoadGro
 export async function loadView(store:BearStore,now=new Date()):Promise<{groups:LoadGroup[];missed:Missed[]}>{
  const [b,open,profile]=await Promise.all([brainView(store,now),openTasks(store),ensureProfile(store)]);
  const today=todayISO(profile.lifeRhythm?.timezone||'Australia/Sydney',now);
- return {groups:groupLoad(b.items,new Map(open.map(t=>[t.id,t]))),missed:missedAll(open,today)};
+ const hidden=new Set((profile.lightenHidden||[]).map(h=>`${h.group}:${h.id}`));
+ const items=b.items.filter(i=>{const g=groupOf(i,open.find(t=>t.id===i.id));return !g||!hidden.has(`${g.key}:${i.id}`);});
+ return {groups:groupLoad(items,new Map(open.map(t=>[t.id,t]))),missed:missedAll(open,today).filter(m=>!hidden.has(`missed:${m.id}`))};
+}
+
+/** Dismiss from Lighten Load: hidden from that group (the job stays in Bear Brain); undo brings it back. The newest 300 are kept. */
+export async function hideFromLoad(store:BearStore,ids:string[],group:string,undo=false,now=new Date()):Promise<void>{
+ const p=await ensureProfile(store);const drop=new Set(ids.map(id=>`${group}:${id}`));
+ const kept=(p.lightenHidden||[]).filter(h=>!drop.has(`${h.group}:${h.id}`));
+ const next=undo?kept:[...kept,...ids.map(id=>({id,group,at:now.toISOString()}))].slice(-300);
+ await store.update('profiles',p.id,{lightenHidden:next});
 }

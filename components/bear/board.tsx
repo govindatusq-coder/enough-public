@@ -1,6 +1,6 @@
 'use client';
 import {keyboardOnly} from './speech';
-import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/client-native';
+import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/native-speech';
 import type {RoutedView} from './routed-note';
 import {NO_WHEN,WhenButton,WhenChipIcon,isSet,summary,type When} from '@/components/bear/when-picker';
 // The Brain Dump Board: unload, see, sort, share, do. Any step can be the last; nothing is lost between them.

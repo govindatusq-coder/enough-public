@@ -1,5 +1,7 @@
 // Runtime wiring: staged triage batches with critic flags and one Approve; the indexed mirror (goals, evidence, watches);
 // honest evidence badges; the delegation package; watchers on capture.
+// These cover Bear taking on responsibilities by itself, which is off unless BEAR_AGENT_AUTO=on (lib/bear/flags.ts).
+process.env.BEAR_AGENT_AUTO='on';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MemoryBackend} from '../lib/bear/store/memory.ts';

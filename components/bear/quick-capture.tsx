@@ -1,5 +1,5 @@
 'use client';
-import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/client-native';
+import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/native-speech';
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import Link from 'next/link';
 import {apiForm,apiGet,apiSend,type ApiError} from '@/lib/bear/client';

@@ -10,7 +10,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "test": "node --test tests/*.test.mjs",
-    "test:replays": "node scripts/test-replays.mjs",
+    "test:replays": "BEAR_AGENT_AUTO=on node scripts/test-replays.mjs",
     "test:workbook-lists": "node scripts/sweep-workbook-lists.mjs --fail-under 100",
     "lint": "eslint lib/bear app/bear app/api/bear components/bear tests/bear-*.test.mjs",
     "typecheck": "tsc --noEmit",

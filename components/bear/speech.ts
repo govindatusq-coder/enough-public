@@ -6,7 +6,7 @@
 // useSpeechOutput: Bear's replies read aloud in an Australian voice where the phone has one; only when asked, one at a time,
 // and stopped when the person leaves the screen.
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/client-native';
+import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '../../lib/bear/native-speech.ts';
 
 type Rec={continuous:boolean;interimResults:boolean;lang:string;start():void;stop():void;abort():void;
  onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null};

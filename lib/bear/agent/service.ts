@@ -2,6 +2,7 @@
 // already said and what it is allowed to check, does the work it can, and carries the next step into another app when that
 // is where it happens. Afterwards it remembers what is outstanding and who acts next. Plans, workflow ids and routine
 // states stay behind the scenes: what she sees is one useful result, one next action, or one genuinely necessary question.
+import {flags} from '../flags.ts';
 import {createHash} from 'node:crypto';
 import {addDays,formatAU,todayISO} from '../domain/dates.ts';
 import type {Capture,Profile,Task} from '../domain/types.ts';
@@ -120,9 +121,13 @@ export async function agentIntake(store:BearStore,text:string,opts:{via:'text'|'
   const op=await listOp(store,text,today,now);
   return op?{say:op.say,taskId:op.taskId||null,action:null,question:null,created:false,routed:op.routed||null}:null;
  }
+ // Bear taking on a responsibility by itself (rescheduling a meeting, writing to the school) only when switched on
+ // (flags.agentAuto): otherwise Drop Bear saves it as a job like any other and Bear does that work when she asks on the job.
+ // Facts, kits, agendas and notices kept as records still work as always.
+ if((reading.kind==='reschedule'||reading.kind==='opt_out')&&!flags.agentAuto())return null;
  const cap=await keepCapture(store,text,opts.via);
  const out=await applyReading(store,reading,text,cap.id,profile,today,deps,now);
- try{const {runWatchers}=await import('./backgroundWatcher.ts');await runWatchers(store,now,{mailer:deps.mailer});}catch{/* the next open runs them */}
+ if(flags.agentAuto())try{const {runWatchers}=await import('./backgroundWatcher.ts');await runWatchers(store,now,{mailer:deps.mailer});}catch{/* the next open runs them */}
  return out;
 }
 async function applyReading(store:BearStore,r:Reading,text:string,captureId:string,profile:Profile,today:string,deps:AgentDeps,now:Date):Promise<Intake>{

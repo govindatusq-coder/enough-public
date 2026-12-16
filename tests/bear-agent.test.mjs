@@ -1,6 +1,8 @@
 // The agent through the app's own capture → task → action → handoff → return flow, on the in-memory store. External send,
 // booking and payment are local stand-ins; their results are labelled as such (provider_confirmed only from the stand-in
 // Graph mailer, user_reported for her own word), never confused with each other.
+// These cover Bear taking on responsibilities by itself, which is off unless BEAR_AGENT_AUTO=on (lib/bear/flags.ts).
+process.env.BEAR_AGENT_AUTO='on';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MemoryBackend} from '../lib/bear/store/memory.ts';
@@ -244,4 +246,16 @@ test('everything else is untouched: lists, ordinary tasks and older tasks withou
  for(const t of ['Milk, eggs, bread','Call the dentist','Return the library books','Book Leo’s haircut'])assert.equal(await agentIntake(s,t,{via:'text'},NOW),null,t);
  const {unload}=await import('../lib/bear/board/service.ts');const r=await unload(s,null,{text:'Call the dentist',via:'text'},NOW);
  assert.equal(viewOf(await task(s,r.added[0].id)),null,'an older-style task has no agent card');
+});
+
+test('with Bear\'s own agent work off (the default), a reschedule is saved as a job and nothing is drafted until she asks',async()=>{
+ const was=process.env.BEAR_AGENT_AUTO;delete process.env.BEAR_AGENT_AUTO;
+ try{
+  const {agentIntake}=await import('../lib/bear/agent/service.ts');
+  const {person,NOW}=await import('../scripts/relief-benchmark.mjs');
+  const s=await person();
+  assert.equal(await agentIntake(s,'I need to reschedule my meeting with Gavin',{via:'text'},NOW),null,'Drop Bear saves it as a job');
+  const r=await agentIntake(s,'Gavin is my manager',{via:'text'},NOW);
+  assert.match(r?.say||'',/Gavin is your manager/,'facts are still kept');
+ }finally{if(was===undefined)delete process.env.BEAR_AGENT_AUTO;else process.env.BEAR_AGENT_AUTO=was;}
 });

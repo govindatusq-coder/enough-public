@@ -67,5 +67,9 @@ export const flags={
  purchaseCommunityPortal:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_COLLECTIVE==='on'&&env.BEAR_PURCHASE_COMMUNITY_PORTAL==='on',
  purchaseLiveExecution:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_LIVE_EXECUTION==='on'&&env.BEAR_PURCHASE_EXTERNAL_KILL!=='on',
  purchaseStandingAuthorisation:(env:Record<string,string|undefined>=process.env)=>env.BEAR_PURCHASE_INTELLIGENCE!=='off'&&env.BEAR_PURCHASE_LIVE_EXECUTION==='on'&&env.BEAR_PURCHASE_STANDING_AUTH==='on'&&env.BEAR_PURCHASE_EXTERNAL_KILL!=='on',
+ // Bear's agent working on its own: picking up responsibilities from what she drops or says (rescheduling, chasing replies,
+ // kits), and the background watchers that follow them up. OFF unless BEAR_AGENT_AUTO=on: Bear does that work only when she
+ // asks for it on a job (Give it to Bear, Help me with this). Drop Bear still saves, sorts and remembers everything.
+ agentAuto:(env:Record<string,string|undefined>=process.env)=>env.BEAR_AGENT_AUTO==='on',
  bearIdeasIntelligenceV2:()=>on('BEAR_IDEAS_V2'),                                        // one curated feed; recommendations live in Bear Ideas, not My Bear
 };
