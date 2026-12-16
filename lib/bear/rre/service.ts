@@ -125,10 +125,23 @@ export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<ty
  return {id:general?.id||lists.find(l=>!['night','calls','aspire','waiting','followup'].includes(l.id))?.id||lists[0]?.id||'spare',by:'bear'};
 }
 const byKindIds=new Set(Object.values(byKind));
+// When Bear can't bring a job's plan up to date (an older record, a failed save), it still shows: with the plan it already
+// had, or one worked out on the spot (not saved). A job of hers is never left off her screens because Bear's planning failed.
+export function fallbackPlan(task:Task,ctx:Ctx,now:Date):Plan|null{
+ const cur=task.rre;
+ if(cur&&Array.isArray(cur.pathways)&&cur.pathways.length&&cur.execution&&cur.deadlines&&Array.isArray(cur.dependencies))return cur;
+ try{return buildPlan({id:task.id,title:String(task.title||'Untitled'),original:String(task.title||'Untitled'),dueAt:typeof task.dueAt==='string'?task.dueAt:null,listId:typeof task.listId==='string'?task.listId:null,today:ctx.today,children:ctx.children,aiSignUp:null,minutesGuess:15,prefer:{method:null},chosen:null},now);}
+ catch{return null;}
+}
 async function rows(store:BearStore,now:Date){
  const ctx=await ctxOf(store,now);const tasks=await openTasks(store);
  const out:{task:Task;plan:Plan;status:RStatus}[]=[];
- for(const t of tasks){try{const plan=await ensurePlan(store,t,ctx,now);out.push({task:t,plan,status:statusOf(plan,t.status,ctx.today,t)});}catch{/* one odd record never stops the rest */}}
+ for(const t of tasks){
+  let plan:Plan|null=null;try{plan=await ensurePlan(store,t,ctx,now);}catch(e){console.error('[bear] plan failed',t.id,(e as Error)?.message);plan=fallbackPlan(t,ctx,now);}
+  if(!plan)continue;
+  let status:RStatus='ready';try{status=statusOf(plan,t.status,ctx.today,t);}catch{/* shown as ready */}
+  out.push({task:t,plan,status});
+ }
  return {ctx,rows:out};
 }
 
@@ -546,10 +559,12 @@ export interface BrainItem{id:string;title:string;category:string;categoryBy:'yo
 export async function brainView(store:BearStore,now=new Date()){
  // Lists whose jobs are all done put themselves away first, so what she sees is what's still going.
  await archiveFinished(store,now).catch(()=>[]);
- const {ctx,rows:r}=await rows(store,now);const nowMinute=localParts(now,ctx.tz).minuteOfDay;
+ const {ctx,rows:r}=await rows(store,now);let nowMinute=0;try{nowMinute=localParts(now,ctx.tz).minuteOfDay;}catch{/* the start of the day */}
  const projects=new Map((await store.list('projects')).map(p=>[p.id,p.areaKey]));
  // A routine she only tapped in onboarding, with nothing said about it yet, isn't a task to show (Bear Brain invites her to say when).
- const items:BrainItem[]=r.filter(x=>!(x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')&&!blankStarter(x.task)).map(({task,plan,status})=>{
+ const safe=(f:()=>boolean)=>{try{return f();}catch{return false;}};
+ const fallbackList=ctx.lists.find(l=>!['night','calls','aspire','waiting','followup'].includes(l.id))?.id||ctx.lists[0]?.id||'spare';
+ const items:BrainItem[]=r.filter(x=>!safe(()=>x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')&&!safe(()=>blankStarter(x.task))).map(({task,plan,status})=>{try{
   const cat=categoryOf(task,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status:statusOf(plan,task.status,ctx.today)});
   const d=plan.deadlines.opportunity&&plan.deadlines.opportunity>=ctx.today?plan.deadlines.opportunity:plan.deadlines.outcome;
   const left=d?Math.round((Date.parse(d)-Date.parse(ctx.today))/86400000):null;
@@ -560,9 +575,15 @@ export async function brainView(store:BearStore,now=new Date()){
   const later=notYet(task,left,nowMinute);
   const reason=plan.kind==='aspiration'?null:left!==null&&left<=1&&!later?(left<0?'Past its date':left===0?'Needed today':'Needed tomorrow'):opp?'Opportunity closing':status==='awaiting_approval'?'Ready for you to check':dep&&dep.expectedBy&&dep.expectedBy<ctx.today?'No answer yet: check in':left!==null&&left<=3&&!later?'Coming up':null;
   return {id:task.id,title:task.title,category:cat.id,categoryBy:cat.by,domain:areaLabels[projects.get(task.projectId)||'']||'Me',when:d,dot:reason?(left!==null&&left<=1&&!later?'red':'amber'):status==='waiting'?'grey':'green',status,statusLabel:labelFor(status,plan),reason,minutes:nextForHer(plan)?.step.userMinutes??null,rank:task.listId?task.rank??0:Number.MAX_SAFE_INTEGER,createdAt:task.createdAt};
+  }catch(e){
+   // One odd record is still shown, plainly, in her own list (or a general one): never left off.
+   console.error('[bear] brain item failed',task.id,(e as Error)?.message);
+   const own=typeof task.listId==='string'&&ctx.lists.some(l=>l.id===task.listId)?task.listId:fallbackList;
+   return {id:task.id,title:String(task.title||'Untitled'),category:own,categoryBy:own===task.listId?'you':'bear',domain:'Me',when:typeof task.dueAt==='string'?task.dueAt:null,dot:'green',status:'ready',statusLabel:baseLabel.ready,reason:null,minutes:null,rank:typeof task.rank==='number'?task.rank:Number.MAX_SAFE_INTEGER,createdAt:String(task.createdAt||'')};
+  }
  });
  // The same task can also show in another list (a call inside an event list shows in Phone Calls too): one task, one tick.
- const also=new Map(r.map(({task})=>[task.id,task.alsoIn||[]]));
+ const also=new Map(r.map(({task})=>[task.id,Array.isArray(task.alsoIn)?task.alsoIn:[]]));
  const rank=(i:BrainItem)=>(i.dot==='red'?0:1)+(i.when?0:0.5);
  const priority=items.filter(i=>i.reason).sort((a,b)=>rank(a)-rank(b)||(a.when||'9999').localeCompare(b.when||'9999'));
  // A list of related jobs keeps track: what's done, what's left, and the one thing to do next.
