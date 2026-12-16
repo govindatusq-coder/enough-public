@@ -39,3 +39,12 @@ test('steps of a finished job, and purchases from a split list, still show; step
  await s.update('tasks',part.id,{part:{of:orig.id,index:1,total:2}});await s.update('tasks',orig.id,{status:'archived'});
  assert.ok((await openTasks(s)).some(t=>t.id===part.id));
 });
+
+test('jobs whose lists are gone still show in Bear Brain (Everything else)',async()=>{
+ const {ensureProfile}=await import('../lib/bear/services/profile.ts');
+ const s=await person();const a=await addOne(s,{title:'Renew passport',listId:null},NOW);const b=await addOne(s,{title:'Book the dentist',listId:null},NOW);
+ const p=await ensureProfile(s);await s.update('profiles',p.id,{lists:[]});
+ const view=await brainView(s,NOW);
+ assert.ok(ids(view).has(a.id)&&ids(view).has(b.id));
+ assert.equal(view.categories.at(-1).title,'Everything else');
+});

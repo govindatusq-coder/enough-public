@@ -86,11 +86,12 @@ export default function BearBrain(){
  const full=useMemo(()=>{if(!brain||!board)return brain;
   const seen=new Set(brain.categories.flatMap(c=>c.items.map(i=>i.id)));
   const missing=[...byId.values()].filter(t=>!seen.has(t.id)&&!(t.repeat&&blankStarter(t)));if(!missing.length)return brain;
-  const ids=new Set(brain.categories.map(c=>c.id));const general=brain.categories.find(c=>!['night','calls','aspire','waiting','followup'].includes(c.id))?.id||brain.categories[0]?.id;
+  const ids=new Set(brain.categories.map(c=>c.id));const general=brain.categories.find(c=>!['night','calls','aspire','waiting','followup'].includes(c.id))?.id||brain.categories[0]?.id||'other';
+  const cats=ids.has(general)?brain.categories:[...brain.categories,{id:'other',title:'Everything else',icon:'📋',items:[] as BrainItem[]}];
   const add=new Map<string,BrainItem[]>();
   for(const t of missing){const cat=t.listId&&ids.has(t.listId)?t.listId:general;if(!cat)continue;
    add.set(cat,[...(add.get(cat)||[]),{id:t.id,title:t.title,category:cat,categoryBy:t.listId===cat?'you':'bear',domain:'Me',when:t.dueAt,dot:'green',status:'ready',statusLabel:'Ready for action',reason:null,minutes:null,rank:t.rank,createdAt:t.createdAt}]);}
-  return {...brain,categories:brain.categories.map(c=>add.has(c.id)?{...c,items:[...c.items,...add.get(c.id)!]}:c)};
+  return {...brain,categories:cats.map(c=>add.has(c.id)?{...c,items:[...c.items,...add.get(c.id)!]}:c)};
  },[brain,board,byId]);
  // The walk-through's real task: the first one in the first list that has any.
  const tourCat=useMemo(()=>brain?.categories.find(c=>c.items.some(i=>byId.has(i.id)))?.id||null,[brain,byId]);
@@ -165,7 +166,7 @@ export default function BearBrain(){
     {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
     {/* A list of related jobs keeps track: done, left, the one thing next and why. */}
     {isOpen&&c.progress&&<ListProgressCard listId={c.id} title={c.title} progress={c.progress} openIds={items.map(i=>i.id).join(',')} onAdded={load} say={say}/>}
-    {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><Safe key={i.id} fallback={plain(i.id,i.title)}><TaskRow task={{...byId.get(i.id)!,listId:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} tour={c.id===tourCat&&ix===0} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/></Safe>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
+    {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><Safe key={i.id} fallback={plain(i.id,i.title)}><TaskRow task={{...byId.get(i.id)!,listId:c.id==='other'?null:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} tour={c.id===tourCat&&ix===0} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/></Safe>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
    </section>;})}
    {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
    {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">

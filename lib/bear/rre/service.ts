@@ -555,6 +555,8 @@ export async function detailView(store:BearStore,taskId:string,now=new Date()){
  if(p?.searching&&!isSearching(p,now)){plan={...plan,execution:{...plan.execution,prepared:searchStalled(p,now.toISOString())}};await store.update('tasks',t.id,{rre:plan});}
  return detailFrom(t,plan,ctx);
 }
+/** Bear Brain's own section for jobs that fit none of her lists (never a list of hers: moving a job here means no list). */
+export const OTHER_LIST='other';
 export interface BrainItem{id:string;title:string;category:string;categoryBy:'you'|'bear';domain:string;when:string|null;dot:'red'|'amber'|'green'|'grey';status:RStatus;statusLabel:string;reason:string|null;minutes:number|null;rank:number;createdAt:string}
 export async function brainView(store:BearStore,now=new Date()){
  // Lists whose jobs are all done put themselves away first, so what she sees is what's still going.
@@ -588,7 +590,12 @@ export async function brainView(store:BearStore,now=new Date()){
  const priority=items.filter(i=>i.reason).sort((a,b)=>rank(a)-rank(b)||(a.when||'9999').localeCompare(b.when||'9999'));
  // A list of related jobs keeps track: what's done, what's left, and the one thing to do next.
  const progress=await allProgress(store,ctx.lists,r.map(({task,status})=>({task,waiting:status==='waiting'})),ctx.profile,ctx.today,now).catch(()=>({} as Record<string,ListProgress>));
- return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,items,categories:ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort((a,b)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt))),progress:progress[l.id]??null})),lists:ctx.lists,
+ const byRank=(a:BrainItem,b:BrainItem)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt));
+ const categories:{id:string;title:string;icon:string;items:BrainItem[];progress:ListProgress|null}[]=ctx.lists.map(l=>({id:l.id,title:l.title,icon:l.icon,items:items.filter(i=>i.category===l.id||(also.get(i.id)?.includes(l.id)??false)).sort(byRank),progress:progress[l.id]??null}));
+ // A job whose list is gone (deleted, or put away as finished) or that fits none of her lists is never left out: it shows here.
+ const listIds=new Set(ctx.lists.map(l=>l.id));const stray=items.filter(i=>!listIds.has(i.category)&&!(also.get(i.id)||[]).some(id=>listIds.has(id)));
+ if(stray.length)categories.push({id:OTHER_LIST,title:'Everything else',icon:'📋',items:stray.sort(byRank),progress:null});
+ return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,items,categories,lists:ctx.lists,
   finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done}))};
 }
 
