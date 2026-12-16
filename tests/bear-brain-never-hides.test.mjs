@@ -23,3 +23,19 @@ test('an odd older record (a broken plan) still shows, in her own list',async()=
  const view=await brainView(s,NOW);
  assert.ok(view.categories.find(c=>c.id===list).items.some(i=>i.id===t.id));
 });
+
+test('steps of a finished job, and purchases from a split list, still show; steps of an open job stay under it',async()=>{
+ const {addStep}=await import('../lib/bear/services/task-edit.ts');
+ const {openTasks}=await import('../lib/bear/board/service.ts');
+ const s=await person();
+ const big=await addOne(s,{title:'Get ready for the school camp',listId:null},NOW);const step=(await addStep(s,big.id,'Label the sleeping bag'));
+ assert.ok(!(await openTasks(s)).some(t=>t.id===step.id),'under its job while that is open');
+ await s.update('tasks',big.id,{status:'done'});
+ assert.ok((await openTasks(s)).some(t=>t.id===step.id),'shown on its own once the job is done');
+ assert.ok(ids(await brainView(s,NOW)).has(step.id));
+ // A list split into purchases archives the original: each purchase shows.
+ const orig=await addOne(s,{title:'Christmas shopping',listId:null},NOW);
+ const part=await addOne(s,{title:'Christmas shopping: wrapping paper',listId:null},NOW);
+ await s.update('tasks',part.id,{part:{of:orig.id,index:1,total:2}});await s.update('tasks',orig.id,{status:'archived'});
+ assert.ok((await openTasks(s)).some(t=>t.id===part.id));
+});

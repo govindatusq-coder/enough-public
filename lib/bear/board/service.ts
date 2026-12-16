@@ -27,13 +27,15 @@ const tz=async(store:BearStore)=>(await ensureProfile(store)).lifeRhythm.timezon
 // Every open thing the person is carrying shows somewhere: in a list of theirs, or in the Brain Dump.
 // Steps that belong to a bigger task, wishlist items and things handed over for good stay out of the way.
 export async function openTasks(store:BearStore):Promise<Task[]>{
- const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});
- const deps=await store.list('task_dependencies');const steps=new Set(deps.map(d=>d.dependsOnTaskId));
+ const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});const openIds=new Set(open.map(t=>t.id));
+ // A step or a purchase shows under its job while that job is open. Once the job itself is done, archived (a list split into
+ // purchases archives the original) or gone, it shows on its own: never hidden for good behind a job she can't see.
+ const deps=await store.list('task_dependencies');const steps=new Set(deps.filter(d=>openIds.has(d.taskId)).map(d=>d.dependsOnTaskId));
  // The "Restock the basics" starter is called what it is now: Grocery shopping. Bear named it, so Bear renames it (only
  // while it still has Bear's name: one she renamed herself is left alone). Here, so every screen that lists jobs shows it.
  for(const t of open)if(t.routineStarter==='restock'&&t.title==='Restock the basics'){t.title='Grocery shopping';await store.update('tasks',t.id,{title:t.title}).catch(()=>null);
   const p=await store.get('projects',t.projectId).catch(()=>null);if(p?.title==='Restock the basics')await store.update('projects',p.id,{title:t.title}).catch(()=>null);}
- return open.filter(t=>!t.isDemo&&!t.wishlist&&!t.part&&!steps.has(t.id));
+ return open.filter(t=>!t.isDemo&&!t.wishlist&&!(t.part&&openIds.has(t.part.of))&&!steps.has(t.id));
 }
 function view(t:Task,billIds:Set<string>,suggestFor:(title:string)=>{listId:string;by:'bear'|'learned'}|null):BoardTask{
  const sug=t.suggestion&&typeof t.suggestion==='object'&&typeof t.suggestion.listId==='string'?t.suggestion:t.suggestion===undefined?undefined:null;
