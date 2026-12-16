@@ -9,6 +9,11 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 
 type Rec={continuous:boolean;interimResults:boolean;lang:string;start():void;stop():void;abort():void;
  onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null};
+// When the phone once refused to let the page listen, Bear goes straight to the keyboard for a few hours, then tries listening
+// again: one refusal (Siri briefly off, a permission prompt dismissed) never turns her voice off for good. The old setting,
+// which never expired, is ignored.
+export function keyboardOnly(now=Date.now()):boolean{const v=localStorage.getItem('bear-speech')||'';const at=Number(v.split(':')[1]);
+ return v.startsWith('keyboard:')&&Number.isFinite(at)&&now-at<6*3600e3;}
 const KEYBOARD='Tap the microphone on your keyboard and speak. Bear will take it from there.';
 
 export function useSpeechInput({text,setText,focus}:{text:string;setText:(t:string|((p:string)=>string))=>void;focus:()=>void}){
@@ -19,7 +24,7 @@ export function useSpeechInput({text,setText,focus}:{text:string;setText:(t:stri
  const toggle=useCallback(()=>{
   if(listening){try{rec.current?.stop();}catch{/* already stopped */}return;}
   const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};const R=w.SpeechRecognition||w.webkitSpeechRecognition;
-  let useKeyboard=false;try{useKeyboard=localStorage.getItem('bear-speech')==='keyboard';}catch{/* no storage */}
+  let useKeyboard=false;try{useKeyboard=keyboardOnly();}catch{/* no storage */}
   if(!R||useKeyboard){keyboard();return;}
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let r:Rec;try{r=new R();}catch{keyboard('Bear can’t listen on this device.');return;}
@@ -28,7 +33,7 @@ export function useSpeechInput({text,setText,focus}:{text:string;setText:(t:stri
   r.onresult=e=>{if(cancelled.current)return;let said='';for(let i=0;i<e.results.length;i++)said+=e.results[i][0].transcript;if(said.trim())heard=true;setText(before.current+said.replace(/^\s+/,''));};
   r.onerror=e=>{failed=true;setListening(false);
    if(e.error==='not-allowed')keyboard('Load Bear isn’t allowed to use the microphone (on iPhone: Settings › Safari › Microphone).');
-   else if(e.error==='service-not-allowed'){try{localStorage.setItem('bear-speech','keyboard');}catch{/* no storage */}keyboard('Your phone doesn’t let Load Bear listen directly here.');}
+   else if(e.error==='service-not-allowed'){try{localStorage.setItem('bear-speech',`keyboard:${Date.now()}`);}catch{/* no storage */}keyboard('Your phone doesn’t let Load Bear listen directly here.');}
    else if(e.error==='no-speech')setHint('Bear didn’t hear anything. Tap the microphone and try again.');
    else if(e.error!=='aborted')keyboard('Bear couldn’t listen just then.');};
   r.onend=()=>{setListening(false);if(!cancelled.current){setText(t=>t.trim()?t.trimEnd():'');if(!heard&&!failed&&Date.now()-began<1500)keyboard('Bear couldn’t start listening.');else if(heard)focus();}};

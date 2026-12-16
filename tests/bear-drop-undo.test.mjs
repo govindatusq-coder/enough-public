@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {dropBear} from '../lib/bear/understand/drop.ts';
 import {openTasks,addOne} from '../lib/bear/board/service.ts';
 import {ensureProfile} from '../lib/bear/services/profile.ts';
+import {listsOf} from '../lib/bear/board/logic.ts';
 import {recordDrop,snapshotForUndo,undoDrop,UNDO_FOR_MS} from '../lib/bear/understand/undo.ts';
 import {person,NOW} from '../scripts/relief-benchmark.mjs';
 
@@ -14,12 +15,12 @@ const titles=async s=>(await openTasks(s)).map(t=>t.title).sort();
 
 test('undo takes back the jobs, list items and lists one drop made, and nothing else',async()=>{
  const s=await person();await addOne(s,{title:'Renew passport',listId:null},NOW);
- const listsBefore=(await ensureProfile(s)).lists?.length||0;
+ const listsBefore=listsOf(await ensureProfile(s)).map(l=>l.id);
  const {undoId}=await drop(s,"For Friday's concert, borrow shoes, buy ribbon and ring Mum. Also pay the water bill.");
  assert.ok(undoId);assert.ok((await openTasks(s)).length>=4);
  const r=await undoDrop(s,undoId,new Date(NOW.getTime()+60000));
  assert.deepEqual(await titles(s),['Renew passport']);
- assert.equal((await ensureProfile(s)).lists?.length||0,listsBefore,'the list that drop started is gone');
+ assert.deepEqual(listsOf(await ensureProfile(s)).map(l=>l.id),listsBefore,'the list that drop started is gone; her own lists stay');
  assert.ok(r.removed>=4);assert.deepEqual(r.kept,[]);
 });
 
@@ -46,4 +47,14 @@ test('undo works once, within two hours; a drop that changed nothing has no undo
  await assert.rejects(undoDrop(s,undoId,new Date(NOW.getTime()+120000)),/already been undone/);
  await assert.rejects(undoDrop(s,'nope',NOW),/can’t be undone/);
  const quiet=await drop(s,'ugh what a day');assert.equal(quiet.undoId,null);
+});
+
+test('undo on an account still using Bear\'s starting lists leaves every list in place',async()=>{
+ const s=await person();const p=await ensureProfile(s);await s.update('profiles',p.id,{lists:undefined});
+ assert.equal((await ensureProfile(s)).lists,undefined);
+ const {undoId}=await drop(s,'book the dentist for Leo and pay the rego');
+ const r=await undoDrop(s,undoId,new Date(NOW.getTime()+60000));
+ const after=(await ensureProfile(s)).lists;
+ assert.ok(after===undefined||after.length>=6,'her lists are not wiped');
+ assert.equal(r.listsRemoved,0);
 });

@@ -1,4 +1,5 @@
 'use client';
+import {keyboardOnly} from './speech';
 import type {RoutedView} from './routed-note';
 import {NO_WHEN,WhenButton,WhenChipIcon,isSet,summary,type When} from '@/components/bear/when-picker';
 // The Brain Dump Board: unload, see, sort, share, do. Any step can be the last; nothing is lost between them.
@@ -41,7 +42,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  function talk(){
   if(listening){try{rec.current?.stop();}catch{/* already stopped */}return;}
   const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};const R=w.SpeechRecognition||w.webkitSpeechRecognition;
-  let useKeyboard=false;try{useKeyboard=localStorage.getItem('bear-speech')==='keyboard';}catch{/* no storage */}
+  let useKeyboard=false;try{useKeyboard=keyboardOnly();}catch{/* no storage */}
   if(!R||useKeyboard){keyboard();return;}
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   let r:Rec;try{r=new R();}catch{keyboard('Bear can’t listen on this device.');return;}
@@ -51,7 +52,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
   r.onresult=e=>{let said='';for(let i=0;i<e.results.length;i++)said+=e.results[i][0].transcript;if(said.trim())heard=true;setText(before+said.replace(/^\s+/,''));};
   r.onerror=e=>{failed=true;setListening(false);
    if(e.error==='not-allowed')keyboard('Load Bear isn’t allowed to use the microphone (on iPhone: Settings › Safari › Microphone).');
-   else if(e.error==='service-not-allowed'){try{localStorage.setItem('bear-speech','keyboard');}catch{/* no storage */}keyboard('Your phone doesn’t let Load Bear listen directly here.');}
+   else if(e.error==='service-not-allowed'){try{localStorage.setItem('bear-speech',`keyboard:${Date.now()}`);}catch{/* no storage */}keyboard('Your phone doesn’t let Load Bear listen directly here.');}
    else if(e.error==='no-speech')setHint('Bear didn’t hear anything. Tap the microphone and try again.');
    else if(e.error!=='aborted')keyboard('Bear couldn’t listen just then.');};
   r.onend=()=>{setListening(false);setText(t=>t.trim()?t.trimEnd():'');if(!heard&&!failed&&Date.now()-began<1500)keyboard('Bear couldn’t start listening.');};

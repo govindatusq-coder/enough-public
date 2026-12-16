@@ -16,6 +16,7 @@ import {sortOne,type Sorted} from '../services/sorter.ts';
 import {planCapture,type RouteDecision} from '../lists/router.ts';
 import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
 import {archiveFinished} from '../lists/progress-service.ts';
+import {healLists} from '../lists/heal.ts';
 import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
 export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null;routineStarter?:string|null;routine?:import('../understand/routine-settings.ts').RoutineSettings|null;itemCount?:number}
@@ -48,6 +49,8 @@ const byRank=(a:BoardTask,b:BoardTask)=>(a.rank-b.rank)||String(a.createdAt).loc
 
 export async function boardView(store:BearStore,now=new Date()):Promise<BoardView>{
  // Lists whose jobs are all done put themselves away (lib/bear/lists/archive.ts).
+ // Lists gone missing while her jobs still belong to them come back first (lib/bear/lists/heal.ts).
+ await healLists(store,now).catch(()=>[]);
  await archiveFinished(store,now).catch(()=>[]);
  const profile=await ensureProfile(store);const lists=listsOf(profile);const ids=new Set(lists.map(l=>l.id));
  const tasks=await openTasks(store);

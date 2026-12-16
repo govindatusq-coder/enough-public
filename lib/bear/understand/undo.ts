@@ -8,6 +8,7 @@ import {newId} from '../store/store.ts';
 import type {Task} from '../domain/types.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {deleteTask} from '../services/task-edit.ts';
+import {listsOf,STARTER_LISTS} from '../board/logic.ts';
 
 export interface DropUndo{id:string;at:string;created:{id:string;updatedAt:string}[];changed:{id:string;updatedAt:string;before:Task}[];lists:string[];undoneAt?:string|null}
 export interface DropSnapshot{tasks:Map<string,Task>;lists:Set<string>}
@@ -16,7 +17,7 @@ const KEEP=3;
 
 export async function snapshotForUndo(store:BearStore):Promise<DropSnapshot>{
  const tasks=await store.list('tasks');const p=await ensureProfile(store);
- return {tasks:new Map(tasks.map(t=>[t.id,structuredClone(t)])),lists:new Set((p.lists||[]).map(l=>l.id))};
+ return {tasks:new Map(tasks.map(t=>[t.id,structuredClone(t)])),lists:new Set(listsOf(p).map(l=>l.id))};
 }
 
 // What changed between the snapshot and now. Returns the undo id, or null when the drop changed nothing.
@@ -26,7 +27,7 @@ export async function recordDrop(store:BearStore,before:DropSnapshot,now=new Dat
  for(const t of after){const was=before.tasks.get(t.id);
   if(!was)created.push({id:t.id,updatedAt:t.updatedAt});
   else if(was.updatedAt!==t.updatedAt||JSON.stringify(was)!==JSON.stringify(t))changed.push({id:t.id,updatedAt:t.updatedAt,before:was});}
- const lists=(p.lists||[]).map(l=>l.id).filter(id=>!before.lists.has(id));
+ const lists=listsOf(p).map(l=>l.id).filter(id=>!before.lists.has(id));
  if(!created.length&&!changed.length&&!lists.length)return null;
  const rec:DropUndo={id:newId(),at:now.toISOString(),created,changed,lists,undoneAt:null};
  const keep=(p.dropUndo||[]).filter(d=>now.getTime()-Date.parse(d.at)<UNDO_FOR_MS&&!d.undoneAt).slice(-(KEEP-1));
@@ -54,7 +55,11 @@ export async function undoDrop(store:BearStore,id:string,now=new Date()){
   await store.update('tasks',t.id,patch as Partial<Task>);restored++;}
  // Lists that drop started go if nothing is left in them.
  const open=await store.list('tasks');
- const lists=(p.lists||[]).filter(l=>!rec.lists.includes(l.id)||open.some(t=>t.listId===l.id||t.alsoIn?.includes(l.id)));
- await store.update('profiles',p.id,{lists,dropUndo:(p.dropUndo||[]).map(d=>d.id===id?{...d,undoneAt:now.toISOString()}:d)});
- return {removed,restored,kept,listsRemoved:(p.lists||[]).length-lists.length};
+ // Her lists as she sees them (Bear's starting lists when she has never changed them): only a list that drop started, now
+ // empty, goes. Bear's own starting lists never do.
+ const mine=listsOf(p);const keepAlways=(id:string)=>STARTER_LISTS.some(l=>l.id===id);
+ const lists=mine.filter(l=>keepAlways(l.id)||!rec.lists.includes(l.id)||open.some(t=>t.listId===l.id||(Array.isArray(t.alsoIn)&&t.alsoIn.includes(l.id))));
+ // Her lists are only written when one actually goes: Bear's unsaved starting lists stay unsaved.
+ await store.update('profiles',p.id,{...(lists.length<mine.length?{lists}:{}),dropUndo:(p.dropUndo||[]).map(d=>d.id===id?{...d,undoneAt:now.toISOString()}:d)});
+ return {removed,restored,kept,listsRemoved:mine.length-lists.length};
 }

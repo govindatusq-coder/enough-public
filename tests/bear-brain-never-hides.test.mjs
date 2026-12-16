@@ -40,11 +40,29 @@ test('steps of a finished job, and purchases from a split list, still show; step
  assert.ok((await openTasks(s)).some(t=>t.id===part.id));
 });
 
-test('jobs whose lists are gone still show in Bear Brain (Everything else)',async()=>{
+test('jobs whose lists are gone: her lists come back, and every job shows in one',async()=>{
  const {ensureProfile}=await import('../lib/bear/services/profile.ts');
  const s=await person();const a=await addOne(s,{title:'Renew passport',listId:null},NOW);const b=await addOne(s,{title:'Book the dentist',listId:null},NOW);
  const p=await ensureProfile(s);await s.update('profiles',p.id,{lists:[]});
  const view=await brainView(s,NOW);
  assert.ok(ids(view).has(a.id)&&ids(view).has(b.id));
- assert.equal(view.categories.at(-1).title,'Everything else');
+ assert.ok((await ensureProfile(s)).lists.length>=4,'her lists are back');
+ assert.ok(view.categories.filter(c=>c.id!=='other').length>=4,'Bear Brain shows her lists again');
+});
+
+test('a list her jobs still belong to comes back, with its old name when Bear knows it',async()=>{
+ const {ensureProfile}=await import('../lib/bear/services/profile.ts');
+ const s=await person();const a=await addOne(s,{title:'Pick up the dry cleaning',listId:null},NOW);const b=await addOne(s,{title:'Ring the plumber',listId:null},NOW);
+ const p=await ensureProfile(s);
+ await s.update('profiles',p.id,{lists:[{id:'night',title:'Tonight',icon:'🌙',order:0}],archivedLists:[{id:'errands',title:'Errands',icon:'🚗',archivedAt:NOW.toISOString()}]});
+ await s.update('tasks',a.id,{listId:'errands'});await s.update('tasks',b.id,{listId:'mystery'});
+ const view=await brainView(s,NOW);
+ const lists=(await ensureProfile(s)).lists;
+ assert.equal(lists.find(l=>l.id==='errands')?.title,'Errands');
+ assert.equal(lists.find(l=>l.id==='mystery')?.title,'Restored list');
+ assert.ok(view.categories.find(c=>c.id==='errands').items.some(i=>i.id===a.id));
+ assert.ok(!(await ensureProfile(s)).archivedLists.some(l=>l.id==='errands'));
+ // Nothing to restore: her lists are left exactly as they are.
+ const before=JSON.stringify((await ensureProfile(s)).lists);await brainView(s,NOW);
+ assert.equal(JSON.stringify((await ensureProfile(s)).lists),before);
 });

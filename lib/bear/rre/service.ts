@@ -5,6 +5,7 @@ import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
 import {addDays,formatAU,localParts,todayISO,zonedDateTime} from '../domain/dates.ts';
 import {blankStarter,notYet} from '../understand/routine-settings.ts';
+import {healLists} from '../lists/heal.ts';
 import {areaLabels} from '../domain/labels.ts';
 import type {AIInference,Profile,Task} from '../domain/types.ts';
 import {stamp,type BearStore} from '../store/store.ts';
@@ -560,6 +561,8 @@ export const OTHER_LIST='other';
 export interface BrainItem{id:string;title:string;category:string;categoryBy:'you'|'bear';domain:string;when:string|null;dot:'red'|'amber'|'green'|'grey';status:RStatus;statusLabel:string;reason:string|null;minutes:number|null;rank:number;createdAt:string}
 export async function brainView(store:BearStore,now=new Date()){
  // Lists whose jobs are all done put themselves away first, so what she sees is what's still going.
+ // Lists gone missing while her jobs still belong to them come back first (lib/bear/lists/heal.ts).
+ await healLists(store,now).catch(()=>[]);
  await archiveFinished(store,now).catch(()=>[]);
  const {ctx,rows:r}=await rows(store,now);let nowMinute=0;try{nowMinute=localParts(now,ctx.tz).minuteOfDay;}catch{/* the start of the day */}
  const projects=new Map((await store.list('projects')).map(p=>[p.id,p.areaKey]));
