@@ -1,5 +1,6 @@
 'use client';
 import {keyboardOnly} from './speech';
+import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/client-native';
 import type {RoutedView} from './routed-note';
 import {NO_WHEN,WhenButton,WhenChipIcon,isSet,summary,type When} from '@/components/bear/when-picker';
 // The Brain Dump Board: unload, see, sort, share, do. Any step can be the last; nothing is lost between them.
@@ -32,15 +33,24 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it hereâ€
  useEffect(()=>{onBusy?.(busy);},[busy,onBusy]);
  // What she was typing survives the app closing mid-thought.
  const restored=useRef(false);
- useEffect(()=>{queueMicrotask(()=>{try{const d=localStorage.getItem(DRAFT_KEY);if(d)setText(d);}catch{/* no storage */}restored.current=true;const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};setCanTalk(!!(w.SpeechRecognition||w.webkitSpeechRecognition));});},[]);
+ useEffect(()=>{queueMicrotask(()=>{try{const d=localStorage.getItem(DRAFT_KEY);if(d)setText(d);}catch{/* no storage */}restored.current=true;const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};setCanTalk(!!(w.SpeechRecognition||w.webkitSpeechRecognition));void checkNativeSpeech().then(ok=>{if(ok)setCanTalk(true);});});},[]);
  useEffect(()=>{try{if(text)localStorage.setItem(DRAFT_KEY,text);else if(restored.current)localStorage.removeItem(DRAFT_KEY);}catch{/* no storage */}const el=box.current;if(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,320)+'px';}},[text]);
  // Talking to Bear. Where the phone lets the page listen, Bear listens. Where it doesn't (some iPhone home-screen apps,
  // Siri and Dictation turned off, permission refused), the box opens with the keyboard, whose own microphone always works,
  // and Bear says so plainly. Nothing fails silently.
  const KEYBOARD='Tap the microphone on your keyboard and speak. Bear will take it from there.';
  function keyboard(why?:string){setListening(false);setHint(why?`${why} ${KEYBOARD}`:KEYBOARD);box.current?.focus();}
+ const stopNative=useRef<(()=>void)|null>(null);
  function talk(){
-  if(listening){try{rec.current?.stop();}catch{/* already stopped */}return;}
+  if(listening){if(stopNative.current){stopNative.current();return;}try{rec.current?.stop();}catch{/* already stopped */}return;}
+  // The iPhone app listens itself: tap, speak, and her words appear as she talks; it stops when she pauses or taps again.
+  if(hasNativeSpeech()){
+   const before=text.trim()?text.replace(/\s*$/,' '):'';
+   const n=nativeListen(said=>setText(before+said.replace(/^\s+/,'')));stopNative.current=n.stop;via.current='voice';setHint(null);setListening(true);
+   n.done.then(h=>{if(h.text)setText(before+h.text.trim());else setHint('Bear didnâ€™t hear anything. Tap the microphone and try again.');})
+    .catch(e=>setHint(speechRefusal(e))).finally(()=>{stopNative.current=null;setListening(false);});
+   return;
+  }
   const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};const R=w.SpeechRecognition||w.webkitSpeechRecognition;
   let useKeyboard=false;try{useKeyboard=keyboardOnly();}catch{/* no storage */}
   if(!R||useKeyboard){keyboard();return;}
@@ -60,7 +70,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it hereâ€
   rec.current=r;via.current='voice';setHint(null);setListening(true);
  }
  async function unload(){
-  const t=text.trim();if(!t||busy)return;if(listening)rec.current?.stop();
+  const t=text.trim();if(!t||busy)return;if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
   setBusy(true);setFailed(null);
   try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{})});setText('');setWhen(NO_WHEN);via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldnâ€™t take that just now.');}

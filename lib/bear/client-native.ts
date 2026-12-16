@@ -17,6 +17,26 @@ async function call<T>(method:string,options:Record<string,unknown>={}):Promise<
 export type LocationStatus='not_determined'|'denied'|'restricted'|'when_in_use'|'always';
 export interface NativeInfo{native:true;location:{status:LocationStatus;precise:boolean;servicesEnabled:boolean;monitoringAvailable:boolean;watching:number};notifications:'authorized'|'denied'|'not_determined'|'provisional'|'ephemeral'}
 export const nativeInfo=()=>call<NativeInfo>('info');
+// Listening in the iPhone app itself: builds that can say speech:true in info. Checked once when the page loads, so a tap on the
+// microphone starts listening straight away (an older build keeps the browser's own listening).
+let speechReady:boolean|null=null;
+export function checkNativeSpeech():Promise<boolean>{
+ if(speechReady!==null)return Promise.resolve(speechReady);
+ if(!isNativeApp())return Promise.resolve(speechReady=false);
+ return call<{speech?:boolean}>('info').then(i=>speechReady=!!i?.speech).catch(()=>speechReady=false);
+}
+export const hasNativeSpeech=()=>speechReady===true;
+export type Heard={text:string;error?:'no-speech'};
+// Tap the microphone and speak: the phone turns her words into text as she talks (onText gets the words so far) and stops at a
+// pause or when stop() is called. Rejects with code speech-denied, mic-denied, unavailable or audio when it can't listen.
+export function nativeListen(onText:(said:string)=>void):{done:Promise<Heard>;stop:()=>void}{
+ let live=true;
+ const done=call<Heard>('listen').finally(()=>{live=false;});
+ void (async()=>{while(live){await new Promise(r=>setTimeout(r,250));if(!live)break;const h=await call<{text:string}>('heard').catch(()=>null);if(live&&h?.text)onText(h.text);}})();
+ return {done,stop:()=>{void call('stopListening').catch(()=>{});}};
+}
+export const speechRefusal=(e:unknown)=>{const code=(e as {code?:string})?.code;
+ return code==='speech-denied'||code==='mic-denied'?'Load Bear needs the microphone and speech recognition. Turn them on in Settings › Load Bear, then tap the microphone again.':'Bear couldn’t listen just then. Tap the microphone and try again.';};
 export interface PickedPlace{name:string;lat:number;lng:number;address:string|null;category:string|null}
 export const pickPlace=(near?:{lat:number;lng:number}|null)=>call<PickedPlace|{cancelled:true}>('pickPlace',near?{lat:near.lat,lng:near.lng}:{});
 // Asks iOS for notifications, then location while using the app, then "Always" (which region reminders need), then precise

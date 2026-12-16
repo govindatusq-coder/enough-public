@@ -1,4 +1,5 @@
 'use client';
+import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/client-native';
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import Link from 'next/link';
 import {apiForm,apiGet,apiSend,type ApiError} from '@/lib/bear/client';
@@ -51,12 +52,20 @@ const otherFor=(r:Result):Other|null=>r.ask?{kind:'ask',...r.ask}:r.say?{kind:'s
 // A conversation: what you said and what Bear did with it stay on screen, newest at the bottom, with the box docked under it.
 export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;hero?:(started:boolean)=>React.ReactNode;links?:(attach:()=>void)=>React.ReactNode;initial?:string}){
  const [text,setText]=useState(initial||'');const [turns,setTurns]=useState<Turn[]>([]);const [error,setError]=useState<string|null>(null);const [changing,setChanging]=useState<number|null>(null);const [hint,setHint]=useState(false);
- const [listening,setListening]=useState(false);const voice=useSyncExternalStore(noSub,()=>!!recognitionCtor(),()=>false);const usedVoice=useRef(false);const rec=useRef<Recognition|null>(null);const end=useRef<HTMLSpanElement>(null);
+ const [listening,setListening]=useState(false);const webVoice=useSyncExternalStore(noSub,()=>!!recognitionCtor(),()=>false);const [nativeVoice,setNativeVoice]=useState(false);useEffect(()=>{void checkNativeSpeech().then(setNativeVoice);},[]);const voice=webVoice||nativeVoice;const usedVoice=useRef(false);const rec=useRef<Recognition|null>(null);const end=useRef<HTMLSpanElement>(null);
  useEffect(()=>()=>{try{rec.current?.stop();}catch{/* already stopped */}},[]);
  // Keep the newest thing in view, the way a chat does.
  useEffect(()=>{if(turns.length)end.current?.scrollIntoView({block:'end',behavior:'smooth'});},[turns,changing]);
+ const stopNative=useRef<(()=>void)|null>(null);
  function listen(){
-  if(listening){try{rec.current?.stop();}catch{/* already stopped */}return;}
+  if(listening){if(stopNative.current){stopNative.current();return;}try{rec.current?.stop();}catch{/* already stopped */}return;}
+  // The iPhone app listens itself.
+  if(hasNativeSpeech()){
+   const before=text.trim()?text.trimEnd()+' ':'';
+   const n=nativeListen(said=>setText(before+said.trim()));stopNative.current=n.stop;setError(null);setListening(true);
+   n.done.then(h=>{if(h.text){usedVoice.current=true;setText(before+h.text.trim());}}).catch(e=>setError(speechRefusal(e))).finally(()=>{stopNative.current=null;setListening(false);});
+   return;
+  }
   const C=recognitionCtor();if(!C)return;const r=new C();r.lang='en-AU';r.continuous=true;r.interimResults=false;
   r.onresult=e=>{let add='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)add+=e.results[i][0].transcript;if(add){usedVoice.current=true;setText(t=>(t?t.trimEnd()+' ':'')+add.trim());}};
   r.onend=()=>setListening(false);r.onerror=e=>{setListening(false);if(e.error==='not-allowed')setError('The microphone is blocked. Allow it in your browser settings, or type instead.');};

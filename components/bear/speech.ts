@@ -6,6 +6,7 @@
 // useSpeechOutput: Bear's replies read aloud in an Australian voice where the phone has one; only when asked, one at a time,
 // and stopped when the person leaves the screen.
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/client-native';
 
 type Rec={continuous:boolean;interimResults:boolean;lang:string;start():void;stop():void;abort():void;
  onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null};
@@ -18,11 +19,19 @@ const KEYBOARD='Tap the microphone on your keyboard and speak. Bear will take it
 
 export function useSpeechInput({text,setText,focus}:{text:string;setText:(t:string|((p:string)=>string))=>void;focus:()=>void}){
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);
- const rec=useRef<Rec|null>(null);const before=useRef('');const cancelled=useRef(false);
- useEffect(()=>{queueMicrotask(()=>{const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};setCanTalk(!!(w.SpeechRecognition||w.webkitSpeechRecognition));});return()=>{try{rec.current?.abort();}catch{/* gone */}};},[]);
+ const rec=useRef<Rec|null>(null);const before=useRef('');const cancelled=useRef(false);const stopNative=useRef<(()=>void)|null>(null);
+ useEffect(()=>{queueMicrotask(()=>{const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};setCanTalk(!!(w.SpeechRecognition||w.webkitSpeechRecognition));void checkNativeSpeech().then(ok=>{if(ok)setCanTalk(true);});});return()=>{try{rec.current?.abort();}catch{/* gone */}try{stopNative.current?.();}catch{/* gone */}};},[]);
  const keyboard=useCallback((why?:string)=>{setListening(false);setHint(why?`${why} ${KEYBOARD}`:KEYBOARD);focus();},[focus]);
  const toggle=useCallback(()=>{
-  if(listening){try{rec.current?.stop();}catch{/* already stopped */}return;}
+  if(listening){if(stopNative.current){stopNative.current();return;}try{rec.current?.stop();}catch{/* already stopped */}return;}
+  // The iPhone app listens itself: no keyboard step.
+  if(hasNativeSpeech()){
+   before.current=text.trim()?text.replace(/\s*$/,' '):'';cancelled.current=false;
+   const n=nativeListen(said=>{if(!cancelled.current)setText(before.current+said.replace(/^\s+/,''));});stopNative.current=n.stop;setHint(null);setListening(true);
+   n.done.then(h=>{if(cancelled.current)return;if(h.text){setText(before.current+h.text.trim());focus();}else setHint('Bear didn’t hear anything. Tap the microphone and try again.');})
+    .catch(e=>{if(!cancelled.current)setHint(speechRefusal(e));}).finally(()=>{stopNative.current=null;setListening(false);});
+   return;
+  }
   const w=window as unknown as {SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};const R=w.SpeechRecognition||w.webkitSpeechRecognition;
   let useKeyboard=false;try{useKeyboard=keyboardOnly();}catch{/* no storage */}
   if(!R||useKeyboard){keyboard();return;}
@@ -41,7 +50,7 @@ export function useSpeechInput({text,setText,focus}:{text:string;setText:(t:stri
   rec.current=r;setHint(null);setListening(true);
  },[listening,text,setText,keyboard,focus]);
  // Cancel: stop listening and put the box back as it was before.
- const cancel=useCallback(()=>{cancelled.current=true;try{rec.current?.abort();}catch{/* gone */}setListening(false);setText(before.current.trimEnd());setHint(null);},[setText]);
+ const cancel=useCallback(()=>{cancelled.current=true;try{rec.current?.abort();}catch{/* gone */}try{stopNative.current?.();}catch{/* gone */}setListening(false);setText(before.current.trimEnd());setHint(null);},[setText]);
  return {listening,canTalk,hint,toggle,cancel,clearHint:()=>setHint(null)};
 }
 

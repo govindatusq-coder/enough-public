@@ -3,6 +3,8 @@ import Capacitor
 import CoreLocation
 import UserNotifications
 import WebKit
+import Speech
+import AVFoundation
 
 /// The Load Bear screen: Capacitor's web view, plus Load Bear's own native features registered with it.
 class BearViewController: CAPBridgeViewController {
@@ -138,10 +140,28 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "enableNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "redeliver", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pushToken", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "listen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "heard", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopListening", returnType: CAPPluginReturnPromise),
     ]
 
     @objc func info(_ call: CAPPluginCall) {
-        PlaceMonitor.shared.info { call.resolve($0) }
+        // speech: this build listens itself (the web app then never sends her to the keyboard's microphone).
+        PlaceMonitor.shared.info { var d = $0; d["speech"] = true; call.resolve(d) }
+    }
+
+    /// Tap the microphone and speak: the phone turns her words into text (Apple's speech recognition), nothing is recorded or
+    /// kept. Resolves when she stops (a tap, or a pause after speaking) with what she said; `heard` gives the words so far.
+    @objc func listen(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { SpeechListener.shared.start(call) }
+    }
+
+    @objc func heard(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["text": SpeechListener.shared.text, "listening": SpeechListener.shared.listening]) }
+    }
+
+    @objc func stopListening(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { SpeechListener.shared.stop(); call.resolve() }
     }
 
     /// The latest digest of her places and lists from the server: saved for the share sheet and for arrivals, then the watched
@@ -219,5 +239,116 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func captureDone(_ call: CAPPluginCall) {
         if let id = call.getString("id") { SharedInbox.remove(id); ShareInbox.forget(id) }
         call.resolve()
+    }
+}
+
+/// Listening for Drop Bear and Got a Moment, on the phone itself. Used from the main thread only.
+final class SpeechListener: NSObject {
+    static let shared = SpeechListener()
+    private let engine = AVAudioEngine()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private var call: CAPPluginCall?
+    private var silence: Timer?
+    private(set) var text = ""
+    private(set) var listening = false
+
+    func start(_ call: CAPPluginCall) {
+        if listening { finish(error: nil) }
+        SFSpeechRecognizer.requestAuthorization { status in
+            DispatchQueue.main.async {
+                guard status == .authorized else { return call.reject("Speech recognition is off for Load Bear", "speech-denied") }
+                SpeechListener.askMicrophone { ok in
+                    DispatchQueue.main.async {
+                        guard ok else { return call.reject("The microphone is off for Load Bear", "mic-denied") }
+                        self.begin(call)
+                    }
+                }
+            }
+        }
+    }
+
+    private static func askMicrophone(_ done: @escaping (Bool) -> Void) {
+        if #available(iOS 17.0, *) { AVAudioApplication.requestRecordPermission(completionHandler: done) }
+        else { AVAudioSession.sharedInstance().requestRecordPermission(done) }
+    }
+
+    private func begin(_ call: CAPPluginCall) {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-AU")) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
+            return call.reject("Speech recognition isn't available right now", "unavailable")
+        }
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch { return call.reject("The microphone couldn't start", "audio") }
+        let req = SFSpeechAudioBufferRecognitionRequest()
+        req.shouldReportPartialResults = true
+        if #available(iOS 16.0, *) { req.addsPunctuation = true }
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { return call.reject("The microphone couldn't start", "audio") }
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in req.append(buffer) }
+        engine.prepare()
+        do { try engine.start() } catch {
+            input.removeTap(onBus: 0)
+            return call.reject("The microphone couldn't start", "audio")
+        }
+        text = ""
+        listening = true
+        request = req
+        self.call = call
+        task = recognizer.recognitionTask(with: req) { [weak self] result, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.request === req else { return }
+                if let r = result {
+                    self.text = r.bestTranscription.formattedString
+                    self.wait(2.5)
+                }
+                if (result?.isFinal ?? false) || error != nil {
+                    self.finish(error: self.text.isEmpty ? "no-speech" : nil)
+                }
+            }
+        }
+        // Nothing said yet: give her time to start.
+        wait(8)
+    }
+
+    /// Stops after a pause: she taps once and speaks, as she would to a person.
+    private func wait(_ seconds: TimeInterval) {
+        silence?.invalidate()
+        silence = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in self?.stop() }
+    }
+
+    /// Stop listening; the recogniser gets a moment to settle the last words, then her words go back to the page.
+    func stop() {
+        guard listening, let req = request else { return }
+        silence?.invalidate()
+        silence = nil
+        if engine.isRunning { engine.stop() }
+        engine.inputNode.removeTap(onBus: 0)
+        req.endAudio()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self = self, self.request === req else { return }
+            self.finish(error: self.text.isEmpty ? "no-speech" : nil)
+        }
+    }
+
+    private func finish(error: String?) {
+        guard listening else { return }
+        listening = false
+        silence?.invalidate()
+        silence = nil
+        if engine.isRunning { engine.stop() }
+        engine.inputNode.removeTap(onBus: 0)
+        task?.cancel()
+        task = nil
+        request = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        var out: [String: Any] = ["text": text]
+        if let e = error { out["error"] = e }
+        call?.resolve(out)
+        call = nil
     }
 }
