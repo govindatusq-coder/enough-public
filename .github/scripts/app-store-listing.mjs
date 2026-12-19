@@ -80,23 +80,24 @@ await step('Age rating',async()=>{
  // Apple wants them all in one request; any question it adds later is answered No too (and named in the run).
  const LEVELS=new Set(['alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic','gunsOrOtherWeapons']);
  const NO=['gambling','unrestrictedWebAccess','lootBox','messagingAndChat','parentalControls','ageAssurance','userGeneratedContent','advertising','healthOrWellnessTopics','socialMedia'];
- const SKIP=/override|kidsAgeBand|InfoUrl|ageRating$/i;
  const attrs={};for(const k of LEVELS)attrs[k]='NONE';for(const k of NO)attrs[k]=false;
- for(const [k,v] of Object.entries(d.attributes||{}))if(!(k in attrs)&&!SKIP.test(k)&&v===null)attrs[k]=false;
- const asLevel=new Set();
- for(let i=0;i<8;i++){
+ const asLevel=new Set();let ok=false;
+ for(let i=0;i<8&&!ok;i++){
   if(Object.entries(attrs).every(([k,v])=>d.attributes?.[k]===v))return null;
-  try{await api('PATCH',`/v1/ageRatingDeclarations/${d.id}`,{data:{type:'ageRatingDeclarations',id:d.id,attributes:attrs}});break;}
+  try{await api('PATCH',`/v1/ageRatingDeclarations/${d.id}`,{data:{type:'ageRatingDeclarations',id:d.id,attributes:attrs}});ok=true;}
   catch(e){
    const text=(e.body?.errors||[]).map(x=>`${x.detail||''} ${x.source?.pointer||''}`).join(' | ');
    const missing=[...text.matchAll(/value for the attribute '(\w+)'/g)].map(m=>m[1]).filter(k=>!(k in attrs));
-   const wrong=[...text.matchAll(/attributes\/(\w+)/g)].map(m=>m[1]).filter(k=>k in attrs&&!asLevel.has(k));
-   if(!missing.length&&!wrong.length)throw e;
+   const wrong=[...text.matchAll(/attributes\/(\w+)/g)].map(m=>m[1]).filter(k=>k in attrs&&!asLevel.has(k)&&!text.includes(`'${k}' cannot be set`));
+   const extra=[...text.matchAll(/attribute '(\w+)' cannot be set/g)].map(m=>m[1]).filter(k=>k in attrs);
+   for(const k of extra)delete attrs[k];
+   if(!missing.length&&!wrong.length&&!extra.length)throw e;
    for(const k of missing)attrs[k]=false;
    for(const k of wrong){attrs[k]=attrs[k]===false?'NONE':false;asLevel.add(k);}
    if(missing.length)say(`Age rating: Apple also asks ${missing.join(', ')}; answering No.`);
   }
  }
+ if(!ok)throw new Error('Apple kept refusing the age rating answers after 8 tries');
  return `answered ${Object.keys(attrs).length} questions (None / No)`;
 });
 
