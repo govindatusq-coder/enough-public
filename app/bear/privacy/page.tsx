@@ -10,7 +10,7 @@ const UL={paddingLeft:20,margin:0,display:'grid',gap:8} as const;
 function Part({title,children}:{title:string;children:React.ReactNode}){return <section className="section"><p className="eyebrow">{title}</p><div className="card small">{children}</div></section>;}
 export default function BearPrivacy(){
  const o=operator();
- const contact=o.email?<a href={`mailto:${o.email}`} style={{textDecoration:'underline'}}>{o.email}</a>:<>the contact address in the app’s listing on the App Store</>;
+ const contact=o.email?<a href={`mailto:${o.email}`} style={{textDecoration:'underline'}}>{o.email}</a>:<>the contact details on <a href={o.supportUrl} style={{textDecoration:'underline'}}>{o.supportUrl.replace(/^https?:\/\//,'')}</a></>;
  return <main id="main" className="bear-screen flow">
   <TopBar back={{href:'/bear/me',label:'Settings'}}/>
   <h1>Privacy</h1>
@@ -30,7 +30,7 @@ export default function BearPrivacy(){
    <li><b>Calendars you connect:</b> if you connect Outlook or Google Calendar, Bear reads the next few weeks and keeps only the title and day of events it can help you get ready for.</li>
    <li><b>Your device:</b> a notification address so reminders reach your phone, and your time zone.</li>
    <li><b>How you use Bear:</b> which features you use and how you respond to suggestions, so Bear can fit your week. Bear doesn’t use advertising or tracking tools.</li>
-  </ul></Part>
+  </ul><p style={{margin:'10px 0 0'}}>All of this is linked to your account so Bear can work for you. None of it is used to track you across other companies’ apps or websites, and none of it is used for advertising.</p></Part>
 
   <Part title="Why we collect it"><ul style={UL}>
    <li>To do what you ask: sort what you give Bear, prepare things, and remind you at the right time.</li>
@@ -49,7 +49,7 @@ export default function BearPrivacy(){
    <li><b>OpenStreetMap</b> receives the words you type when you search for a shop by name (never who or where you are).</li>
   </ul><p style={{margin:'10px 0 0'}}>These providers may store or access your information outside Australia, mainly in the United States. We only use providers that keep it confidential and use it to provide their service to us. The people who run Load Bear can technically reach the database to keep it running; they don’t look at your items for any other reason.</p></Part>
 
-  <Part title="Keeping it safe, and for how long"><p style={{margin:0}}>Your information is sent encrypted, and only your signed-in account can open your items. Other Load Bear users can’t, unless you share something with them. We keep your information while you have an account. When you delete it, it’s removed from Load Bear straight away; copies in our providers’ backups are removed as those backups expire. If a data breach is likely to cause you serious harm, we’ll tell you and the Office of the Australian Information Commissioner (OAIC), as the law requires.</p></Part>
+  <Part title="Keeping it safe, and for how long"><p style={{margin:0}}>Your information is sent encrypted, and only your signed-in account can open your items. Other Load Bear users can’t, unless you share something with them. We keep your information while you have an account. When you delete your account, everything Bear holds about you is removed straight away and your sign-in stops working; copies in our providers’ backups are removed as those backups expire. If your email address is still on our sign-in list after that, we remove it when you ask, within 30 days. If a data breach is likely to cause you serious harm, we’ll tell you and the Office of the Australian Information Commissioner (OAIC), as the law requires.</p></Part>
 
   <Part title="See, fix or delete it"><ul style={UL}>
    <li>You can see and change almost everything in the app, and download a copy of everything we hold about you from Settings (Download my data). To correct anything else, contact us. We’ll reply within 30 days.</li>

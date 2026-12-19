@@ -9,7 +9,7 @@ const UL={paddingLeft:20,margin:0,display:'grid',gap:8} as const;
 function Part({title,children}:{title:string;children:React.ReactNode}){return <section className="section"><p className="eyebrow">{title}</p><div className="card small">{children}</div></section>;}
 export default function BearTerms(){
  const o=operator();
- const contact=o.email?<a href={`mailto:${o.email}`} style={{textDecoration:'underline'}}>{o.email}</a>:<>the contact address in the app’s listing on the App Store</>;
+ const contact=o.email?<a href={`mailto:${o.email}`} style={{textDecoration:'underline'}}>{o.email}</a>:<>the contact details on <a href={o.supportUrl} style={{textDecoration:'underline'}}>{o.supportUrl.replace(/^https?:\/\//,'')}</a></>;
  return <main id="main" className="bear-screen flow">
   <TopBar back={{href:'/bear/me',label:'Settings'}}/>
   <h1>Terms of use</h1>
