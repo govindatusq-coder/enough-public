@@ -9,9 +9,10 @@ The GitHub workflow "Load Bear App Store listing" (`.github/workflows/loadbear-a
 
 Left for the owner:
 
-1. **A phone number for the App Review contact.** Apple takes the contact (your name and email come from the developer account) and the reviewer sign-in (sealed in `docs/launch/review-sealed.json`) only together with a phone number. Once one is sealed in, the next run sets all of it.
-2. **App Privacy (section 4).** Answer it once in App Store Connect. Apple has no API for it.
-3. **Submit.** Claude can start it once 1 and 2 are done. You can also run Actions → "Load Bear App Store listing" with mode `submit`.
+The App Review contact is copied from the owner's other app in the same account (Squishy Lab), and the reviewer sign-in is unsealed from `docs/launch/review-sealed.json`. Both are set.
+
+1. **App Privacy (section 4).** Answer it once in App Store Connect. Apple has no API for it.
+2. **Submit.** Claude can start it once 1 is done. You can also run Actions → "Load Bear App Store listing" with mode `submit`.
 
 Optional: Delete account already removes all data and locks the sign-in. To also remove the email address from the sign-in list, paste `supabase/migrations/20261219120000_bear_delete_my_login.sql` once into the Supabase SQL editor.
 
