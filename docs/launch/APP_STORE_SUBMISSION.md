@@ -9,10 +9,11 @@ The GitHub workflow "Load Bear App Store listing" (`.github/workflows/loadbear-a
 
 Left for the owner:
 
-1. **Delete account removes the sign-in.** Paste `supabase/migrations/20261219120000_bear_delete_my_login.sql` once into Supabase → SQL editor → Run. Adding `SUPABASE_SERVICE_ROLE_KEY` in Vercel instead does the same job.
-2. **App Review information (section 5).** Enter your contact name, phone and email, and the reviewer account's sign-in.
-3. **App Privacy (section 4).** Answer once in App Store Connect. Apple has no API for it.
-4. **Submit.** In GitHub, go to Actions → "Load Bear App Store listing" → Run workflow → mode `submit`. Or submit from App Store Connect.
+1. **A phone number for the App Review contact.** Apple takes the contact (your name and email come from the developer account) and the reviewer sign-in (sealed in `docs/launch/review-sealed.json`) only together with a phone number. Once one is sealed in, the next run sets all of it.
+2. **App Privacy (section 4).** Answer it once in App Store Connect. Apple has no API for it.
+3. **Submit.** Claude can start it once 1 and 2 are done. You can also run Actions → "Load Bear App Store listing" with mode `submit`.
+
+Optional: Delete account already removes all data and locks the sign-in. To also remove the email address from the sign-in list, paste `supabase/migrations/20261219120000_bear_delete_my_login.sql` once into the Supabase SQL editor.
 
 ## 1. App information
 
