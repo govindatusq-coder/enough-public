@@ -187,6 +187,19 @@ await step('Review notes',async()=>{
  // The reviewer sign-in and contact phone come from the sealed file; the contact name and email from the account holder.
  let sealed=null;try{sealed=unseal();}catch(e){problems.push(`Review details: ${e.message}`);}
  for(const k of ['demoAccountName','demoAccountPassword','contactPhone'])if(sealed?.[k]&&cur[k]!==sealed[k])want[k]=sealed[k];
+ // No phone yet: use the review contact already given for the owner's other app in this account (Squishy first).
+ if(!cur.contactPhone&&!want.contactPhone){
+  const others=(await all('/v1/apps?limit=200&fields[apps]=name,bundleId').catch(()=>[])).filter(x=>x.id!==APP).sort((x,y)=>(/squish/i.test(y.attributes.name)?1:0)-(/squish/i.test(x.attributes.name)?1:0));
+  find:for(const o of others){
+   const vs=await all(`/v1/apps/${o.id}/appStoreVersions?limit=20`).catch(()=>[]);
+   for(const v of vs){
+    let r=null;try{r=(await get(`/v1/appStoreVersions/${v.id}/appStoreReviewDetail`)).data?.attributes;}catch{continue;}
+    if(!r?.contactPhone)continue;
+    for(const k of ['contactFirstName','contactLastName','contactPhone','contactEmail'])if(r[k]){console.log(`::add-mask::${r[k]}`);if(!cur[k])want[k]=r[k];}
+    say(`Review contact: taken from the review details of your other app (${o.attributes.name}).`);break find;
+   }
+  }
+ }
  // Apple refuses any review details without the full contact (phone included), so without a phone they wait.
  if(!cur.contactPhone&&!want.contactPhone){delete want.demoAccountName;delete want.demoAccountPassword;}
  // Apple takes the contact only as a whole (name, email and phone together), so it waits for a phone number.
