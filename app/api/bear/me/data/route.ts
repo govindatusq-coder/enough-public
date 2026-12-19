@@ -1,6 +1,8 @@
 import {createClient} from '@supabase/supabase-js';
 import {HttpError,json,readJson,withBear} from '@/lib/bear/server/context';
 import {serverClient} from '@/lib/supabase/server';
+import {bearerToken} from '@/lib/public-auth';
+import {randomBytes} from 'node:crypto';
 import {removeOutbox} from '@/lib/bear/server/outbox-robot';
 import {sharesForRequest} from '@/lib/bear/server/robot-shares';
 import {delegationRows} from '@/lib/bear/server/sharebear-rows';
@@ -34,6 +36,22 @@ export const DELETE=(req:Request)=>withBear(req,async({store,user})=>{
  // (supabase/migrations/20261219120000_bear_delete_my_login.sql), called as her.
  const db=(store as {db?:{rpc:(fn:string)=>PromiseLike<{data:unknown;error:unknown}>}}).db;
  if(!loginRemoved&&db?.rpc){try{const {data,error}=await db.rpc('bear_delete_my_login');loginRemoved=!error&&data===true;}catch{loginRemoved=false;}}
+ // Neither available: lock the sign-in as her (a random password nobody knows, her profile details cleared, every session ended),
+ // so it can no longer be used. Only her email address stays in the sign-in list until it can be removed.
+ let loginLocked=loginRemoved;
+ if(!loginRemoved)loginLocked=await lockLogin(req);
  try{if(process.env.NEXT_PUBLIC_SUPABASE_URL)await (await serverClient()).auth.signOut();}catch{/* the data is gone; the session just ends */}
- return json({deleted:true,loginRemoved,historyKept:leftover.length>0});
+ return json({deleted:true,loginRemoved,loginLocked,historyKept:leftover.length>0});
 },{write:true});
+
+async function lockLogin(req:Request):Promise<boolean>{
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;if(!url||!key)return false;
+ try{
+  const token=bearerToken(req)||(await (await serverClient()).auth.getSession()).data.session?.access_token;if(!token)return false;
+  const headers={apikey:key,authorization:`Bearer ${token}`,'content-type':'application/json'};
+  const r=await fetch(`${url}/auth/v1/user`,{method:'PUT',headers,body:JSON.stringify({password:randomBytes(32).toString('base64url'),data:{}})});
+  if(!r.ok)return false;
+  await fetch(`${url}/auth/v1/logout?scope=global`,{method:'POST',headers}).catch(()=>null);
+  return true;
+ }catch{return false;}
+}

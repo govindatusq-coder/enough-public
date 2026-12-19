@@ -5,7 +5,7 @@ name: Load Bear App Store listing
 #   submits anything to Apple's reviewers.
 # - "submit": the same, then submits the version for App Review. Only when someone picks it under "Run workflow".
 # Uses the same App Store Connect API key as the iPhone app workflow (Actions secrets). This repository is public, so the
-# review sign-in and contact details are never put in it: they are added once in App Store Connect.
+# review sign-in and contact phone are only kept here sealed (docs/launch/review-sealed.json), never readable.
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ on:
         default: prepare
   push:
     branches: [main]
-    paths: ['docs/launch/app-store-listing.json', 'docs/launch/screenshots/**', '.github/scripts/app-store-listing.mjs', '.github/workflows/loadbear-app-store.yml']
+    paths: ['docs/launch/app-store-listing.json', 'docs/launch/review-sealed.json', 'docs/launch/screenshots/**', '.github/scripts/app-store-listing.mjs', '.github/workflows/loadbear-app-store.yml']
   workflow_run:
     workflows: ['Load Bear iPhone app']
     branches: [main]

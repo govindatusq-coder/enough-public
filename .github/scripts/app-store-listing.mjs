@@ -4,8 +4,9 @@
 //     version text, screenshots, review notes, the newest finished build, manual release, free in the listed countries.
 //     Safe to run again: each thing is only changed when it differs. Nothing is sent to Apple's reviewers.
 //   MODE=submit: the same, then submits the version for App Review. Only from "Run workflow" with mode "submit".
-// It never prints the key, and it never sets the review sign-in or contact details (they aren't kept in this public repository).
-// What it can't do through the API (App Privacy answers, review contact and sign-in) is listed at the end of the run.
+// It never prints the key or the review details. The review sign-in and contact phone come only from the sealed file
+// docs/launch/review-sealed.json (ciphertext; see seal-review.mjs); the contact name and email come from the account holder.
+// What it can't do through the API (App Privacy answers) is listed at the end of the run.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
@@ -37,6 +38,25 @@ async function api(method,path,body){
 }
 const get=p=>api('GET',p);
 async function all(p){let out=[],next=p;while(next){const j=await get(next);out=out.concat(j.data||[]);next=j.links?.next||null;}return out;}
+
+// Sealed review details (docs/launch/review-sealed.json): the reviewer sign-in and contact phone, encrypted to a key derived
+// from the App Store Connect key in Actions secrets, so this public repository only ever holds ciphertext. The matching
+// public key is printed each run; .github/scripts/seal-review.mjs seals new details with it.
+const SEAL_INFO='load-bear review sealing v1';
+const sealSeed=crypto.createHmac('sha256',P8).update(SEAL_INFO).digest();
+const sealKey=crypto.createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b656e04220420','hex'),sealSeed]),format:'der',type:'pkcs8'});
+const sealPub=crypto.createPublicKey(sealKey).export({type:'spki',format:'der'}).subarray(-32).toString('base64url');
+function unseal(){
+ if(!fs.existsSync('docs/launch/review-sealed.json'))return null;
+ const b=JSON.parse(fs.readFileSync('docs/launch/review-sealed.json','utf8'));if(b.pub!==sealPub)throw new Error('the sealed review details were made for a different key: seal them again');
+ const u=x=>Buffer.from(x,'base64url');
+ const epk=crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b656e032100','hex'),u(b.epk)]),format:'der',type:'spki'});
+ const key=Buffer.from(crypto.hkdfSync('sha256',crypto.diffieHellman({privateKey:sealKey,publicKey:epk}),u(b.epk),SEAL_INFO,32));
+ const d=crypto.createDecipheriv('aes-256-gcm',key,u(b.iv));d.setAuthTag(u(b.tag));
+ const out=JSON.parse(Buffer.concat([d.update(u(b.ct)),d.final()]).toString('utf8'));
+ for(const v of Object.values(out))if(typeof v==='string'&&v)console.log(`::add-mask::${v}`);
+ return out;
+}
 // One thing at a time: a failure is reported and the rest still runs.
 async function step(name,fn){try{const r=await fn();if(r)done.push(`${name}: ${r}`);}catch(e){problems.push(`${name}: ${e.message}`);say(`::warning::${name}: ${e.message}`);}}
 const differs=(cur,want)=>Object.entries(want).some(([k,v])=>(cur?.[k]??null)!==v);
@@ -48,6 +68,7 @@ const app=apps.data?.[0];
 if(!app){console.log(`::error::No app with bundle ID ${L.bundleId} in App Store Connect yet. Create it once: App Store Connect → Apps → + → New App (iOS, name ${L.name}, bundle ID ${L.bundleId}, SKU loadbear-ios-1), then run this again.`);process.exit(1);}
 const APP=app.id;const LOCALE=app.attributes.primaryLocale;
 say(`App: ${app.attributes.name} (${L.bundleId}), primary language ${LOCALE}`);
+say(`Sealing key for review details: ${sealPub}`);
 
 await step('Content rights',async()=>{
  if(app.attributes.contentRightsDeclaration==='DOES_NOT_USE_THIRD_PARTY_CONTENT')return null;
@@ -162,10 +183,21 @@ for(const [type,files] of Object.entries(L.screenshots))await step(`Screenshots 
 await step('Review notes',async()=>{
  let d=null;try{d=(await get(`/v1/appStoreVersions/${VER}/appStoreReviewDetail`)).data;}catch(e){if(e.status!==404)throw e;}
  const want={notes:L.reviewNotes,demoAccountRequired:true};
+ const cur=d?.attributes||{};
+ // The reviewer sign-in and contact phone come from the sealed file; the contact name and email from the account holder.
+ let sealed=null;try{sealed=unseal();}catch(e){problems.push(`Review details: ${e.message}`);}
+ for(const k of ['demoAccountName','demoAccountPassword','contactPhone'])if(sealed?.[k]&&cur[k]!==sealed[k])want[k]=sealed[k];
+ if(!cur.contactFirstName||!cur.contactLastName||!cur.contactEmail){
+  const users=await all('/v1/users?limit=200&fields[users]=firstName,lastName,username,roles').catch(()=>[]);
+  const owner=users.find(x=>(x.attributes.roles||[]).includes('ACCOUNT_HOLDER'))||users.find(x=>(x.attributes.roles||[]).includes('ADMIN'));
+  if(owner){const o=owner.attributes;for(const v of [o.firstName,o.lastName,o.username])if(v)console.log(`::add-mask::${v}`);
+   if(!cur.contactFirstName&&o.firstName)want.contactFirstName=o.firstName;if(!cur.contactLastName&&o.lastName)want.contactLastName=o.lastName;
+   if(!cur.contactEmail&&/@/.test(o.username||''))want.contactEmail=o.username;}
+ }
  let out=null;
  if(!d){d=(await api('POST','/v1/appStoreReviewDetails',{data:{type:'appStoreReviewDetails',attributes:want,relationships:{appStoreVersion:{data:{type:'appStoreVersions',id:VER}}}}})).data;out='set';}
- else if(differs(d.attributes,want)){await api('PATCH',`/v1/appStoreReviewDetails/${d.id}`,{data:{type:'appStoreReviewDetails',id:d.id,attributes:want}});out='updated';}
- const a=d.attributes||{};
+ else if(differs(d.attributes,want)){await api('PATCH',`/v1/appStoreReviewDetails/${d.id}`,{data:{type:'appStoreReviewDetails',id:d.id,attributes:want}});out=`updated (${Object.keys(want).filter(k=>!['notes','demoAccountRequired'].includes(k)||cur[k]!==want[k]).join(', ')})`;}
+ const a={...(d.attributes||{}),...want};
  const missing=[['contactFirstName','first name'],['contactLastName','last name'],['contactPhone','phone'],['contactEmail','email']].filter(([k])=>!a[k]).map(([,l])=>l);
  if(missing.length)todo.push(`App Review contact: your ${missing.join(', ')} (version page → App Review Information → Contact Information).`);
  if(!a.demoAccountName||!a.demoAccountPassword)todo.push('App Review sign-in: the reviewer account email and password (version page → App Review Information → Sign-in required).');
@@ -208,6 +240,10 @@ await step('Countries',async()=>{
  return L.territories.join(', ');
 });
 
+// App Privacy: Apple has not offered this in the API. Each run checks whether it now does (status codes only).
+{const tries=[`${API}/v1/apps/${APP}/dataUsages`,`${API}/v1/apps/${APP}/appDataUsages`,`https://appstoreconnect.apple.com/iris/v1/apps/${APP}/dataUsages?limit=1`];
+ const seen=[];for(const u of tries){try{await get(u);seen.push(`${u.replace(API,'').replace(/https:\/\/appstoreconnect.apple.com/,'').replace(APP,'{app}')} 200`);}catch(e){seen.push(`${u.replace(API,'').replace(/https:\/\/appstoreconnect.apple.com/,'').replace(APP,'{app}')} ${e.status}`);}}
+ say(`App Privacy API check: ${seen.join(', ')}`);}
 todo.push('App Privacy: answer the data questions once (App Store Connect → Load Bear → App Privacy). The answers are in docs/launch/APP_STORE_SUBMISSION.md, section 4. Apple has no API for this.');
 
 // ---------------------------------------------------------------- submit (only when asked)
