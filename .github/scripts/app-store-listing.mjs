@@ -187,7 +187,8 @@ await step('Review notes',async()=>{
  // The reviewer sign-in and contact phone come from the sealed file; the contact name and email from the account holder.
  let sealed=null;try{sealed=unseal();}catch(e){problems.push(`Review details: ${e.message}`);}
  for(const k of ['demoAccountName','demoAccountPassword','contactPhone'])if(sealed?.[k]&&cur[k]!==sealed[k])want[k]=sealed[k];
- if(!cur.contactFirstName||!cur.contactLastName||!cur.contactEmail){
+ // Apple takes the contact only as a whole (name, email and phone together), so it waits for a phone number.
+ if((cur.contactPhone||want.contactPhone)&&(!cur.contactFirstName||!cur.contactLastName||!cur.contactEmail)){
   const users=await all('/v1/users?limit=200&fields[users]=firstName,lastName,username,roles').catch(()=>[]);
   const owner=users.find(x=>(x.attributes.roles||[]).includes('ACCOUNT_HOLDER'))||users.find(x=>(x.attributes.roles||[]).includes('ADMIN'));
   if(owner){const o=owner.attributes;for(const v of [o.firstName,o.lastName,o.username])if(v)console.log(`::add-mask::${v}`);

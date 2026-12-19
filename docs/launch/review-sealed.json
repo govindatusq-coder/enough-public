@@ -1,0 +1,12 @@
+{
+ "v": 1,
+ "pub": "wSnpj03nKHCsEFjkmPPLiCGclxS-8QNDTNywbJmxoxQ",
+ "epk": "aFs48mUd48Pr9-LTpjO1nu9-l5v1tJD4Ogb_Q8BOwns",
+ "iv": "m_mN2FztJ55L3dR7",
+ "tag": "IG4oYVsdHLZXaD3vNryO1w",
+ "ct": "HFUL-qMypDdpfxOjtvscdg8xi0avgJRqKJ4GefraGWEQSetMscgjMzmbSLpiBMGkkgIXfIeqEbpeGPNvGA37VK9GLimE--anATPAHiMayri8r1hns8j2KEivCA2lZ5pZm3pM",
+ "fields": [
+  "demoAccountName",
+  "demoAccountPassword"
+ ]
+}
