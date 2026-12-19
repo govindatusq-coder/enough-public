@@ -74,20 +74,30 @@ await step('Name, subtitle and privacy policy',async()=>{
  await api('PATCH',`/v1/appInfoLocalizations/${loc.id}`,{data:{type:'appInfoLocalizations',id:loc.id,attributes:want}});return 'updated';
 });
 await step('Age rating',async()=>{
- const d=(await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
+ const rel=`/v1/appInfos/${info.id}/ageRatingDeclaration`;
+ const d=(await get(rel)).data;
  // Every content question answered None / No: Load Bear has none of it (docs/launch/APP_STORE_SUBMISSION.md, section 3).
- const none=['alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic','gunsOrOtherWeapons'];
- const no=['gambling','unrestrictedWebAccess','lootBox','messagingAndChat','parentalControls','ageAssurance','userGeneratedContent','advertising','healthOrWellnessTopics'];
- const set=[],skipped=[];
- for(const [k,v] of [...none.map(k=>[k,'NONE']),...no.map(k=>[k,false])]){
-  if(!(k in d.attributes)){skipped.push(k);continue;}
-  if(d.attributes[k]===v)continue;
-  try{await api('PATCH',`/v1/ageRatingDeclarations/${d.id}`,{data:{type:'ageRatingDeclarations',id:d.id,attributes:{[k]:v}}});set.push(k);}
-  catch(e){problems.push(`Age rating ${k}: ${e.message}`);}
+ // Apple wants them all in one request; any question it adds later is answered No too (and named in the run).
+ const LEVELS=new Set(['alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic','gunsOrOtherWeapons']);
+ const NO=['gambling','unrestrictedWebAccess','lootBox','messagingAndChat','parentalControls','ageAssurance','userGeneratedContent','advertising','healthOrWellnessTopics','socialMedia'];
+ const SKIP=/override|kidsAgeBand|InfoUrl|ageRating$/i;
+ const attrs={};for(const k of LEVELS)attrs[k]='NONE';for(const k of NO)attrs[k]=false;
+ for(const [k,v] of Object.entries(d.attributes||{}))if(!(k in attrs)&&!SKIP.test(k)&&v===null)attrs[k]=false;
+ const asLevel=new Set();
+ for(let i=0;i<8;i++){
+  if(Object.entries(attrs).every(([k,v])=>d.attributes?.[k]===v))return null;
+  try{await api('PATCH',`/v1/ageRatingDeclarations/${d.id}`,{data:{type:'ageRatingDeclarations',id:d.id,attributes:attrs}});break;}
+  catch(e){
+   const text=(e.body?.errors||[]).map(x=>`${x.detail||''} ${x.source?.pointer||''}`).join(' | ');
+   const missing=[...text.matchAll(/value for the attribute '(\w+)'/g)].map(m=>m[1]).filter(k=>!(k in attrs));
+   const wrong=[...text.matchAll(/attributes\/(\w+)/g)].map(m=>m[1]).filter(k=>k in attrs&&!asLevel.has(k));
+   if(!missing.length&&!wrong.length)throw e;
+   for(const k of missing)attrs[k]=false;
+   for(const k of wrong){attrs[k]=attrs[k]===false?'NONE':false;asLevel.add(k);}
+   if(missing.length)say(`Age rating: Apple also asks ${missing.join(', ')}; answering No.`);
+  }
  }
- const left=Object.entries((await get(`/v1/ageRatingDeclarations/${d.id}`)).data.attributes).filter(([k,v])=>v===null&&!/Override|kidsAgeBand|ageRatingOverride|developerAgeRatingInfoUrl/i.test(k)).map(([k])=>k);
- if(left.length)todo.push(`Age rating: answer ${left.join(', ')} in App Store Connect (App Information → Age Rating). Everything else is answered None / No.`);
- return set.length?`answered ${set.length} questions (None / No)`:null;
+ return `answered ${Object.keys(attrs).length} questions (None / No)`;
 });
 
 // ---------------------------------------------------------------- the version
@@ -190,8 +200,10 @@ await step('Price',async()=>{
 await step('Countries',async()=>{
  let cur=null;try{cur=(await get(`/v1/apps/${APP}/appAvailabilityV2`)).data;}catch(e){if(e.status!==404)throw e;}
  if(cur)return null;
- await api('POST','/v2/appAvailabilities',{data:{type:'appAvailabilities',attributes:{availableInNewTerritories:false},relationships:{app:{data:{type:'apps',id:APP}},territoryAvailabilities:{data:L.territories.map(t=>({type:'territoryAvailabilities',id:`\${${t}}`}))}}},
-  included:L.territories.map(t=>({type:'territoryAvailabilities',id:`\${${t}}`,attributes:{available:true},relationships:{territory:{data:{type:'territories',id:t}}}}))});
+ // Apple wants every country named: the listed ones on, the rest off (more can be switched on later).
+ const every=(await all(`/v1/territories?limit=200`)).map(t=>t.id);const on=new Set(L.territories);
+ await api('POST','/v2/appAvailabilities',{data:{type:'appAvailabilities',attributes:{availableInNewTerritories:false},relationships:{app:{data:{type:'apps',id:APP}},territoryAvailabilities:{data:every.map(t=>({type:'territoryAvailabilities',id:`\${${t}}`}))}}},
+  included:every.map(t=>({type:'territoryAvailabilities',id:`\${${t}}`,attributes:{available:on.has(t)},relationships:{territory:{data:{type:'territories',id:t}}}}))});
  return L.territories.join(', ');
 });
 
