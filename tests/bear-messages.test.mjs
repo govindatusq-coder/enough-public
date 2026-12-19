@@ -38,7 +38,8 @@ test('reminders are on by default for anything with a due date; what she turned 
 test('moving the due date in the editor moves the reminder with it', async()=>{
  const s=await person();const a=await add(s,{title:'Return the excursion form',dueAt:'2026-12-10'});
  await remindByDefault(s,NOW);const before=(await s.get('tasks',a.id)).remind.at;
- await updateTask(s,a.id,{dueAt:'2026-12-18'});
+ // The editor uses the real clock, so the new date is always a fortnight from today.
+ await updateTask(s,a.id,{dueAt:new Date(Date.now()+14*864e5).toISOString().slice(0,10)});
  const after=(await s.get('tasks',a.id)).remind;assert.equal(after.on,true);assert.ok(Date.parse(after.at)>Date.parse(before),'timed for the new date');
 });
 
