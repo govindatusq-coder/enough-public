@@ -187,6 +187,8 @@ await step('Review notes',async()=>{
  // The reviewer sign-in and contact phone come from the sealed file; the contact name and email from the account holder.
  let sealed=null;try{sealed=unseal();}catch(e){problems.push(`Review details: ${e.message}`);}
  for(const k of ['demoAccountName','demoAccountPassword','contactPhone'])if(sealed?.[k]&&cur[k]!==sealed[k])want[k]=sealed[k];
+ // Apple refuses any review details without the full contact (phone included), so without a phone they wait.
+ if(!cur.contactPhone&&!want.contactPhone){delete want.demoAccountName;delete want.demoAccountPassword;}
  // Apple takes the contact only as a whole (name, email and phone together), so it waits for a phone number.
  if((cur.contactPhone||want.contactPhone)&&(!cur.contactFirstName||!cur.contactLastName||!cur.contactEmail)){
   const users=await all('/v1/users?limit=200&fields[users]=firstName,lastName,username,roles').catch(()=>[]);
@@ -200,7 +202,8 @@ await step('Review notes',async()=>{
  else if(differs(d.attributes,want)){await api('PATCH',`/v1/appStoreReviewDetails/${d.id}`,{data:{type:'appStoreReviewDetails',id:d.id,attributes:want}});out=`updated (${Object.keys(want).filter(k=>!['notes','demoAccountRequired'].includes(k)||cur[k]!==want[k]).join(', ')})`;}
  const a={...(d.attributes||{}),...want};
  const missing=[['contactFirstName','first name'],['contactLastName','last name'],['contactPhone','phone'],['contactEmail','email']].filter(([k])=>!a[k]).map(([,l])=>l);
- if(missing.length)todo.push(`App Review contact: your ${missing.join(', ')} (version page → App Review Information → Contact Information).`);
+ if(missing.includes('phone'))todo.push('App Review contact phone: Apple needs a phone number (with +61) before it takes the contact and reviewer sign-in. Seal it into docs/launch/review-sealed.json with contactPhone.');
+ else if(missing.length)todo.push(`App Review contact: ${missing.join(', ')} (not found on the developer account).`);
  if(!a.demoAccountName||!a.demoAccountPassword)todo.push('App Review sign-in: the reviewer account email and password (version page → App Review Information → Sign-in required).');
  return out;
 });
