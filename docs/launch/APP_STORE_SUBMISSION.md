@@ -3,6 +3,17 @@
 Copy and paste these into App Store Connect (appstoreconnect.apple.com → Apps → Load Bear). Character limits are Apple's.
 Nothing here claims more than the app does today.
 
+## What's automated, and what's left
+
+The GitHub workflow "Load Bear App Store listing" (`.github/workflows/loadbear-app-store.yml`) fills in sections 1–3 and 6 from `docs/launch/app-store-listing.json`. It also attaches the newest TestFlight build, sets the price to free and Australia only, and adds the review notes. It runs whenever those files change and after every iPhone build. It never fills in sign-in details or contact details, because this repository is public.
+
+Left for the owner:
+
+1. **Delete account removes the sign-in.** Paste `supabase/migrations/20261219120000_bear_delete_my_login.sql` once into Supabase → SQL editor → Run. Adding `SUPABASE_SERVICE_ROLE_KEY` in Vercel instead does the same job.
+2. **App Review information (section 5).** Enter your contact name, phone and email, and the reviewer account's sign-in.
+3. **App Privacy (section 4).** Answer once in App Store Connect. Apple has no API for it.
+4. **Submit.** In GitHub, go to Actions → "Load Bear App Store listing" → Run workflow → mode `submit`. Or submit from App Store Connect.
+
 ## 1. App information
 
 | Field | Value |
