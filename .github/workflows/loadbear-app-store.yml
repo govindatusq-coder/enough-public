@@ -1,0 +1,45 @@
+name: Load Bear App Store listing
+# Puts Load Bear's App Store listing into App Store Connect (.github/scripts/app-store-listing.mjs):
+# - "prepare" (on its own whenever the listing, screenshots or script change on main, and after each new TestFlight
+#   upload): the text, screenshots, age rating, categories, price, countries, review notes and the newest build. It never
+#   submits anything to Apple's reviewers.
+# - "submit": the same, then submits the version for App Review. Only when someone picks it under "Run workflow".
+# Uses the same App Store Connect API key as the iPhone app workflow (Actions secrets). This repository is public, so the
+# review sign-in and contact details are never put in it: they are added once in App Store Connect.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'prepare = update the listing only; submit = update it, then send it to App Review'
+        type: choice
+        options: [prepare, submit]
+        default: prepare
+  push:
+    branches: [main]
+    paths: ['docs/launch/app-store-listing.json', 'docs/launch/screenshots/**', '.github/scripts/app-store-listing.mjs', '.github/workflows/loadbear-app-store.yml']
+  workflow_run:
+    workflows: ['Load Bear iPhone app']
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: loadbear-app-store
+  cancel-in-progress: false
+jobs:
+  listing:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Update the App Store listing${{ github.event.inputs.mode == 'submit' && ' and submit for review' || '' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'prepare' }}
+        run: node .github/scripts/app-store-listing.mjs
