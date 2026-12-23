@@ -3,7 +3,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {apiGet,apiSend} from '@/lib/bear/client';
+import {apiGet,apiSend,peek} from '@/lib/bear/client';
+import {pulse} from '@/components/bear/feel';
 import {buildTriageRequest} from '@/lib/bear/inputProcessor';
 import type {FamilyMember} from '@/lib/bear/services/triage-core';
 import {ErrorCard,Skeleton,useOnline} from '@/components/bear/ui';
@@ -33,13 +34,16 @@ const SHOW=8;
 // What Bear is doing while it works. The steps move on with time (a photo takes longer than typing); the last one stays until
 // Bear has really finished.
 const STEPS={photo:[['Reading every line on the page',0],['Working out what needs doing',12],['Filing each thing in Bear Brain',35]],text:[['Reading what you wrote',0],['Sorting it into tasks',2],['Filing it in Bear Brain',5]]} as const;
-function Working({kind,count}:{kind:'photo'|'text';count:number}){
+// Her words show straight away, as she wrote them, while Bear sorts them: nothing waits on the server to feel taken.
+const lines=(t:string)=>t.split(/\n+|(?<=[.!?;])\s+(?=[A-Z])/).map(l=>l.trim().replace(/[.;]$/,'')).filter(Boolean).slice(0,6);
+function Working({kind,count,words}:{kind:'photo'|'text';count:number;words?:string}){
  const [secs,setSecs]=useState(0);
  useEffect(()=>{const t0=Date.now();const id=setInterval(()=>setSecs(Math.floor((Date.now()-t0)/1000)),1000);return()=>clearInterval(id);},[]);
  const steps=STEPS[kind];const at=steps.reduce((n,[,from],i)=>secs>=from?i:n,0);
  const what=kind==='photo'?(count>1?`your ${count} pictures`:'your picture'):'that';
  return <section className="v2-working" role="status" aria-live="polite" aria-busy="true">
   <h2 className="v2-working-title">Bear is working on {what}<span className="dots" aria-hidden="true"><i/><i/><i/></span></h2>
+  {kind==='text'&&words&&<ul className="v2-taken" aria-label="What you dropped">{lines(words).map((l,i)=><li key={i} style={{['--i' as string]:i}}><span className="v2-taken-tick" aria-hidden="true">✓</span>{l}</li>)}</ul>}
   <ol className="v2-steps">{steps.map(([label],i)=><li key={label} className={i<at?'done':i===at?'now':''}><span className="v2-step-mark" aria-hidden="true">{i<at?'✓':''}</span>{label}{i===at?'…':''}</li>)}</ol>
   <p className="v2-working-note">{kind==='photo'?`${secs}s · a long list can take a minute or two. Keep the app open until Bear’s done.`:`${secs}s`}</p>
  </section>;
@@ -54,10 +58,10 @@ function AnswerBox({onAnswered}:{onAnswered:(r:import('@/components/bear/board')
 }
 export default function DropBear(){
  const router=useRouter();const online=useOnline();
- const [name,setName]=useState<string|null>(null);const [hour,setHour]=useState(9);const [error,setError]=useState<string|null>(null);
+ const [name,setName]=useState<string|null>(()=>peek<{board?:{name:string}}>('/api/bear/board')?.board?.name??null);const [hour,setHour]=useState(9);const [error,setError]=useState<string|null>(null);
  const [notices,setNotices]=useState<{id:string;text:string;taskId?:string;delegationId?:string}[]>([]);const [due,setDue]=useState<Due[]>([]);const delivered=useRef(new Set<string>());
  type Notice={id:string;text:string;taskId?:string;delegationId?:string};const [later,setLater]=useState<{due:Due[];notices:Notice[]}>({due:[],notices:[]});const [showLater,setShowLater]=useState(false);
- const [ack,setAck]=useState<Ack|null>(null);const [allShown,setAllShown]=useState(false);const [typing,setTyping]=useState(false);const [count,setCount]=useState(1);
+ const [ack,setAck]=useState<Ack|null>(null);const [allShown,setAllShown]=useState(false);const [typing,setTyping]=useState(false);const [dropped,setDropped]=useState('');const [count,setCount]=useState(1);
  const fresh=()=>{setAck(null);setAllShown(false);window.scrollTo({top:0,behavior:'smooth'});};
  // One tap puts the whole drop back (lib/bear/understand/undo.ts). Anything she has changed since is kept, and Bear says so.
  const [undoing,setUndoing]=useState(false);
@@ -118,9 +122,9 @@ export default function DropBear(){
    <div className="v2-hero-text"><h1 className="v2-hello">{greetingV2(hour,name)}</h1>{!working&&!ack&&<p className="v2-ask hand"><span>What’s on your mind?</span></p>}</div>
   </header>
   {!online&&<p className="note" style={{marginTop:12}} role="status">You’re offline. Bear will take it when you’re back.</p>}
-  {working&&<Working kind={working} count={count}/>}
+  {working&&<Working kind={working} count={count} words={dropped}/>}
   <div className="v2-drop-wrap" hidden={!!working||!!ack}>
-  <BrainDumpInput card withWhen say={say} onBusy={setTyping} placeholder="Drop it here. I’ll sort it, plan it and get it moving." onFiles={files} filesBusy={filesBusy}
+  <BrainDumpInput card withWhen say={say} onBusy={setTyping} onDrop={t=>{setDropped(t);pulse(document.querySelector('.v2-drop-wrap'),'light');}} placeholder="Drop it here. I’ll sort it, plan it and get it moving." onFiles={files} filesBusy={filesBusy}
    onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent,undoId:r.undoId||null});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,undoId:r.undoId||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
   </div>
   {ack&&<section className="v2-ack v2-result" role="status" aria-live="polite">

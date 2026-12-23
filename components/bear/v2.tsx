@@ -15,6 +15,13 @@ export const Icon={
  sliders:(s=22)=>svg(<><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></>,s,2),
  chevron:(s=18)=>svg(<path d="m9 6 6 6-6 6"/>,s,2.4),
  down:(s=18)=>svg(<path d="m6 9 6 6 6-6"/>,s,2.4),
+ list:(s=20)=>svg(<><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth="3"/></>,s,2),
+ flag:(s=20)=>svg(<><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></>,s,2),
+ repeat:(s=20)=>svg(<><path d="m17 2.5 3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="m7 21.5-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></>,s,2),
+ people:(s=20)=>svg(<><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a6.5 6.5 0 0 1 3 6"/></>,s,2),
+ archive:(s=20)=>svg(<><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></>,s,2),
+ close:(s=18)=>svg(<path d="M6 6l12 12M18 6 6 18"/>,s,2.2),
+ more:(s=20)=>svg(<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3.2"/>,s,2),
 };
 // Header on Drop Bear and Lighten Load: the Load Bear name, Mama Bear, and Settings (the only way to Settings).
 export function AppHeader(){
@@ -24,7 +31,7 @@ export function AppHeader(){
  </div>;
 }
 // Mama Bear: the flexing bear in her blue shirt, cut out so she sits on the page.
-export function MamaBear({className='v2-bear'}:{className?:string}){return <div className={className} aria-hidden="true"><Art file="hero-bear-cut" className="v2-bear-img"/></div>;}
+export function MamaBear({className='v2-bear',file='hero-bear-cut'}:{className?:string;file?:string}){return <div className={className} aria-hidden="true"><Art file={file} className="v2-bear-img"/></div>;}
 const labelTone:Record<string,string>={'Deadline approaching':'urgent','Opportunity closing':'amber','Ready for approval':'teal','Saves time later':'amber','Worth doing now':'amber','Quick win':'teal','Fits your time':'teal'};
 export function LabelChip({label}:{label:string}){return <span className={`v2-label ${labelTone[label]||'teal'}`}>{label}</span>;}
 export const greetingV2=(hour:number,name:string)=>`${hour<12?'Morning':hour<17?'Afternoon':'Evening'}${name?`, ${name}`:''}.`;

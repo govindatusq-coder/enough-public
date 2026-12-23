@@ -10,6 +10,7 @@ import {mailtoFor,smsFor} from '@/lib/bear/board/help';
 import {SendDraftButton,SentNote} from '@/components/bear/send-draft';
 import type {BearList} from '@/lib/bear/board/logic';
 import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
+import {handedTitle} from '@/components/bear/expand';
 import {DelegationPanel,ShareBearSheet,useShareBear} from '@/components/bear/share-bear';
 import {confetti} from '@/components/bear/celebrate';
 import {AgentPanel} from '@/components/bear/agent-panel';
@@ -94,7 +95,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  async function moveArea(next:AreaKey){const was=area;setArea(next);setBusy('area');try{await apiSend(`/api/bear/tasks/${id}/area`,{area:next});setSaved(`Moved to ${areaLabels[next]}. Bear will put things like this in ${areaLabels[next]} from now on.`);}catch(e){setArea(was);setErr((e as Error).message);}finally{setBusy(null);}}
  async function classify(listId:string){setBusy('cat');try{await apiSend(`/api/bear/board/tasks/${id}/move`,{listId});await load();setSaved('Category changed. Bear will remember where you put things like this.');}catch(e){setErr((e as Error).message);}finally{setBusy(null);}}
  if(err&&!d)return <main id="main" className="bear-screen"><TopBar back={{href:'/bear/brain',label:'Bear Brain'}}/><ErrorCard message={err} retry={load}/></main>;
- if(!d)return <main id="main" className="bear-screen"><Skeleton/></main>;
+ if(!d){const hint=handedTitle(id);return <main id="main" className="bear-screen v2-screen">{hint&&<><TopBar back={{href:'/bear/brain',label:'Bear Brain'}}/><h1 className="v2-detail-title" style={{marginTop:38}}>{hint}</h1></>}<Skeleton/></main>;}
  const cur=d.current;const done=d.taskStatus==='done'||d.status==='completed';
  // Share Bear: the request this task is linked to (if any), and whether someone is helping with it right now.
  const req=d.delegation?sb.state?.requests.find(r=>r.id===d.delegation!.id)||null:null;
@@ -112,6 +113,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  return <main id="main" className="bear-screen v2-screen">
   <TopBar back={{href:'/bear/brain',label:'Bear Brain'}}/>
   <p className={`v2-status s-${routine&&!done?'ready':d.status}`}>{routine&&!done?routineWords(routine):d.statusLabel}</p>
+  {/* The row she tapped grows into this title (components/bear/expand.tsx). */}
   <h1 className="v2-detail-title">{done?<span className="crossed-off">{d.title}</span>:d.title}</h1>
   {!done&&!helping&&!routine&&<p className="sb-entry-row"><button type="button" className="sb-entry" onClick={()=>setAsking({preset:null})}><span aria-hidden="true">🐻</span> Share Bear</button></p>}
   {check==='ask'&&!done&&<section className="v2-card checkin-card" aria-labelledby="ci-h"><h2 id="ci-h" className="v2-h3">Did you get to it?</h2>

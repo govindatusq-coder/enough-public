@@ -1602,3 +1602,104 @@
 .bear .routine-invite{margin:8px 4px 12px;padding:12px;border-radius:14px;background:var(--cream,#fff8ef);}
 .bear .routine-invite>p{margin:0 0 8px;}
 .bear .routine-invite .routine-ask{margin:10px 0 4px;}
+
+/* ===================================================================================================================
+   Polish layer: one look across every screen. Card depth, one button family, sentence-case labels, line icons on soft
+   tints, 44pt targets, and motion that confirms what she did. Every movement sits inside prefers-reduced-motion:
+   no-preference, so a phone set to reduce motion gets the same screens, still.
+   =================================================================================================================== */
+.bear{--sh-1:0 1px 2px rgba(16,42,67,.05),0 10px 26px -18px rgba(16,42,67,.38);--sh-2:0 2px 4px rgba(16,42,67,.05),0 22px 44px -24px rgba(16,42,67,.45);--warm:#FFFDF8;}
+
+/* Cards: one surface, one depth. */
+.bear .v2-card,.bear .gm-choice,.bear .v2-cat{box-shadow:var(--sh-1);}
+.bear .gm-choice{background:var(--warm);border-color:rgba(16,42,67,.07);}
+.bear .gm-choices li:nth-child(1) .gm-choice-icon{background:var(--coral-tint);}
+.bear .gm-choices li:nth-child(2) .gm-choice-icon{background:var(--sky,#E3F0FB);}
+.bear .gm-choices li:nth-child(3) .gm-choice-icon{background:var(--mint,#E2F3EC);}
+
+/* Bear Brain: warm cards, each list's line icon in its own tint. */
+.bear .v2-brain-icon.art{width:60px;height:60px;border-radius:0;background:none;margin:-6px -4px -6px -6px;}
+.bear .v2-brain-art{width:100%;height:100%;object-fit:contain;}
+.bear .v2-cat{background:var(--warm);border:1px solid rgba(16,42,67,.06);padding:0 12px 0 10px;}
+.bear .v2-cat-icon{width:42px;height:42px;border-radius:50%;background:var(--cat);}
+.bear .v2-cat-icon .list-emoji{font-size:20px;}
+.bear .v2-cat-count{min-width:30px;padding:3px 10px;border-radius:999px;background:var(--cat);color:var(--navy);font-size:14px;text-align:center;}
+.bear .v2-cat-list{background:transparent;margin:0 0 10px;padding:0 2px;border-top:1px solid var(--line);border-radius:0;}
+.bear .v2-fold-head .v2-fold-icon{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(16,42,67,.06);color:var(--navy);}
+.bear .v2-fold-head .v2-fold-icon+span{flex:1;min-width:0;}
+.bear .lp-finished>span:first-child{display:grid;place-items:center;}
+
+/* Lighten Load: her pose and the question in Drop Bear's own type. */
+.bear .gm-hero{display:flex;flex-direction:column;align-items:center;}
+.bear .gm-headline.display{font-family:var(--font-display);font-weight:400;font-size:clamp(22px,6.4vw,27px);line-height:1.15;letter-spacing:-.005em;max-width:15ch;margin:4px auto 18px;}
+.bear .ll-row{display:flex;align-items:center;gap:4px;}
+.bear .ll-row .v2-prow{flex:1;min-width:0;border-top:0;}
+.bear .ll-list .ll-item+.ll-item{border-top:1px solid var(--line);}
+.bear .ll-x{flex:none;width:44px;height:44px;min-height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink-3);background:transparent;}
+.bear .ll-x:hover,.bear .ll-x:focus-visible{background:var(--coral-tint);color:var(--coral);}
+.bear .ll-more{display:block;width:100%;min-height:44px;margin:0 0 6px;border-top:1px solid var(--line);font-weight:600;font-size:15px;color:var(--teal);text-align:center;}
+.bear .ll-more.quiet{color:var(--ink-2);font-weight:500;border-top:0;}
+.bear .ll-spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ll-spin .8s linear infinite;}
+@keyframes ll-spin{to{transform:rotate(360deg);}}
+
+/* Drop Bear: what she dropped shows straight away. */
+.bear .v2-taken{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:6px;}
+.bear .v2-taken li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--warm);box-shadow:var(--sh-1);font-weight:600;color:var(--navy);}
+.bear .v2-taken-tick{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-tint);color:#0E7A71;font-size:13px;}
+
+/* Labels: sentence case, calmer. The thing itself is the loudest line on the card. */
+.bear .v2-h3{text-transform:none;letter-spacing:0;font-size:16px;color:var(--navy);}
+.bear .eyebrow,.bear .read-label,.bear .lp-label,.bear .qc-group-head,.bear .load-details>summary,.bear .field label,.bear .field .label-like{text-transform:none;letter-spacing:.01em;font-size:13.5px;}
+.bear .v2-next{border:1.5px solid rgba(255,81,71,.32);box-shadow:0 2px 4px rgba(255,81,71,.06),0 22px 44px -26px rgba(255,81,71,.55);}
+
+/* Buttons: primary (coral), secondary (outlined), text. */
+.bear .btn.ghost{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(16,42,67,.12);}
+.bear .linklike{color:var(--teal);font-weight:600;}
+
+/* Targets: at least 44pt. */
+.bear .step-x{width:44px;height:44px;}
+.bear .routine-edit{min-width:44px;min-height:44px;}
+
+/* Pressed: everything tappable answers the finger (colour always; movement only when motion is welcome). */
+.bear :is(.gm-choice,.v2-prow,.v2-cat-head,.v2-fold-head,.ll-more):active{background-color:rgba(16,42,67,.035);}
+
+@media (prefers-reduced-motion:no-preference){
+ .bear :is(.btn,.gm-choice,.chip,.v2-icon-btn,.ll-x,.sb-entry,.dump-go,.dump-mic,.b-check){transition:transform .16s cubic-bezier(.2,.9,.3,1.1),box-shadow .2s ease,background-color .2s ease;}
+ .bear :is(.btn,.gm-choice,.chip,.v2-icon-btn,.ll-x,.sb-entry,.dump-go,.dump-mic,.b-check):active:not(:disabled){transform:scale(.96);}
+ .bear :is(.v2-prow,.v2-cat-head,.v2-fold-head):active{transform:scale(.99);}
+ .bear :is(.v2-prow,.v2-cat-head,.v2-fold-head){transition:transform .16s ease,background-color .2s ease;}
+
+ /* 1 Pulse to confirm: a ring that leaves the thing she ticked, dropped or sent. */
+ .bear .feel-pulse,.feel-pulse{animation:feel-pulse .6s cubic-bezier(.2,.9,.3,1.1);}
+ @keyframes feel-pulse{0%{box-shadow:0 0 0 0 rgba(63,167,122,.5);transform:scale(1);}30%{transform:scale(1.035);}100%{box-shadow:0 0 0 16px rgba(63,167,122,0);transform:scale(1);}}
+
+ /* 3 Crossfade icons with blur. */
+ .bear .icon-swap{animation:icon-swap .26s cubic-bezier(.2,.9,.3,1.1);}
+ @keyframes icon-swap{from{opacity:0;filter:blur(4px);transform:scale(.55);}to{opacity:1;filter:none;transform:none;}}
+
+ /* 5 Reveal prepared results with a mask, top to bottom. */
+ .bear :is(.gm-prepared,.ready-prepared,.load-prep,.v2-result){animation:mask-reveal .6s cubic-bezier(.2,.8,.2,1);}
+ @keyframes mask-reveal{from{clip-path:inset(0 0 100% 0 round 22px);opacity:.5;}to{clip-path:inset(0 0 -40px 0 round 22px);opacity:1;}}
+
+ /* 6 Stage the focus: the next step comes forward first, the rest settle in behind it. */
+ .bear .v2-next{animation:stage-in .5s cubic-bezier(.2,.9,.3,1.1) both;}
+ .bear .v2-screen:has(.v2-next) .v2-sec:not(.v2-next),.bear .v2-screen:has(.v2-next) .v2-card:not(.v2-next){animation:stage-behind .6s ease .14s both;}
+ @keyframes stage-in{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+ @keyframes stage-behind{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+ /* Lists arrive one after another rather than all at once. */
+ .bear .v2-taken li{animation:taken-in .38s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i,0) * 70ms);}
+ .bear .ll-item{animation:taken-in .32s ease both;}
+ .bear .gm-choices li{animation:taken-in .42s cubic-bezier(.2,.9,.3,1.1) both;}
+ .bear .gm-choices li:nth-child(2){animation-delay:.06s;}.bear .gm-choices li:nth-child(3){animation-delay:.12s;}
+ @keyframes taken-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+ /* 2 Expand the same element: the tapped task's title grows into the page's title. */
+ ::view-transition-group(task-open){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.9,.3,1.05);}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;}
+}
+@media (prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;}
+ .bear .ll-spin{animation-duration:2s;}
+}
+.bear .v2-detail-title{view-transition-name:task-open;}

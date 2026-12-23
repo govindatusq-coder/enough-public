@@ -1,11 +1,14 @@
 'use client';
 // A small, quick burst of confetti when she finishes a whole task: about a second, from where she tapped, then gone.
 // Nothing to dismiss, no sound, no streaks. Skipped entirely when the phone asks for reduced motion.
+import {pulse} from './feel';
 const COLOURS=['#FF5147','#FFC845','#3FA77A','#5B8DEF','#F7A1C4','#102A43'];
 export const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}};
 
 export function confetti(from?:{x:number;y:number}|Element|null){
- if(typeof window==='undefined'||reducedMotion())return;
+ if(typeof window==='undefined')return;
+ pulse(from instanceof Element?from:null);
+ if(reducedMotion())return;
  const r=from instanceof Element?from.getBoundingClientRect():null;
  const ox=r?r.left+r.width/2:from&&'x' in from?from.x:window.innerWidth/2;
  const oy=r?r.top+r.height/2:from&&'y' in from?from.y:window.innerHeight/3;

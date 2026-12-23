@@ -23,7 +23,7 @@ const DRAFT_KEY='bear-dump-draft';
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
  heading?:string|null}
-export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
+export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,onDrop,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onDrop?:(text:string)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
  const fileRef=useRef<HTMLInputElement>(null);
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [failed,setFailed]=useState<string|null>(null);
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);const rec=useRef<Rec|null>(null);const via=useRef<'text'|'voice'>('text');
@@ -71,7 +71,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  }
  async function unload(){
   const t=text.trim();if(!t||busy)return;if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
-  setBusy(true);setFailed(null);
+  setBusy(true);setFailed(null);onDrop?.(t);
   try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{})});setText('');setWhen(NO_WHEN);via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldn’t take that just now.');}
   finally{setBusy(false);}
@@ -88,7 +88,9 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
    <button type="button" className="dump-mic drop-attach" data-tour="drop-photo" onClick={()=>fileRef.current?.click()} aria-label="Add a photo or PDF" disabled={busy||filesBusy}>
     {filesBusy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>}</button></>}
   <button type="button" className={`dump-mic${listening?' on':''}`} data-tour="drop-voice" onClick={talk} aria-pressed={canTalk?listening:undefined} aria-label={listening?'Stop listening':canTalk?'Speak instead':'Speak (uses your keyboard’s microphone)'} disabled={busy}>
-   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   {/* Mic, or a stop square while she's talking: one blurs into the other (icon-swap in bear.css). */}
+   {listening?<svg key="stop" className="icon-swap" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/></svg>
+    :<svg key="mic" className="icon-swap" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>}</button>
   <button type="button" className="dump-go" data-tour="drop-go" onClick={unload} disabled={busy||!text.trim()} aria-label={busy?'Sorting it out':'Unload'}>
    {busy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
    <span className="sr-only">{busy?'Sorting it out…':'Unload'}</span></button>
@@ -102,6 +104,8 @@ const lightDot=(l:BoardTask['light'])=>l==='red'?'var(--coral)':l==='amber'?'var
 // Swipe a row to the left to show a bin; tap the bin to delete (the usual undo follows). A short swipe springs back, a tap
 // on an open row closes it, and up-and-down scrolling is left alone.
 const BIN_W=84;
+// Past its stops the row keeps following her finger, but less and less (a rubber band), so it never just stops dead.
+const band=(v:number)=>{const lo=-BIN_W*1.4;return v>0?Math.min(28,v*.25):v<lo?lo+(v-lo)*.3:v;};
 export function Swipe({onDelete,label,children,className,...rest}:{onDelete:()=>void;label:string;children:React.ReactNode;className?:string}&Omit<React.LiHTMLAttributes<HTMLLIElement>,'children'|'className'>){
  const [x,setX]=useState(0);const [live,setLive]=useState(false);
  const start=useRef<{x:number;y:number;base:number;mode:null|'h'|'v'}|null>(null);const moved=useRef(false);
@@ -110,7 +114,7 @@ export function Swipe({onDelete,label,children,className,...rest}:{onDelete:()=>
   onPointerDown={e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if((e.target as HTMLElement).closest('.b-handle,input,textarea,.b-bin'))return;start.current={x:e.clientX,y:e.clientY,base:x,mode:null};moved.current=false;}}
   onPointerMove={e=>{const s=start.current;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
    if(!s.mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;s.mode=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v';if(s.mode==='h'){setLive(true);(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);}}
-   if(s.mode!=='h')return;moved.current=true;setX(Math.max(-BIN_W*1.4,Math.min(0,s.base+dx)));}}
+   if(s.mode!=='h')return;moved.current=true;setX(band(s.base+dx));}}
   onPointerUp={end} onPointerCancel={end} onDragStart={e=>{if(start.current)e.preventDefault();}}
   onClickCapture={e=>{if(moved.current){e.preventDefault();e.stopPropagation();moved.current=false;return;}
    if(x!==0&&!(e.target as HTMLElement).closest('.b-bin')){e.preventDefault();e.stopPropagation();setX(0);}}}>

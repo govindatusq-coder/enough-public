@@ -8,7 +8,14 @@ async function parse(res:Response){let body:Record<string,unknown>={};try{body=a
 const zone=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch{return '';}};
 async function run(input:string,init?:RequestInit){const tz=zone();const headers=new Headers(init?.headers);if(tz)headers.set('X-Bear-Time-Zone',tz);
  try{return await fetch(input,{credentials:'same-origin',...init,headers});}catch{throw new ApiError(typeof navigator!=='undefined'&&!navigator.onLine?OFFLINE_MESSAGE:'Bear could not reach the server. Check your connection and try again.',0);}}
-export async function apiGet<T=Record<string,unknown>>(path:string):Promise<T>{return parse(await run(path,{headers:{Accept:'application/json'}})) as Promise<T>;}
+// The last answer for each screen, kept in this tab's memory only (never on the phone's storage), so going back to a screen
+// shows it straight away while the fresh one loads. Cleared when she's signed out.
+const last=new Map<string,unknown>();
+export const peek=<T,>(path:string):T|null=>(last.get(path) as T|undefined)??null;
+export const forget=()=>last.clear();
+export async function apiGet<T=Record<string,unknown>>(path:string):Promise<T>{
+ try{const r=await parse(await run(path,{headers:{Accept:'application/json'}})) as T;last.set(path,r);if(last.size>40)last.delete(last.keys().next().value!);return r;}
+ catch(e){if((e as ApiError).status===401)last.clear();throw e;}}
 // Anything that changes Bear's data tells the rest of the screen (e.g. the Bear Ideas badge) to refresh.
 const changed=()=>{try{window.dispatchEvent(new Event('bear-changed'));}catch{/* not in a browser */}};
 // Small changes are sent with keepalive, so a tick, a move or a rename still reaches Bear if the app is closed straight after.

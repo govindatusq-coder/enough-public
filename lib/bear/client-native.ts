@@ -26,6 +26,8 @@ export const currentLocation=()=>call<{lat:number;lng:number;accuracyM:number}>(
 export const openSettings=()=>call<void>('openSettings');
 // Turning on a deadline reminder in the iPhone app: iOS asks once for notifications.
 export const enableNotifications=()=>call<NativeInfo>('enableNotifications');
+// A tap she feels when something is confirmed. Older builds without it just stay silent.
+export const haptic=(style:'success'|'light'='light')=>isNativeApp()?call<void>('haptic',{style}).catch(()=>{}):Promise.resolve();
 export const captureDone=(id:string)=>call<void>('captureDone',{id}).catch(()=>{});
 // Ask the phone to offer any waiting shares again now (the confirmation page does this, in case a reload cut one off).
 export const redeliverShares=()=>isNativeApp()?call<void>('redeliver').catch(()=>{}):Promise.resolve();

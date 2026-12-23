@@ -5,27 +5,28 @@
 // never sends anything itself.
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {apiGet,apiSend} from '@/lib/bear/client';
+import {apiGet,apiSend,peek} from '@/lib/bear/client';
 import type {LoadGroup,LoadGroupKey} from '@/lib/bear/rre/load-groups';
 import type {Missed} from '@/lib/bear/rre/missed';
 import {Icon} from './v2';
 import {SendDraftButton,SentNote} from './send-draft';
+import {pulse} from './feel';
 
 const DOT:Record<LoadGroupKey,string>={ready:'#3FA77A',due:'var(--coral)',handoff:'#F0A030',waiting:'#A9B4C2'};
 const HINT:Record<LoadGroupKey,string>={ready:'Bear has done its part. You just check it.',due:'Past its date, today or tomorrow.',handoff:'Someone else could take these. Tap one to ask them.',waiting:'Nothing for you to do until they come back.'};
 
 export function LoadGroups(){
- const [groups,setGroups]=useState<LoadGroup[]|null>(null);const [open,setOpen]=useState<LoadGroupKey|null>(null);const [sent,setSent]=useState<string|null>(null);
- const [missed,setMissed]=useState<Missed[]>([]);const [setAside,setSetAside]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [err,setErr]=useState<string|null>(null);
+ const [groups,setGroups]=useState<LoadGroup[]|null>(()=>peek<{groups:LoadGroup[]}>('/api/bear/rre/load')?.groups||null);const [open,setOpen]=useState<LoadGroupKey|null>(null);const [more,setMore]=useState<LoadGroupKey|null>(null);const [sent,setSent]=useState<string|null>(null);
+ const [missed,setMissed]=useState<Missed[]>(()=>peek<{missed?:Missed[]}>('/api/bear/rre/load')?.missed||[]);const [setAside,setSetAside]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);const [err,setErr]=useState<string|null>(null);
  const load=()=>apiGet<{groups:LoadGroup[];missed?:Missed[]}>('/api/bear/rre/load').then(r=>{setGroups(r.groups);setMissed(r.missed||[]);}).catch(()=>setGroups(g=>g||[]));
  useEffect(()=>{void load();},[]);
  // Dismiss: Bear's draft or prep is set aside (the job itself stays in Bear Brain), and Bear won't make it again by itself.
  async function dismiss(id:string,title:string){setBusy(id);setErr(null);
-  try{await apiSend(`/api/bear/rre/${id}/report`,{action:'dismiss'});setSetAside(title);await load();}catch{setErr('That didn’t go through. Try again.');}finally{setBusy(null);}}
+  try{await apiSend(`/api/bear/rre/${id}/report`,{action:'dismiss'});setSetAside(title);pulse(null,'light');await load();}catch{setErr('That didn’t go through. Try again.');}finally{setBusy(null);}}
  // Dismiss anything else here: it leaves Lighten Load (the job stays in Bear Brain). Undo brings it back.
  const [hidden,setHidden]=useState<{ids:string[];group:string;title:string}|null>(null);
  async function hide(ids:string[],group:string,title:string,undo=false){setBusy(ids[0]);setErr(null);
-  try{const r=await apiSend<{groups:LoadGroup[];missed?:Missed[]}>('/api/bear/rre/load',{ids,group,...(undo?{undo:true}:{})});setGroups(r.groups);setMissed(r.missed||[]);setHidden(undo?null:{ids,group,title});}
+  try{const r=await apiSend<{groups:LoadGroup[];missed?:Missed[]}>('/api/bear/rre/load',{ids,group,...(undo?{undo:true}:{})});setGroups(r.groups);setMissed(r.missed||[]);setHidden(undo?null:{ids,group,title});pulse(null,'light');}
   catch{setErr('That didn’t go through. Try again.');}finally{setBusy(null);}}
  if(!groups?.length&&!sent&&!missed.length&&!setAside&&!hidden)return null;
  return <section className="gm-load" aria-label="Your load at a glance" data-tour="lighten-groups">
@@ -40,11 +41,13 @@ export function LoadGroups(){
     <span><i className="v2-dot" style={{background:DOT[g.key],display:'inline-block',marginRight:10,verticalAlign:'middle'}} aria-hidden="true"/>{g.title} ({g.count})</span>
     <span className={`v2-chev${on?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
    {on&&<><p className="small muted" style={{margin:'0 4px 6px'}}>{HINT[g.key]}</p>
-    <ul className="v2-plist">{g.items.map(i=><li key={i.id}><Link href={g.key==='handoff'&&i.who?`/bear/brain/${i.id}?share=${encodeURIComponent(i.who)}`:`/bear/brain/${i.id}`} className="v2-prow">
-     <span className="v2-prow-main"><strong>{i.title}</strong><span>{i.line}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
-     <div className="btn-row" style={{padding:'0 4px 12px'}}>{i.draft&&<SendDraftButton taskId={i.id} draft={i.draft} onSent={()=>{setSent(i.id);void load();}}/>}
-      <button type="button" className="btn quiet sm" disabled={busy===i.id} onClick={()=>void (i.dismiss?dismiss(i.id,i.title):hide([i.id],g.key,i.title))}>{busy===i.id?'One moment…':'Dismiss'}</button></div></li>)}</ul>
-    {g.count>1&&<button type="button" className="btn quiet sm" style={{margin:'0 4px 10px'}} disabled={!!busy} onClick={()=>void hide(g.allIds||g.items.map(i=>i.id),g.key,`${g.title} (${g.count})`)}>Dismiss all</button>}
+    {/* Three at a time: fewer to choose between. Each one opens on a tap; ✕ dismisses it (it stays in Bear Brain). */}
+    <ul className="v2-plist ll-list">{(more===g.key?g.items:g.items.slice(0,3)).map(i=><li key={i.id} className="ll-item"><div className="ll-row"><Link href={g.key==='handoff'&&i.who?`/bear/brain/${i.id}?share=${encodeURIComponent(i.who)}`:`/bear/brain/${i.id}`} className="v2-prow">
+     <span className="v2-prow-main"><strong>{i.title}</strong><span>{i.line}</span></span></Link>
+     <button type="button" className="ll-x" aria-label={`Dismiss: ${i.title}`} title="Dismiss" disabled={busy===i.id} onClick={()=>void (i.dismiss?dismiss(i.id,i.title):hide([i.id],g.key,i.title))}>{busy===i.id?<span className="ll-spin" aria-hidden="true"/>:Icon.close()}</button></div>
+     {i.draft&&<div className="btn-row" style={{padding:'0 4px 12px'}}><SendDraftButton taskId={i.id} draft={i.draft} onSent={()=>{setSent(i.id);pulse(null);void load();}}/></div>}</li>)}</ul>
+    {more!==g.key&&g.items.length>3&&<button type="button" className="ll-more" onClick={()=>setMore(g.key)}>Show {g.items.length-3} more</button>}
+    {g.count>1&&<button type="button" className="ll-more quiet" disabled={!!busy} onClick={()=>void hide(g.allIds||g.items.map(i=>i.id),g.key,`${g.title} (${g.count})`)}>Dismiss all</button>}
     {g.count>g.items.length&&<Link href="/bear/brain" className="small" style={{display:'block',margin:'2px 4px 10px'}}>{g.count-g.items.length} more in Bear Brain</Link>}</>}
   </div>;})}
  </section>;

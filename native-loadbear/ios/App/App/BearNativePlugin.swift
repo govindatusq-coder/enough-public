@@ -143,7 +143,18 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "listen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "heard", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopListening", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
     ]
+
+    // A small tap you feel when something is confirmed (done, sent, dropped). "success" for a confirmation, "light" for a touch.
+    @objc func haptic(_ call: CAPPluginCall) {
+        let style = call.getString("style") ?? "light"
+        DispatchQueue.main.async {
+            if style == "success" { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+            else { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+            call.resolve()
+        }
+    }
 
     @objc func info(_ call: CAPPluginCall) {
         // speech: this build listens itself (the web app then never sends her to the keyboard's microphone).
