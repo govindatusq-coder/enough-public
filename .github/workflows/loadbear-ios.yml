@@ -14,6 +14,12 @@ on:
     branches: [main, 'claude/**']
     paths: ['native-loadbear/**', '.github/workflows/loadbear-ios.yml', '.github/scripts/revoke-ci-dev-certs.mjs']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mac build machine. Pick another when GitHub has no macos-26 free (the run is cancelled after 15 minutes in the queue).'
+        type: choice
+        options: [macos-26, macos-15, macos-15-intel]
+        default: macos-26
 permissions:
   contents: read
 concurrency:
@@ -21,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     defaults:
       run:
