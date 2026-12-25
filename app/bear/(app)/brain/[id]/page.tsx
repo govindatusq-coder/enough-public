@@ -11,6 +11,7 @@ import {SendDraftButton,SentNote} from '@/components/bear/send-draft';
 import type {BearList} from '@/lib/bear/board/logic';
 import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
 import {handedTitle} from '@/components/bear/expand';
+import {Icon} from '@/components/bear/v2';
 import {DelegationPanel,ShareBearSheet,useShareBear} from '@/components/bear/share-bear';
 import {confetti} from '@/components/bear/celebrate';
 import {AgentPanel} from '@/components/bear/agent-panel';
@@ -178,19 +179,24 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   {!done&&<ReminderPanel taskId={id} onChanged={load} compact routine={!!routine}/>}
 
   {/* What Bear found on the web for this job (only when real pages back it; nothing otherwise). */}
-  {!done&&d.found&&d.prepared?.title!=='What Bear found'&&<section className="v2-card v2-sec"><h2 className="v2-h3">What Bear found</h2>
+  {!done&&d.found&&d.prepared?.title!=='What Bear found'&&<section className="v2-card v2-sec"><details className="v2-sum"><summary><span className="v2-sum-text"><span className="v2-h3">What Bear found</span><span className="v2-sum-sub">Tap to see the details</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></summary>
    <p>{d.found.answer}</p>
    {d.found.steps.length>0&&<ul className="v2-lines">{d.found.steps.map((l,i)=><li key={i}>{l}</li>)}</ul>}
    {d.found.date&&<p className="small">{d.found.dateWhat?`${d.found.dateWhat.charAt(0).toUpperCase()}${d.found.dateWhat.slice(1)}`:'Date'}: {fmt(d.found.date)} (check the page)</p>}
    {d.found.links.map((l,i)=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target="_blank" rel="noopener noreferrer">{i===0?'Open':'Also'}: {l.title.slice(0,48)}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>Bear found this online{d.found.areaFrom==='connection'&&d.found.area?` near ${d.found.area} (worked out roughly from your internet connection)`:''} and hasn’t checked it’s right for you.</p>
-  </section>}
+  </details></section>}
   {sentNote&&<SentNote<Detail> taskId={id} onUndone={n=>setD(n)} onClose={()=>setSentNote(false)}/>}
-  {d.prepared&&!(routine&&!d.prepared.draft)&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{searching?`Bear is looking${looked>=5?` (${looked<60?`${looked}s`:`${Math.floor(looked/60)}m ${looked%60}s`})`:'…'}`:arrived==='ready'&&!done?(d.prepared.kind==='note'&&!d.prepared.links.length?'Where Bear got to':`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`):'What Bear has done'}</h2><p><strong>{d.prepared.title}</strong></p>
+  {d.prepared&&!(routine&&!d.prepared.draft)&&<section id="prepared" className={`v2-card v2-sec${arrived==='ready'&&!done?' ready-now':''}`}><h2 className="v2-h3">{searching?`Bear is looking${looked>=5?` (${looked<60?`${looked}s`:`${Math.floor(looked/60)}m ${looked%60}s`})`:'…'}`:arrived==='ready'&&!done?(d.prepared.kind==='note'&&!d.prepared.links.length?'Where Bear got to':`Ready for you: ${readyLabel[d.prepared.kind]||'Confirm'}`):'What Bear has done'}</h2>
+   {/* The explanation folds away: a tap on the title opens it (open already when she came here because it's ready). */}
+   {(d.prepared.lines.length>0||d.prepared.links.length>0||!!d.prepared.note)?<details className="v2-sum" open={(arrived==='ready'&&!done)||undefined}><summary><span className="v2-sum-text"><strong>{d.prepared.title}</strong><span className="v2-sum-sub">Tap to see the details</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></summary>
    {d.prepared.lines.length>0&&<ul className="v2-lines">{d.prepared.lines.map((l,i)=><li key={i}>{l}</li>)}</ul>}
-   {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{!done&&!d.prepared.searching?<SendDraftButton<Detail> taskId={id} draft={d.prepared.draft} onSent={n=>{setD(n);setSentNote(true);}}/>:d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<button type="button" className="btn ghost sm" onClick={()=>{const b=d.prepared?.draft?.body;if(b)void navigator.clipboard?.writeText(b).then(()=>setDraftCopied(true)).catch(()=>{});}}>{draftCopied?'Copied':'Copy'}</button><Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {d.prepared.links.map(l=><a key={l.url} className="btn ghost sm" style={{marginTop:8,marginRight:8}} href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener noreferrer">{l.label}</a>)}
    <p className="tiny muted" style={{marginTop:8}}>{d.prepared.note}</p>
+   {d.prepared.updated&&!d.prepared.stale&&<p className="tiny muted">Bear updated this because {d.prepared.updated.reason}.</p>}
+   {!searching&&!(d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&!d.prepared.links.length)&&<PreparedFeedback<Detail> taskId={id} onDone={(n,said)=>{setD(n);setSaved(said);}}/>}
+   </details>:<p><strong>{d.prepared.title}</strong></p>}
+   {d.prepared.draft&&<div className="v2-draft"><p className="small" style={{whiteSpace:'pre-wrap'}}>{d.prepared.draft.body}</p><div className="btn-row">{!done&&!d.prepared.searching?<SendDraftButton<Detail> taskId={id} draft={d.prepared.draft} onSent={n=>{setD(n);setSentNote(true);}}/>:d.prepared.draft.subject?<a className="btn ghost sm" href={mailtoFor(d.prepared.draft)}>Open in Mail</a>:<a className="btn ghost sm" href={smsFor(d.prepared.draft)}>Open in Messages</a>}<button type="button" className="btn ghost sm" onClick={()=>{const b=d.prepared?.draft?.body;if(b)void navigator.clipboard?.writeText(b).then(()=>setDraftCopied(true)).catch(()=>{});}}>{draftCopied?'Copied':'Copy'}</button><Link className="btn ghost sm" href={`/bear/help/${id}`}>Edit it</Link></div></div>}
    {/* A sign-up Bear couldn't place: one question, then it searches again. */}
    {!done&&!searching&&!d.prepared.limit&&d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&<form style={{marginTop:10}} onSubmit={async e=>{e.preventDefault();const v=hint.trim();if(!v)return;setBusy('give');setErr(null);
      try{await apiSend(`/api/bear/tasks/${id}`,{notes:v},'PATCH');}catch(x){setErr((x as Error).message);setBusy(null);return;}setBusy(null);
@@ -198,9 +204,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
     <label className="small" htmlFor="signup-hint">Which club, or your suburb?</label>
     <div className="btn-row" style={{marginTop:6}}><input id="signup-hint" className="b-edit" value={hint} maxLength={120} placeholder="e.g. Rebels, North Mackay" onChange={e=>setHint(e.target.value)} style={{flex:1,minWidth:0}}/>
      <button type="submit" className="btn coral sm" disabled={!!busy||!hint.trim()}>{busy==='give'?'Looking…':'Look again'}</button></div></form>}
-   {d.prepared.updated&&!d.prepared.stale&&<p className="tiny muted">Bear updated this because {d.prepared.updated.reason}.</p>}
    {d.prepared.stale&&<p className="tiny">Worth a quick check: {d.prepared.stale.reason} since Bear made this.</p>}
-   {!searching&&!(d.prepared.kind==='note'&&d.prepared.title==='Where to sign up'&&!d.prepared.links.length)&&<PreparedFeedback<Detail> taskId={id} onDone={(n,said)=>{setD(n);setSaved(said);}}/>}
   </section>}
 
   {/* The rest is there if she wants it, folded away: the plan, who's carrying what, category and history. */}

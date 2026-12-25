@@ -1707,3 +1707,13 @@
 .bear .gm-ask-time{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;}
 .bear .gm-ask-time .gm-times{align-self:stretch;}
 .bear .gm-ways .chip.on{background:var(--coral-tint);border-color:rgba(255,81,71,.4);color:var(--navy);}
+/* Bear's findings on a task page fold away behind their title; a tap opens them. */
+.bear .v2-sum>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;}
+.bear .v2-sum>summary::-webkit-details-marker{display:none;}
+.bear .v2-sum-text{flex:1;min-width:0;display:grid;gap:2px;}
+.bear .v2-sum-sub{font-size:13.5px;color:var(--ink-3);font-weight:500;}
+.bear .v2-sum[open] .v2-sum-sub{display:none;}
+.bear .v2-sum>summary .v2-chev{width:32px;height:32px;box-shadow:none;background:rgba(16,42,67,.06);}
+.bear .v2-sum[open]>summary .v2-chev{transform:rotate(90deg);}
+.bear .v2-sum[open]>summary{margin-bottom:6px;}
+@media (prefers-reduced-motion:no-preference){.bear .v2-sum[open]>*:not(summary){animation:taken-in .3s ease both;}}
