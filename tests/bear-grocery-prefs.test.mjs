@@ -44,3 +44,10 @@ test('a thing on her shopping list isn’t asked “does it come round every for
  const s=await user();const r=await dropBear(s,null,{text:'Buy fresh lasagne sheets',via:'text'},{},NOW);
  assert.equal(await askAfterDrop(s,r.routed.groups[0].added,NOW),null);
 });
+import {brainView} from '../lib/bear/rhythm/service.ts';
+test('an old “Get wife to buy fresh lasagne sheets” in Home is not offered as a routine',async()=>{
+ const s=await user();const r=await dropBear(s,null,{text:'Get wife to buy fresh lasagne sheets',via:'text'},{},NOW);
+ const id=r.routed.groups[0].added[0].id;await s.update('tasks',id,{listId:null,title:'Get wife to buy fresh lasagne sheets'});
+ await dropBear(s,null,{text:'Restock stimulant medication',via:'text'},{},NOW);
+ assert.deepEqual((await brainView(s,NOW,false)).maybe.map(m=>m.title),['Restock stimulant medication']);
+});

@@ -14,7 +14,7 @@ const ord=(n:number)=>`${n}${n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===
 const PARTS:[DayPart,string][]=[['morning','Morning'],['afternoon','Afternoon'],['evening','Evening'],['any','Any time']];
 const SYSTEMS:[SchoolSystem,string][]=[['state','State school'],['catholic','Catholic school'],['independent','Independent school'],['every','Every weekday']];
 
-function Days({value,onChange,multi=true}:{value:number[];onChange:(d:number[])=>void;multi?:boolean}){
+export function Days({value,onChange,multi=true}:{value:number[];onChange:(d:number[])=>void;multi?:boolean}){
  return <div className="routine-chips" role="group" aria-label="Days">{WEEK_ORDER.map(d=>{const on=value.includes(d);
   return <button key={d} type="button" className={`chip${on?' on':''}`} aria-pressed={on} onClick={()=>onChange(multi?(on?value.filter(x=>x!==d):[...value,d]):[d])}>{DAY_SHORT[d]}</button>;})}</div>;
 }

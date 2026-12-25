@@ -18,6 +18,7 @@ import {doneHistory} from '../understand/history.ts';
 import {saidOnce} from '../understand/drop-asks.ts';
 import {habitOf} from './habits.ts';
 import {GROCERY_LIST} from '../lists/grocery-prefs.ts';
+import {groceryOne} from '../lists/router.ts';
 import {todayISO} from '../domain/dates.ts';
 import {flags} from '../flags.ts';
 import {newId} from '../store/store.ts';
@@ -174,6 +175,8 @@ async function maybeRoutines(store:BearStore,s:RhythmState,open:Task[],p:Profile
  for(const t of open){if(out.length>=12)break;
   if(t.repeat||t.routineStarter||t.routineId||t.isDemo||t.wishlist||s.turned[`maybe:${t.id}`]||(t.listId&&shopping.has(t.listId)))continue;
   if(normalise(t.title).explicitRepeat||once(t))continue;
+  // Buying one grocery thing ("get wife to buy fresh lasagne sheets") is a shopping-list item, not a routine.
+  if(groceryOne(t.title))continue;
   const h=habitOf(t.title);let suggest:Repeat|null=h?.suggest||null;
   if(!h){const m=matchTask(t.title,s.mappings);if(!m?.pattern.ask||s.turned[`repeat:${m.pattern.id}`]?.forever)continue;suggest=m.pattern.ask;}
   if(!suggest||await isBill(store,t.id))continue;

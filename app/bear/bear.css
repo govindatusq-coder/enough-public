@@ -1808,10 +1808,15 @@
 .rhythm-actions{display:flex;gap:14px}
 .rhythm-off{justify-self:start}
 .rhythm-ask .link-btn{margin-top:4px}
-.rhythm-maybe-row{display:grid;gap:6px;padding-top:6px;border-top:1px solid var(--line,#e6e1d8);min-width:0}
+.rhythm-maybe-row{display:grid;gap:8px;padding-top:4px;border-top:1px solid var(--line,#e6e1d8);min-width:0}
 .rhythm-maybe-row:first-of-type{border-top:0}
 .rhythm-maybe-title{font-weight:600;font-size:15px}
 .grocery-pref-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
 .grocery-pref-fields label{display:grid;gap:4px;min-width:0}
 .grocery-pref-fields .input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line,#ddd5c8);border-radius:12px;background:#fff;color:inherit}
 .task-pref{display:block}
+.rhythm-maybe-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 0;background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.rhythm-maybe-chev{flex:none;font-size:14px;opacity:.6}
+.rhythm-maybe-opts{padding-bottom:6px}
+.rhythm-days{display:grid;gap:8px;padding-bottom:6px}
+.rhythm-days p{margin:0}

@@ -3,6 +3,8 @@
 // and keep this list as a master list. One tap answers; "Just once" / "Not now" leave everything as it is.
 import {useState} from 'react';
 import {apiSend} from '@/lib/bear/client';
+import {Days} from '@/components/bear/routine-ask';
+import {DAY_SHORT,WEEK_ORDER} from '@/lib/bear/understand/routine-settings';
 
 export type Repeat='day'|'weekday'|'week'|'fortnight'|'month'|'year';
 export type RhythmAskView=
@@ -40,10 +42,25 @@ export function DropAsks({asks}:{asks:DropAsksView|null|undefined}){
  </div>;
 }
 
+/** Repeat on her chosen days of the week. */
+export async function saveDays(taskId:string,days:number[]){
+ await apiSend(`/api/bear/tasks/${taskId}/repeat`,{repeat:days.length===7?'day':'week'});
+ if(days.length<7)await apiSend(`/api/bear/tasks/${taskId}/routine`,{days},'PATCH');
+}
+export const daysText=(days:number[])=>days.length===7?'every day':days.length===5&&[1,2,3,4,5].every(d=>days.includes(d))?'weekdays':WEEK_ORDER.filter(d=>days.includes(d)).map(d=>DAY_SHORT[d]).join(', ');
+
+/** Pick the days, then save. */
+export function ChooseDays({busy,onSave,onCancel}:{busy:boolean;onSave:(days:number[])=>void;onCancel:()=>void}){
+ const [days,setDays]=useState<number[]>([]);
+ return <div className="rhythm-days"><p className="small muted">Which days?</p><Days value={days} onChange={setDays}/>
+  <div className="chips"><button type="button" className="chip on" disabled={busy||!days.length} onClick={()=>onSave(days)}>Save{days.length?` (${daysText(days)})`:''}</button>
+   <button type="button" className="chip" disabled={busy} onClick={onCancel}>Back</button></div></div>;
+}
+
 // Bear Rhythm's one quiet question (lib/bear/rhythm/service.ts): part of a routine she keeps, or does it repeat. Every answer is
 // remembered: "Just this once" rests it for 30 days, "Don't ask again" for good.
 function RhythmAsk({ask}:{ask:RhythmAskView}){
- const [done,setDone]=useState<string|null>(null);const [busy,setBusy]=useState(false);
+ const [done,setDone]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [picking,setPicking]=useState(false);
  const post=(body:Record<string,unknown>)=>apiSend<{name?:string}>('/api/bear/rhythm',body);
  async function run(f:()=>Promise<string>){setBusy(true);try{setDone(await f());}catch{setDone('That didn’t save. Nothing has changed.');}finally{setBusy(false);}}
  const rest=(forever:boolean)=>run(async()=>{await post({action:forever?'never':'not_now',key:ask.key});return forever?'Fine. Bear won’t ask that again.':'Fine, just this once.';});
@@ -56,11 +73,14 @@ function RhythmAsk({ask}:{ask:RhythmAskView}){
     <button type="button" className="chip" disabled={busy} onClick={()=>void rest(false)}>Just this once</button></div>
     <button type="button" className="link-btn small muted" disabled={busy} onClick={()=>void rest(true)}>Don’t ask again</button></>}</div></div>;
  }
+ const weeklyish=['day','weekday','week','fortnight'].includes(ask.suggest);
  const options=ask.suggest==='day'?(['day','weekday','week'] as Repeat[]):[ask.suggest,...ORDER.filter(o=>o!==ask.suggest)];
  return <div className="drop-asks"><div className="drop-ask rhythm-ask"><p className="drop-ask-q">{ask.every?<>{ask.every} Make <strong>{ask.title}</strong> repeat?</>:ask.basis==='habit'?<>Make <strong>{ask.title}</strong> a routine?</>:<>Does <strong>{ask.title}</strong> come round regularly?</>}</p>
   {done?<p className="small teal-text" role="status">{done}</p>:<><div className="chips drop-ask-chips">
    {options.map((o,i)=><button key={o} type="button" className={`chip${i===0?' on':''}`} disabled={busy} onClick={()=>void run(async()=>{await apiSend(`/api/bear/tasks/${ask.taskId}/repeat`,{repeat:o});await post({action:'repeat_set',key:ask.key}).catch(()=>null);return ask.basis==='habit'?`${dailyLabel(o,ask.when)} it is. It’s in Bear Brain → Routines.`:`${LABEL[o]}. When you tick it off, the next one comes round.`;})}>{dailyLabel(o,ask.when)}</button>)}
+   {weeklyish&&<button type="button" className="chip" disabled={busy} onClick={()=>setPicking(true)}>Choose days</button>}
    <button type="button" className="chip" disabled={busy} onClick={()=>void rest(false)}>Just once</button></div>
+   {picking&&<ChooseDays busy={busy} onCancel={()=>setPicking(false)} onSave={days=>void run(async()=>{await saveDays(ask.taskId,days);await post({action:'repeat_set',key:ask.key}).catch(()=>null);return `${daysText(days).replace(/^./,c=>c.toUpperCase())} it is. It’s in Bear Brain → Routines.`;})}/>}
    <button type="button" className="link-btn small muted" disabled={busy} onClick={()=>void rest(true)}>Don’t ask again</button></>}</div></div>;
 }
 
