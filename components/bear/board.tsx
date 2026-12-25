@@ -142,6 +142,7 @@ export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHre
     {lightDot(task.light)&&<i className="b-dot" style={{background:lightDot(task.light)!}} aria-label={task.light==='red'?'Urgent':'Soon'}/>}
     {task.dueAt&&<span>{formatAU(task.dueAt,'short')}{task.dueTime?` · ${task.dueTime}`:''}</span>}
     {meta&&<span>{meta}</span>}
+    {task.pref&&<span className="b-pref">{task.pref}</span>}
     {tally&&<span>{tally.done} of {tally.total} done</span>}
     {parts&&detailHref&&<Link href={`${detailHref}#parts`} className="b-tag b-parts">＋ {parts}</Link>}
     {task.readiness==='in_progress'&&<Link href={`/bear/help/${task.id}`} className="b-tag">Started · pick up</Link>}

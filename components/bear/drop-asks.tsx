@@ -7,15 +7,19 @@ import {apiSend} from '@/lib/bear/client';
 export type Repeat='day'|'weekday'|'week'|'fortnight'|'month'|'year';
 export type RhythmAskView=
  |{kind:'routine';key:string;taskId:string;title:string;routineId:string|null;candidate:string|null;name:string;also:string[]}
- |{kind:'repeat';key:string;taskId:string;title:string;suggest:Repeat;basis:'history'|'library';every:string|null};
-export interface DropAsksView{repeat:{taskId:string;title:string;suggest:Repeat}|null;master:{listId:string;title:string;count:number}|null;rhythm?:RhythmAskView|null}
+ |{kind:'repeat';key:string;taskId:string;title:string;suggest:Repeat;basis:'history'|'library'|'habit';every:string|null;when?:'morning'|'evening'|null};
+// "Every night" for a bedtime habit, "Every morning" for vitamins: the same daily repeat, said the way she'd say it.
+export const dailyLabel=(r:Repeat,when?:'morning'|'evening'|null)=>r==='day'&&when==='evening'?'Every night':r==='day'&&when==='morning'?'Every morning':LABEL[r];
+export interface GroceryAskView{taskId:string;title:string;type:string|null;brand:string|null}
+export interface DropAsksView{repeat:{taskId:string;title:string;suggest:Repeat}|null;master:{listId:string;title:string;count:number}|null;rhythm?:RhythmAskView|null;grocery?:GroceryAskView|null}
 const LABEL:Record<Repeat,string>={day:'Every day',weekday:'Every weekday',week:'Every week',fortnight:'Every fortnight',month:'Every month',year:'Every year'};
 const ORDER:Repeat[]=['week','fortnight','month','year'];
 
 export function DropAsks({asks}:{asks:DropAsksView|null|undefined}){
  const [rep,setRep]=useState<string|null>(null);const [mas,setMas]=useState<string|null>(null);const [busy,setBusy]=useState<string|null>(null);
- if(!asks||(!asks.repeat&&!asks.master&&!asks.rhythm))return null;
+ if(!asks||(!asks.repeat&&!asks.master&&!asks.rhythm&&!asks.grocery))return null;
  if(asks.rhythm)return <RhythmAsk ask={asks.rhythm}/>;
+ if(asks.grocery&&!asks.repeat&&!asks.master)return <GroceryAsk ask={asks.grocery}/>;
  const r=asks.repeat;const m=asks.master;
  const options=r?[r.suggest,...ORDER.filter(o=>o!==r.suggest)]:[];
  async function repeat(choice:Repeat|null){if(!r)return;if(!choice){setRep('Fine, just this once.');return;}setBusy('r');
@@ -52,12 +56,33 @@ function RhythmAsk({ask}:{ask:RhythmAskView}){
     <button type="button" className="chip" disabled={busy} onClick={()=>void rest(false)}>Just this once</button></div>
     <button type="button" className="link-btn small muted" disabled={busy} onClick={()=>void rest(true)}>Don’t ask again</button></>}</div></div>;
  }
- const options=[ask.suggest,...ORDER.filter(o=>o!==ask.suggest)];
- return <div className="drop-asks"><div className="drop-ask rhythm-ask"><p className="drop-ask-q">{ask.every?<>{ask.every} Make <strong>{ask.title}</strong> repeat?</>:<>Does <strong>{ask.title}</strong> come round regularly?</>}</p>
+ const options=ask.suggest==='day'?(['day','weekday','week'] as Repeat[]):[ask.suggest,...ORDER.filter(o=>o!==ask.suggest)];
+ return <div className="drop-asks"><div className="drop-ask rhythm-ask"><p className="drop-ask-q">{ask.every?<>{ask.every} Make <strong>{ask.title}</strong> repeat?</>:ask.basis==='habit'?<>Make <strong>{ask.title}</strong> a routine?</>:<>Does <strong>{ask.title}</strong> come round regularly?</>}</p>
   {done?<p className="small teal-text" role="status">{done}</p>:<><div className="chips drop-ask-chips">
-   {options.map((o,i)=><button key={o} type="button" className={`chip${i===0?' on':''}`} disabled={busy} onClick={()=>void run(async()=>{await apiSend(`/api/bear/tasks/${ask.taskId}/repeat`,{repeat:o});await post({action:'repeat_set',key:ask.key}).catch(()=>null);return `${LABEL[o]}. When you tick it off, the next one comes round.`;})}>{LABEL[o]}</button>)}
+   {options.map((o,i)=><button key={o} type="button" className={`chip${i===0?' on':''}`} disabled={busy} onClick={()=>void run(async()=>{await apiSend(`/api/bear/tasks/${ask.taskId}/repeat`,{repeat:o});await post({action:'repeat_set',key:ask.key}).catch(()=>null);return ask.basis==='habit'?`${dailyLabel(o,ask.when)} it is. It’s in Bear Brain → Routines.`:`${LABEL[o]}. When you tick it off, the next one comes round.`;})}>{dailyLabel(o,ask.when)}</button>)}
    <button type="button" className="chip" disabled={busy} onClick={()=>void rest(false)}>Just once</button></div>
    <button type="button" className="link-btn small muted" disabled={busy} onClick={()=>void rest(true)}>Don’t ask again</button></>}</div></div>;
+}
+
+// A grocery thing: the type and brand she likes, kept on it and remembered for next time (lib/bear/lists/grocery-prefs.ts).
+export function GroceryAsk({ask}:{ask:GroceryAskView}){
+ const [type,setType]=useState(ask.type||'');const [brand,setBrand]=useState(ask.brand||'');const [done,setDone]=useState<string|null>(null);const [busy,setBusy]=useState(false);
+ async function save(any:boolean){setBusy(true);try{await apiSend(`/api/bear/tasks/${ask.taskId}/pref`,any?{type:type||null,brand:null,any:true}:{type:type||null,brand:brand||null});
+  setDone(any?'Any brand it is. Bear won’t ask about that one again.':`Saved${[type,brand].filter(Boolean).length?`: ${[type,brand].filter(Boolean).join(' · ')}`:''}. Next time it’s already there.`);}
+  catch{setDone('That didn’t save. You can add it on the item.');}finally{setBusy(false);}}
+ return <div className="drop-asks"><div className="drop-ask grocery-ask"><p className="drop-ask-q">Any type or brand you like for <strong>{ask.title}</strong>? Bear will remember.</p>
+  {done?<p className="small teal-text" role="status">{done}</p>:<><div className="grocery-pref-fields">
+   <label className="small">Type<input className="input" value={type} maxLength={40} placeholder="e.g. fresh" onChange={e=>setType(e.target.value)}/></label>
+   <label className="small">Brand<input className="input" value={brand} maxLength={40} placeholder="e.g. San Remo" onChange={e=>setBrand(e.target.value)}/></label></div>
+   <div className="chips drop-ask-chips"><button type="button" className="chip on" disabled={busy||(!type.trim()&&!brand.trim())} onClick={()=>void save(false)}>Save</button>
+    <button type="button" className="chip" disabled={busy} onClick={()=>void save(true)}>Any brand is fine</button></div></>}</div></div>;
+}
+
+// On a grocery item's own page: the type and brand she likes, changeable any time.
+export function GroceryPrefRow({taskId,title,pref}:{taskId:string;title:string;pref:{type:string|null;brand:string|null;any?:boolean}|null}){
+ const [open,setOpen]=useState(false);const text=pref?[pref.type,pref.brand].filter(Boolean).join(' · ')||(pref.any?'Any brand':''):'';
+ if(open)return <GroceryAsk ask={{taskId,title,type:pref?.type||null,brand:pref?.brand||null}}/>;
+ return <p className="small task-pref"><span className="muted">Type and brand: </span>{text||<span className="muted">none yet</span>} <button type="button" className="link-btn small" onClick={()=>setOpen(true)}>{text?'Change':'Add'}</button></p>;
 }
 
 // On a master list in Bear Brain: put the regulars back on, ready to tick (only the ones not already there).

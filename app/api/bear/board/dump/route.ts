@@ -7,6 +7,7 @@ import {agentDeps} from '@/lib/bear/server/agent';
 import {suggestFor} from '@/lib/bear/systems/service';
 import {dropBear} from '@/lib/bear/understand/drop';
 import {dropAsks,wellbeingHome} from '@/lib/bear/understand/drop-asks';
+import {applyGroceryPrefs} from '@/lib/bear/lists/grocery-prefs';
 import {askAfterDrop} from '@/lib/bear/rhythm/service';
 import {recordDrop,snapshotForUndo} from '@/lib/bear/understand/undo';
 import {flags} from '@/lib/bear/flags';
@@ -47,7 +48,9 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  let rhythmAsk=null;try{rhythmAsk=await askAfterDrop(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added)]);}catch{/* the drop stands without it */}
  if(!tip&&!started&&!rhythmAsk){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
  // Keep this list as a master list: only when Rhythm asked nothing. With Rhythm off, the earlier two questions as before.
+ // A grocery thing: the type and brand she likes, from her words or from last time; asked once when Bear doesn't know.
+ let grocery=null;try{grocery=await applyGroceryPrefs(store,(r.routed?.groups||[]).flatMap(g=>[...g.added,...g.already].map(a=>({...a,list:g.title}))));}catch{/* filed as before */}
  let asks=null;try{const old=await dropAsks(store,r);
-  asks=flags.rhythmEngine()?{repeat:null,master:rhythmAsk?null:old.master,rhythm:rhythmAsk}:{...old,rhythm:null};}catch{/* the drop stands without them */}
+  asks=flags.rhythmEngine()?{repeat:null,master:rhythmAsk||grocery?null:old.master,rhythm:rhythmAsk,grocery:rhythmAsk?null:grocery}:{...old,rhythm:null,grocery};}catch{/* the drop stands without them */}
  return json({...r,tip,suggestion,asks,undoId:await undo()},201);
 });

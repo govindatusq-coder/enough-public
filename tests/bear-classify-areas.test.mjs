@@ -1,5 +1,5 @@
 // Drop Bear files each thing in the list for its area of life (Work, Wellbeing, Family, Home, Money, Goals), whether her lists
-// are Bear's own areas, her own names, or Bear's when-and-how lists with Work and Wellbeing added. Drinking more water is
+// are Bear's own areas, her own names (groceries go on her Groceries list, started if need be), or Bear's when-and-how lists with Work and Wellbeing added. Drinking more water is
 // wellbeing, never Work, even after she has moved unrecognised jobs into Work. And the first step fits the thing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,10 +41,10 @@ const CORPUS=[
 ['Dinner with Sarah and Tom Saturday','F'],['Send a thank you card to Jo','F'],['Book the babysitter for Friday','F'],['Check on Dad at the nursing home','F'],
 ['Soccer registration for Leo','F'],['Buy a gift for the teacher','F'],['Catch up with Kate for coffee','F'],
 // Home and household
-['Call the plumber about the leaking tap','H'],['Clean the gutters','H'],['Mow the lawn','H'],['Milk','H'],['Bread','H'],['Buy toilet paper','H'],
+['Call the plumber about the leaking tap','H'],['Clean the gutters','H'],['Mow the lawn','H'],['Milk','S'],['Bread','S'],['Buy toilet paper','S'],
 ['Do the laundry','H'],['Vacuum the lounge','H'],['Declutter the wardrobe','H'],['Fix the fence','H'],['Book the carpet cleaner','H'],
 ['Meal plan for the week','H'],['Defrost the chicken','H'],['Take the bins out','H'],['Renew car rego','H'],['Book a car service','H'],
-['Take the dog to the vet','H'],['Buy dog food','H'],['Replace the smoke alarm battery','H'],['Clean out the fridge','H'],['Change the sheets','H'],
+['Take the dog to the vet','H'],['Buy dog food','S'],['Replace the smoke alarm battery','H'],['Clean out the fridge','H'],['Change the sheets','H'],
 // Money
 ['Pay the water bill $90','M'],['Do my tax return','M'],['Check the bank statement','M'],['Renew home insurance','M'],['Pay council rates','M'],
 ['Set up a budget','M'],['Transfer money to savings','M'],['Claim the Medicare rebate','M'],['Cancel the Netflix subscription','M'],['Pay the credit card','M'],
@@ -53,8 +53,8 @@ const CORPUS=[
 ['Do a pottery course','G'],['Run a half marathon in 2027','B'],['Travel to Japan someday','G'],['Learn to sew','G'],['Start a podcast','G'],
 ];
 const SETUPS={
- 'Bear’s areas':{lists:()=>listsForStyle('areas'),style:'areas',want:{W:'Work',B:'My Wellbeing',F:'Family',H:'Home',M:'Money',G:'Personal Goals'}},
- 'her own names':{lists:()=>['Work','Kids & Family','Home','Money','Wellbeing','Goals'].map((t,i)=>({id:`c${i}`,title:t,icon:'📝',order:i})),style:'custom',want:{W:'Work',B:'Wellbeing',F:'Kids & Family',H:'Home',M:'Money',G:'Goals'}},
+ 'Bear’s areas':{lists:()=>listsForStyle('areas'),style:'areas',want:{W:'Work',B:'My Wellbeing',F:'Family',H:'Home',M:'Money',G:'Personal Goals',S:'Groceries'}},
+ 'her own names':{lists:()=>['Work','Kids & Family','Home','Money','Wellbeing','Goals'].map((t,i)=>({id:`c${i}`,title:t,icon:'📝',order:i})),style:'custom',want:{W:'Work',B:'Wellbeing',F:'Kids & Family',H:'Home',M:'Money',G:'Goals',S:'Groceries'}},
  'when-and-how lists plus Work and Wellbeing':{lists:()=>[{id:'w1',title:'Work',icon:'💼',order:-2},...STARTER_LISTS.map(l=>({...l})),{id:'w2',title:'Wellbeing',icon:'🩺',order:20}],style:null,want:null},
 };
 async function placed(setup,extra={}){

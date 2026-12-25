@@ -281,7 +281,14 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  // A hand-over she has in mind: the Share Bear message is one tap away, with the person filled in. Nothing is sent.
  const handTo=tasks.find(s=>s.owner&&s.owner.kind!=='child');
  if(handTo){const t=r.added.find(a=>norm(a.title)===norm(sortOne(handTo.text,today).title))||r.added.find(a=>norm(a.title).includes(norm(handTo.text).split(' ').slice(-1)[0]));
-  if(t){asides.push(`${quote(t.title)} is ready to hand to ${handTo.owner!.who} when you are.`);action=action||{label:`Ask ${handTo.owner!.who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(handTo.owner!.who)}`};}}
+  // Or it went on a list ("Get wife to buy lasagne sheets" → Groceries): still hers to hand over, and Bear asks.
+  const onList=t?null:(r.routed?.groups||[]).map(g=>({g,a:[...g.added,...g.already].find(x=>norm(handTo.text).includes(norm(x.title)))})).find(x=>x.a)||null;
+  const who=handTo.owner!.who;
+  if(onList){const lt=await store.get('tasks',onList.a!.id);
+   if(lt&&!lt.understood?.owner)await store.update('tasks',lt.id,{understood:{schema:'lbuit-1',labels:[...new Set([...(lt.understood?.labels||[]),'E07','C17'])],condition:lt.understood?.condition??null,owner:handTo.owner,unsureDate:lt.understood?.unsureDate??false,tentative:lt.understood?.tentative??false,repeats:lt.understood?.repeats||0}});
+   asides.push(`${quote(onList.a!.title)} is on your ${onList.g.title} list. Want to ask ${who} to get it?`);
+   action=action||{label:`Ask ${who}`,href:`/bear/brain/${onList.a!.id}?share=${encodeURIComponent(who)}`};}
+  if(t){asides.push(`${quote(t.title)} is ready to hand to ${who} when you are.`);action=action||{label:`Ask ${who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(who)}`};}}
  const fullNote=asides.join(' ')||null;
  return {...r,agent:null,note:fullNote,afterIds:[...new Set([...r.added.map(a=>a.id),...r.already.map(a=>a.id),...updated])],...(action?{action}:{})} as DropResponse;
 }

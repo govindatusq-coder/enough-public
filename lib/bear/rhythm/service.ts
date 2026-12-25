@@ -16,6 +16,8 @@ import {ensureProfile,activeDayMode} from '../services/profile.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {doneHistory} from '../understand/history.ts';
 import {saidOnce} from '../understand/drop-asks.ts';
+import {habitOf} from './habits.ts';
+import {GROCERY_LIST} from '../lists/grocery-prefs.ts';
 import {todayISO} from '../domain/dates.ts';
 import {flags} from '../flags.ts';
 import {newId} from '../store/store.ts';
@@ -42,7 +44,9 @@ export async function picture(store:BearStore,now:Date,p?:Profile):Promise<Pictu
 // ---------- Drop Bear ----------
 export type RhythmAsk=
  |{kind:'routine';key:string;taskId:string;title:string;routineId:string|null;candidate:string|null;name:string;also:string[]}
- |{kind:'repeat';key:string;taskId:string;title:string;suggest:Repeat;basis:'history'|'library';every:string|null};
+ |{kind:'repeat';key:string;taskId:string;title:string;suggest:Repeat;basis:'history'|'library'|'habit';every:string|null;when?:'morning'|'evening'|null};
+// "Go to bed on time in the new year": a resolution is not said as a one-off.
+const once=(t:Task)=>saidOnce(`${t.title} ${t.sorted?.originalInput||''}`.replace(/\bnew year(?:’|')?s?\b/gi,''));
 const repeatFromDays=(d:number|null):Repeat|null=>d===null?null:d>=6&&d<=8?'week':d>=13&&d<=16?'fortnight':d>=26&&d<=35?'month':d>=340&&d<=390?'year':null;
 const EVERY:Record<Repeat,string>={day:'every day',weekday:'every weekday',week:'every week',fortnight:'every fortnight',month:'every month',year:'every year'};
 
@@ -52,16 +56,16 @@ export async function askAfterDrop(store:BearStore,added:{id?:string|null;title:
  const p=await ensureProfile(store);let s=rhythmOf(p);if(s.off)return null;
  const today=todayISO(tzOf(p),now);const mode=activeDayMode(p,today);
  const gateBase={today,now,dayMode:mode,dayModeToday:!!mode};
- const tasks:{t:Task;pat:Pattern}[]=[];
+ const tasks:{t:Task;pat:Pattern|null}[]=[];
  for(const a of added){if(!a.id)continue;const t=await store.get('tasks',a.id);
   if(!t||t.status!=='open'||t.routineStarter||t.routineId)continue;
   const m=matchTask(t.sorted?.originalInput&&t.sorted.originalInput.length<80?t.sorted.originalInput:t.title,s.mappings)||matchTask(t.title,s.mappings);
-  if(m)tasks.push({t,pat:m.pattern});}
+  if(m)tasks.push({t,pat:m.pattern});else if(habitOf(t.title))tasks.push({t,pat:null});}
  if(!tasks.length)return null;
  const pic=await picture(store,now,p);
  let ask:RhythmAsk|null=null;let evidence=0;
  // 1. A routine: hers first, then one Bear has seen.
- for(const {t,pat} of tasks){if(ask)break;
+ for(const {t,pat} of tasks){if(ask)break;if(!pat)continue;
   for(const r of s.routines){if(r.paused)continue;const members=[...r.core,...r.usual,...r.conditional];
    if(!members.includes(pat.id))continue;const key=`routine:${r.id}:${pat.id}`;
    const ev=pic.occ.filter(o=>o.patternId===pat.id).length;
@@ -76,13 +80,20 @@ export async function askAfterDrop(store:BearStore,added:{id?:string|null;title:
  // 2–3. A repeat, from what she has done, then from the library. Not for things she already has repeating.
  // A job in one of her routines is done on that occasion: it isn't also asked about as a repeat.
  const inRoutine=new Set(s.routines.flatMap(r=>[...r.core,...r.usual,...r.conditional]));
- for(const {t,pat} of tasks){if(ask)break;if(t.repeat||inRoutine.has(pat.id))continue;
+ // A thing on her shopping list is a list item, not a job that comes round (a master list keeps her regulars). It can still
+ // be part of a routine (groceries in Saturday errands), above.
+ const shopping=new Set((p.lists||[]).filter(l=>GROCERY_LIST.test(l.title)).map(l=>l.id));
+ for(const {t,pat} of tasks){if(ask)break;if(t.repeat||(pat&&inRoutine.has(pat.id))||(t.listId&&shopping.has(t.listId)))continue;
   if(await isBill(store,t.id))continue;
-  const rec=pic.recurrences.find(r=>r.patternId===pat.id);const fromHistory=rec?.steady?repeatFromDays(rec.medianDays):null;
-  const key=`repeat:${pat.id}`;
+  const rec=pat?pic.recurrences.find(r=>r.patternId===pat.id):undefined;const fromHistory=rec?.steady?repeatFromDays(rec.medianDays):null;
+  const habit=habitOf(t.title);
+  const key=pat&&!habit?`repeat:${pat.id}`:`repeat:habit:${habit?.id}`;
   if(fromHistory){if(!mayAsk(s,key,{...gateBase,evidence:rec!.count}).ok)continue;
    ask={kind:'repeat',key,taskId:t.id,title:t.title,suggest:fromHistory,basis:'history',every:`You’ve done this about ${EVERY[fromHistory]} (${rec!.count} times).`};evidence=rec!.count;break;}
-  if(pat.ask&&!normalise(t.title).explicitRepeat&&!saidOnce(`${t.title} ${t.sorted?.originalInput||''}`)){if(!mayAsk(s,key,{...gateBase,evidence:rec?.count||0}).ok)continue;
+  // A daily habit (bedtime, water, vitamins): "Every night" / "Every day".
+  if(habit&&!normalise(t.title).explicitRepeat&&!once(t)){if(!mayAsk(s,key,{...gateBase,evidence:rec?.count||0}).ok)continue;
+   ask={kind:'repeat',key,taskId:t.id,title:t.title,suggest:habit.suggest,basis:'habit',every:null,when:habit.when};evidence=rec?.count||0;break;}
+  if(pat?.ask&&!normalise(t.title).explicitRepeat&&!once(t)){if(!mayAsk(s,key,{...gateBase,evidence:rec?.count||0}).ok)continue;
    ask={kind:'repeat',key,taskId:t.id,title:t.title,suggest:pat.ask,basis:'library',every:null};evidence=rec?.count||0;break;}
  }
  if(!ask)return null;
@@ -154,8 +165,24 @@ const labels=(ids:string[])=>ids.map(id=>patternById(id)?.label||id);
 const whenText=(weekday:number|null,window:string|null)=>weekday===null&&!window?null:weekday!==null&&window?`${DAYS[weekday]} ${window}s`:weekday!==null?`${DAYS[weekday]}s`:`${window}s`;
 
 /** Her routines (with what's open in each) and, at most once a day, one routine Bear has noticed. */
-export async function brainView(store:BearStore,now=new Date()):Promise<{on:boolean;off:boolean;routines:RoutineView[];discovery:Discovery|null;leverage:boolean}>{
- if(!flags.rhythmEngine()||!flags.rhythmRoutines())return {on:false,off:false,routines:[],discovery:null,leverage:false};
+export interface Maybe{taskId:string;title:string;suggest:Repeat;when:'morning'|'evening'|null;key:string;habit:boolean}
+/** Jobs already on her lists that look like they come round (a habit such as bedtime, or medication, rego). Shown when she
+ *  opens Routines, one tap each; "Not a routine" is remembered for that job. Nothing changes without a tap. */
+async function maybeRoutines(store:BearStore,s:RhythmState,open:Task[],p:Profile):Promise<Maybe[]>{
+ const shopping=new Set((p.lists||[]).filter(l=>GROCERY_LIST.test(l.title)).map(l=>l.id));
+ if(s.off)return [];const out:Maybe[]=[];
+ for(const t of open){if(out.length>=12)break;
+  if(t.repeat||t.routineStarter||t.routineId||t.isDemo||t.wishlist||s.turned[`maybe:${t.id}`]||(t.listId&&shopping.has(t.listId)))continue;
+  if(normalise(t.title).explicitRepeat||once(t))continue;
+  const h=habitOf(t.title);let suggest:Repeat|null=h?.suggest||null;
+  if(!h){const m=matchTask(t.title,s.mappings);if(!m?.pattern.ask||s.turned[`repeat:${m.pattern.id}`]?.forever)continue;suggest=m.pattern.ask;}
+  if(!suggest||await isBill(store,t.id))continue;
+  out.push({taskId:t.id,title:t.title,suggest,when:h?.when||null,key:`maybe:${t.id}`,habit:!!h});}
+ return out.sort((a,b)=>Number(b.habit)-Number(a.habit)).slice(0,4);
+}
+
+export async function brainView(store:BearStore,now=new Date(),mark=true):Promise<{on:boolean;off:boolean;routines:RoutineView[];discovery:Discovery|null;maybe:Maybe[];leverage:boolean}>{
+ if(!flags.rhythmEngine()||!flags.rhythmRoutines())return {on:false,off:false,routines:[],discovery:null,maybe:[],leverage:false};
  const p=await ensureProfile(store);let s=rhythmOf(p);const tz=tzOf(p);const today=todayISO(tz,now);
  const pic=await picture(store,now,p);
  const open=await store.list('tasks',{where:[{column:'status',value:'open'}],limit:5000});
@@ -175,9 +202,9 @@ export async function brainView(store:BearStore,now=new Date()):Promise<{on:bool
   if(!seenToday&&!mayAsk(s,key,{today,now,evidence:c.days,dayMode:mode,dayModeToday:!!mode}).ok)continue;
   if(seenToday&&(s.off||s.turned[key]))continue;
   discovery={key:c.key,name:c.name,when:whenText(c.weekday,c.window),core:labels(c.core),usual:labels(c.usual),conditional:labels(c.conditional),days:c.days};
-  if(!seenToday){s={...shown(s,today)};s={...s,today:{...s.today!,keys:[...(s.today!.keys||[]),key]}};await save(store,p,s);}
+  if(!seenToday&&mark){s={...shown(s,today)};s={...s,today:{...s.today!,keys:[...(s.today!.keys||[]),key]}};await save(store,p,s);}
   break;}
- return {on:true,off:s.off,routines,discovery,leverage:flags.rhythmLeverage()};
+ return {on:true,off:s.off,routines,discovery,maybe:await maybeRoutines(store,s,open,p),leverage:flags.rhythmLeverage()};
 }
 
 /** Ideas for taking a job off her mind for good (flag rhythmLeverage, off by default). Ideas only: nothing is bought or booked. */

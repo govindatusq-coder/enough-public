@@ -6,20 +6,30 @@ import {useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
+import {dailyLabel,type Repeat} from '@/components/bear/drop-asks';
 
 interface RoutineView{id:string;name:string;when:string|null;next:string|null;paused:boolean;source:string;core:string[];usual:string[];conditional:string[];prep:string[];open:{id:string;title:string}[];lastAt:string|null;resting:boolean}
 interface Discovery{key:string;name:string;when:string|null;core:string[];usual:string[];conditional:string[];days:number}
-interface View{on:boolean;off:boolean;routines:RoutineView[];discovery:Discovery|null}
+interface Maybe{taskId:string;title:string;suggest:Repeat;when:'morning'|'evening'|null;key:string;habit:boolean}
+interface View{on:boolean;off:boolean;routines:RoutineView[];discovery:Discovery|null;maybe?:Maybe[]}
 const and=(xs:string[])=>xs.length<2?xs.join(''):`${xs.slice(0,-1).join(', ')} and ${xs[xs.length-1]}`;
 
-export function RhythmRoutines({say,onCount}:{say:(t:string)=>void;onCount?:(n:number)=>void}){
+export function RhythmRoutines({say,onCount,onChanged}:{say:(t:string)=>void;onCount?:(n:number)=>void;onChanged?:()=>void}){
  const [v,setV]=useState<View|null>(null);const [busy,setBusy]=useState(false);const [removing,setRemoving]=useState<string|null>(null);
  const load=useCallback(()=>apiGet<View>('/api/bear/rhythm').then(r=>{setV(r);onCount?.(r.routines.length);}).catch(()=>setV(null)),[onCount]);
  useEffect(()=>{void load();},[load]);
  async function act(body:Record<string,unknown>,msg:string){setBusy(true);try{await apiSend('/api/bear/rhythm',body);say(msg);await load();}catch{say('That didn’t save just now.');}finally{setBusy(false);}}
  if(!v||!v.on)return null;
- const d=v.discovery;
+ const d=v.discovery;const maybe=v.maybe||[];
+ async function make(m:Maybe){setBusy(true);try{await apiSend(`/api/bear/tasks/${m.taskId}/repeat`,{repeat:m.suggest});await apiSend('/api/bear/rhythm',{action:'repeat_set',key:m.key}).catch(()=>null);
+  say(`${m.title}: ${dailyLabel(m.suggest,m.when).toLowerCase()}. Tick it off and the next one comes round.`);onChanged?.();await load();}catch{say('That didn’t save just now.');}finally{setBusy(false);}}
  return <div className="rhythm-routines">
+  {maybe.length>0&&<div className="rhythm-found rhythm-maybe">
+   <p className="small"><strong>These look like routines.</strong> One tap and they come round by themselves.</p>
+   {maybe.map(m=><div key={m.taskId} className="rhythm-maybe-row"><span className="rhythm-maybe-title">{m.title}</span>
+    <div className="chips"><button type="button" className="chip on" disabled={busy} onClick={()=>void make(m)}>{dailyLabel(m.suggest,m.when)}</button>
+     <button type="button" className="chip" disabled={busy} onClick={()=>void act({action:'never',key:m.key},'Fine. Bear won’t ask about that one again.')}>Not a routine</button></div></div>)}
+  </div>}
   {d&&!v.off&&<div className="rhythm-found">
    <p className="small"><strong>Bear noticed</strong> {d.when?`on ${d.when} `:''}you often do {and([...d.core,...d.usual])} together ({d.days} times).{d.conditional.length?` Sometimes ${and(d.conditional)} too.`:''} Keep it as <strong>{d.name}</strong>?</p>
    <div className="chips"><button type="button" className="chip on" disabled={busy} onClick={()=>void act({action:'keep_routine',candidate:d.key},`Kept as ${d.name}.`)}>Keep it</button>

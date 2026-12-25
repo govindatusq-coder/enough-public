@@ -49,7 +49,7 @@ test('undo has limits: not after a few hours, not after something else happened,
 });
 
 test('sent is only for a draft Bear has ready',async()=>{
- const s=await user();const r=await unload(s,null,{text:'Buy milk',via:'text'},NOW);
+ const s=await user();const r=await unload(s,null,{text:'Buy a new kettle',via:'text'},NOW);
  await assert.rejects(stepAction(s,r.added[0].id,{action:'sent'},NOW),/already_done/);
 });
 

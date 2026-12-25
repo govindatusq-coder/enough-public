@@ -175,6 +175,8 @@ export interface Profile extends Owned{
  systemHints?:Record<string,import('../systems/types.ts').SystemHint>;
  // Bear Rhythm (lib/bear/rhythm): her confirmed routines, wordings she confirmed, and suggestions she turned down. Optional.
  rhythm?:import('../rhythm/state.ts').RhythmState|null;
+ /** Type and brand she likes, by grocery thing. */
+ groceryPrefs?:Record<string,import('../lists/grocery-prefs.ts').GroceryPref&{at:string}>;
  facts?:import('../systems/types.ts').Fact[];
  // Proactive Help opportunities she has seen or answered (id → state), so nothing is offered twice and ignored ones slow Bear down.
  prepRequests?:import('../systems/types.ts').PrepRequest[];
@@ -348,6 +350,8 @@ export interface Task extends Owned{
  routineStarter?:string|null;
  // Bear Rhythm: the confirmed routine this job is part of ("Saturday errands"), if she added it to one.
  routineId?:string|null;
+ /** What she likes for a grocery thing: type and brand (lib/bear/lists/grocery-prefs.ts). */
+ pref?:import('../lists/grocery-prefs.ts').GroceryPref|null;
  /** How a routine fits her week (days, time of day, school terms), from Bear Brain's Routines list. Absent on older rows. */
  routine?:import('../understand/routine-settings.ts').RoutineSettings|null;
  /** The answers given to "Bear, help me with this" (lib/bear/rre/brief.ts), so Bear never asks twice. Absent on older rows. */

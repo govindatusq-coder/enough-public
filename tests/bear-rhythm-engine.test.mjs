@@ -129,3 +129,26 @@ test('history beats the library: “You’ve done this about every fortnight”'
  const NOW=new Date(at('2026-12-10',9));const a=await askAfterDrop(s,(await dropBear(s,null,{text:'Mow the lawn',via:'text'},{},NOW)).added,NOW);
  assert.equal(a?.kind,'repeat');assert.equal(a.basis,'history');assert.equal(a.suggest,'fortnight');assert.match(a.every,/every fortnight \(5 times\)/);
 });
+
+import {habitOf} from '../lib/bear/rhythm/habits.ts';
+test('daily habits are routines: bedtime, water, vitamins; one-offs and chores are not',()=>{
+ for(const t of ['Go to bed on time for 2027','Get to bed by 10','Early nights','Drink more water','Drink 2 litres of water','Take my vitamins','Meditate','Journal','Read before bed','Floss','Exercise more','Phone away by 9'])assert.ok(habitOf(t),t);
+ assert.equal(habitOf('Go to bed on time for 2027').when,'evening');assert.equal(habitOf('Take my vitamins').when,'morning');
+ for(const t of ['Go to bed early tonight','Buy a new bed','Water the plants','Take the bins out','Book flights','Do the dishes','Feed the cat','Early night before the flight','Pay the water bill'])assert.equal(habitOf(t),null,t);
+});
+test('“Go to bed on time for 2027” is offered as a routine at Drop Bear, and jobs already on her lists can be set up in one tap',async()=>{
+ const s=await user();const NOW=new Date('2026-12-25T20:00:00+11:00');
+ const r=await dropBear(s,null,{text:'Go to bed on time for 2027',via:'text'},{},NOW);
+ const a=await askAfterDrop(s,items(r),NOW);
+ assert.equal(a?.kind,'repeat');assert.equal(a.basis,'habit');assert.equal(a.suggest,'day');assert.equal(a.when,'evening');
+ const n=await user();const rn=await dropBear(n,null,{text:'Go to bed in the new year',via:'text'},{},NOW);const an=await askAfterDrop(n,items(rn),NOW);assert.equal(an?.basis,'habit','a resolution is not a one-off: '+JSON.stringify([rn.added,rn.routed,an]));
+ // Already on her lists, never asked (made before this existed): Bear Brain → Routines lists them, habits first.
+ const o=await user();
+ for(const t of ['Refill my sleep medication','Go to bed on time for 2027','Call Mum','Restock stimulant medication'])await dropBear(o,null,{text:t,via:'text'},{},NOW);
+ const before=(await o.list('profiles'))[0].rhythm?.today?.n||0;
+ const v=await brainView(o,NOW,false);
+ assert.deepEqual(v.maybe.map(m=>[m.title,m.suggest]),[['Go to bed on time for 2027','day'],['Refill my sleep medication','month'],['Restock stimulant medication','month']]);
+ assert.equal((await o.list('profiles'))[0].rhythm?.today?.n||0,before,'a peek is not counted as a suggestion');
+ await answer(o,{action:'never',key:v.maybe[1].key},NOW);
+ assert.deepEqual((await brainView(o,NOW,false)).maybe.map(m=>m.title),['Go to bed on time for 2027','Restock stimulant medication'],'“Not a routine” is remembered');
+});

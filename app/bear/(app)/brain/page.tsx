@@ -60,7 +60,7 @@ export default function BearBrain(){
  const [brain,setBrain]=useState<Brain|null>(()=>peek<Brain>('/api/bear/rre/brain'));const [board,setBoard]=useState<BoardView|null>(()=>peek<{board?:BoardView}>('/api/bear/board')?.board||null);const [err,setErr]=useState<string|null>(null);
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
- const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const [kept,setKept]=useState(0);const sb=useShareBear();
+ const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const [kept,setKept]=useState(0);const [toCheck,setToCheck]=useState(0);const sb=useShareBear();
  const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [inviting,setInviting]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);const [finishedOpen,setFinishedOpen]=useState(false);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
@@ -72,6 +72,9 @@ export default function BearBrain(){
    const o=new URLSearchParams(window.location.search).get('open');if(o){setOpen(x=>({...x,[o]:true}));setTimeout(()=>document.querySelector(`[data-drop="${CSS.escape(o)}"]`)?.scrollIntoView({block:'start'}),60);}setErr(null);})
   .catch(e=>{const x=e as {status?:number;message:string};if(x.status===401)router.replace('/bear/signin');else setErr(x.message);}),[router]);
  useEffect(()=>{load();},[load]);
+ // Jobs on her lists that look like routines (bedtime, medication): counted on the Routines heading so she sees there's
+ // something to set up. A look only; nothing is counted as shown.
+ useEffect(()=>{apiGet<{maybe?:unknown[]}>('/api/bear/rhythm?peek=1').then(r=>setToCheck(r.maybe?.length||0)).catch(()=>{});},[]);
  // School names (Settings → family) help Bear guess the school type for school-day routines. Read once, when Routines opens.
  useEffect(()=>{if(!rhythmOpen||schools)return;apiGet<{profile:{family?:{school?:string|null}[]}}>('/api/bear/profile').then(r=>setSchools((r.profile.family||[]).map(f=>f.school||'').filter(Boolean))).catch(()=>setSchools([]));},[rhythmOpen,schools]);
  // My Wins: just the count, as a small link at the bottom.
@@ -150,8 +153,8 @@ export default function BearBrain(){
     {prioOpen&&(prio.length?<ul className="v2-plist">{prio.map(i=>row(i))}</ul>:<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing needs your attention right now.</p>)}
    </section>
    <section className="v2-card v2-fold" aria-labelledby="rh-h" data-tour="brain-routines">
-    <button type="button" className="v2-fold-head" aria-expanded={rhythmOpen} onClick={()=>setRhythmOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.repeat()}</span><span id="rh-h">Routines{routines.length?` (${routines.length})`:''}</span><span className={`v2-chev${rhythmOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {rhythmOpen&&<RhythmRoutines say={say} onCount={setKept}/>}
+    <button type="button" className="v2-fold-head" aria-expanded={rhythmOpen} onClick={()=>setRhythmOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.repeat()}</span><span id="rh-h">Routines{routines.length?` (${routines.length})`:''}{toCheck&&!rhythmOpen?<span className="small muted"> · {toCheck} to set up</span>:null}</span><span className={`v2-chev${rhythmOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
+    {rhythmOpen&&<RhythmRoutines say={say} onCount={setKept} onChanged={()=>{setToCheck(n=>Math.max(0,n-1));void load();}}/>}
     {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><Safe key={t.id} fallback={plain(t.id,t.title)}><li><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
       <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
       {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li></Safe>)}</ul></div>)

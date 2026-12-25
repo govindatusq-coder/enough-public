@@ -39,7 +39,28 @@ const GROCERY=new Set(('milk eggs egg bread butter cheese yoghurt yogurt cream s
  'pork sausages bacon ham salmon tuna prawns fish tofu juice water softdrink soda chips biscuits crackers chocolate snacks jam honey vegemite '+
  'peanut nuts almonds sauce ketchup mayo mayonnaise oil vinegar salt pepper spices cumin paprika stock tins tinned soup wraps rolls tortillas '+
  'loaf sourdough muffins bagels pizza icecream frozen nappies wipes toothpaste shampoo soap detergent dishwashing toilet tissues '+
- 'paper towels foil glad bin bags cat dog food biscuits kibble formula baby lunchbox fruit veg vegetables meat bread').split(/\s+/));
+ 'paper towels foil glad bin bags cat dog food biscuits kibble formula baby lunchbox fruit veg vegetables meat bread '+
+ 'lasagne lasagna spaghetti penne fettuccine linguine gnocchi ravioli tortellini macaroni couscous quinoa lentils chickpeas hummus '+
+ 'pesto passata parmesan mozzarella ricotta feta haloumi halloumi cheddar brie custard jelly scones crumpets pastry yeast cocoa '+
+ 'milo weetbix cornflakes granola sultanas raisins dates lettuce celery pumpkin kale beetroot leeks herbs coriander parsley basil '+
+ 'mint ginger chilli steak schnitzel drumsticks thighs fillets nuggets dumplings stirfry curry paste coconut mangoes mango '+
+ 'kiwi watermelon peaches plums nectarines cherries pineapple').split(/\s+/));
+// One grocery thing on its own ("buy fresh lasagne sheets", "get my wife to pick up milk"). The last word is the thing, so
+// "printer paper" or "bed sheets" aren't groceries; words that are only grocery in company are left out.
+const ALONE_NOT=new Set(['paper','stock','toilet','dog','cat','baby','glad','frozen','bags','tins','water','oil','salt','pepper','sauce','food','formula','soap','dates','mint','pastry']);
+const GROCERY_PAIR=/\b(?:lasagne|lasagna|pasta|filo|puff)\s+sheets\b|\b(?:cat|dog)\s+food\b|\btoilet\s+paper\b|\bolive\s+oil\b|\bsoy\s+sauce\b|\btomato\s+sauce\b|\bpuff\s+pastry\b/i;
+export function groceryOne(t:string):string|null{
+ if(/[,;\n]/.test(t))return null;
+ const body=t.trim().replace(/[.!]+$/,'')
+  .replace(/^(?:[Pp]lease\s+)?(?:(?:[Aa]sk|[Gg]et|[Hh]ave|[Tt]ell)\s+(?:my\s+|the\s+)?(?:partner|husband|wife|hubby|missus|other half|(?!Them\b|Him\b|Her\b|Someone\b|Everyone\b)[A-Z][a-z]+)\s+(?:to|too)\s+)/,'')
+  .replace(/^(?:(?:i|we)\s+)?(?:(?:need|have|got)\s+to\s+|must\s+|gotta\s+)?/i,'');
+ const m=/^(?:buy|get|grab|pick\s+up|need|order)\s+(?:some\s+|more\s+|a\s+|an\s+|the\s+)?([a-z][a-z'’ -]*)$/i.exec(body);if(!m)return null;
+ const thing=m[1].trim();const words=thing.toLowerCase().split(/\s+/);
+ if(words.length>4||words.some(w=>/^(?:for|from|at|to|on|by|before|after|tomorrow|today|tonight|this|next|and|or|with)$/.test(w)))return null;
+ const last=words[words.length-1];
+ if(!GROCERY_PAIR.test(thing)&&(!(GROCERY.has(last)||GROCERY.has(last.replace(/s$/,'')))||ALONE_NOT.has(last)))return null;
+ return cap(thing);
+}
 export const groceryHits=(m:string)=>tokensOf(m).some(w=>GROCERY.has(w)||GROCERY.has(w.replace(/s$/,'')));
 const tokensOf=(m:string)=>m.toLowerCase().replace(/[’']s\b/g,'').split(/[^a-z]+/).filter(Boolean);
 type CatType={id:string;ctx:string;title:string;m:string[]};
@@ -362,6 +383,8 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  // Grocery things said without commas ("milk eggs bread", "need milk eggs and bread") are still a grocery list.
  const bare=groceryRun(t);
  if(bare)return {kind:'route',groups:[forFamily(GROCERIES,bare.map(m=>member(m,today)),ctx,recent,'groceries')],loose:[]};
+ const one=groceryOne(t);
+ if(one)return {kind:'route',groups:[forFamily(GROCERIES,[member(one,today)],ctx,recent,'groceries')],loose:[]};
  // 2–3. Split by shared purpose: each sentence is a collection, part of an occasion, or a loose thing.
  const sentences=t.split(/(?<=[.!?;])\s+/).map(s=>s.trim().replace(/^(?:also|and|plus|oh and)[,\s]+/i,'')).filter(Boolean);
  const groups:Group[]=[];const loose:Loose[]=[];

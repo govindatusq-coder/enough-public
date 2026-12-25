@@ -23,6 +23,7 @@ import {briefFor,type BriefAnswers} from '@/lib/bear/rre/brief';
 import {HelpBrief} from '@/components/bear/help-brief';
 import {PartsCard} from '@/components/bear/parts-card';
 import {RoutineEdit} from '@/components/bear/routine-ask';
+import {GroceryPrefRow} from '@/components/bear/drop-asks';
 import type {BoardTask} from '@/lib/bear/board/service';
 import {binsLine,routineWords} from '@/lib/bear/understand/routine-settings';
 
@@ -85,7 +86,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
  const sb=useShareBear();const [asking,setAsking]=useState<{preset:{name:string;phone:string}|null}|null>(null);
  // From Drop Bear's "Ask Tom": Share Bear opens with the person filled in. Nothing is sent until she sends it.
  useEffect(()=>{const q=new URLSearchParams(window.location.search);const who=(q.get('share')||'').trim().slice(0,40);if(!who)return;
-  queueMicrotask(()=>setAsking({preset:{name:who,phone:''}}));q.delete('share');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));},[]);
+  // "your wife" (Bear doesn't know her name yet): open at who, to pick or type it.
+  queueMicrotask(()=>setAsking({preset:/^your\s/i.test(who)?null:{name:who,phone:''}}));q.delete('share');history.replaceState(history.state,'',window.location.pathname+(q.toString()?'?'+q:''));},[]);
  // When Share Bear news has just updated this task (an answer, a "done"), show the task as it is now.
  const sbStatus=sb.state?.requests.find(r=>r.taskId===id)?.status;useEffect(()=>{if(sbStatus&&d?.delegation&&d.delegation.status!==sbStatus)load();},[sbStatus]);// eslint-disable-line react-hooks/exhaustive-deps
  async function act(key:string,path:string,body:unknown,after?:string|((next:Detail)=>string|null)){setBusy(key);setErr(null);const was=d?.taskStatus==='done'||d?.status==='completed';
@@ -135,6 +137,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   </section>;})()}
   {saved&&<p className="note teal" role="status" style={{marginTop:10}}>{saved}{nextId&&<> <Link href={`/bear/brain/${nextId}`} className="linklike">Open it</Link></>}</p>}
   {giving&&<p className="note teal" role="status" style={{marginTop:10}}>Bear is on it: looking into this now. A search can take a minute or two.</p>}
+  {d.listId&&/\b(?:groceries|grocery|shopping|woolies|woolworths|coles|aldi|iga|costco|supermarket)\b/i.test(lists.find(l=>l.id===d.listId)?.title||'')&&<GroceryPrefRow taskId={d.id} title={d.title} pref={d.pref}/>}
   {req&&<DelegationPanel r={req} onChanged={refresh} askAgain={preset=>setAsking({preset})}/>}
   {asking&&<ShareBearSheet task={{id:d.id,title:d.title,due:d.dueAt||d.deadlines.outcome,dueTime:d.dueTime}} state={sb.state} preset={asking.preset} packageText={pkg} onClose={()=>setAsking(null)} onDone={refresh}/>}
   {err&&<p className="note coral" role="alert" style={{marginTop:10}}>{err}</p>}

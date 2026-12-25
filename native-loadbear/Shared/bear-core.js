@@ -441,7 +441,21 @@
   var STOP2 = /* @__PURE__ */ new Set(["the", "and", "for", "with", "some", "more", "list", "lists", "things", "stuff", "my", "our", "your", "this", "that", "next", "new", "a", "an", "to", "of", "on", "in", "at", "it", "is", "be", "get", "buy", "need", "want", "order", "orders", "items", "item", "time", "when", "have", "organise", "organize", "permitting", "follow", "up"]);
   var tokens = (s) => [...new Set(s.toLowerCase().replace(/[’']s\b/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP2.has(w)))];
   var DAYS2 = /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|tonight|weekend)$/;
-  var GROCERY = new Set("milk eggs egg bread butter cheese yoghurt yogurt cream sugar flour rice pasta noodles cereal oats muesli coffee tea bananas banana apples apple oranges pears grapes berries strawberries blueberries lemons limes avocado avocados tomatoes tomato potatoes onions onion garlic carrots carrot lettuce spinach broccoli cucumber capsicum zucchini mushrooms corn peas beans chicken mince beef lamb pork sausages bacon ham salmon tuna prawns fish tofu juice water softdrink soda chips biscuits crackers chocolate snacks jam honey vegemite peanut nuts almonds sauce ketchup mayo mayonnaise oil vinegar salt pepper spices cumin paprika stock tins tinned soup wraps rolls tortillas loaf sourdough muffins bagels pizza icecream frozen nappies wipes toothpaste shampoo soap detergent dishwashing toilet tissues paper towels foil glad bin bags cat dog food biscuits kibble formula baby lunchbox fruit veg vegetables meat bread".split(/\s+/));
+  var GROCERY = new Set("milk eggs egg bread butter cheese yoghurt yogurt cream sugar flour rice pasta noodles cereal oats muesli coffee tea bananas banana apples apple oranges pears grapes berries strawberries blueberries lemons limes avocado avocados tomatoes tomato potatoes onions onion garlic carrots carrot lettuce spinach broccoli cucumber capsicum zucchini mushrooms corn peas beans chicken mince beef lamb pork sausages bacon ham salmon tuna prawns fish tofu juice water softdrink soda chips biscuits crackers chocolate snacks jam honey vegemite peanut nuts almonds sauce ketchup mayo mayonnaise oil vinegar salt pepper spices cumin paprika stock tins tinned soup wraps rolls tortillas loaf sourdough muffins bagels pizza icecream frozen nappies wipes toothpaste shampoo soap detergent dishwashing toilet tissues paper towels foil glad bin bags cat dog food biscuits kibble formula baby lunchbox fruit veg vegetables meat bread lasagne lasagna spaghetti penne fettuccine linguine gnocchi ravioli tortellini macaroni couscous quinoa lentils chickpeas hummus pesto passata parmesan mozzarella ricotta feta haloumi halloumi cheddar brie custard jelly scones crumpets pastry yeast cocoa milo weetbix cornflakes granola sultanas raisins dates lettuce celery pumpkin kale beetroot leeks herbs coriander parsley basil mint ginger chilli steak schnitzel drumsticks thighs fillets nuggets dumplings stirfry curry paste coconut mangoes mango kiwi watermelon peaches plums nectarines cherries pineapple".split(/\s+/));
+  var ALONE_NOT = /* @__PURE__ */ new Set(["paper", "stock", "toilet", "dog", "cat", "baby", "glad", "frozen", "bags", "tins", "water", "oil", "salt", "pepper", "sauce", "food", "formula", "soap", "dates", "mint", "pastry"]);
+  var GROCERY_PAIR = /\b(?:lasagne|lasagna|pasta|filo|puff)\s+sheets\b|\b(?:cat|dog)\s+food\b|\btoilet\s+paper\b|\bolive\s+oil\b|\bsoy\s+sauce\b|\btomato\s+sauce\b|\bpuff\s+pastry\b/i;
+  function groceryOne(t2) {
+    if (/[,;\n]/.test(t2)) return null;
+    const body = t2.trim().replace(/[.!]+$/, "").replace(/^(?:[Pp]lease\s+)?(?:(?:[Aa]sk|[Gg]et|[Hh]ave|[Tt]ell)\s+(?:my\s+|the\s+)?(?:partner|husband|wife|hubby|missus|other half|(?!Them\b|Him\b|Her\b|Someone\b|Everyone\b)[A-Z][a-z]+)\s+(?:to|too)\s+)/, "").replace(/^(?:(?:i|we)\s+)?(?:(?:need|have|got)\s+to\s+|must\s+|gotta\s+)?/i, "");
+    const m = /^(?:buy|get|grab|pick\s+up|need|order)\s+(?:some\s+|more\s+|a\s+|an\s+|the\s+)?([a-z][a-z'’ -]*)$/i.exec(body);
+    if (!m) return null;
+    const thing = m[1].trim();
+    const words = thing.toLowerCase().split(/\s+/);
+    if (words.length > 4 || words.some((w) => /^(?:for|from|at|to|on|by|before|after|tomorrow|today|tonight|this|next|and|or|with)$/.test(w))) return null;
+    const last = words[words.length - 1];
+    if (!GROCERY_PAIR.test(thing) && (!(GROCERY.has(last) || GROCERY.has(last.replace(/s$/, ""))) || ALONE_NOT.has(last))) return null;
+    return cap2(thing);
+  }
   var groceryHits = (m) => tokensOf(m).some((w) => GROCERY.has(w) || GROCERY.has(w.replace(/s$/, "")));
   var tokensOf = (m) => m.toLowerCase().replace(/[’']s\b/g, "").split(/[^a-z]+/).filter(Boolean);
   var TYPES = catalogue_default.types;
@@ -781,6 +795,8 @@
     if (shopTask) return { kind: "route", groups: [forFamily(GROCERIES, [member(shopTask, today)], ctx, recent, "the grocery shop")], loose: [] };
     const bare = groceryRun(t2);
     if (bare) return { kind: "route", groups: [forFamily(GROCERIES, bare.map((m) => member(m, today)), ctx, recent, "groceries")], loose: [] };
+    const one = groceryOne(t2);
+    if (one) return { kind: "route", groups: [forFamily(GROCERIES, [member(one, today)], ctx, recent, "groceries")], loose: [] };
     const sentences = t2.split(new RegExp("(?<=[.!?;])\\s+")).map((s) => s.trim().replace(/^(?:also|and|plus|oh and)[,\s]+/i, "")).filter(Boolean);
     const groups = [];
     const loose = [];

@@ -547,7 +547,7 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
  const shown=bearMayShow({...t,rre:plan},aiConsented(ctx.profile));
  const status=hideReady(statusOf(plan,t.status,ctx.today,t),shown);const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status});const list=ctx.lists.find(l=>l.id===cat.id)||null;
  const n=nextForHer(plan);const path=selectedPath(plan);
- return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,routineStarter:t.routineStarter??null,repeat:t.repeat??null,routine:t.routine??null,briefAnswered:t.helpBrief?.at??null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
+ return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,pref:t.pref??null,routineStarter:t.routineStarter??null,repeat:t.repeat??null,routine:t.routine??null,briefAnswered:t.helpBrief?.at??null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
   deadlines:plan.deadlines,deadlineSource:plan.deadlineSource,category:list?{id:list.id,title:list.title,icon:list.icon,by:cat.by}:null,
   pathway:{id:path.id,label:path.label,description:path.description,minutes:path.userMinutes,feasibility:path.feasibility,why:path.why,evidence:path.evidence,chosenBy:plan.chosenBy},
   steps:path.steps.map((s,i)=>({...s,state:i<plan.stepIndex?'done':i===plan.stepIndex?'now':'later'})),
