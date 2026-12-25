@@ -37,7 +37,9 @@ export function learnCategory(l:AdaptiveLearning|null|undefined,a:Pick<Attribute
 // What her corrections say about a new responsibility like this one: a list, once the evidence is real (the same kind of
 // thing filed the same way at least twice, and clearly ahead of any other list).
 export function learnedList(l:AdaptiveLearning|null|undefined,a:Pick<Attributes,'pattern'|'domain'|'contextTags'>,listIds:Set<string>):{listId:string;score:number}|null{
- if(!l?.category.length)return null;const keys=new Set(keysOf(a));const score=new Map<string,number>();const top=new Map<string,number>();
+ // "General" says nothing about where a thing belongs: moving two unrecognised jobs into Work must never send every
+ // unrecognised thing (drinking more water) to Work.
+ if(!l?.category.length||a.domain==='general')return null;const keys=new Set(keysOf(a));const score=new Map<string,number>();const top=new Map<string,number>();
  for(const c of l.category){if(!c.explicit||!keys.has(c.key)||!listIds.has(c.listId))continue;score.set(c.listId,(score.get(c.listId)||0)+WEIGHT(c.key)*Math.min(c.n,5));
   if(c.key.startsWith('pd:')||c.key.startsWith('d:'))top.set(c.listId,Math.max(top.get(c.listId)||0,c.n));}
  const ranked=[...score.entries()].sort((p,q)=>q[1]-p[1]);if(!ranked.length)return null;const [id,s]=ranked[0];const second=ranked[1]?.[1]||0;

@@ -2,6 +2,7 @@
 // Pure functions only (no storage), so every rule is testable. Nothing here invents facts: estimates are ranges,
 // labelled as estimates, with where they came from. Unknown stays unknown.
 import {addDays,daysBetween,formatAU,parseISODate} from '../domain/dates.ts';
+import {domainOf} from '../adaptive/domain.ts';
 
 export type Kind='acquire'|'gifts'|'appointment'|'call'|'form'|'bill'|'followup'|'chore'|'aspiration'|'general';
 export type Method='online'|'phone'|'in_person'|'delegate'|'make'|'borrow'|'other';
@@ -20,6 +21,7 @@ export interface Understood{kind:Kind;outcome:string;people:string[];item:string
  /** Bear's AI read it as a sign-up the rules didn't recognise (lib/bear/rre/signup-ai.ts). */
  signUp?:boolean}
 
+const HABIT=/\b(?:drink (?:more|less|enough|\d+(?:\.\d+)?\s*(?:l|litres?|liters?|glasses))\b|eat (?:more|less|healthier|better|clean)|(?:more|less) (?:vegetables|veggies|fruit|sugar|coffee|caffeine|alcohol|wine|screen time)|less screen time|cut (?:back|down) on|lose (?:\d+\s?kgs?|weight)|quit (?:smoking|vaping|drinking|sugar|caffeine)|go to bed earlier|get (?:more|enough|better) sleep|more sleep|read \d+ books|\d+ books this year|(?:run|do|finish) a (?:half )?marathon|learn (?:to |how to )?[a-z]+|start (?:a|my) (?:podcast|blog|novel|book|vegetable garden|veggie garden|journal)|write a (?:novel|book)|(?:go to the )?gym \d+ times|\d+ times a week|[\d,]{4,} steps)\b/i;
 const cap=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
 // "red scrunchie" -> "a red scrunchie"; plurals and "some ..." are left alone.
 export const withA=(item:string)=>/^(a|an|the|some|my|her|his|their)\s/i.test(item)||/s$/i.test(item)?item:`${/^[aeiou]/i.test(item)?'an':'a'} ${item}`;
@@ -46,12 +48,17 @@ export function kindOf(title:string,original:string,listId:string|null,aiSignUp:
 }
 function kindByRules(title:string,original:string,listId:string|null):Kind{
  const t=`${title} ${original}`;
+ // A habit or a goal for herself ("drink more water in 2027", "eat more vegetables", "lose 5 kg", "read 20 books this year"):
+ // something to grow into at her own pace. Never a purchase ("get more sleep" isn't shopping) and never a to-do to tick off.
+ if(HABIT.test(t)&&!/\b(?:book|appointment|buy|order)\b/i.test(t))return 'aspiration';
  if(listId==='aspire'||/\b(eventually|one day|someday|some day|learn to|take up|start (?:a|my) (?:hobby|business|side)|get fit|improve (?:my )?fitness|dream)\b/i.test(t))return 'aspiration';
  if(/\b(follow[- ]?up|chase|check (?:in|on|back) with|hear back|waiting (?:on|for))\b/i.test(t))return 'followup';
  // Money owed to her ("Get the refund from Myer", "bond back"): someone else has to act, so it's a follow-up, never a purchase.
  if(/\b(refund|reimburse(?:ment|d)?|money back|bond back|deposit back)\b/i.test(t)&&!/\b(?:pay|issue|give)\b.*\brefund\b/i.test(t))return 'followup';
  if(/\b(christmas|xmas|birthday|present|presents|gift|gifts)\b/i.test(t)&&/\b(organi[sz]e|buy|get|sort|plan|presents?|gifts?|ideas?)\b/i.test(t)&&!/\b(party|cake)\b/i.test(t))return 'gifts';
- if(/\b(book|make|schedule|reschedule)\b.*\b(appointment|dentist|doctor|gp|physio\w*|podiatrist|optometrist|haircut|hairdresser|vet|service|check-?up|massage)\b/i.test(t))return 'appointment';
+ if(/\b(book|make|schedule|reschedule)\b.*\b(appointment|dentist|doctor|gp|physio\w*|podiatrist|optometrist|haircut|hairdresser|vet|service|check-?up|massage|facial|mammogram|pap|smear|skin check|blood tests?|eye test|scan|x-?ray|ultrasound|psycholog\w*|counsell\w*|immuni[sz]\w*|vaccin\w*|flu shot|nails|waxing|brows)\b/i.test(t))return 'appointment';
+ // Health checks and shots, however they're said ("skin check with the dermatologist", "get my eyes tested", "Leo's immunisations").
+ if(/\b(?:skin check|mammogram|pap smear|blood tests?|eye test|immuni[sz]ations?|vaccinations?|flu shot|dermatologist|(?:get|have)\s+(?:my|his|her|their|the kids'?|[A-Z][a-z]+(?:'|’)s)\s+(?:eyes|ears|hearing|teeth|bloods?|skin)\s+(?:tested|checked|done|looked at)|(?:get|have)\s+(?:my|the|a)\s+blood test)\b/i.test(t))return 'appointment';
  // "Book the ute in for new tyres", "book Lily in": booking someone or something in is always an appointment.
  if(/(?<!\b(?:a|the|my|this|that|her|his|new|library)\s)\bbook\s+(?:(?:[a-z’']+\s+){1,3}in\b|in\s+(?:the|a|an|my|our)\s+)(?!\s*(?:a|the)?\s*(?:shop|store|bookshop))/i.test(t))return 'appointment';
  // "Get the car serviced", "have the tap fixed", "get my hair cut": someone else does it, so it's a booking, not a purchase.
@@ -68,8 +75,10 @@ function kindByRules(title:string,original:string,listId:string|null):Kind{
  // neither is something to buy.
  // "Need a plumber", "need someone to clean the gutters", "get a quote": a person to arrange, not something to order.
  const person=/\b(?:needs?|get|getting|find|hire)\s+(?:(?:a|an|the|our|my|some|two|three|a few)\s+)?(?:someone|somebody|plumber|electrician|sparky|builder|tradie|mechanic|gardener|cleaner|handyman|carpenter|painter|locksmith|roofer|tiler|arborist|pest control|exterminator|babysitter|sitter|nanny|tutor|dog walker|carer|removalists?|quotes?)\b/i.test(t);
- if(!person&&/\b(needs?(?!\s+to\b)|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
- if(/\b(fix|clean|tidy|declutter|organi[sz]e|sort out|clear out|paint|mow|wash|repair)\b/i.test(t))return 'chore';
+ // Collecting someone ("pick up the kids from swimming") or finding coins at home isn't shopping.
+ const collect=/\b(?:[Pp]ick(?:ing)?\s*up|[Cc]ollect|[Gg]rab|[Gg]et)\s+(?:the\s+|my\s+)?(?:kids?|children|boys|girls|[A-Z][a-z]+)\s+(?:from|at|after)\b/.test(t)||/\b(?:gold coin|coins?|cash|money for)\b/i.test(t);
+ if(!person&&!collect&&/\b(needs?(?!\s+to\b)|buy|get|order|pick up|grab|find)\b/i.test(t)&&!/\b(get back to|get fit|get rid)\b/i.test(t)&&!/\bfind\s+(?:out|ways?|a way|time|how|ideas?|options?|someone|somebody|a (?:babysitter|sitter|nanny|cleaner|tutor|plumber|electrician|builder|tradie|mechanic|gardener|dog walker|carer|new job|job))\b/i.test(t))return 'acquire';
+ if(/\b(fix|clean|tidy|declutter|organi[sz]e|sort out|clear out|paint|mow|wash|repair)\b/i.test(t)||EVERYDAY.test(t))return 'chore';
  return 'general';
 }
 // The thing to get, from "Sarah needs a red scrunchie for Friday" -> "a red scrunchie".
@@ -115,7 +124,15 @@ const PREP_WORTHY=/\b(plan\w*|organi[sz]\w*|sort(?:ing)? out|prepar\w*|arrang\w*
 // Things someone else in a household could reasonably take on. Her own health, money, work and inner life are hers.
 const HANDABLE=/\b(grocer\w*|supermarket|dishwasher|kettle|coffee machine|toilets?|toilet paper|sinks?|showers?|drains?|soap|tissues|surfaces|sweep\w*|porch|patio|balcony|polish\w*|appliances|pest\w*|ant baits|donat\w*|stains?|clothes(?:line)?|shirts|sheets|bedsheets|pillowcases|wardrobes?|buttons|mend\w*|shoes|socks|first-aid|lightbulbs?|filters?|smoke alarms?|decorations|bushes|hedges|leaves|yard|taps|hoses|backpacks|outfits|costumes|house sitter|babysitters?|water bottles|spice jars|refill\w*|restock\w*|scrub\w*|wipe\w*|hang\w*|strip\w*|rotate\w*|sew\w*|rake\w*|prun\w*|clean\w*|wash\w*|laundry|iron\w*|fold\w*|tidy\w*|vacuum\w*|mop\w*|dust\w*|garden\w*|mow\w*|lawn|weed\w*|rubbish|bins?|dishes|cook\w*|meals?|menu|breakfasts?|lunch\w*|dinners?|groceries|shop\w*|buy\w*|pets?|dogs?|cats?|feed\w*|walk\w*|pick(?:ing)? up|drop(?:ping)? off|errands?|car|repair\w*|fix\w*|paint\w*|declutter\w*|sort\w*|organi[sz]\w*|pack\w*|gifts?|cards?|party|parties|uniforms?|school|toys?|beds?|linen|towels?|gutters?|pool|fridge|pantry|freezer|bathroom|kitchen|windows?|floors?|plants?)\b/i;
 const PERSONAL=/\b(my (?:doctor|gp|dentist|psych\w*|therap\w*|counsell\w*|physio)|tax|bank|invoice|bills?|pay(?:ment)?|work|boss|clients?|report|journal\w*|meditat\w*|exercise|gym|medication|prescription)\b/i;
-export const worthPreparing=(title:string,deadline:string|null,minutesGuess:number)=>PREP_WORTHY.test(title)||!!deadline||minutesGuess>=20;
+// Everyday jobs she just does: no plan, no steps, nothing for Bear to prepare.
+export const EVERYDAY=/\b(?:laundry|mow(?:ing)?|vacuum\w*|bins?|rubbish|recycling|dishes|dishwasher|unload|change the sheets|sheets|towels|defrost|thaw|iron(?:ing)?|mop(?:ping)?|wash(?:ing)? up|feed the|water the plants|make the beds?|fold\w*)\b/i;
+// Her own job, her own body, a catch-up or a quick reply: a "what's needed and the budget" plan from Bear would only be noise.
+const NOT_A_PROJECT=/\b(?:rsvp|(?:dinner|lunch|coffee|drinks|brunch|breakfast) with|catch up with|yoga|pilates|gym|class (?:on|this|next)|run\b|walk\b|swim\b)\b/i;
+export const worthPreparing=(title:string,deadline:string|null,minutesGuess:number)=>{
+ if(EVERYDAY.test(title)||NOT_A_PROJECT.test(title))return false;
+ const d=domainOf(title,'general').domain;if(d==='work_admin'||d==='work_deliverables'||d==='wellbeing')return false;
+ return PREP_WORTHY.test(title)||!!deadline||minutesGuess>=20;
+};
 export const handable=(title:string)=>HANDABLE.test(title)&&!PERSONAL.test(title);
 // Bear's starter plan comes first: what to check before doing anything (what's already at home, whether it's already done,
 // who could take it), what's needed, and her budget.
@@ -179,7 +196,7 @@ export function pathwaysFor(u:Understood,ctx:{title:string;original?:string;toda
   case 'aspiration':return [P({id:'small',method:'other',label:'One small step',description:'No deadline. Bear helps you find one small step whenever you feel like it.',userMinutes:[10,30],elapsedDays:null,cost:null,reliability:'medium',disruption:'low',needs:[],leadDays:0,bearLevel:1,feasibility:'feasible',confidence:0.5,
     evidence:[rule('Aspirations never become urgent on their own.')],steps:[step('ideas','Break it into small steps','bear','prepare',1),step('first','Take the first small step','you','act',15,{context:'any'}),step('done','Done for now','you','confirm',1)]})];
   case 'chore':{const prep=worthPreparing(ctx.title,u.deadline,ctx.minutesGuess);return [P({id:'home',method:'in_person',label:'Do it at home',description:'When there’s a gap in the day.',userMinutes:[Math.max(5,ctx.minutesGuess),Math.max(10,ctx.minutesGuess*2)],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:['A bit of time'],leadDays:prep?1:0,bearLevel:1,feasibility:'feasible',confidence:0.5,
-    evidence:[rule('Flexible: fits around everything else.')],steps:[step(prep?'starter':'steps',prep?STARTER_TEXT:'Break it into small steps','bear','prepare',1),step('do',cap(clean(ctx.title)),'you','act',Math.max(5,ctx.minutesGuess),{context:'home'}),step('done','Done','you','confirm',1)]}),
+    evidence:[rule('Flexible: fits around everything else.')],steps:[...(EVERYDAY.test(ctx.title)?[]:[step(prep?'starter':'steps',prep?STARTER_TEXT:'Break it into small steps','bear','prepare',1)]),step('do',cap(clean(ctx.title)),'you','act',Math.max(5,ctx.minutesGuess),{context:'home'}),step('done','Done','you','confirm',1)]}),
    ...(handable(ctx.title)?[askPathway(P)]:[])];}
   default:{const prep=worthPreparing(ctx.title,u.deadline,ctx.minutesGuess);return [P({id:'do',method:'other',label:'Do it',description:prep?'Bear sets out a starter plan first; then it’s yours to do.':'A straightforward one.',userMinutes:[Math.max(2,ctx.minutesGuess),Math.max(5,ctx.minutesGuess)],elapsedDays:null,cost:null,reliability:'high',disruption:'low',needs:[],leadDays:prep?1:0,bearLevel:prep?1:0,feasibility:'feasible',confidence:0.5,
     evidence:[rule(prep?'Worth a short plan before starting.':'No special preparation needed.')],steps:[...(prep?[step('starter',STARTER_TEXT,'bear','prepare',1)]:[]),step('do',cap(clean(ctx.title)),'you','act',Math.max(2,ctx.minutesGuess),{context:'any'}),step('done','Done','you','confirm',1)]}),

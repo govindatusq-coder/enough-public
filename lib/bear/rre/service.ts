@@ -1,6 +1,7 @@
 // RRE part 6: storage. One record per responsibility (the task), with Bear's plan kept on it. Drop Bear creates them,
 // Lighten Load asks the engine for one action, Bear Brain shows them all. All three read the same records.
 import {aiConsented} from '../ai/consent.ts';
+import {areaListFor} from '../adaptive/domain.ts';
 import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
@@ -18,7 +19,8 @@ import {listsOf,minutesFor,suggestList,type BearList} from '../board/logic.ts';
 import {openTasks} from '../board/service.ts';
 import type {Kind,Method} from './model.ts';
 import {advance,buildPlan,currentStep,isStockMessage,realWork,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf as planStatus,switchPathway,bearMayShow,type Plan,type Prepared,type RStatus} from './plan.ts';
-const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
+// A habit or goal grows at her pace: never "Ready for action" or "Captured" like a job waiting to be done.
+const labelFor=(s:RStatus,p:Plan)=>p.kind==='aspiration'&&(s==='captured'||s==='ready'||s==='planning')?'At your own pace':s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
 import {updateTask} from '../services/task-edit.ts';
@@ -110,11 +112,18 @@ const IN_PERSON=/\b(pick(?:ing)? up|collect|drop(?:ping)? off|on the way(?: home
 export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<typeof suggestList>[2],adaptive?:{profile:Profile;status:RStatus}):{id:string;by:'you'|'bear'}{
  const ids=new Set(lists.map(l=>l.id));
  if(t.listId&&ids.has(t.listId))return {id:t.listId,by:'you'};
- if(t.suggestion&&!t.suggestion.ignored&&ids.has(t.suggestion.listId))return {id:t.suggestion.listId,by:'bear'};
+ // A suggestion saved when it was dropped is re-checked below, after what she has taught Bear and the area of life: one
+ // saved from weak evidence (a single shared word like "2027") must not keep a thing in the wrong list.
  // What she has taught Bear about this kind of thing (two or more of her own moves) comes before any rule.
  const attrs=adaptive?attributesOf(t,p,{status:adaptive.status}):null;
  const learned=attrs?learnedList(adaptive!.profile.adaptive,attrs,ids):null;if(learned)return {id:learned.listId,by:'bear'};
- const s=suggestList(t.title,lists,learning)?.listId;
+ const sug=suggestList(t.title,lists,learning);
+ if(sug?.by==='learned'&&ids.has(sug.listId))return {id:sug.listId,by:'bear'};
+ // A list of hers named for an area of life (Work, Wellbeing, Kids, Money…) takes what clearly belongs to that area,
+ // before Bear's when-and-how lists: drinking more water is wellbeing, not Night Time and never Work.
+ const area=areaListFor(`${t.title} ${t.sorted?.originalInput||''}`,p.kind,lists);if(area)return {id:area,by:'bear'};
+ if(t.suggestion&&!t.suggestion.ignored&&ids.has(t.suggestion.listId))return {id:t.suggestion.listId,by:'bear'};
+ const s=sug?.listId;
  if(s&&ids.has(s))return {id:s,by:'bear'};
  // Lists from one of the suggested sets: place by what the responsibility is (its attributes), not its wording.
  if(attrs&&lists.some(l=>isKnownList(l.id)&&!byKindIds.has(l.id))){const r=ruleSuggestion(attrs,lists,delegationFrom(adaptive!.profile.temporal?.dims.delegationAccess??.5,adaptive!.profile.adaptive),adaptive!.profile.listStyle??null);if(r)return {id:r,by:'bear'};}
@@ -122,10 +131,12 @@ export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<ty
  // it's done in person ("pick up the prescription", "on the way home"): then it's an errand, never Night Time.
  const k=p.kind==='acquire'&&IN_PERSON.test(t.title)?'spare':byKind[p.kind];
  if(ids.has(k))return {id:k,by:'bear'};
- // Nothing fits: a general "whenever" list of hers, never simply whichever list happens to be first (that was Night Time).
- const general=lists.find(l=>/\b(time[- ]?permitting|when i have (?:time|capacity)|whenever|any ?time|later|someday|to ?do|other|general|everything else|misc)/i.test(l.title));
- return {id:general?.id||lists.find(l=>!['night','calls','aspire','waiting','followup'].includes(l.id))?.id||lists[0]?.id||'spare',by:'bear'};
+ // Nothing fits: a general "whenever" list of hers. Never simply whichever list happens to be first (that put drinking
+ // water in Work): with no general list it shows under Everything else until she moves it, and Bear learns from that.
+ const general=lists.find(l=>/\b(time[- ]?permitting|when i have (?:time|capacity)|whenever|any ?time|later|to ?do|other|general|everything else|misc)/i.test(l.title));
+ return {id:general?.id||OTHER_LIST,by:'bear'};
 }
+
 const byKindIds=new Set(Object.values(byKind));
 // When Bear can't bring a job's plan up to date (an older record, a failed save), it still shows: with the plan it already
 // had, or one worked out on the spot (not saved). A job of hers is never left off her screens because Bear's planning failed.

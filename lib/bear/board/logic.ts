@@ -2,6 +2,7 @@
 // Principle: design for interrupted lives, not perfectly planned days. Bear suggests; the person decides.
 import type {Profile,Task} from '../domain/types.ts';
 import {localParts} from '../domain/dates.ts';
+import {areaListFor} from '../adaptive/domain.ts';
 
 export interface BearList{id:string;title:string;icon:string;order:number;
  /** Sub-lists inside this list, in order (Gift ideas → Peter, Mum). Absent on older lists. */
@@ -33,7 +34,9 @@ const RULES:{id:string;re:RegExp}[]=[
  {id:'spare',re:/\b(organi[sz]e|tidy|declutter|sort out|clean out|clear out|fix|mould|mold|garage|wardrobe|cupboard|paint)\b/i},
 ];
 const STOP=new Set('a an the to for of and or on in at by with my our your his her their it this that need needs get got do some new up out about from into me i we be is are was'.split(' '));
-export const wordsOf=(title:string)=>[...new Set(title.toLowerCase().replace(/[’']s\b/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w)))];
+// Numbers, years and everyday words ("2027", "more", "week") say nothing about which list a thing belongs in.
+const WEAK=new Set('more less day days week weeks month months year years time times next last every each today tomorrow tonight morning night evening done make sure check book call email send update'.split(' '));
+export const wordsOf=(title:string)=>[...new Set(title.toLowerCase().replace(/[’']s\b/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w)&&!WEAK.has(w)&&!/^\d+$/.test(w)))];
 
 export type Suggestion={listId:string;by:'bear'|'learned'};
 // What the person has done before wins over the built-in rules, but only when there is real overlap:
@@ -43,7 +46,11 @@ export function suggestList(title:string,lists:BearList[],learning:Profile['list
  const score=new Map<string,{words:number;n:number}>();
  for(const l of learning||[]){if(!ids.has(l.listId)||!words.includes(l.word))continue;const s=score.get(l.listId)||{words:0,n:0};s.words++;s.n+=l.n;score.set(l.listId,s);}
  const best=[...score.entries()].sort((a,b)=>(b[1].words-a[1].words)||(b[1].n-a[1].n))[0];
- if(best&&(best[1].words>=2||best[1].n>=2))return {listId:best[0],by:'learned'};
+ // A list of hers named for an area of life (Work, Wellbeing, Kids…) takes what clearly belongs there. One shared word she
+ // filed elsewhere doesn't outweigh that; two shared words do.
+ const area=areaListFor(title,'general',lists);
+ if(best&&(best[1].words>=2||(best[1].n>=2&&(!area||area===best[0]))))return {listId:best[0],by:'learned'};
+ if(area)return {listId:area,by:'bear'};
  for(const r of RULES)if(ids.has(r.id)&&r.re.test(title))return {listId:r.id,by:'bear'};
  return null;
 }

@@ -7,12 +7,9 @@ import {minutesFor,readinessOf,type Readiness} from '../board/logic.ts';
 import {selectedPath,type Plan,type RStatus} from '../rre/plan.ts';
 import {delegationEligible} from '../rre/share-pick.ts';
 import type {Capability} from './capabilities.ts';
-import {isWork,workAdmin} from '../domain/work.ts';
 
-export const DOMAINS=['meals','cleaning_laundry','school_admin','childcare','child_health','wellbeing','work_admin','work_deliverables',
- 'finances','home_maintenance','transport','shopping','family_coordination','adult_caregiving','pets','digital_admin','social',
- 'travel','replenishment','personal_goals'] as const;
-export type Domain=typeof DOMAINS[number]|'general';
+export {DOMAINS,domainOf,type Domain} from './domain.ts';
+import {domainOf,type Domain} from './domain.ts';
 export type Effort='low'|'medium'|'high'|'unknown';
 export type ExecutionMode='human'|'agent_preparation'|'agent_execution'|'shared'|'delegated';
 export type LabourWho='bear'|'you'|'someone_else'|'done'|'not_needed';
@@ -32,34 +29,6 @@ export interface Attributes{
 }
 export type Awareness='captured'|'understood_not_ready'|'ready_for_her'|'prepared_for_approval'|'in_progress'|'awaiting_external'|'accepted_by_other'|'monitored'|'completed'|'cancelled';
 
-const DOMAIN_RULES:[Domain,RegExp][]=[
- ['school_admin',/\b(school|excursion|permission|newsletter|uniform|term|teacher|class|homework|canteen|book ?club|book week|crazy hair|sport day|carnival|enrol\w*)\b/i],
- ['child_health',/\b(paediatric\w*|pediatric\w*|immuni[sz]\w*|vaccin\w*|kids?'? (?:dentist|doctor|gp)|(?:dentist|doctor|gp) for the kids|orthodont\w*|asthma)\b/i],
- ['childcare',/\b(daycare|day care|childcare|babysit\w*|nanny|before school care|after school care|vacation care|(?:pick(?:ing)? ?up|drop(?:ping)? ?off|collect)\s+(?:the\s+)?(?:kids?|children|boys|girls)|(?:pick(?:ing)? ?up|drop(?:ping)? ?off)\b.*\b(?:from|at|to)\s+(?:school|daycare|day care|childcare|kindy|kinder|swimming|soccer|footy|netball|ballet|training|practice))\b/i],
- ['adult_caregiving',/\b(mum'?s|dad'?s|mother'?s|father'?s|nan|grandma|grandpa|aged care|carer|ndis)\b/i],
- ['pets',/\b(dog|cat|vet|flea|worming|pet|puppy|kitten|litter|kennel)\b/i],
- ['finances',/\b(bill|invoice|pay|tax|bank|budget|insurance|super|refund|rates|loan|mortgage|fees?|levy|levies)\b/i],
- ['travel',/\b(flight|passport|visa|hotel|holiday|trip|packing|airbnb|luggage)\b/i],
- ['transport',/\b(car|rego|registration|service the|tyre|tire|petrol|fuel|parking|opal|myki|license|licence)\b/i],
- ['home_maintenance',/\b(fix|repair|plumber|electrician|dishwasher|gutter\w*|leak|paint|garden|lawn|mow|hedge|fence|roof|filter|smoke alarm|handyman)\b/i],
- ['cleaning_laundry',/\b(clean|wash|laundry|iron\w*|vacuum|mop|tidy|declutter|dust\w*|sheets|towels|fold)\b/i],
- ['meals',/\b(dinners?|lunch(?:es)?|lunchbox(?:es)?|breakfasts?|meals?|cook\w*|recipes?|bak(?:e|ing)|batch|grocer(?:y|ies)|menus?|pantry|fridge|freezer|snacks?)\b/i],
- ['replenishment',/\b(toilet paper|milk|bread|nappies|nappy|diapers?|wipes|refill|restock\w*|run out|running low|staples|detergent|tablets|batteries|bin liners)\b/i],
- ['shopping',/\b(buy|order|get (?:a|an|some|the)|pick up a|scrunchie|present|gift|shop\w*)\b/i],
- ['social',/\b(birthday|party|rsvp|invite|catch up|wedding|anniversary|card for|thank[- ]you)\b/i],
- ['digital_admin',/\b(password|account|subscription|app|email inbox|photos|backup|login|update the|unsubscribe)\b/i],
- ['work_deliverables',/\b(report|presentation|deck|proposal|draft the|deadline at work|client|project)\b/i],
- ['work_admin',/\b(timesheet|expense|leave form|payroll|meeting|work email|roster|performance review)\b/i],
- ['wellbeing',/\b(my (?:doctor|gp|dentist|physio|psych\w*)|gym|walk|yoga|sleep|therap\w*|counsell\w*|massage|pap|mammogram|me time)\b/i],
- ['personal_goals',/\b(learn|course|one day|someday|goal|read more|start a|build a|renovat\w*)\b/i],
- ['family_coordination',/\b(family|schedule|calendar|roster|whose turn|carpool|organise the kids)\b/i],
-];
-const KIND_DOMAIN:Record<string,Domain>={acquire:'shopping',gifts:'social',appointment:'family_coordination',call:'family_coordination',form:'school_admin',bill:'finances',followup:'family_coordination',chore:'cleaning_laundry',aspiration:'personal_goals',general:'general'};
-export function domainOf(text:string,kind:string):{domain:Domain;confidence:number}{
- if(isWork(text))return {domain:workAdmin(text)?'work_admin':'work_deliverables',confidence:.75};
- for(const [d,re] of DOMAIN_RULES)if(re.test(text))return {domain:d,confidence:.7};
- return {domain:KIND_DOMAIN[kind]||'general',confidence:KIND_DOMAIN[kind]&&kind!=='general'?.4:.1};
-}
 const EMOTIONAL=/\b(funeral|sick|hospital|results|complain\w*|apolog\w*|sorry|dispute|conflict|divorce|custody|grief|bully\w*|overdue|debt|eviction)\b/i;
 // Whether Bear's preparation would genuinely save her work (a draft, a shortlist, gift ideas, the payment details), rather
 // than only noting it down (an errand she does in person).
