@@ -11,6 +11,7 @@ import {newId,stamp,type BearStore} from '../store/store.ts';
 import type {StructuredModelProvider} from '../ai/provider.ts';
 import {caps} from '../services/load.ts';
 import {ensureProfile} from '../services/profile.ts';
+import {ConfirmError} from '../services/task-inference.ts';
 import {sortParts,ensureReminder} from '../services/sort-service.ts';
 import {sortOne,type Sorted} from '../services/sorter.ts';
 import {planCapture,type RouteDecision} from '../lists/router.ts';
@@ -232,6 +233,15 @@ const listSchema=z.object({id:z.string().trim().min(1).max(60),title:z.string().
 export const listsSchema=z.object({lists:z.array(listSchema).min(0).max(40)}).strict();
 // Save the person's lists (rename, add, reorder, change icon). A list that disappears never takes its tasks with it:
 // they go back to the Brain Dump.
+export const newListSchema=z.object({title:z.string().trim().min(1).max(40),icon:z.string().trim().min(1).max(8).optional()}).strict();
+/** Make one new list (from a job's "Move to a list" menu), added at the end. A list with the same name is reused, not doubled. */
+export async function addList(store:BearStore,input:z.infer<typeof newListSchema>){
+ const profile=await ensureProfile(store);const before=listsOf(profile);
+ const same=before.find(l=>l.title.trim().toLowerCase()===input.title.toLowerCase());if(same)return {list:same,lists:before};
+ if(before.length>=40)throw new ConfirmError('You have 40 lists already. Remove one in Settings first.',400,'too_many_lists');
+ const list:BearList={id:newId(),title:input.title,icon:input.icon||'📝',order:before.length};const lists=[...before,list];
+ await store.update('profiles',profile.id,{lists});return {list,lists};
+}
 export async function saveLists(store:BearStore,input:z.infer<typeof listsSchema>){
  const profile=await ensureProfile(store);const before=listsOf(profile);
  const ids=new Set<string>();const lists:BearList[]=[];

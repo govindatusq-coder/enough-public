@@ -1736,3 +1736,7 @@
 }
 /* "I've got longer" and "Not sure": chips under the times. */
 .bear .gm-time-more{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px;align-self:stretch;}
+/* "Move to a list": a new list made right here. */
+.bear .menu-list .menu-new{color:var(--coral);font-weight:600;}
+.bear .menu-new-form{display:grid;gap:10px;padding:12px;border-radius:16px;background:rgba(16,42,67,.04);}
+.bear .menu-new-form input{min-height:48px;border-radius:12px;border:1px solid rgba(16,42,67,.15);padding:0 14px;font:inherit;font-size:17px;background:#fff;color:var(--navy);}

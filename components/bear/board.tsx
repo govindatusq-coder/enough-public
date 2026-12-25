@@ -153,16 +153,20 @@ export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHre
    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <button type="button" className="b-handle" aria-label={`Reorder ${task.title}. Use the up and down arrow keys`} onPointerDown={e=>actions.dragStart(e,task)} onKeyDown={e=>{if(e.key==='ArrowUp'){e.preventDefault();nudge(-1);}else if(e.key==='ArrowDown'){e.preventDefault();nudge(1);}}}>
    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
-  {menu&&<RowMenu task={task} lists={lists} actions={actions} canUp={index>0} canDown={index<count-1} onNudge={d=>{setMenu(false);nudge(d);}} onClose={()=>setMenu(false)} onEdit={()=>{setMenu(false);setTitle(task.title);setEditing(true);}}/>}
+  {menu&&<RowMenu task={task} lists={lists} actions={actions} onClose={()=>setMenu(false)}/>}
  </div></Swipe>;
 }
 
 type Person={id:string;name:string;email:string|null;phone:string|null;joined?:boolean};
-function RowMenu({task,lists,actions,onClose,onEdit,canUp,canDown,onNudge}:{task:BoardTask;lists:BearList[];actions:RowActions;onClose:()=>void;onEdit:()=>void;canUp:boolean;canDown:boolean;onNudge:(d:-1|1)=>void}){
+function RowMenu({task,lists,actions,onClose}:{task:BoardTask;lists:BearList[];actions:RowActions;onClose:()=>void}){
  const [people,setPeople]=useState<Person[]>([]);
  const [view,setView]=useState<'main'|'move'|'remind'|'share'>('main');
  const [when,setWhen]=useState('');const [who,setWho]=useState('');const [mode,setMode]=useState<'info'|'action'|'transfer'>('action');const [note,setNote]=useState('');
  const [link,setLink]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [err,setErr]=useState<string|null>(null);
+ const [naming,setNaming]=useState<string|null>(null);
+ async function newList(){const title=(naming||'').trim();if(!title)return;setBusy(true);setErr(null);
+  try{const r=await apiSend<{list:BearList}>('/api/bear/board/lists',{title});await apiSend(`/api/bear/board/tasks/${task.id}/move`,{listId:r.list.id});onClose();actions.say(`Moved to your new list: ${r.list.title}`);actions.refresh();}
+  catch(e){setErr((e as Error).message);}finally{setBusy(false);}}
  async function share(){setBusy(true);setErr(null);try{const r=await apiSend<{link:string}>('/api/bear/shares',{taskId:task.id,mode,toName:who.trim(),note:note.trim()||null});setLink(r.link);actions.refresh();}catch(e){setErr((e as Error).message);}finally{setBusy(false);}}
  async function sendLink(){if(!link)return;const text=mode==='transfer'?`Could you take over “${task.title}”?`:mode==='action'?`Could you do this: “${task.title}”?`:`For your info: “${task.title}”`;
   try{if(navigator.share){await navigator.share({title:'Load Bear',text,url:link});return;}}catch{/* cancelled */}
@@ -170,17 +174,20 @@ function RowMenu({task,lists,actions,onClose,onEdit,canUp,canDown,onNudge}:{task
  return <Sheet label={task.title} onClose={onClose}>
   <h2 style={{fontSize:19,marginBottom:12}}>{task.title}</h2>
   {view==='main'&&<div className="menu-list" data-tour="task-menu">
-   <button type="button" onClick={onEdit}>Edit</button>
-   <button type="button" onClick={()=>setView('move')}>Move to list</button>
-   {canUp&&<button type="button" onClick={()=>onNudge(-1)}>Move up</button>}
-   {canDown&&<button type="button" onClick={()=>onNudge(1)}>Move down</button>}
+   {/* Fewer choices: editing is a tap on the title, moving up and down is the handle, details is the arrow. */}
+   <button type="button" onClick={()=>setView('move')}>Move to a list</button>
    <Link href={`/bear/brain/${task.id}?give=1`} data-tour="task-help">Bear, help me with this</Link>
    {!task.shared||task.shared.direction==='out'?<button type="button" onClick={()=>{setView('share');apiGet<{people:Person[]}>('/api/bear/board/household').then(r=>setPeople(r.people)).catch(()=>{});}}>Share Bear</button>:null}
    <button type="button" onClick={()=>setView('remind')}>Remind me</button>
-   <Link href={`/bear/brain/${task.id}`}>Details</Link>
    <button type="button" className="danger" onClick={()=>{onClose();actions.remove(task);}}>Delete</button>
   </div>}
   {view==='move'&&<div className="menu-list">
+   {/* A new list, made here and the job moved straight into it. */}
+   {naming===null?<button type="button" className="menu-new" onClick={()=>setNaming('')}>＋ New list</button>
+   :<form className="menu-new-form" onSubmit={e=>{e.preventDefault();void newList();}}>
+     <input value={naming} onChange={e=>setNaming(e.target.value)} placeholder="Name the list, e.g. Uni" maxLength={40} autoFocus aria-label="New list name"/>
+     <button type="submit" className="btn coral sm" disabled={!naming.trim()||busy}>{busy?'Making it…':'Make it and move'}</button>
+    </form>}
    {lists.map(l=><button type="button" key={l.id} aria-current={task.listId===l.id||undefined} onClick={()=>{onClose();actions.move(task,l.id);}}>{l.icon} {l.title}</button>)}
    <button type="button" aria-current={!task.listId||undefined} onClick={()=>{onClose();actions.move(task,null);}}>🧠 Back to My Brain Dump</button>
   </div>}
