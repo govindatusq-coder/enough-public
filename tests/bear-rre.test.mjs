@@ -245,7 +245,8 @@ test('"track ideas for wife birthday" starts a gift ideas list, and the dated pr
  const {ideasList}=await import('../lib/bear/lists/router.ts');
  const {dropBear}=await import('../lib/bear/understand/drop.ts');
  assert.deepEqual(ideasList('Need to track ideas for wife birthday in May 5 in 2027','2026-12-12'),{title:'Gift ideas for wife’s birthday',day:'Get wife’s birthday present by 5 May 2027'});
- assert.equal(ideasList('Keep a list of present ideas for Ava','2026-12-12').title,'Gift ideas for Ava');
+ // A person's ideas go in one Gift ideas list, under a sub-list for them (tests/bear-gift-sublists.test.mjs).
+ assert.deepEqual(ideasList('Keep a list of present ideas for Ava','2026-12-12'),{title:'Gift ideas',day:null,sub:'Ava'});
  assert.equal(ideasList('Christmas gift ideas','2026-12-12').title,'Christmas gift ideas');
  for(const x of ['ideas for dinner','Buy a present for Tom','Need ideas for the party'])assert.equal(ideasList(x,'2026-12-12'),null,x);
  const NOW=new Date('2026-12-12T10:00:00+11:00');

@@ -20,7 +20,7 @@ import {archiveFinished} from '../lists/progress-service.ts';
 import {healLists} from '../lists/heal.ts';
 import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
-export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null;routineStarter?:string|null;routine?:import('../understand/routine-settings.ts').RoutineSettings|null;itemCount?:number}
+export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null;routineStarter?:string|null;routine?:import('../understand/routine-settings.ts').RoutineSettings|null;itemCount?:number;subList?:string|null}
 export interface BoardView{name:string;lists:BearList[];inbox:BoardTask[];byList:Record<string,BoardTask[]>;resume:{taskId:string;title:string;next:string|null;savedAt:string}|null;doneToday:{id:string;title:string}[];timeZone:string}
 
 const MAX_ITEMS=40;
@@ -43,7 +43,7 @@ function view(t:Task,billIds:Set<string>,suggestFor:(title:string)=>{listId:stri
  const sug=t.suggestion&&typeof t.suggestion==='object'&&typeof t.suggestion.listId==='string'?t.suggestion:t.suggestion===undefined?undefined:null;
  return {id:t.id,title:String(t.title||'Untitled'),listId:typeof t.listId==='string'?t.listId:null,rank:t.rank??Number.MAX_SAFE_INTEGER,dueAt:t.dueAt,dueTime:t.dueTime??null,light:(t.light&&typeof t.light==='object'?t.light.level:null)||t.sorted?.urgency||null,minutes:minutesFor(t),readiness:readinessOf(t),
   // Tasks from before lists existed have no suggestion stored (undefined): Bear works one out when it shows them.
-  suggestion:t.listId?null:sug===undefined?suggestFor(String(t.title||'')):!sug||sug.ignored?null:{listId:sug.listId,by:sug.by==='learned'?'learned':'bear'},notes:t.notes??null,hasWork:!!(t.progress?.draft?.body||t.progress?.notes||t.progress?.steps?.length||t.prepared),
+  suggestion:t.listId?null:sug===undefined?suggestFor(String(t.title||'')):!sug||sug.ignored?null:{listId:sug.listId,by:sug.by==='learned'?'learned':'bear'},notes:t.notes??null,subList:typeof t.subList==='string'&&t.subList?t.subList:null,hasWork:!!(t.progress?.draft?.body||t.progress?.notes||t.progress?.steps?.length||t.prepared),
   shared:t.sharedOut?{mode:t.sharedOut.mode,who:t.sharedOut.to,direction:'out'}:t.sharedIn?{mode:t.sharedIn.mode,who:t.sharedIn.from,direction:'in'}:null,isBill:billIds.has(t.id),createdAt:String(t.createdAt||''),repeat:t.repeat??null,routineStarter:t.routineStarter??null,routine:t.routine??null,itemCount:t.items?.length||0};
 }
 const byRank=(a:BoardTask,b:BoardTask)=>(a.rank-b.rank)||String(a.createdAt).localeCompare(String(b.createdAt));
@@ -245,7 +245,8 @@ export async function addList(store:BearStore,input:z.infer<typeof newListSchema
 export async function saveLists(store:BearStore,input:z.infer<typeof listsSchema>){
  const profile=await ensureProfile(store);const before=listsOf(profile);
  const ids=new Set<string>();const lists:BearList[]=[];
- for(const [i,l] of input.lists.entries()){const id=l.id==='new'?newId():l.id;if(ids.has(id))continue;ids.add(id);lists.push({id,title:l.title,icon:l.icon,order:i});}
+ // Sub-lists (Gift ideas → Peter) aren't edited in Settings: they're kept as they are.
+ for(const [i,l] of input.lists.entries()){const id=l.id==='new'?newId():l.id;if(ids.has(id))continue;ids.add(id);const subs=before.find(b=>b.id===id)?.subs;lists.push({id,title:l.title,icon:l.icon,order:i,...(subs?.length?{subs}:{})});}
  const gone=before.filter(l=>!ids.has(l.id)).map(l=>l.id);
  let returned=0;
  if(gone.length)for(const t of await openTasks(store))if(t.listId&&gone.includes(t.listId)){await store.update('tasks',t.id,{listId:null});returned++;}

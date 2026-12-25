@@ -1740,3 +1740,9 @@
 .bear .menu-list .menu-new{color:var(--coral);font-weight:600;}
 .bear .menu-new-form{display:grid;gap:10px;padding:12px;border-radius:16px;background:rgba(16,42,67,.04);}
 .bear .menu-new-form input{min-height:48px;border-radius:12px;border:1px solid rgba(16,42,67,.15);padding:0 14px;font:inherit;font-size:17px;background:#fff;color:var(--navy);}
+/* Sub-lists inside a list (Gift ideas → Peter, Mum). */
+.bear .v2-sub{list-style:none;margin-top:6px;}
+.bear .v2-sub-h{display:flex;align-items:center;gap:8px;margin:10px 4px 2px;font-size:14px;font-weight:700;color:var(--ink-2,#334E68);letter-spacing:.01em;}
+.bear .v2-sub-h span{font-size:12px;font-weight:600;color:var(--ink-3);background:rgba(16,42,67,.06);border-radius:999px;padding:1px 8px;}
+.bear .v2-sub>.b-list{padding-left:10px;border-left:2px solid rgba(16,42,67,.08);margin-left:4px;}
+.bear .v2-sub-empty{padding:8px 4px;font-size:14px;}

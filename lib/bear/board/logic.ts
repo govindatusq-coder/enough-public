@@ -3,7 +3,9 @@
 import type {Profile,Task} from '../domain/types.ts';
 import {localParts} from '../domain/dates.ts';
 
-export interface BearList{id:string;title:string;icon:string;order:number}
+export interface BearList{id:string;title:string;icon:string;order:number;
+ /** Sub-lists inside this list, in order (Gift ideas → Peter, Mum). Absent on older lists. */
+ subs?:string[]}
 
 // The six starter lists, with stable ids so suggestions keep working after a rename.
 export const STARTER_LISTS:BearList[]=[

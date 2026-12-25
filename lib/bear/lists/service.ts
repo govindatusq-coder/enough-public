@@ -65,15 +65,20 @@ export async function applyRoute(store:BearStore,decision:Extract<RouteDecision,
     await store.update('profiles',profile.id,{lists});created.push(listId);
    }else listId=null;
   }
+  // A sub-list (Gift ideas → Peter): kept on the list, so it shows even before anything is in it.
+  const sub=g.sub?g.sub.trim().slice(0,40):null;
+  if(sub&&listId){const l=lists.find(x=>x.id===listId);if(l&&!(l.subs||[]).some(x=>norm(x)===norm(sub))){lists=lists.map(x=>x.id===listId?{...x,subs:[...(x.subs||[]),sub]}:x);await store.update('profiles',profile.id,{lists});}}
+  const subOf=(n:string|null|undefined)=>sub?(lists.find(x=>x.id===listId)?.subs||[]).find(x=>norm(x)===norm(sub))||sub:n??null;
   const added:RoutedGroup['added']=[],already:RoutedGroup['already']=[];let rank=rankAfter(listId);
   for(const m of g.members){
    // Deduplicate by list and item: a retry or a repeat while it's still on the list adds nothing. Once ticked off,
    // the same thing can be added again on another day.
-   const same=open.find(x=>(x.listId??null)===listId&&norm(x.title)===norm(m.title));
+   const same=open.find(x=>(x.listId??null)===listId&&norm(x.title)===norm(m.title)&&(!sub||norm(x.subList||'')===norm(sub)));
    if(same){already.push({id:same.id,title:same.title});continue;}
    const t=await make(m,listId,rank++);added.push({id:t.id,title:t.title});if(listId)taskIds.push(t.id);
+   if(sub&&listId){const name=subOf(null);await store.update('tasks',t.id,{subList:name});const o=open.find(x=>x.id===t.id);if(o)o.subList=name;}
   }
-  out.push({listId,title:lists.find(l=>l.id===listId)?.title||g.title,created:isNew,added,already});if(listId)last=listId;
+  out.push({listId,title:(lists.find(l=>l.id===listId)?.title||g.title)+(sub?`: ${subOf(null)}`:''),created:isNew,added,already});if(listId)last=listId;
  }
  await store.update('captures',o.captureId,{routing:{created,taskIds,pending}});
  if(last)await store.update('profiles',profile.id,{lastRoute:{listId:last,at:o.now.toISOString()}});

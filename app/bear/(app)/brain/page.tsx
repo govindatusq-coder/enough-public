@@ -170,7 +170,15 @@ export default function BearBrain(){
     {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
     {/* A list of related jobs keeps track: done, left, the one thing next and why. */}
     {isOpen&&c.progress&&<ListProgressCard listId={c.id} title={c.title} progress={c.progress} openIds={items.map(i=>i.id).join(',')} onAdded={load} say={say}/>}
-    {isOpen&&<ul className="b-list v2-cat-list">{items.length?items.map((i,ix)=><Safe key={i.id} fallback={plain(i.id,i.title)}><TaskRow task={{...byId.get(i.id)!,listId:c.id==='other'?null:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} tour={c.id===tourCat&&ix===0} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/></Safe>):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>}
+    {isOpen&&(()=>{
+     const row=(i:BrainItem)=>{const ix=items.indexOf(i);return <Safe key={i.id} fallback={plain(i.id,i.title)}><TaskRow task={{...byId.get(i.id)!,listId:c.id==='other'?null:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} tour={c.id===tourCat&&ix===0} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')}/></Safe>;};
+     // Sub-lists (Gift ideas → Peter, Mum): each under its own small heading; anything not in one comes first.
+     const subs=[...(board.lists.find(l=>l.id===c.id)?.subs||[])];const subOf=(i:BrainItem)=>byId.get(i.id)?.subList||null;
+     for(const i of items){const n=subOf(i);if(n&&!subs.some(x=>x.toLowerCase()===n.toLowerCase()))subs.push(n);}
+     if(!subs.length)return <ul className="b-list v2-cat-list">{items.length?items.map(row):<li className="faint" style={{padding:'10px 4px'}}>Nothing here.</li>}</ul>;
+     const loose=items.filter(i=>!subOf(i));
+     return <ul className="b-list v2-cat-list">{loose.map(row)}{subs.map(n=>{const mine=items.filter(i=>(subOf(i)||'').toLowerCase()===n.toLowerCase());
+      return <li key={'sub:'+n} className="v2-sub"><p className="v2-sub-h">{n}<span>{mine.length}</span></p><ul className="b-list">{mine.length?mine.map(row):<li className="faint v2-sub-empty">Nothing yet. Tell Drop Bear “gift ideas for {n}: …”</li>}</ul></li>;})}</ul>;})()}
    </section>;})}
    {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
    {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">

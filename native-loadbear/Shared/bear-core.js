@@ -656,6 +656,13 @@
   var DATE_WORDS = new RegExp(`\\s*(?:\\b(?:in|on|by|for|due)\\s+)?(?:(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_RE}|${MONTH_RE}\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b(?:,?\\s*(?:in\\s+)?\\d{4})?|\\s+in\\s+\\d{4}\\b`, "gi");
   var OCCASION = /\b(birthdays?|bday|christmas|xmas|anniversary|wedding|mother[’']?s day|father[’']?s day|valentine[’']?s|graduation|baby shower|housewarming|retirement|\d{1,3}(?:st|nd|rd|th))\b/i;
   function ideasList(text, today) {
+    const colon = /^([^:]{3,80}?)\s*[:\-–]\s+(.+)$/.exec(text.trim());
+    if (colon && /\b(?:gift|present|pressie)s?\b.*\bideas?\b|\bideas?\b.*\b(?:gift|present|pressie)s?\b/i.test(colon[1])) {
+      const head = ideasList(colon[1], today);
+      if (head) return { ...head, items: splitMembers(colon[2].replace(/[.!]+$/, "")) };
+    }
+    const one = personGifts(text);
+    if (one) return one;
     const m = /^(?:(?:i\s+)?(?:need|want|have|got)\s+to\s+|please\s+|can you\s+|i[’']?d like to\s+)?(?:(track|keep track of|keep|collect|jot down|jot|gather|note down|note|start|save|write down|think of|come up with|brainstorm)\s+(?:a\s+list\s+of\s+|some\s+|a\s+few\s+|my\s+)?)?((?:gift|present|pressie)\s+)?ideas?\s+(?:for|about)\s+(.+?)\s*[.!]?$/i.exec(text.trim());
     const bare = /^(?:(?:my|our|the)\s+)?(.{2,40}?)\s+(?:gift|present|pressie)\s+ideas$/i.exec(text.trim().replace(/[.!]+$/, ""));
     if (bare && !/\b(?:need|want|buy|get|order)\b/i.test(bare[1])) return { title: cap2(`${bare[1]} gift ideas`).slice(0, 40), day: null };
@@ -680,6 +687,15 @@
     const due = saidDate(flat, today).date ?? statedDate(flat, today);
     const day = due && OCCASION.test(occasion) ? `Get ${occasion} ${/\b(christmas|xmas)\b/i.test(occasion) ? "presents" : "present"} by ${(/* @__PURE__ */ new Date(due + "T00:00:00Z")).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : null;
     return { title, day };
+  }
+  var NOT_A_PERSON = /\b(?:christmas|xmas|birthdays?|bday|anniversary|wedding|day|shower|party|graduation|housewarming|retirement|the|a|an|kids|family|everyone|teachers?|him|her|them)\b|\d/i;
+  function personGifts(text) {
+    const t2 = text.trim().replace(/[.!]+$/, "");
+    const m = /^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+)?(?:track|keep|collect|start)?\s*(?:a\s+list\s+of\s+)?|(?:track|keep|collect|start)\s+(?:a\s+list\s+of\s+)?)?(?:gift|present|pressie)\s+ideas\s+for\s+(?:my\s+)?([a-z][a-z’' -]{0,30})$/i.exec(t2) || /^(?:my\s+)?([a-z][a-z’' -]{0,30}?)(?:[’']s)?\s+(?:gift|present|pressie)\s+ideas$/i.exec(t2);
+    if (!m) return null;
+    const who = m[1].trim().replace(/[’']s$/, "");
+    if (!who || who.split(/\s+/).length > 3 || NOT_A_PERSON.test(who) || OCCASION.test(who)) return null;
+    return { title: "Gift ideas", day: null, sub: who.replace(/\b([a-z])/g, (c) => c.toUpperCase()) };
   }
   function planCapture(text, lists, recentRoute, today, now = /* @__PURE__ */ new Date()) {
     const ctx = { lists, recent: recentRoute, today, now };
@@ -719,8 +735,10 @@
     }
     const ideas = ideasList(t2, today);
     if (ideas) {
-      const mine = listNamed(ideas.title, lists);
-      const group = mine && !mine.preference ? { action: "append", listId: mine.id, title: mine.title, icon: iconFor(mine.title), members: [], explicit: true, why: "your ideas list" } : { action: "create", listId: null, title: ideas.title, icon: /\b(gift|present|christmas|xmas|birthday)\b/i.test(ideas.title) || OCCASION.test(ideas.title) ? "🎁" : iconFor(ideas.title), members: [], explicit: true, why: "a list to collect ideas" };
+      const mine = ideas.sub ? lists.find((l) => squash(l.title) === squash(ideas.title)) || null : listNamed(ideas.title, lists);
+      const ms = (ideas.items || []).map((m) => member(m, today));
+      const sub = ideas.sub ?? null;
+      const group = mine && !mine.preference ? { action: "append", listId: mine.id, title: mine.title, icon: iconFor(mine.title), members: ms, explicit: true, why: "your ideas list", sub } : { action: "create", listId: null, title: ideas.title, icon: /\b(gift|present|christmas|xmas|birthday)\b/i.test(ideas.title) || OCCASION.test(ideas.title) ? "🎁" : iconFor(ideas.title), members: ms, explicit: true, why: "a list to collect ideas", sub };
       return { kind: "route", groups: [group], loose: ideas.day ? [{ text: ideas.day, listId: null, whole: true }] : [] };
     }
     if (recent) {

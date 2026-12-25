@@ -15,7 +15,8 @@ export interface RouteList{id:string;title:string;members:string[];preference:bo
 export interface RecentRoute{listId:string;at:string}
 export interface Member{title:string;due:string|null;call:boolean}
 export type Group=
- |{action:'create'|'append';listId:string|null;title:string;icon:string;members:Member[];explicit:boolean;why:string}
+ |{action:'create'|'append';listId:string|null;title:string;icon:string;members:Member[];explicit:boolean;why:string;
+  /** The sub-list these go under (Gift ideas → "Peter"). */sub?:string|null}
  |{action:'suggest';options:{id:string;title:string}[];title:string;icon:string;members:Member[];why:string}
  |{action:'update';listId:string;match:string;to:string;why:string};
 // A loose part goes through Bear's usual reading. listId is set only when she named the list; whole keeps it one task.
@@ -233,7 +234,12 @@ const DATE_WORDS=new RegExp(`\\s*(?:\\b(?:in|on|by|for|due)\\s+)?(?:(?:the\\s+)?
 const OCCASION=/\b(birthdays?|bday|christmas|xmas|anniversary|wedding|mother[’']?s day|father[’']?s day|valentine[’']?s|graduation|baby shower|housewarming|retirement|\d{1,3}(?:st|nd|rd|th))\b/i;
 // "Need to track ideas for wife birthday in May 5 in 2027" -> a list "Gift ideas for wife's birthday", and "Get wife's birthday
 // present by 5 May 2027" as the dated job (its shortlist is what she puts on the list). Only when she says she wants to keep or track ideas, or names gift/present ideas.
-export function ideasList(text:string,today:string):{title:string;day:string|null}|null{
+export function ideasList(text:string,today:string):{title:string;day:string|null;sub?:string|null;items?:string[]}|null{
+ // "Gift ideas for Peter: board games, puzzles": the ideas come after the colon; the list is named from what's before it.
+ const colon=/^([^:]{3,80}?)\s*[:\-–]\s+(.+)$/.exec(text.trim());
+ if(colon&&/\b(?:gift|present|pressie)s?\b.*\bideas?\b|\bideas?\b.*\b(?:gift|present|pressie)s?\b/i.test(colon[1])){
+  const head=ideasList(colon[1],today);if(head)return {...head,items:splitMembers(colon[2].replace(/[.!]+$/,''))};}
+ const one=personGifts(text);if(one)return one;
  const m=/^(?:(?:i\s+)?(?:need|want|have|got)\s+to\s+|please\s+|can you\s+|i[’']?d like to\s+)?(?:(track|keep track of|keep|collect|jot down|jot|gather|note down|note|start|save|write down|think of|come up with|brainstorm)\s+(?:a\s+list\s+of\s+|some\s+|a\s+few\s+|my\s+)?)?((?:gift|present|pressie)\s+)?ideas?\s+(?:for|about)\s+(.+?)\s*[.!]?$/i.exec(text.trim());
  // "Christmas gift ideas", "Ava's birthday present ideas": the list's name on its own.
  const bare=/^(?:(?:my|our|the)\s+)?(.{2,40}?)\s+(?:gift|present|pressie)\s+ideas$/i.exec(text.trim().replace(/[.!]+$/,''));
@@ -253,6 +259,18 @@ export function ideasList(text:string,today:string):{title:string;day:string|nul
  const flat=raw.replace(/(\w)[’']s\b/g,'$1');const due=saidDate(flat,today).date??statedDate(flat,today);
  const day=due&&OCCASION.test(occasion)?`Get ${occasion} ${/\b(christmas|xmas)\b/i.test(occasion)?'presents':'present'} by ${new Date(due+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}`:null;
  return {title,day};
+}
+
+// Gift ideas for one person ("gift ideas for Peter", "Peter gift ideas", "present ideas for Mum"): one Gift ideas list, with a
+// sub-list for each person. An occasion ("Christmas gift ideas", "wife's birthday") keeps its own list, with its dated job.
+const NOT_A_PERSON=/\b(?:christmas|xmas|birthdays?|bday|anniversary|wedding|day|shower|party|graduation|housewarming|retirement|the|a|an|kids|family|everyone|teachers?|him|her|them)\b|\d/i;
+function personGifts(text:string):{title:string;day:null;sub:string}|null{
+ const t=text.trim().replace(/[.!]+$/,'');
+ const m=/^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+)?(?:track|keep|collect|start)?\s*(?:a\s+list\s+of\s+)?|(?:track|keep|collect|start)\s+(?:a\s+list\s+of\s+)?)?(?:gift|present|pressie)\s+ideas\s+for\s+(?:my\s+)?([a-z][a-z’' -]{0,30})$/i.exec(t)
+  ||/^(?:my\s+)?([a-z][a-z’' -]{0,30}?)(?:[’']s)?\s+(?:gift|present|pressie)\s+ideas$/i.exec(t);
+ if(!m)return null;const who=m[1].trim().replace(/[’']s$/,'');
+ if(!who||who.split(/\s+/).length>3||NOT_A_PERSON.test(who)||OCCASION.test(who))return null;
+ return {title:'Gift ideas',day:null,sub:who.replace(/\b([a-z])/g,c=>c.toUpperCase())};
 }
 
 // ---------- the decision ----------
@@ -295,9 +313,11 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  // "Track ideas for wife's birthday", "gift ideas for Mum's 60th", "keep a list of present ideas for Ava": a place to collect
  // ideas, not a job to buy something today. The ideas get their own list; the day itself, if she gave one, stays a dated job.
  const ideas=ideasList(t,today);
- if(ideas){const mine=listNamed(ideas.title,lists);
-  const group:Group=mine&&!mine.preference?{action:'append',listId:mine.id,title:mine.title,icon:iconFor(mine.title),members:[],explicit:true,why:'your ideas list'}
-   :{action:'create',listId:null,title:ideas.title,icon:/\b(gift|present|christmas|xmas|birthday)\b/i.test(ideas.title)||OCCASION.test(ideas.title)?'🎁':iconFor(ideas.title),members:[],explicit:true,why:'a list to collect ideas'};
+ // A person's gift ideas go only into a list called Gift ideas, never one that merely looks like it.
+ if(ideas){const mine=ideas.sub?lists.find(l=>squash(l.title)===squash(ideas.title))||null:listNamed(ideas.title,lists);
+  const ms=(ideas.items||[]).map(m=>member(m,today));const sub=ideas.sub??null;
+  const group:Group=mine&&!mine.preference?{action:'append',listId:mine.id,title:mine.title,icon:iconFor(mine.title),members:ms,explicit:true,why:'your ideas list',sub}
+   :{action:'create',listId:null,title:ideas.title,icon:/\b(gift|present|christmas|xmas|birthday)\b/i.test(ideas.title)||OCCASION.test(ideas.title)?'🎁':iconFor(ideas.title),members:ms,explicit:true,why:'a list to collect ideas',sub};
   return {kind:'route',groups:[group],loose:ideas.day?[{text:ideas.day,listId:null,whole:true}]:[]};}
 
  // 6. Follow-ups and corrections lean on the list she was just adding to.
