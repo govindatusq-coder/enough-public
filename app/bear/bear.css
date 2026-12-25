@@ -1779,3 +1779,20 @@
 .bear .del-list.asking .btn{min-height:46px;font-size:15px;white-space:normal;text-align:center;line-height:1.25;padding:8px 16px}
 .bear .del-list.asking .link-btn{align-self:center;background:none;border:0;padding:8px;min-height:40px}
 .bear .del-list-q{margin:0 0 2px;font-size:16px}
+
+/* "＋ New list" in Bear Brain (components/bear/new-list.tsx). */
+.bear .new-list-tile{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;margin:2px 0 14px;border-radius:24px;border:2px dashed rgba(16,42,67,.18);background:rgba(255,255,255,.45);color:var(--navy);font-size:17px;font-weight:700;cursor:pointer}
+.bear .new-list-tile span{font-size:20px;color:var(--coral)}
+.bear .new-list-tile:active{transform:scale(.98)}
+.bear .new-list-card{display:grid;gap:10px;margin:2px 0 14px;padding:14px;border-radius:24px;background:var(--glass-strong,#fff);border:1px solid rgba(16,42,67,.08)}
+.bear .new-list-form{display:flex;gap:8px}
+.bear .new-list-form input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid rgba(16,42,67,.15);font-size:16px;background:#fff}
+.bear .new-list-form .btn{min-height:48px;padding:0 18px}
+.bear .new-list-picks{gap:8px;flex-wrap:wrap}
+.bear .new-list-picks .chip{width:auto;padding:8px 14px;min-height:40px}
+.bear .new-list-card .link-btn{justify-self:center;background:none;border:0;padding:6px}
+.bear .new-list-card,.bear .new-list-tile,.bear .new-list-form input{box-sizing:border-box}
+.bear .new-list-form .btn{width:auto;flex:0 0 auto}
+.bear .new-list-card{grid-template-columns:minmax(0,1fr)}
+.bear .new-list-form{min-width:0}
+.bear .new-list-form input{width:100%}

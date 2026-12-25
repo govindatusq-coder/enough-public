@@ -1,5 +1,6 @@
 'use client';
 // Bear Brain: everything Bear is remembering, preparing, coordinating and helping resolve. Oversight, not a task system.
+import {NewList} from '@/components/bear/new-list';
 import {DeleteList} from '@/components/bear/delete-list';
 import {MasterRefill} from '@/components/bear/drop-asks';
 import {ListIcon,listTone} from '@/components/bear/list-icon';
@@ -184,6 +185,7 @@ export default function BearBrain(){
       return <li key={'sub:'+n} className="v2-sub"><p className="v2-sub-h">{n}<span>{mine.length}</span></p><ul className="b-list">{mine.length?mine.map(row):<li className="faint v2-sub-empty">Nothing yet. Tell Drop Bear “gift ideas for {n}: …”</li>}</ul></li>;})}</ul>;})()}
     {isOpen&&board.lists.some(l=>l.id===c.id)&&<DeleteList key={'del:'+c.id} listId={c.id} title={c.title} count={items.length} onDone={load} say={say}/>}
    </section>;})}
+   <NewList have={board.lists.map(l=>l.title)} say={say} onAdded={id=>{setOpen(o=>({...o,[id]:true}));void load().then(()=>setTimeout(()=>document.querySelector(`[data-drop="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),80));}}/>
    {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
    {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">
     <button type="button" className="v2-fold-head" aria-expanded={finishedOpen} onClick={()=>setFinishedOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.archive()}</span><span id="fl-h">Finished lists ({brain.finished.length})</span><span className={`v2-chev${finishedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>

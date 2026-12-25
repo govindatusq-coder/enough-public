@@ -33,3 +33,10 @@ test('other lists and their things are never touched',async()=>{
  assert.equal(listsOf(await ensureProfile(s)).length,before-1);assert.ok((await openTasks(s)).some(t=>/call mum/i.test(t.title)));
  await assert.rejects(()=>deleteList(s,'nope','keep'));
 });
+test('a list she adds gets a fitting icon, and "Name: …" in Drop Bear fills it, even a one-word name',async()=>{
+ const {addList}=await import('../lib/bear/board/service.ts');
+ const s=new MemoryBackend().for(globalThis.crypto.randomUUID());await ensureProfile(s);await s.update('profiles',(await s.list('profiles'))[0].id,{onboardingComplete:true,name:'Sam'});
+ const uni=(await addList(s,{title:'Uni'})).list;assert.equal(uni.icon,'🎒');assert.equal((await addList(s,{title:'Wellbeing'})).list.icon,'🧘');assert.equal((await addList(s,{title:'Zebra'})).list.icon,'📝');
+ const r=await dropBear(s,null,{text:'Uni: finish essay, email tutor',via:'text'},{},NOW);assert.equal(r.routed?.groups?.[0]?.listId,uni.id);
+ const r2=await dropBear(s,null,{text:'Jo: tofu laksa',via:'text'},{},NOW);assert.ok(!r2.routed?.groups?.some(g=>g.title==='Jo'),'a name is still not a list');
+});

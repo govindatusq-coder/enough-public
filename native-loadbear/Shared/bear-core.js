@@ -764,7 +764,7 @@
     if (own && !own.preference) return { kind: "route", groups: [{ action: "append", listId: own.id, title: own.title, icon: iconFor(own.title), members: [], explicit: true, why: "that’s your list" }], loose: [] };
     if (!own && isListName(bareName) && !groceryShop(bareName)) return { kind: "route", groups: [{ action: "create", listId: null, title: cap2(bareName).slice(0, 40), icon: iconFor(bareName), members: [], explicit: true, why: "a list name" }], loose: [] };
     const named = new RegExp("^([^:\\n]{2,60}?)(?<!\\d):(?!\\d)\\s*(.+)$").exec(t2);
-    if (named && namedListHead(named[1])) {
+    if (named && (namedListHead(named[1]) || !!lists.find((l) => !l.preference && squash(l.title) === squash(named[1])))) {
       const ms = splitMembers(named[2]);
       const head = named[1].trim();
       const mine = listNamed(head, lists);

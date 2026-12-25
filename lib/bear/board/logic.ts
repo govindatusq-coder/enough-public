@@ -23,6 +23,15 @@ export const STARTER_LISTS:BearList[]=[
 ];
 // Lists saved before the v2 names keep their place but take the new names, unless she renamed them herself.
 const OLD_NAMES:Record<string,string>={'Nighttime Tasks':'Night Time','Aspirational':'Aspirations','Organise – Follow-up':'Organise Follow-Up','Organise – Time Permitting':'Organise Time-Permitting','This Week/Weekend':'This Week & Weekend'};
+// A fitting icon for a list she names herself ("Wellbeing" 🧘, "Uni" 🎒); 📝 when nothing fits.
+export function iconForList(title:string):string{
+ const t=title.toLowerCase();
+ const R:[RegExp,string][]=[[/grocer|shopping|supermarket|pantry|staples/,'🛒'],[/well[- ]?being|wellness|self[- ]?care|mind|yoga|me time/,'🧘'],[/health|medic|doctor|dental|gp\b|pharmacy|chemist/,'🩺'],
+  [/fitness|gym|exercise|run|sport/,'🏃'],[/work|job|office|career|business|client/,'💼'],[/school|uni|study|kids?\b|children|homework|class/,'🎒'],[/money|bills?|budget|finance|tax|bank/,'💰'],
+  [/gift|present|christmas|birthday|party/,'🎁'],[/pack|travel|trip|holiday|camping/,'🧳'],[/home|house|clean|garden|repairs?|diy/,'🏠'],[/car|rego|vehicle/,'🚗'],[/pets?|dog|cat\b|vet/,'🐾'],
+  [/meal|dinner|recipe|cook|food/,'🍽️'],[/book|read/,'📚'],[/call|phone/,'📞'],[/goal|aspir|dream|someday/,'🌱'],[/family|mum|dad|partner/,'❤️'],[/event|plan|calendar|week/,'📅']];
+ for(const [re,i] of R)if(re.test(t))return i;return '📝';
+}
 export const LIST_ICONS=['🌙','📞','🌱','🔄','✨','📅','🏠','🛒','💼','🎒','❤️','🚗','💰','🎁','🩺','🐔','📝','⭐'];
 export const listsOf=(p:Pick<Profile,'lists'>|null|undefined):BearList[]=>[...(p?.lists??STARTER_LISTS)].map(l=>OLD_NAMES[l.title]?{...l,title:OLD_NAMES[l.title]}:l).sort((a,b)=>a.order-b.order);
 

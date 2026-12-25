@@ -348,7 +348,8 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  // "Weekly groceries: milk, bread" / "Click and collect changes: swap the yoghurt, remove the juice": she named the list.
  // The colon must be a heading's colon: not a time ("9:00"), and the head a name, not a request ("Can you…", "Need to…").
  const named=/^([^:\n]{2,60}?)(?<!\d):(?!\d)\s*(.+)$/.exec(t);
- if(named&&namedListHead(named[1])){const ms=splitMembers(named[2]);const head=named[1].trim();
+ // One of her own lists by name always counts, even a single word that could be a person ("Uni: pay fees").
+ if(named&&(namedListHead(named[1])||!!lists.find(l=>!l.preference&&squash(l.title)===squash(named[1])))){const ms=splitMembers(named[2]);const head=named[1].trim();
   const mine=listNamed(head,lists);const known=isListName(head)||/\blist\b/i.test(head);
   if(ms.length>=2||(ms.length===1&&(known||mine))){const due=saidDate(head.replace(/(\w)[’']s\b/g,'$1'),today).date;const members=ms.map(m=>member(m,today,due));
    if(mine&&!mine.preference)return {kind:'route',groups:[{action:'append',listId:mine.id,title:mine.title,icon:iconFor(mine.title),members,explicit:true,why:'you named the list'}],loose:[]};

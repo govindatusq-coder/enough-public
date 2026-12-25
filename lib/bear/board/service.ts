@@ -18,7 +18,7 @@ import {planCapture,type RouteDecision} from '../lists/router.ts';
 import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
 import {archiveFinished} from '../lists/progress-service.ts';
 import {healLists} from '../lists/heal.ts';
-import {LIST_ICONS,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
+import {LIST_ICONS,iconForList,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
 export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null;routineStarter?:string|null;routine?:import('../understand/routine-settings.ts').RoutineSettings|null;itemCount?:number;subList?:string|null}
 export interface BoardView{name:string;lists:BearList[];inbox:BoardTask[];byList:Record<string,BoardTask[]>;resume:{taskId:string;title:string;next:string|null;savedAt:string}|null;doneToday:{id:string;title:string}[];timeZone:string}
@@ -239,7 +239,7 @@ export async function addList(store:BearStore,input:z.infer<typeof newListSchema
  const profile=await ensureProfile(store);const before=listsOf(profile);
  const same=before.find(l=>l.title.trim().toLowerCase()===input.title.toLowerCase());if(same)return {list:same,lists:before};
  if(before.length>=40)throw new ConfirmError('You have 40 lists already. Remove one in Settings first.',400,'too_many_lists');
- const list:BearList={id:newId(),title:input.title,icon:input.icon||'📝',order:before.length};const lists=[...before,list];
+ const list:BearList={id:newId(),title:input.title,icon:input.icon||iconForList(input.title),order:before.length};const lists=[...before,list];
  await store.update('profiles',profile.id,{lists});return {list,lists};
 }
 export async function saveLists(store:BearStore,input:z.infer<typeof listsSchema>){
