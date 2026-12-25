@@ -139,7 +139,8 @@ export function MomentFlow(){
  const backBtn=<button type="button" className="gm-back" onClick={goBack} aria-label="Back">{Ico.back}<span>Back</span></button>;
  const pickTime=(kind:'break'|'task',m:number)=>{if(kind==='break')idea(m,[]);else task(m,s.done);};
  const times=(kind:'break'|'task')=><><div className="gm-times" role="group" aria-label="How much time have you got?">{TIMES.map(m=><button key={m} type="button" className="gm-time" disabled={busy} onClick={()=>pickTime(kind,m)}>{m} min</button>)}</div>
-  <button type="button" className="gm-more" disabled={busy} onClick={()=>pickTime(kind,45)}>I’ve got longer</button></>;
+  <div className="chips gm-time-more" role="group" aria-label="Or"><button type="button" className="chip" disabled={busy} onClick={()=>pickTime(kind,45)}>I’ve got longer</button>
+   {kind==='task'&&<button type="button" className="chip" disabled={busy} onClick={()=>task(10,s.done,true)}>Not sure</button>}</div></>;
  const note=msg?<p className="gm-msg" role="status">{msg}</p>:null;
 
  if(cur==='talk')return <MomentChat onBack={goBack}/>;
@@ -192,8 +193,7 @@ export function MomentFlow(){
     <Link href="/bear/calendar?from=moment" className="gm-tile t-cal" data-tour="gm-calendar"><span className="gm-tile-icon">{Icon.calendar()}</span><strong>See what’s coming up</strong><span>Your calendar</span></Link>
     <button type="button" className="gm-tile t-share" disabled={busy} onClick={()=>shareIdea([])} data-tour="gm-share"><span className="gm-tile-icon">{Icon.people(26)}</span><strong>Share a task</strong><span>Hand it to someone</span></button>
    </div>
-   {askTime&&<div className="gm-ask-time"><p className="gm-q">How much time have you got?</p>{times('task')}
-    <button type="button" className="gm-more" disabled={busy} onClick={()=>task(10,s.done,true)}>Not sure</button></div>}
+   {askTime&&<div className="gm-ask-time"><p className="gm-q">How much time have you got?</p>{times('task')}</div>}
    {note}
    {/* The first time here: what each of these does. */}
    <Spotlight id="get-it-done" steps={GET_IT_DONE_TOUR}/></>}

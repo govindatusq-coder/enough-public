@@ -1734,3 +1734,5 @@
  .bear .gm-tile:nth-child(2){animation-delay:.05s;}.bear .gm-tile:nth-child(3){animation-delay:.1s;}.bear .gm-tile:nth-child(4){animation-delay:.15s;}
  .bear .gm-tile:active:not(:disabled){transform:scale(.97);}
 }
+/* "I've got longer" and "Not sure": chips under the times. */
+.bear .gm-time-more{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px;align-self:stretch;}
