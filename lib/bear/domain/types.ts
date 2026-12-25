@@ -173,6 +173,8 @@ export interface Profile extends Owned{
  proactive?:import('../systems/types.ts').ProactivePrefs|null;
  systems?:Record<string,import('../systems/types.ts').SystemInstance>;
  systemHints?:Record<string,import('../systems/types.ts').SystemHint>;
+ // Bear Rhythm (lib/bear/rhythm): her confirmed routines, wordings she confirmed, and suggestions she turned down. Optional.
+ rhythm?:import('../rhythm/state.ts').RhythmState|null;
  facts?:import('../systems/types.ts').Fact[];
  // Proactive Help opportunities she has seen or answered (id → state), so nothing is offered twice and ignored ones slow Bear down.
  prepRequests?:import('../systems/types.ts').PrepRequest[];
@@ -344,6 +346,8 @@ export interface Task extends Owned{
  // A routine started from onboarding's "What keeps coming round?" (lib/bear/understand/routines.ts): no day yet. Set aside
  // once she tells Drop Bear the detail, so it is never kept twice.
  routineStarter?:string|null;
+ // Bear Rhythm: the confirmed routine this job is part of ("Saturday errands"), if she added it to one.
+ routineId?:string|null;
  /** How a routine fits her week (days, time of day, school terms), from Bear Brain's Routines list. Absent on older rows. */
  routine?:import('../understand/routine-settings.ts').RoutineSettings|null;
  /** The answers given to "Bear, help me with this" (lib/bear/rre/brief.ts), so Bear never asks twice. Absent on older rows. */
@@ -391,7 +395,7 @@ export type WealthReason='late_fee_avoided'|'early_discount_used'|'subscription_
 export interface ValueLedgerEntry extends Owned{kind:LedgerKind;reason:WealthReason|'care_task'|'protected_time';label:string;amountCents:number|null;minutes:number|null;occurredAt:ISODateTime;sourceTaskId:Id|null;sourceBillId:Id|null;defensible:boolean;isDemo:boolean;source?:'user'}
 
 // ---------- Behaviour ----------
-export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory','capacity','purchase','intel'] as const;
+export const behaviourTypes=['suggestion_accepted','suggestion_rejected','task_completed','reminder_delivered','reminder_opened','reminder_snoozed','reminder_dismissed','capture_created','capture_rejected','field_corrected','task_dropped','day_mode_set','rhythm_changed','assist_used','plan_accepted','plan_changed','pattern_unknown','load_action','priority_later','priority_importance','idea_response','coverage_merged','responsibility_op','research_signal','relief','proactive','memory','capacity','purchase','intel','rhythm'] as const;
 export type BehaviourType=typeof behaviourTypes[number];
 export interface BehaviourEvent extends Owned{type:BehaviourType;at:ISODateTime;hourLocal:number;weekday:Weekday;detail:Record<string,unknown>}
 

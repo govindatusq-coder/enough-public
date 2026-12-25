@@ -3,6 +3,7 @@
 import {NewList} from '@/components/bear/new-list';
 import {DeleteList} from '@/components/bear/delete-list';
 import {MasterRefill} from '@/components/bear/drop-asks';
+import {RhythmRoutines} from '@/components/bear/rhythm-routines';
 import {ListIcon,listTone} from '@/components/bear/list-icon';
 import {Art} from '@/components/bear/art';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -59,7 +60,7 @@ export default function BearBrain(){
  const [brain,setBrain]=useState<Brain|null>(()=>peek<Brain>('/api/bear/rre/brain'));const [board,setBoard]=useState<BoardView|null>(()=>peek<{board?:BoardView}>('/api/bear/board')?.board||null);const [err,setErr]=useState<string|null>(null);
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
- const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const sb=useShareBear();
+ const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const [kept,setKept]=useState(0);const sb=useShareBear();
  const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [inviting,setInviting]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);const [finishedOpen,setFinishedOpen]=useState(false);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
@@ -150,10 +151,11 @@ export default function BearBrain(){
    </section>
    <section className="v2-card v2-fold" aria-labelledby="rh-h" data-tour="brain-routines">
     <button type="button" className="v2-fold-head" aria-expanded={rhythmOpen} onClick={()=>setRhythmOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.repeat()}</span><span id="rh-h">Routines{routines.length?` (${routines.length})`:''}</span><span className={`v2-chev${rhythmOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
+    {rhythmOpen&&<RhythmRoutines say={say} onCount={setKept}/>}
     {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><Safe key={t.id} fallback={plain(t.id,t.title)}><li><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
       <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
       {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li></Safe>)}</ul></div>)
-     :!starters.length&&<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
+     :!starters.length&&!kept&&<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
     {rhythmOpen&&starters.length>0&&<div className="routine-invite">
      <p className="small">You {routines.length?'also ':''}said these come round. Tell Bear when, and they’ll go in your routines:</p>
      <div className="routine-chips">{starters.map(t=><button key={t.id} type="button" className={`chip${inviting===t.id?' on':''}`} aria-expanded={inviting===t.id} onClick={()=>setInviting(i=>i===t.id?null:t.id)}>{t.title}</button>)}</div>

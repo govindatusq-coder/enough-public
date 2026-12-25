@@ -7,6 +7,7 @@ import {agentDeps} from '@/lib/bear/server/agent';
 import {suggestFor} from '@/lib/bear/systems/service';
 import {dropBear} from '@/lib/bear/understand/drop';
 import {dropAsks,wellbeingHome} from '@/lib/bear/understand/drop-asks';
+import {askAfterDrop} from '@/lib/bear/rhythm/service';
 import {recordDrop,snapshotForUndo} from '@/lib/bear/understand/undo';
 import {flags} from '@/lib/bear/flags';
 import {after} from 'next/server';
@@ -40,9 +41,13 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  let suggestion=null;
  // A list she just started ("gift ideas for…") is the answer to what she said: no second idea for another list beside it.
  const started=(r.routed?.groups||[]).some(g=>g.created);
- if(!tip&&!started){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
- // Two quick questions when they fit: does it come round regularly, and keep this list as a master list (lib/bear/understand/drop-asks.ts).
+ // Bear Rhythm (lib/bear/rhythm): one quiet question at most per drop (part of a routine, or does it repeat). It comes first;
+ // with it, no second idea is shown beside it. Off with BEAR_RHYTHM_ENGINE=off (the earlier word rules ask instead).
  try{await wellbeingHome(store,r.added);}catch{/* filed as before */}
- let asks=null;try{asks=await dropAsks(store,r);}catch{/* the drop stands without them */}
+ let rhythmAsk=null;try{rhythmAsk=await askAfterDrop(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added)]);}catch{/* the drop stands without it */}
+ if(!tip&&!started&&!rhythmAsk){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
+ // Keep this list as a master list: only when Rhythm asked nothing. With Rhythm off, the earlier two questions as before.
+ let asks=null;try{const old=await dropAsks(store,r);
+  asks=flags.rhythmEngine()?{repeat:null,master:rhythmAsk?null:old.master,rhythm:rhythmAsk}:{...old,rhythm:null};}catch{/* the drop stands without them */}
  return json({...r,tip,suggestion,asks,undoId:await undo()},201);
 });

@@ -23,6 +23,7 @@ const RULES:[RegExp,Repeat][]=[
 // Said as one-off: "for the trip", "this time", "one-off", or a new thing.
 const ONCE=/\b(?:one-?off|just once|this time|for the (?:trip|holiday|party|camp)|new\b|first)\b/i;
 
+export const saidOnce=(text:string)=>ONCE.test(text);
 /** How often this probably comes round, or null when it's likely a one-off. */
 export function likelyRepeat(text:string):Repeat|null{
  if(ONCE.test(text))return null;

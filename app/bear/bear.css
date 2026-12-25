@@ -1796,3 +1796,15 @@
 .bear .new-list-card{grid-template-columns:minmax(0,1fr)}
 .bear .new-list-form{min-width:0}
 .bear .new-list-form input{width:100%}
+
+/* Bear Rhythm in Bear Brain → Routines */
+.rhythm-routines{display:grid;gap:10px;margin:4px 0 10px}
+.rhythm-found,.rhythm-card{border:1px solid var(--line,#e6e1d8);border-radius:14px;padding:12px;background:var(--card-2,#fbf8f2);display:grid;gap:8px;min-width:0}
+.rhythm-found{border-style:dashed}
+.rhythm-card.paused{opacity:.7}
+.rhythm-card-head{font-size:15px}
+.rhythm-card p,.rhythm-found p{margin:0}
+.rhythm-open{margin:0;padding-left:18px;display:grid;gap:2px;font-size:14px}
+.rhythm-actions{display:flex;gap:14px}
+.rhythm-off{justify-self:start}
+.rhythm-ask .link-btn{margin-top:4px}
