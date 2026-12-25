@@ -1746,3 +1746,18 @@
 .bear .v2-sub-h span{font-size:12px;font-weight:600;color:var(--ink-3);background:rgba(16,42,67,.06);border-radius:999px;padding:1px 8px;}
 .bear .v2-sub>.b-list{padding-left:10px;border-left:2px solid rgba(16,42,67,.08);margin-left:4px;}
 .bear .v2-sub-empty{padding:8px 4px;font-size:14px;}
+
+/* A broad thing broken into parts (components/bear/parts-card.tsx). */
+.parts-card.asking{border:1.5px solid var(--coral,#E8735A)}
+.parts-tally{float:right;font-size:13px;font-weight:500;color:var(--muted,#6B7280)}
+.parts-list{list-style:none;margin:10px 0 0;padding:0}
+.parts-list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.parts-list li:last-child{border-bottom:0}
+.parts-list li.done .parts-name{text-decoration:line-through;color:var(--muted,#6B7280)}
+.parts-name{flex:1;min-width:0;font-size:16px}
+.parts-x{background:none;border:0;font-size:22px;line-height:1;color:var(--muted,#9CA3AF);padding:4px 8px;min-width:36px;min-height:36px;cursor:pointer}
+.parts-add{display:flex;gap:8px;margin-top:12px}
+.parts-add .b-edit{flex:1;min-width:0}
+.bear .parts-chips{margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
+.bear .parts-chips .chip{width:auto;flex:0 0 auto;padding:8px 14px;min-height:40px;font-size:15px}
+.b-tag.b-parts{background:#FDECE7;color:#B4472F;text-decoration:none}

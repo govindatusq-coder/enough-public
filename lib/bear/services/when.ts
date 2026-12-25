@@ -80,7 +80,9 @@ export async function repeatNext(store:BearStore,done:Task,now=new Date()):Promi
  const project=await store.insert('projects',stamp<Project>(store.userId,{areaKey:old?.areaKey||'me',title:done.title,status:'active',dueAt:null,resourceDocumentIds:[],billId:null,captureId:null,priority:null,order:done.rank??0}));
  const task=await store.insert('tasks',stamp<Task>(store.userId,{projectId:project.id,kind:done.kind,title:done.title,status:'open',dueAt:next,dueTime:done.dueTime??null,estimatedMinutes:done.estimatedMinutes,cognitiveEffort:done.cognitiveEffort,
   forPerson:done.forPerson,isDemo:done.isDemo,setupBy:'user',timing:'time_sensitive',size:done.size||'one_go',load:done.load??null,listId:done.listId??null,rank:done.rank,notes:done.notes??null,
-  repeat:done.repeat,early:done.early??null,...(done.routine?{routine:done.routine}:{}),...(done.routineStarter?{routineStarter:done.routineStarter}:{}),...(done.light?.level==='red'?{light:{level:'red' as const,at:now.toISOString()}}:{}),sorted:done.sorted,confirmedFields:['dueAt']}));
+  repeat:done.repeat,early:done.early??null,
+  // Her checklist comes round again, unticked (the rooms to clean, the regulars to buy), and so does "it's one job".
+  ...(done.items?.length?{items:done.items.map(i=>({...i,done:false,doneAt:null}))}:{}),...(done.oneJob?{oneJob:true}:{}),...(done.routine?{routine:done.routine}:{}),...(done.routineStarter?{routineStarter:done.routineStarter}:{}),...(done.light?.level==='red'?{light:{level:'red' as const,at:now.toISOString()}}:{}),sorted:done.sorted,confirmedFields:['dueAt']}));
  await remindAsAsked(store,task.id,{date:next,time:done.dueTime??null,urgent:done.light?.level==='red',early:done.early??null},tz,now);
  return task;
 }

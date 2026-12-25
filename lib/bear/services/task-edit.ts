@@ -27,6 +27,7 @@ export const updateTaskSchema=z.object({
  notes:z.string().trim().max(1000).nullable().optional(),
  forPerson:z.string().trim().max(80).nullable().optional(),
  items:z.array(itemSchema).max(60).optional(),
+ oneJob:z.boolean().optional(),
 }).strict();
 export type UpdateTaskInput=z.infer<typeof updateTaskSchema>;
 
@@ -50,6 +51,7 @@ export async function updateTask(store:BearStore,taskId:string,input:UpdateTaskI
  if(input.location!==undefined)patch.location=input.location;
  if(input.notes!==undefined)patch.notes=input.notes;
  if(input.forPerson!==undefined)patch.forPerson=input.forPerson;
+ if(input.oneJob!==undefined)patch.oneJob=input.oneJob;
  // Facts the person set themselves are never overwritten by a later document (only proposed).
  const touched=(['title','dueAt','dueTime','location','forPerson'] as const).filter(k=>input[k]!==undefined&&input[k]!==task[k]);
  if(touched.length)patch.confirmedFields=[...new Set([...(task.confirmedFields||[]),...touched])];

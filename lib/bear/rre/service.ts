@@ -2,6 +2,7 @@
 // Lighten Load asks the engine for one action, Bear Brain shows them all. All three read the same records.
 import {aiConsented} from '../ai/consent.ts';
 import {areaListFor} from '../adaptive/domain.ts';
+import {partsFor,partsToAsk} from './parts.ts';
 import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
@@ -559,6 +560,8 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,delegation:t.delegation||null,
   // A parcel or order to pick up: whether it's ready, where, and until when (for "It's ready to collect" and location reminders).
   collection:t.collection??null,listId:t.listId??null,
+  // A broad thing broken into parts: her checklist, and what Bear asks when nothing is added yet (lib/bear/rre/parts.ts).
+  items:(t.items||[]).map(i=>({id:i.id,name:i.name,quantity:i.quantity,done:i.done})),parts:partsFor(t.title,plan.kind),askParts:!!partsToAsk(t,plan.kind),
   // Who she's waiting to hear from (for a nudge), and her first name to sign it.
   waitingFor:t.agent?.waitingFor&&t.agent.waitingFor!=='a reply'?t.agent.waitingFor:null,signOff:(ctx.profile.name||'').split(/\s+/)[0]||null,
   // Who is carrying each part (noticing, finding options, deciding, doing, keeping track), and the latest useful moment to act.
@@ -578,7 +581,7 @@ export async function detailView(store:BearStore,taskId:string,now=new Date()){
 }
 /** Bear Brain's own section for jobs that fit none of her lists (never a list of hers: moving a job here means no list). */
 export const OTHER_LIST='other';
-export interface BrainItem{id:string;title:string;category:string;categoryBy:'you'|'bear';domain:string;when:string|null;dot:'red'|'amber'|'green'|'grey';status:RStatus;statusLabel:string;reason:string|null;minutes:number|null;rank:number;createdAt:string}
+export interface BrainItem{/** Broad and nothing added yet: the prompt on her list. */parts?:string|null;/** Her checklist so far. */tally?:{done:number;total:number}|null;id:string;title:string;category:string;categoryBy:'you'|'bear';domain:string;when:string|null;dot:'red'|'amber'|'green'|'grey';status:RStatus;statusLabel:string;reason:string|null;minutes:number|null;rank:number;createdAt:string}
 export async function brainView(store:BearStore,now=new Date()){
  // Lists whose jobs are all done put themselves away first, so what she sees is what's still going.
  // Lists gone missing while her jobs still belong to them come back first (lib/bear/lists/heal.ts).
@@ -600,7 +603,7 @@ export async function brainView(store:BearStore,now=new Date()){
   // A routine with a time of day (the bins, Monday evening) isn't due until a little before then on the day.
   const later=notYet(task,left,nowMinute);
   const reason=plan.kind==='aspiration'?null:left!==null&&left<=1&&!later?(left<0?'Past its date':left===0?'Needed today':'Needed tomorrow'):opp?'Opportunity closing':status==='awaiting_approval'?'Ready for you to check':dep&&dep.expectedBy&&dep.expectedBy<ctx.today?'No answer yet: check in':left!==null&&left<=3&&!later?'Coming up':null;
-  return {id:task.id,title:task.title,category:cat.id,categoryBy:cat.by,domain:areaLabels[projects.get(task.projectId)||'']||'Me',when:d,dot:reason?(left!==null&&left<=1&&!later?'red':'amber'):status==='waiting'?'grey':'green',status,statusLabel:labelFor(status,plan),reason,minutes:nextForHer(plan)?.step.userMinutes??null,rank:task.listId?task.rank??0:Number.MAX_SAFE_INTEGER,createdAt:task.createdAt};
+  return {id:task.id,title:task.title,category:cat.id,categoryBy:cat.by,domain:areaLabels[projects.get(task.projectId)||'']||'Me',when:d,dot:reason?(left!==null&&left<=1&&!later?'red':'amber'):status==='waiting'?'grey':'green',status,parts:partsToAsk(task,plan.kind)?.short??null,tally:task.items?.length?{done:task.items.filter(x=>x.done).length,total:task.items.length}:null,statusLabel:labelFor(status,plan),reason,minutes:nextForHer(plan)?.step.userMinutes??null,rank:task.listId?task.rank??0:Number.MAX_SAFE_INTEGER,createdAt:task.createdAt};
   }catch(e){
    // One odd record is still shown, plainly, in her own list (or a general one): never left off.
    console.error('[bear] brain item failed',task.id,(e as Error)?.message);

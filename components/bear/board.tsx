@@ -125,7 +125,7 @@ export function Swipe({onDelete,label,children,className,...rest}:{onDelete:()=>
 }
 
 // `tour`: this row is the one Bear Brain's first-visit walk-through points at (tick it off, open it, its options).
-export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHref,meta,tour}:{task:BoardTask;lists:BearList[];index:number;count:number;actions:RowActions;dragging:boolean;fresh?:boolean;detailHref?:string;meta?:string|null;tour?:boolean}){
+export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHref,meta,tour,parts,tally}:{task:BoardTask;lists:BearList[];index:number;count:number;actions:RowActions;dragging:boolean;fresh?:boolean;detailHref?:string;meta?:string|null;tour?:boolean;parts?:string|null;tally?:{done:number;total:number}|null}){
  // Reorder from the keyboard: arrow keys on the handle. Focus follows the row to its new place.
  const nudge=(d:-1|1)=>{const to=index+d;if(to<0||to>=count)return;actions.move(task,task.listId,to);actions.say(`Moved ${d<0?'up':'down'}: ${task.title}`);requestAnimationFrame(()=>requestAnimationFrame(()=>(document.querySelector(`[data-row="${task.id}"] .b-handle`) as HTMLElement|null)?.focus()));};
  const [editing,setEditing]=useState(false);const [title,setTitle]=useState(task.title);const [menu,setMenu]=useState(false);
@@ -142,6 +142,8 @@ export function TaskRow({task,lists,index,count,actions,dragging,fresh,detailHre
     {lightDot(task.light)&&<i className="b-dot" style={{background:lightDot(task.light)!}} aria-label={task.light==='red'?'Urgent':'Soon'}/>}
     {task.dueAt&&<span>{formatAU(task.dueAt,'short')}{task.dueTime?` · ${task.dueTime}`:''}</span>}
     {meta&&<span>{meta}</span>}
+    {tally&&<span>{tally.done} of {tally.total} done</span>}
+    {parts&&detailHref&&<Link href={`${detailHref}#parts`} className="b-tag b-parts">＋ {parts}</Link>}
     {task.readiness==='in_progress'&&<Link href={`/bear/help/${task.id}`} className="b-tag">Started · pick up</Link>}
     {task.readiness==='waiting'&&<span className="b-tag">{task.shared?`With ${task.shared.who}`:'Waiting'}</span>}
     {task.shared?.direction==='in'&&<span className="b-tag">From {task.shared.who}</span>}

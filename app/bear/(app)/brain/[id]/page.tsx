@@ -21,6 +21,7 @@ import {PreparedFeedback} from '@/components/bear/prepared-feedback';
 import {nudgeText} from '@/lib/bear/domain/nudge';
 import {briefFor,type BriefAnswers} from '@/lib/bear/rre/brief';
 import {HelpBrief} from '@/components/bear/help-brief';
+import {PartsCard} from '@/components/bear/parts-card';
 import {RoutineEdit} from '@/components/bear/routine-ask';
 import type {BoardTask} from '@/lib/bear/board/service';
 import {binsLine,routineWords} from '@/lib/bear/understand/routine-settings';
@@ -153,6 +154,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
    {editWhen&&<RoutineEdit task={{...routine,id:d.id} as unknown as BoardTask} timeZone={zone()} onSaved={load} onClose={()=>setEditWhen(false)} say={t=>setErr(t)}/>}
    <p className="tiny muted" style={{marginTop:8}}>Ticking it off brings the next one round.</p>
   </section>}
+  {/* A broad thing (the grocery shop, the week's meals, cleaning the house): what's involved, as a checklist she fills in. */}
+  {!done&&<PartsCard taskId={id} parts={d.parts} items={d.items} ask={d.askParts} onChanged={load} say={t=>setSaved(t)}/>}
   {!done&&noHelp&&!routine&&<section className="v2-card v2-sec" aria-labelledby="nohelp-h"><h2 id="nohelp-h" className="v2-h3">Bear can’t do this one itself</h2>
    <p className="small">What you told Bear is saved with the task. It can still take it off your mind:</p>
    <div className="btn-row" style={{marginTop:8}}><button type="button" className="btn coral sm" onClick={()=>{setNoHelp(false);document.getElementById('reminder')?.scrollIntoView({block:'start',behavior:'smooth'});}}>Remind me</button>
