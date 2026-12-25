@@ -202,7 +202,7 @@ test('iOS region limit: the actionable and nearest places are watched, with a re
 test('permission denied, revoked later, While Using only, approximate, Location Services off: the place stays, and she is told exactly what is missing', async()=>{
  const st=(location,notifications='authorized')=>({location:{precise:true,servicesEnabled:true,monitoringAvailable:true,...location},notifications});
  assert.equal(permissionWords(st({status:'always'})).ok,true);
- const denied=permissionWords(st({status:'denied'}));assert.equal(denied.ok,false);assert.match(denied.text,/Your list works as usual/);assert.match(denied.text,/What can I do here/);
+ const denied=permissionWords(st({status:'denied'}));assert.equal(denied.ok,false);assert.match(denied.text,/Your list works as usual/);assert.doesNotMatch(denied.text,/What can I do here/);
  assert.match(permissionWords(st({status:'when_in_use'})).text,/Always/);
  assert.match(permissionWords(st({status:'always',precise:false})).text,/Precise Location/);
  assert.match(permissionWords(st({status:'always',servicesEnabled:false})).text,/Location Services are off/);

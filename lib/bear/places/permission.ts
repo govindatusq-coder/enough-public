@@ -6,7 +6,7 @@ export interface PermissionState{location:{status:LocationStatus;precise:boolean
 export function permissionWords(i:PermissionState|null):{ok:boolean;text:string}{
  if(!i)return {ok:false,text:''};const l=i.location;
  if(!l.servicesEnabled)return {ok:false,text:'Location Services are off on this iPhone, so Bear can’t notice when you’re near. Your list works as usual.'};
- if(l.status==='denied'||l.status==='restricted')return {ok:false,text:'Location is off for Load Bear, so there won’t be arrival reminders. Your list works as usual, and “What can I do here?” in Lighten Load still works when you pick the place.'};
+ if(l.status==='denied'||l.status==='restricted')return {ok:false,text:'Location is off for Load Bear, so there won’t be arrival reminders. Your list works as usual.'};
  if(l.status!=='always')return {ok:false,text:'iOS only lets Load Bear use location while it’s open, so it can’t remind you on arrival. Choose “Always” for Load Bear in Settings → Location if you want these reminders.'};
  if(!l.precise)return {ok:false,text:'Approximate location is on for Load Bear. iOS needs precise location to notice you’re near a shop. Turn on Precise Location in Settings if you want these reminders.'};
  if(!l.monitoringAvailable)return {ok:false,text:'This iPhone can’t watch for places. Your list works as usual.'};

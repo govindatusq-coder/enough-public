@@ -103,6 +103,8 @@ export default function BearBrain(){
  const openTourMenu=useCallback(()=>{openTourList();let n=0;const go=()=>{if(document.querySelector('.sheet [data-tour="task-menu"]'))return;const b=document.querySelector<HTMLElement>('[data-tour="task-more"]');
   if(b&&!document.querySelector('.sheet')){document.body.dataset.tourMenu='1';b.click();return;}if(++n<10)setTimeout(go,80);};go();},[openTourList]);
  const brainTour=useMemo<SpotStep[]>(()=>[...BRAIN_TOUR.slice(0,4),...taskSteps(openTourList,openTourMenu,closeTourMenu)],[openTourList,openTourMenu,closeTourMenu]);
+ // From Lighten Load's "Tick it off": straight to her lists, once they're on the screen.
+ const ready=!!(brain&&board);useEffect(()=>{if(ready&&location.hash==='#lists')document.getElementById('lists')?.scrollIntoView({block:'start'});},[ready]);
  if(err&&!brain)return <main id="main" className="bear-screen"><ErrorCard message={err} retry={load}/></main>;
  if(!brain||!board)return <main id="main" className="bear-screen"><Skeleton/></main>;
  const view=full||brain;
@@ -160,7 +162,7 @@ export default function BearBrain(){
     <button type="button" className="v2-fold-head" aria-expanded={sharedOpen} onClick={()=>setSharedOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.people()}</span><span id="sw-h">Shared with others ({sb.state.requests.filter(r=>!['CANCELLED'].includes(r.status)).length})</span><span className={`v2-chev${sharedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {sharedOpen&&<ul className="v2-plist">{sb.state.requests.filter(r=>r.status!=='CANCELLED').map(r=><li key={r.id}><Link href={`/bear/brain/${r.taskId}`} className="v2-prow"><i className="v2-dot" style={{background:r.status==='ACCEPTED'?'#3FA77A':r.status==='COMPLETED'?'#A9B4C2':['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'var(--coral)':'#F0A030'}} aria-hidden="true"/><span className="v2-prow-main"><strong>{r.to}</strong><span>{r.title} · {['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'Needs attention':r.label}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul>}
    </section>}
-   <h2 className="v2-h2 v2-h2-out" data-tour="brain-lists">By Category</h2>
+   <h2 id="lists" className="v2-h2 v2-h2-out" data-tour="brain-lists">By Category</h2>
    {view.categories.map((c,ci)=>{const items=c.items.filter(i=>byId.has(i.id));const isOpen=!!open[c.id];return <section key={c.id} className="v2-cat" data-drop={c.id} data-tour={ci===0?'brain-list':undefined} style={{['--cat' as string]:tint[c.id]||listTone(c.icon).tint}}>
     <button type="button" className="v2-cat-head" aria-expanded={isOpen} onClick={()=>setOpen(o=>({...o,[c.id]:!o[c.id]}))}>
      <span className="v2-cat-icon" aria-hidden="true"><ListIcon emoji={c.icon}/></span><span className="v2-cat-title">{c.title}</span><span className="v2-cat-count">{items.length}</span><span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>

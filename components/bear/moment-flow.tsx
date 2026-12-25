@@ -11,7 +11,6 @@ import {AppHeader,LabelChip,MamaBear} from './v2';
 import {MomentChat} from './moment-chat';
 import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
-import {HereCard} from './here-card';
 import {LoadGroups} from './load-groups';
 import {SendDraftButton,SentNote} from './send-draft';
 import {Spotlight,type SpotStep} from './spotlight';
@@ -20,18 +19,18 @@ import {FOLLOW_UPS,type FollowUp,type Help} from '@/lib/bear/services/break-foll
 const LIGHTEN_TOUR:SpotStep[]=[
  {target:'lighten-break_time',title:'Recharge',text:'Take a proper break that fits the time you’ve got, or look back at what you’ve already done this week.'},
  {target:'lighten-talk',title:'Talk it out',text:'Get something off your chest. Talk or type, and Bear listens.'},
- {target:'lighten-task_time',title:'Get it Done',text:'Got a few minutes? Bear picks one thing you can finish (or hand to someone) in the time you have.'},
+ {target:'lighten-task_time',title:'Get it Done',text:'Finish something in the time you’ve got, tick off what’s done, see what’s coming up, or hand a job to someone.'},
  {target:'lighten-groups',optional:true,title:'Your load at a glance',text:'What Bear has ready for you to check, what’s due, what someone else could take and what you’re waiting on. Tap one to open it.'},
  {target:'lighten-room',optional:true,title:'A quick question, sometimes',text:'Now and then Bear asks how much room you have, so it suggests the right size of thing. Skip it any time with ×.'},
 ];
 const GET_IT_DONE_TOUR:SpotStep[]=[
- {target:'gm-time',title:'How much time have you got?',text:'Pick roughly how long you have right now, even 2 minutes. Bear only suggests something you can finish (or hand off) in that time. Not sure? Tap “Not sure”.'},
+ {target:'gm-do',title:'Get something done',text:'Tell Bear roughly how long you have, even 2 minutes. It suggests one thing you can finish (or hand off) in that time.'},
+ {target:'gm-tick',title:'Tick it off',text:'Opens your lists in Bear Brain, so you can tick off what you’ve already done.'},
  {target:'gm-calendar',title:'See what’s coming up',text:'Your calendar: everything with a date, day by day. You can add things to it, and to your phone’s calendar.'},
  {target:'gm-share',title:'Share a task',text:'Share Bear finds something someone else could take, and drafts the message for you. Nothing is sent until you send it.'},
- {target:'gm-here',title:'What can I do here?',text:'Out and about? Bear looks at where you are (or a place you pick) and offers one thing you can do there.'},
 ];
 
-export type GmState='home'|'break_time'|'break_suggestion'|'talk'|'task_time'|'task_suggestion'|'task_action'|'task_complete'|'share_suggestion'|'task_feedback'|'here';
+export type GmState='home'|'break_time'|'break_suggestion'|'talk'|'task_time'|'task_suggestion'|'task_action'|'task_complete'|'share_suggestion'|'task_feedback';
 type Idea={id:string;title:string;line:string;minutes:number;icon:string};
 // After "Sounds good": what Bear knows that makes this break easier (and the help it turns into), or one quick question.
 type After={topic:string;answer?:{choice:string;label:string};help?:Help|null;ask?:FollowUp};
@@ -60,10 +59,10 @@ const breakIcon:Record<string,React.ReactNode>={tea:Ico.cup,music:svg(<><path d=
 export function MomentFlow(){
  const [s,setS]=useState<Saved>({stack:['home'],minutes:null,idea:null,rec:null,seen:[],done:[]});
  const [busy,setBusy]=useState(false);const [msg,setMsg]=useState<string|null>(null);const [sentFor,setSentFor]=useState<string|null>(null);
- const [none,setNone]=useState(false);const [detail,setDetail]=useState<Detail|null>(null);const [sharing,setSharing]=useState<{id:string;title:string;due:string|null;dueTime:string|null}|null>(null);const [enjoy,setEnjoy]=useState(false);
+ const [none,setNone]=useState(false);const [detail,setDetail]=useState<Detail|null>(null);const [sharing,setSharing]=useState<{id:string;title:string;due:string|null;dueTime:string|null}|null>(null);const [enjoy,setEnjoy]=useState(false);const [askTime,setAskTime]=useState(false);
  const sb=useShareBear();const restored=useRef(false);const pushed=useRef(0);const cur=s.stack[s.stack.length-1];
  // Coming back to Lighten Load picks up where she was (except half-way through a task, which goes back to its suggestion).
- useEffect(()=>{queueMicrotask(()=>{try{const v=JSON.parse(sessionStorage.getItem(KEY)||'null') as Saved|null;if(v&&Array.isArray(v.stack)&&v.stack.length){const st=v.stack.filter(x=>x!=='task_action'&&x!=='task_complete');setS({...v,stack:st.length?st:['home']});}}catch{/* fresh */}restored.current=true;});},[]);
+ useEffect(()=>{queueMicrotask(()=>{try{const v=JSON.parse(sessionStorage.getItem(KEY)||'null') as Saved|null;if(v&&Array.isArray(v.stack)&&v.stack.length){const st=v.stack.filter(x=>x!=='task_action'&&x!=='task_complete'&&(x as string)!=='here');setS({...v,stack:st.length?st:['home']});}}catch{/* fresh */}restored.current=true;});},[]);
  useEffect(()=>{if(restored.current)try{sessionStorage.setItem(KEY,JSON.stringify(s));}catch{/* no storage */}},[s]);
  const go=useCallback((to:GmState,patch:Partial<Saved>={})=>{setMsg(null);setS(v=>({...v,...patch,stack:to==='home'?['home']:[...v.stack.filter(x=>x!==to),to]}));try{history.pushState({gm:to},'');pushed.current++;}catch{/* fine */}window.scrollTo({top:0});},[]);
  const back=useCallback(()=>{setMsg(null);setEnjoy(false);setS(v=>({...v,stack:v.stack.length>1?v.stack.slice(0,-1):['home']}));window.scrollTo({top:0});},[]);
@@ -152,7 +151,7 @@ export function MomentFlow(){
    {/* Her own pose here (water and an apple: looking after herself), so this doesn't feel like Drop Bear again. */}
    <div className="gm-hero"><MamaBear className="v2-bear gm-bear" file="tour-got-a-moment"/><p className="gm-headline display">What do you need right now?</p></div>
    <ul className="gm-choices">
-    {([['break_time',Ico.cup,'Recharge','Take a break or celebrate your wins'],['talk',Ico.talk,'Talk it out','Get something off your chest'],['task_time',Ico.check,'Get it Done','Finish or share a task']] as const).map(([to,icon,t,sub])=>
+    {([['break_time',Ico.cup,'Recharge','Take a break or celebrate your wins'],['talk',Ico.talk,'Talk it out','Get something off your chest'],['task_time',Ico.check,'Get it Done','Finish, tick off or share a task']] as const).map(([to,icon,t,sub])=>
      <li key={to}><button type="button" className="gm-choice" data-tour={`lighten-${to}`} onClick={()=>go(to)}><span className="gm-choice-icon">{icon}</span><span className="gm-choice-text"><strong>{t}</strong><span>{sub}</span></span><span className="gm-chev" aria-hidden="true">{Ico.chevron}</span></button></li>)}
    </ul>
    <LoadGroups/>
@@ -185,17 +184,19 @@ export function MomentFlow(){
     {enjoy&&<button type="button" className="btn quiet wide" onClick={()=>go('home')}>Back to Lighten Load</button>}
    </section>{note}</>}
 
-  {cur==='task_time'&&<>{backBtn}<h1 className="gm-h">Let’s get something off your list.</h1><p className="gm-q">How much time have you got?</p><div data-tour="gm-time">{times('task')}</div>
-   <button type="button" className="gm-more" disabled={busy} onClick={()=>task(10,s.done,true)}>Not sure</button>
-   {/* Other ways in, as chips: what's coming up, or hand something to someone. */}
-   <div className="chips gm-chips" role="group" aria-label="Or">
+  {cur==='task_time'&&<>{backBtn}<h1 className="gm-h">Let’s get something off your list.</h1>
+   {/* Four ways in. "Get something done" asks how much time she has only once she picks it. */}
+   <div className="chips gm-chips gm-ways" role="group" aria-label="What would help?">
+    <button type="button" className={`chip${askTime?' on':''}`} aria-expanded={askTime} disabled={busy} onClick={()=>setAskTime(a=>!a)} data-tour="gm-do">✅ Get something done</button>
+    <Link href="/bear/brain#lists" className="chip" data-tour="gm-tick">☑️ Tick it off</Link>
     <Link href="/bear/calendar?from=moment" className="chip" data-tour="gm-calendar">📅 See what’s coming up</Link>
     <button type="button" className="chip" disabled={busy} onClick={()=>shareIdea([])} data-tour="gm-share">🤝 Share a task</button>
-    <button type="button" className="chip" disabled={busy} onClick={()=>go('here')} data-tour="gm-here">📍 What can I do here?</button>
-   </div>{note}
-   {/* The first time here: what each of these does (it isn't obvious why Bear asks how much time she has). */}
+   </div>
+   {askTime&&<div className="gm-ask-time"><p className="gm-q">How much time have you got?</p>{times('task')}
+    <button type="button" className="gm-more" disabled={busy} onClick={()=>task(10,s.done,true)}>Not sure</button></div>}
+   {note}
+   {/* The first time here: what each of these does. */}
    <Spotlight id="get-it-done" steps={GET_IT_DONE_TOUR}/></>}
-  {cur==='here'&&<>{backBtn}<HereCard minutes={s.minutes} onHome={()=>go('home')}/></>}
   {cur==='task_suggestion'&&<>{backBtn}
    {none||!s.rec?<section className="gm-card" aria-live="polite"><h1 className="gm-card-title">{s.alt?s.alt.text:'Nothing on your list looks like a good fit for the time you’ve got.'}</h1>
      {s.alt?.title&&<p className="gm-card-line"><strong>{s.alt.title}</strong></p>}

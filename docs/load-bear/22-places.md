@@ -21,7 +21,10 @@ rewritten, her list names stay hers, and arriving somewhere never ticks anything
   relying on an arrival never hides the real deadline.
 * **My places** (Me → My places): rename, move, resize (100–400 m), her own hours and travel time, turn a place or one reminder
   off, remove a place (lists and tasks untouched), and the cooldown (default 3 hours).
-* **Lighten Load → Get it Done → What can I do here?:** one suggestion with its reason and a direct action, "Check hours in Maps",
+* **"What can I do here?" was removed from Lighten Load (Dec 2026).** Get it Done now offers: Get something done (asks how much time
+  she has), Tick it off (her lists in Bear Brain), See what's coming up, and Share a task. The engine below (`nearby.ts`, the
+  `/api/bear/places/here` route) is kept but nothing in the app calls it.
+* (Before:) **Lighten Load → Get it Done → What can I do here?:** one suggestion with its reason and a direct action, "Check hours in Maps",
   *Useful here* / *Wrong time or place*, and her places to pick from when location isn't available. *Recharge* and *Talk it out*
   are unchanged.
 

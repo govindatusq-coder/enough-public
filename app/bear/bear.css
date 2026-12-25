@@ -1703,3 +1703,7 @@
  .bear .ll-spin{animation-duration:2s;}
 }
 .bear .v2-detail-title{view-transition-name:task-open;}
+/* Get it Done: the time question opens under the four ways in; each extra choice on its own line. */
+.bear .gm-ask-time{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;}
+.bear .gm-ask-time .gm-times{align-self:stretch;}
+.bear .gm-ways .chip.on{background:var(--coral-tint);border-color:rgba(255,81,71,.4);color:var(--navy);}
