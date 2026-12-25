@@ -20,6 +20,9 @@ export const Icon={
  repeat:(s=20)=>svg(<><path d="m17 2.5 3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="m7 21.5-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></>,s,2),
  people:(s=20)=>svg(<><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a6.5 6.5 0 0 1 3 6"/></>,s,2),
  archive:(s=20)=>svg(<><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></>,s,2),
+ timer:(s=26)=>svg(<><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.5 2.5h5M12 2.5V6M18.5 6.5l1.4-1.4"/></>,s,2),
+ checklist:(s=26)=>svg(<><path d="m4 6.5 1.6 1.6L8.8 5"/><path d="m4 12.5 1.6 1.6L8.8 11"/><path d="m4 18.5 1.6 1.6L8.8 17"/><path d="M12 6.5h8M12 12.5h8M12 18.5h8"/></>,s,2),
+ calendar:(s=26)=>svg(<><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></>,s,2),
  close:(s=18)=>svg(<path d="M6 6l12 12M18 6 6 18"/>,s,2.2),
  more:(s=20)=>svg(<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3.2"/>,s,2),
 };

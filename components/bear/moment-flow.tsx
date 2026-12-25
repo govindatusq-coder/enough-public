@@ -7,7 +7,7 @@ import Link from 'next/link';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {RoomCheck} from './headspace';
 import {mailtoFor,smsFor} from '@/lib/bear/board/help';
-import {AppHeader,LabelChip,MamaBear} from './v2';
+import {AppHeader,LabelChip,MamaBear,Icon} from './v2';
 import {MomentChat} from './moment-chat';
 import {ShareBearSheet,useShareBear} from './share-bear';
 import {confetti} from './celebrate';
@@ -186,11 +186,11 @@ export function MomentFlow(){
 
   {cur==='task_time'&&<>{backBtn}<h1 className="gm-h">Let’s get something off your list.</h1>
    {/* Four ways in. "Get something done" asks how much time she has only once she picks it. */}
-   <div className="chips gm-chips gm-ways" role="group" aria-label="What would help?">
-    <button type="button" className={`chip${askTime?' on':''}`} aria-expanded={askTime} disabled={busy} onClick={()=>setAskTime(a=>!a)} data-tour="gm-do">✅ Get something done</button>
-    <Link href="/bear/brain#lists" className="chip" data-tour="gm-tick">☑️ Tick it off</Link>
-    <Link href="/bear/calendar?from=moment" className="chip" data-tour="gm-calendar">📅 See what’s coming up</Link>
-    <button type="button" className="chip" disabled={busy} onClick={()=>shareIdea([])} data-tour="gm-share">🤝 Share a task</button>
+   <div className="gm-tiles" role="group" aria-label="What would help?">
+    <button type="button" className={`gm-tile t-do${askTime?' on':''}`} aria-expanded={askTime} disabled={busy} onClick={()=>setAskTime(a=>!a)} data-tour="gm-do"><span className="gm-tile-icon">{Icon.timer()}</span><strong>Get something done</strong><span>In the time you’ve got</span></button>
+    <Link href="/bear/brain#lists" className="gm-tile t-tick" data-tour="gm-tick"><span className="gm-tile-icon">{Icon.checklist()}</span><strong>Tick it off</strong><span>Your lists in Bear Brain</span></Link>
+    <Link href="/bear/calendar?from=moment" className="gm-tile t-cal" data-tour="gm-calendar"><span className="gm-tile-icon">{Icon.calendar()}</span><strong>See what’s coming up</strong><span>Your calendar</span></Link>
+    <button type="button" className="gm-tile t-share" disabled={busy} onClick={()=>shareIdea([])} data-tour="gm-share"><span className="gm-tile-icon">{Icon.people(26)}</span><strong>Share a task</strong><span>Hand it to someone</span></button>
    </div>
    {askTime&&<div className="gm-ask-time"><p className="gm-q">How much time have you got?</p>{times('task')}
     <button type="button" className="gm-more" disabled={busy} onClick={()=>task(10,s.done,true)}>Not sure</button></div>}
