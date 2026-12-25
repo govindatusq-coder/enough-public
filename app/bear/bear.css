@@ -1771,3 +1771,11 @@
 .bear .teal-text{color:#13806E;margin:0}
 .bear .master-refill{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bear .master-refill .chip{width:auto;padding:8px 14px;min-height:40px}
+
+/* Delete a list (components/bear/delete-list.tsx): quiet until asked, then a clear choice. */
+.bear .del-list{padding:10px 4px 4px;display:flex;justify-content:flex-end}
+.bear .del-list-btn{background:none;border:0;color:var(--ink-3);font-size:14px;font-weight:600;padding:8px 6px;min-height:40px;cursor:pointer}
+.bear .del-list.asking{flex-direction:column;align-items:stretch;gap:8px;margin-top:8px;padding:14px;border-radius:16px;background:rgba(255,81,71,.06);border:1px solid rgba(255,81,71,.25)}
+.bear .del-list.asking .btn{min-height:46px;font-size:15px;white-space:normal;text-align:center;line-height:1.25;padding:8px 16px}
+.bear .del-list.asking .link-btn{align-self:center;background:none;border:0;padding:8px;min-height:40px}
+.bear .del-list-q{margin:0 0 2px;font-size:16px}

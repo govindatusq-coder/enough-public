@@ -52,7 +52,7 @@ export default function Me(){
    <section className="section"><p className="eyebrow">Bear Brain and places</p><div className="card" style={{display:'grid',gap:2}}>
     <Link href="/bear/brain" className="row">Bear Brain: everything Bear is holding</Link>
     <Link href="/bear/me/days" className="row">How your days work: so Bear can help in a way that suits you</Link>
-    <Link href="/bear/me/lists" className="row">Categories: rename, add, reorder, change icons</Link>
+    <Link href="/bear/me/lists" className="row">Lists: rename, add, delete, reorder, change icons</Link>
     <Link href="/bear/me/learned" className="row">What Bear has learned about how you like to do things</Link>
     <Link href="/bear/shared" className="row">Shared: what you’ve handed over, and what’s been handed to you</Link>
     <Link href="/bear/me/household" className="row">Your household: who you share with</Link>

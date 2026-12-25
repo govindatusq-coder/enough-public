@@ -1,5 +1,6 @@
 'use client';
 // Bear Brain: everything Bear is remembering, preparing, coordinating and helping resolve. Oversight, not a task system.
+import {DeleteList} from '@/components/bear/delete-list';
 import {MasterRefill} from '@/components/bear/drop-asks';
 import {ListIcon,listTone} from '@/components/bear/list-icon';
 import {Art} from '@/components/bear/art';
@@ -181,6 +182,7 @@ export default function BearBrain(){
      const loose=items.filter(i=>!subOf(i));
      return <ul className="b-list v2-cat-list">{loose.map(row)}{subs.map(n=>{const mine=items.filter(i=>(subOf(i)||'').toLowerCase()===n.toLowerCase());
       return <li key={'sub:'+n} className="v2-sub"><p className="v2-sub-h">{n}<span>{mine.length}</span></p><ul className="b-list">{mine.length?mine.map(row):<li className="faint v2-sub-empty">Nothing yet. Tell Drop Bear “gift ideas for {n}: …”</li>}</ul></li>;})}</ul>;})()}
+    {isOpen&&board.lists.some(l=>l.id===c.id)&&<DeleteList key={'del:'+c.id} listId={c.id} title={c.title} count={items.length} onDone={load} say={say}/>}
    </section>;})}
    {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
    {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">
