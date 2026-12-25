@@ -57,7 +57,7 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   if(!d.prepared&&!d.briefAnswered){prepping.current=true;queueMicrotask(()=>{setArrived(null);setBriefOpen(true);requestAnimationFrame(()=>document.getElementById('brief-h')?.scrollIntoView({block:'start',behavior:'smooth'}));});return;}
   prepping.current=true;queueMicrotask(()=>{setGiving(true);void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(e=>{setErr((e as Error).message);setArrived(null);}).finally(()=>setGiving(false));});},[arrived,d,id]);
  useEffect(()=>{if(!d||(arrived!=='ready'&&arrived!=='remind'))return;const finished=d.taskStatus==='done'||d.status==='completed';if(finished)return;
-  if(!d.prepared&&d.current?.who==='bear'&&!prepping.current){prepping.current=true;queueMicrotask(()=>{void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(()=>{});});return;}
+  if(!d.prepared&&d.bearShown&&d.current?.who==='bear'&&!prepping.current){prepping.current=true;queueMicrotask(()=>{void apiSend<Detail>(`/api/bear/rre/${id}/give`,{}).then(n=>{setD(n);setArrived('ready');}).catch(()=>{});});return;}
   if(d.prepared&&arrived==='ready')queueMicrotask(()=>document.getElementById('prepared')?.scrollIntoView({block:'start',behavior:'smooth'}));},[arrived,d,id]);
  // A sign-up search runs after Bear has answered: check back every few seconds until it's done (the page shows "Bear is looking").
  const searching=d?.prepared?.searching||null;

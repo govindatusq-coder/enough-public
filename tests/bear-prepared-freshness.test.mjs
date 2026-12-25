@@ -9,7 +9,9 @@ import {afterDrop,detailView,staleReason,contentBasis,PREPARED_STALE_DAYS} from 
 import {openTasks} from '../lib/bear/board/service.ts';
 import {preparedOf,isPrepared} from '../lib/bear/relief/prepared.ts';
 
-async function ready(text){const s=await person();const r=await dropBear(s,null,{text,via:'text'},{},NOW);await afterDrop(s,r.afterIds,NOW);const t=(await openTasks(s))[0];return {s,t};}
+// Bear's own work shows when Bear's AI is on (lib/bear/rre/plan.ts bearMayShow).
+const aiOn=async s=>{const [p]=await s.list('profiles');await s.update('profiles',p.id,{aiConsent:{on:true,at:'2026-12-01T00:00:00.000Z'}});};
+async function ready(text){const s=await person();await aiOn(s);const r=await dropBear(s,null,{text,via:'text'},{},NOW);await afterDrop(s,r.afterIds,NOW);const t=(await openTasks(s))[0];return {s,t};}
 const later=new Date(NOW.getTime()+864e5);
 
 test('a new date: what Bear prepared is redone, and says why',async()=>{
@@ -68,4 +70,13 @@ test('“book X in” is a booking',async()=>{
  const {kindOf}=await import('../lib/bear/rre/model.ts');
  for(const t of ['Book the ute in for new tyres','Book Lily in for a haircut','Book in the plumber'])assert.equal(kindOf(t,'',null),'appointment',t);
  assert.equal(kindOf('Buy a book in the shop','',null),'acquire');
+});
+
+test('Bear’s AI off: what Bear made by itself is not shown until she gives the job to Bear',async()=>{
+ const {giveToBear}=await import('../lib/bear/rre/service.ts');
+ const LATE=new Date('2027-01-05T09:00:00+10:00');const s=await person();const r=await dropBear(s,null,{text:'Chase the school about swimming',via:'text'},{},LATE);await afterDrop(s,r.afterIds,LATE);
+ const t=(await openTasks(s))[0];assert.ok(t.rre.execution.prepared,'Bear still keeps it ready');
+ const d=await detailView(s,t.id,LATE);assert.equal(d.prepared,null);assert.equal(d.bearShown,false);assert.notEqual(d.status,'awaiting_approval');
+ const g=await giveToBear(s,null,t.id,LATE);assert.equal(g.bearShown,true);assert.ok(g.prepared,'asked: shown');
+ assert.ok((await detailView(s,t.id,LATE)).prepared,'and stays shown');
 });

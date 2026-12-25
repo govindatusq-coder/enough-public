@@ -47,6 +47,8 @@ test('after a drop, each entry is researched; found answers replace the generic 
  assert.ok(a.asked.every(x=>!/Sarah|Mia/.test(x.question)));assert.deepEqual(a.asked[0].near,{city:'North Mackay',region:'QLD'});
  const open=await openTasks(s);const pass=open.find(t=>/passport/i.test(t.title)),mum=open.find(t=>/Mum/.test(t.title));
  assert.equal(pass.research.state,'found');assert.equal(mum.research.state,'nothing');
+ const d0=await detailView(s,pass.id,NOW);assert.equal(d0.found,null,'Bear’s AI is off and she hasn’t asked: nothing is offered');
+ const [p0]=await s.list('profiles');await s.update('profiles',p0.id,{aiConsent:{on:true,at:NOW.toISOString()}});
  const d=await detailView(s,pass.id,NOW);assert.equal(d.found.links[0].url,PAGE.url);
  const g=await giveToBear(s,null,pass.id,NOW);assert.equal(g.prepared.title,'What Bear found');
  assert.ok(!g.prepared.lines.some(l=>/Have ready|Check first/.test(l)),'no generic checklist once Bear has found the real page');

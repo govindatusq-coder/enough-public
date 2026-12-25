@@ -68,6 +68,12 @@ export function statusOf(p:Plan,taskStatus:string,today:string):RStatus{
  if(p.stepIndex>0)return 'in_progress';
  return 'ready';
 }
+/** What Bear prepared or found by itself shows only when Bear's AI is on, or when she asked Bear to work on this job. */
+// Messages Bear drafted before this rule (25 Dec 2026) still show: the App Store reviewer's sample job relies on one.
+const RULE_FROM='2026-12-25T09:00:00.000Z';
+export const bearMayShow=(t:{bearAsked?:string|null;helpBrief?:{at:string}|null;rre?:{execution?:{prepared?:{kind?:string;at?:string}|null}}|null},aiOn:boolean)=>{
+ if(aiOn||!!t.bearAsked||!!t.helpBrief?.at)return true;
+ const p=t.rre?.execution?.prepared;return !!p&&p.kind==='draft'&&typeof p.at==='string'&&p.at<RULE_FROM;};
 export const statusLabel:Record<RStatus,string>={captured:'Captured',planning:'Planning',ready:'Ready for action',awaiting_approval:'Ready for you to check',in_progress:'In progress',waiting:'Waiting for a response',completed:'Completed',blocked:'Blocked'};
 
 // Moving through the plan. Each move is recorded; nothing is marked complete until the outcome itself is confirmed.

@@ -1,5 +1,6 @@
 // RRE part 6: storage. One record per responsibility (the task), with Bear's plan kept on it. Drop Bear creates them,
 // Lighten Load asks the engine for one action, Bear Brain shows them all. All three read the same records.
+import {aiConsented} from '../ai/consent.ts';
 import {dayLabel,waitContract,waitText,watchLine} from './monitor.ts';
 import {assessRelief,LEVEL_NAMES} from '../relief/levels.ts';
 import {z} from 'zod';
@@ -16,7 +17,7 @@ import {acceptPlan} from '../services/reminder-planning.ts';
 import {listsOf,minutesFor,suggestList,type BearList} from '../board/logic.ts';
 import {openTasks} from '../board/service.ts';
 import type {Kind,Method} from './model.ts';
-import {advance,buildPlan,currentStep,isStockMessage,realWork,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf as planStatus,switchPathway,type Plan,type Prepared,type RStatus} from './plan.ts';
+import {advance,buildPlan,currentStep,isStockMessage,realWork,RULES_VERSION,resolveWait,selectedPath,statusLabel as baseLabel,statusOf as planStatus,switchPathway,bearMayShow,type Plan,type Prepared,type RStatus} from './plan.ts';
 const labelFor=(s:RStatus,p:Plan)=>s==='waiting'?(p.dependencies.some(d=>d.status==='open'&&d.kind==='delivery')?'Waiting for delivery':'Waiting for a response'):baseLabel[s];
 import {chooseMoment,nextForHer,type Candidate} from './decide.ts';
 import {prepareFor} from './prepare.ts';
@@ -372,7 +373,11 @@ const handBack=(plan:Plan,today:string,now:Date):Plan=>{const p=advance(plan,now
 async function judged(store:BearStore,provider:StructuredModelProvider|null|undefined,t:Task,ctx:Ctx,now:Date):Promise<Task>{
  return (await judgeSignUp(store,provider??null,t,now,{children:ctx.children,names:ctx.family.map(f=>f.name)}))||t;
 }
+/** She asked Bear to work on this job: what Bear prepares or finds for it is shown from now on (lib/bear/rre/plan.ts bearMayShow). */
+async function markAsked(store:BearStore,taskId:string,now:Date){const t=await store.get('tasks',taskId).catch(()=>null);
+ if(t&&t.status==='open'&&!t.bearAsked)await store.update('tasks',taskId,{bearAsked:now.toISOString()}).catch(()=>null);}
 export async function startSignUpSearch(store:BearStore,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null;provider?:StructuredModelProvider|null}={}):Promise<{start:boolean;detail:ReturnType<typeof detailFrom>|null}>{
+ await markAsked(store,taskId,now);
  let t=await store.get('tasks',taskId);if(!t||t.status!=='open'||!deps.researcher)return {start:false,detail:null};
  const ctx=await ctxOf(store,now);t=await judged(store,deps.provider,t,ctx,now);const plan=await ensurePlan(store,t,ctx,now);
  if(plan.kind!=='form'||!isSignUpTask(t))return {start:false,detail:null};
@@ -391,6 +396,7 @@ export async function startSignUpSearch(store:BearStore,taskId:string,now=new Da
 // `resume`: this call is the one that marked the search as running (the give route, after answering). Any other caller
 // (a second tap, the background) leaves a running search alone rather than paying for the same search twice.
 export async function giveToBear(store:BearStore,provider:StructuredModelProvider|null,taskId:string,now=new Date(),deps:{researcher?:Researcher|null;approx?:string|null;resume?:boolean}={}){
+ await markAsked(store,taskId,now);
  if(!deps.resume){const s=await startSignUpSearch(store,taskId,now,{...deps,provider});if(s.detail&&!s.start)return s.detail;}
  let t=await store.get('tasks',taskId);if(!t||t.status!=='open')throw new Error('not_found');
  const ctx=await ctxOf(store,now);t=await judged(store,provider,t,ctx,now);let plan=await ensurePlan(store,t,ctx,now);
@@ -524,17 +530,20 @@ export async function answerBrief(store:BearStore,provider:StructuredModelProvid
 }
 
 // ---------- Views ----------
+const hideReady=(s:RStatus,shown:boolean):RStatus=>s==='awaiting_approval'&&!shown?'in_progress':s;
 function detailFrom(t:Task,plan:Plan,ctx:Ctx){
- const status=statusOf(plan,t.status,ctx.today,t);const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status});const list=ctx.lists.find(l=>l.id===cat.id)||null;
+ const shown=bearMayShow({...t,rre:plan},aiConsented(ctx.profile));
+ const status=hideReady(statusOf(plan,t.status,ctx.today,t),shown);const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status});const list=ctx.lists.find(l=>l.id===cat.id)||null;
  const n=nextForHer(plan);const path=selectedPath(plan);
  return {id:t.id,title:t.title,original:t.sorted?.originalInput||null,routineStarter:t.routineStarter??null,repeat:t.repeat??null,routine:t.routine??null,briefAnswered:t.helpBrief?.at??null,outcome:plan.outcome,kind:plan.kind,status,statusLabel:labelFor(status,plan),
   deadlines:plan.deadlines,deadlineSource:plan.deadlineSource,category:list?{id:list.id,title:list.title,icon:list.icon,by:cat.by}:null,
   pathway:{id:path.id,label:path.label,description:path.description,minutes:path.userMinutes,feasibility:path.feasibility,why:path.why,evidence:path.evidence,chosenBy:plan.chosenBy},
   steps:path.steps.map((s,i)=>({...s,state:i<plan.stepIndex?'done':i===plan.stepIndex?'now':'later'})),
   next:n?{text:n.step.text,minutes:n.step.userMinutes,needsBear:n.needsBear}:null,current:currentStep(plan),
-  prepared:isStockMessage(plan.execution.prepared)&&!(t.understood?.owner&&t.understood.owner.kind!=='child')&&plan.selected!=='ask'&&currentStep(plan)?.id!=='ask-draft'?null:plan.execution.prepared,log:plan.execution.log,
+  bearShown:shown,
+  prepared:!shown?null:isStockMessage(plan.execution.prepared)&&!(t.understood?.owner&&t.understood.owner.kind!=='child')&&plan.selected!=='ask'&&currentStep(plan)?.id!=='ask-draft'?null:plan.execution.prepared,log:plan.execution.log,
   // What Bear found on the web, when real pages stand behind it. Nothing otherwise.
-  found:t.research?.state==='found'?{answer:t.research.answer||'',steps:t.research.steps||[],links:t.research.links||[],date:t.research.date||null,dateWhat:t.research.dateWhat||null,area:t.research.area||null,areaFrom:t.research.areaFrom||null}:null,dependencies:plan.dependencies,opportunities:plan.opportunities,
+  found:shown&&t.research?.state==='found'?{answer:t.research.answer||'',steps:t.research.steps||[],links:t.research.links||[],date:t.research.date||null,dateWhat:t.research.dateWhat||null,area:t.research.area||null,areaFrom:t.research.areaFrom||null}:null,dependencies:plan.dependencies,opportunities:plan.opportunities,
   alternatives:plan.pathways.filter(p=>p.id!==path.id).map(p=>({id:p.id,label:p.label,description:p.description,minutes:p.userMinutes,feasibility:p.feasibility,why:p.why})),
   executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,delegation:t.delegation||null,
   // A parcel or order to pick up: whether it's ready, where, and until when (for "It's ready to collect" and location reminders).
@@ -564,12 +573,13 @@ export async function brainView(store:BearStore,now=new Date()){
  // Lists gone missing while her jobs still belong to them come back first (lib/bear/lists/heal.ts).
  await healLists(store,now).catch(()=>[]);
  await archiveFinished(store,now).catch(()=>[]);
- const {ctx,rows:r}=await rows(store,now);let nowMinute=0;try{nowMinute=localParts(now,ctx.tz).minuteOfDay;}catch{/* the start of the day */}
+ const {ctx,rows:r}=await rows(store,now);const aiOn=aiConsented(ctx.profile);let nowMinute=0;try{nowMinute=localParts(now,ctx.tz).minuteOfDay;}catch{/* the start of the day */}
  const projects=new Map((await store.list('projects')).map(p=>[p.id,p.areaKey]));
  // A routine she only tapped in onboarding, with nothing said about it yet, isn't a task to show (Bear Brain invites her to say when).
  const safe=(f:()=>boolean)=>{try{return f();}catch{return false;}};
  const fallbackList=ctx.lists.find(l=>!['night','calls','aspire','waiting','followup'].includes(l.id))?.id||ctx.lists[0]?.id||'spare';
- const items:BrainItem[]=r.filter(x=>!safe(()=>x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')&&!safe(()=>blankStarter(x.task))).map(({task,plan,status})=>{try{
+ const items:BrainItem[]=r.filter(x=>!safe(()=>x.task.sharedOut?.mode==='transfer'&&x.task.readiness==='waiting')&&!safe(()=>blankStarter(x.task))).map(({task,plan,status:st})=>{try{
+  const status=hideReady(st,bearMayShow({...task,rre:plan},aiOn));
   const cat=categoryOf(task,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status:statusOf(plan,task.status,ctx.today)});
   const d=plan.deadlines.opportunity&&plan.deadlines.opportunity>=ctx.today?plan.deadlines.opportunity:plan.deadlines.outcome;
   const left=d?Math.round((Date.parse(d)-Date.parse(ctx.today))/86400000):null;

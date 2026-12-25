@@ -37,7 +37,7 @@ type After={topic:string;answer?:{choice:string;label:string};help?:Help|null;as
 type Rec={taskId:string;title:string;label:string;minutes:number;why:string;needsBear:boolean;strategy?:string;primary?:{kind:string;label:string};note?:string|null;share?:boolean};
 type Alt={kind:'allocate'|'offload'|'protect';taskId:string|null;title:string|null;minutes:number|null;text:string};
 type Share={taskId:string;title:string;why:string;dueAt:string|null;dueTime:string|null};
-type Detail={id:string;title:string;taskStatus:string;status:string;dueAt:string|null;dueTime:string|null;deadlines:{outcome:string|null};next:{text:string;minutes:number;needsBear:boolean}|null;current:{who:string;text:string}|null;
+type Detail={bearShown?:boolean;id:string;title:string;taskStatus:string;status:string;dueAt:string|null;dueTime:string|null;deadlines:{outcome:string|null};next:{text:string;minutes:number;needsBear:boolean}|null;current:{who:string;text:string}|null;
  prepared:{title:string;lines:string[];links:{label:string;url:string}[];draft?:{to:string;subject:string;body:string}|null;note:string}|null};
 interface Saved{stack:GmState[];minutes:number|null;idea:Idea|null;after?:After|null;rec:Rec|null;seen:string[];done:string[];share?:Share|null;shareSeen?:string[];unsure?:boolean;alt?:Alt|null;askFeedback?:boolean;reliefMsg?:string|null}
 const KEY='bear-gm-state';
@@ -127,7 +127,8 @@ export function MomentFlow(){
   try{let d=await apiGet<Detail>(`/api/bear/rre/${s.rec.taskId}`);
    if(d.taskStatus!=='open'||d.status==='completed'){setMsg('That one’s already been done. Here’s another.');return task(s.minutes||10,s.seen);}
    // Bear does its part first (a draft, steps, a shortlist), then it's her turn. Nothing is sent or bought.
-   if(d.current?.who==='bear')d=await apiSend<Detail>(`/api/bear/rre/${s.rec.taskId}/give`,{});
+   // Only when Bear's AI is on or she's asked Bear about this job before: otherwise it's simply her task.
+   if(d.current?.who==='bear'&&d.bearShown)d=await apiSend<Detail>(`/api/bear/rre/${s.rec.taskId}/give`,{});
    setDetail(d);go('task_action');}
   catch{setMsg('Bear couldn’t open that task just now. Nothing has changed; try again in a moment.');}
   finally{setBusy(false);}}

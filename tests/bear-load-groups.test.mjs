@@ -61,7 +61,7 @@ test('from real drops: due, hand it off and still waiting',async()=>{
 test('Ready for you: Bear’s draft can be dismissed, and Bear doesn’t make it again by itself',async()=>{
  const {MemoryBackend}=await import('../lib/bear/store/memory.ts');const {ensureProfile:ep}=await import('../lib/bear/services/profile.ts');
  const {reportPrepared,detailView}=await import('../lib/bear/rre/service.ts');const {dueForPrep}=await import('../lib/bear/services/prepare-ahead.ts');
- const s=new MemoryBackend().for(globalThis.crypto.randomUUID());await ep(s);
+ const s=new MemoryBackend().for(globalThis.crypto.randomUUID());const p0=await ep(s);await s.update('profiles',p0.id,{aiConsent:{on:true,at:'2026-12-01T00:00:00.000Z'}});
  const now=new Date('2026-12-14T09:00:00+10:00');const at=now.toISOString();
  await dropBear(s,null,{text:'Follow up with Kirsten re: contract by Tuesday',via:'text'},{},now);
  const t0=(await s.list('tasks')).find(t=>/Kirsten/.test(t.title));await detailView(s,t0.id,now);
@@ -76,4 +76,23 @@ test('Ready for you: Bear’s draft can be dismissed, and Bear doesn’t make it
  g=await loadGroups(s,now);assert.equal(g.find(x=>x.key==='ready'),undefined,'gone from Ready for you');
  assert.deepEqual(dueForPrep([after],'2026-12-14',now),[],'not made again by itself');
  assert.equal(after.status,'open','the job itself stays');
+});
+
+test('What Bear made by itself is only offered when Bear’s AI is on or she asked Bear about the job',async()=>{
+ const {bearMayShow}=await import('../lib/bear/rre/plan.ts');
+ const work={kind:'draft',title:'A follow-up email',lines:[],links:[],note:'',at:'2027-01-05T00:00:00.000Z',draft:{to:'k@example.com',subject:'Contract',body:'Hi Kirsten, following up on the contract.'}};
+ const t=task({rre:{execution:{state:'ready_for_review',prepared:work}}});
+ assert.equal(groupOf(item(),t,false),null,'AI off, not asked: not in Ready for you');
+ assert.equal(groupOf(item(),t,true)?.key,'ready','AI on: offered');
+ assert.equal(groupOf(item(),{...t,bearAsked:'2026-12-14T00:00:00.000Z'},false)?.key,'ready','she gave it to Bear: offered');
+ assert.equal(bearMayShow({helpBrief:{at:'2026-12-14T00:00:00.000Z'}},false),true,'she answered “Bear, help me with this”');
+ assert.equal(bearMayShow({},false),false);
+});
+
+test('a message Bear drafted before the rule still shows (the App Store reviewer’s sample); new ones and found notes wait',async()=>{
+ const {bearMayShow}=await import('../lib/bear/rre/plan.ts');
+ const at=a=>({rre:{execution:{prepared:{kind:'draft',at:a}}}});
+ assert.equal(bearMayShow(at('2026-12-20T00:00:00.000Z'),false),true);
+ assert.equal(bearMayShow(at('2026-12-26T00:00:00.000Z'),false),false);
+ assert.equal(bearMayShow({rre:{execution:{prepared:{kind:'note',at:'2026-12-20T00:00:00.000Z'}}}},false),false);
 });

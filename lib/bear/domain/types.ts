@@ -348,6 +348,8 @@ export interface Task extends Owned{
  routine?:import('../understand/routine-settings.ts').RoutineSettings|null;
  /** The answers given to "Bear, help me with this" (lib/bear/rre/brief.ts), so Bear never asks twice. Absent on older rows. */
  helpBrief?:{kind:import('../rre/brief.ts').BriefKind;answers:import('../rre/brief.ts').BriefAnswers;at:string}|null;
+ /** When she last asked Bear to work on this job (Give it to Bear, Ask Bear for small steps). Absent on older rows. */
+ bearAsked?:string|null;
  sharedOut?:{shareId:Id;mode:'info'|'action'|'transfer';to:string;
   /** Their answer as last seen on her side (set when her board or Shared screen syncs). Missing on older rows. */
   status?:'invited'|'accepted'|'discussing'|'declined'|'done'}|null;

@@ -5,6 +5,7 @@
 //  Hand it off    someone else could do it (she said so, or it's theirs to do): one tap to ask them
 // A wait comes first (there's nothing to do while waiting), then what Bear has ready, then what's due. Built from what Bear
 // already knows about each job; nothing is sent, booked or bought from here.
+import {aiConsented} from '../ai/consent.ts';
 import type {Task} from '../domain/types.ts';
 import type {BearStore} from '../store/store.ts';
 import {openTasks} from '../board/service.ts';
@@ -12,7 +13,7 @@ import {brainView,type BrainItem} from './service.ts';
 import {missedAll,type Missed} from './missed.ts';
 import {ensureProfile} from '../services/profile.ts';
 import {todayISO} from '../domain/dates.ts';
-import {isStockMessage,realWork} from './plan.ts';
+import {isStockMessage,realWork,bearMayShow} from './plan.ts';
 import {binsLine} from '../understand/routine-settings.ts';
 
 export type LoadGroupKey='ready'|'due'|'handoff'|'waiting';
@@ -35,13 +36,14 @@ const asked=(t:Task)=>t.sharedOut&&!['declined','done'].includes(t.sharedOut.sta
 const handOnDraft=(t:Task|undefined)=>isStockMessage(t?.rre?.execution?.prepared);
 
 /** Which group a job is in, and the line that says why, or null when it's in none. Pure. */
-export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;line:string;who:string|null}|null{
+export function groupOf(item:BrainItem,task:Task|undefined,aiOn=true):{key:LoadGroupKey;line:string;who:string|null}|null{
  if(item.status==='completed')return null;
  const cond=task?.understood?.condition||null;const to=task?asked(task):null;
  if(item.status==='waiting'||task?.readiness==='waiting'||to)
   return {key:'waiting',line:to?`Asked ${to}`:cond?`Waiting for: ${cond}`:item.statusLabel||'Waiting',who:to};
  const handOn=handOnDraft(task);
- const work=task?.rre?.execution?.prepared||null;
+ // What Bear made by itself is only offered when Bear's AI is on or she asked Bear to do this job.
+ const work=task&&bearMayShow(task,aiOn)?task.rre?.execution?.prepared||null:null;
  if(realWork(work)||(item.status==='awaiting_approval'&&!work))return {key:'ready',line:'Bear has got this ready for you to check',who:null};
  // The bins say which ones go out ("Needed today · Red general waste + Yellow recycling"), once Bear knows the weeks.
  if(item.reason&&DUE.has(item.reason)){const bins=task?binsLine(task):null;return {key:'due',line:bins?`${item.reason} · ${bins}`:item.reason,who:null};}
@@ -53,11 +55,11 @@ export function groupOf(item:BrainItem,task:Task|undefined):{key:LoadGroupKey;li
 }
 
 /** The four groups, in order, from Bear Brain's items and the open jobs. Empty groups are left out. Pure. */
-export function groupLoad(items:BrainItem[],tasks:Map<string,Task>):LoadGroup[]{
+export function groupLoad(items:BrainItem[],tasks:Map<string,Task>,aiOn=true):LoadGroup[]{
  const by:Record<LoadGroupKey,(LoadItem&{when:string|null;at:string})[]>={ready:[],due:[],handoff:[],waiting:[]};
  const seen=new Set<string>();
  for(const i of items){if(seen.has(i.id))continue;seen.add(i.id);
-  const t=tasks.get(i.id);const g=groupOf(i,t);
+  const t=tasks.get(i.id);const g=groupOf(i,t,aiOn);
   if(g)by[g.key].push({id:i.id,title:i.title,line:g.line,who:g.who,when:i.when,at:i.createdAt,draft:g.key==='ready'&&t?.rre?.execution?.prepared?.draft?.body?t.rre.execution.prepared.draft:null,
    dismiss:g.key==='ready'&&!!t?.rre?.execution?.prepared});}
  return ORDER.filter(k=>by[k].length).map(k=>{
@@ -71,8 +73,9 @@ export async function loadView(store:BearStore,now=new Date()):Promise<{groups:L
  const [b,open,profile]=await Promise.all([brainView(store,now),openTasks(store),ensureProfile(store)]);
  const today=todayISO(profile.lifeRhythm?.timezone||'Australia/Sydney',now);
  const hidden=new Set((profile.lightenHidden||[]).map(h=>`${h.group}:${h.id}`));
- const items=b.items.filter(i=>{const g=groupOf(i,open.find(t=>t.id===i.id));return !g||!hidden.has(`${g.key}:${i.id}`);});
- return {groups:groupLoad(items,new Map(open.map(t=>[t.id,t]))),missed:missedAll(open,today).filter(m=>!hidden.has(`missed:${m.id}`))};
+ const aiOn=aiConsented(profile);
+ const items=b.items.filter(i=>{const g=groupOf(i,open.find(t=>t.id===i.id),aiOn);return !g||!hidden.has(`${g.key}:${i.id}`);});
+ return {groups:groupLoad(items,new Map(open.map(t=>[t.id,t])),aiOn),missed:missedAll(open,today).filter(m=>!hidden.has(`missed:${m.id}`))};
 }
 
 /** Dismiss from Lighten Load: hidden from that group (the job stays in Bear Brain); undo brings it back. The newest 300 are kept. */
