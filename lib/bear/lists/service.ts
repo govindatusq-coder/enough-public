@@ -78,6 +78,9 @@ export async function applyRoute(store:BearStore,decision:Extract<RouteDecision,
    const t=await make(m,listId,rank++);added.push({id:t.id,title:t.title});if(listId)taskIds.push(t.id);
    if(sub&&listId){const name=subOf(null);await store.update('tasks',t.id,{subList:name});const o=open.find(x=>x.id===t.id);if(o)o.subList=name;}
   }
+  // A master list takes in what's added to it: next time, it comes back with the rest of her regulars.
+  {const l=lists.find(x=>x.id===listId);if(l?.master&&added.length){const regs=[...(l.regulars||[])];for(const a of added)if(!regs.some(r=>norm(r)===norm(a.title)))regs.push(a.title);
+   if(regs.length!==(l.regulars||[]).length){lists=lists.map(x=>x.id===listId?{...x,regulars:regs.slice(0,80)}:x);await store.update('profiles',profile.id,{lists});}}}
   out.push({listId,title:(lists.find(l=>l.id===listId)?.title||g.title)+(sub?`: ${subOf(null)}`:''),created:isNew,added,already});if(listId)last=listId;
  }
  await store.update('captures',o.captureId,{routing:{created,taskIds,pending}});

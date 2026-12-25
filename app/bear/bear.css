@@ -1761,3 +1761,13 @@
 .bear .parts-chips{margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
 .bear .parts-chips .chip{width:auto;flex:0 0 auto;padding:8px 14px;min-height:40px;font-size:15px}
 .b-tag.b-parts{background:#FDECE7;color:#B4472F;text-decoration:none}
+
+/* Drop Bear's quick questions (components/bear/drop-asks.tsx). */
+.bear .drop-asks{margin-top:12px;display:grid;gap:10px}
+.bear .drop-ask{background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.06);border-radius:16px;padding:12px 14px}
+.bear .drop-ask-q{margin:0 0 8px;font-size:15px;line-height:1.4}
+.bear .drop-ask-chips{gap:8px}
+.bear .drop-ask-chips .chip{width:auto;padding:8px 14px;min-height:40px;font-size:15px}
+.bear .teal-text{color:#13806E;margin:0}
+.bear .master-refill{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bear .master-refill .chip{width:auto;padding:8px 14px;min-height:40px}

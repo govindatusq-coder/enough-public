@@ -6,7 +6,11 @@ import {areaListFor} from '../adaptive/domain.ts';
 
 export interface BearList{id:string;title:string;icon:string;order:number;
  /** Sub-lists inside this list, in order (Gift ideas → Peter, Mum). Absent on older lists. */
- subs?:string[]}
+ subs?:string[];
+ /** A master list she keeps reusing (groceries, packing): its regulars come back with one tap. */
+ master?:boolean;regulars?:string[];
+ /** She was asked about making it a master list and said not now. */
+ masterAsked?:boolean}
 
 // The six starter lists, with stable ids so suggestions keep working after a rename.
 export const STARTER_LISTS:BearList[]=[

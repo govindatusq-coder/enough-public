@@ -79,7 +79,7 @@ export interface Profile extends Owned{
  loadMap?:LoadMap;
  // Brain Dump Board: the person's own lists (absent = the six starter lists), and what Bear has seen them do when sorting
  // (word -> list, with how many times). Only choices the person actually made are recorded here.
- lists?:{id:string;title:string;icon:string;order:number}[];
+ lists?:{id:string;title:string;icon:string;order:number;subs?:string[];master?:boolean;regulars?:string[];masterAsked?:boolean}[];
  // Places she chose for location reminders (a supermarket, a parcel counter) and what is linked to each. Where she has BEEN is
  // never stored here: visits stay on her phone. See lib/bear/places/model.ts.
  places?:import('../places/model.ts').PlaceBook|null;

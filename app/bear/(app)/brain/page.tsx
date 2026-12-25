@@ -1,5 +1,6 @@
 'use client';
 // Bear Brain: everything Bear is remembering, preparing, coordinating and helping resolve. Oversight, not a task system.
+import {MasterRefill} from '@/components/bear/drop-asks';
 import {ListIcon,listTone} from '@/components/bear/list-icon';
 import {Art} from '@/components/bear/art';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -25,7 +26,7 @@ import {RoutineAsk,RoutineEdit} from '@/components/bear/routine-ask';
 import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
 import {Safe} from '@/components/bear/safe';
 
-interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[]}
+interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[]}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
@@ -169,6 +170,7 @@ export default function BearBrain(){
     </button>
     {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
     {/* A list of related jobs keeps track: done, left, the one thing next and why. */}
+    {isOpen&&c.regulars?<div className="v2-cat-place"><MasterRefill listId={c.id} count={c.regulars} onDone={load} say={say}/></div>:null}
     {isOpen&&c.progress&&<ListProgressCard listId={c.id} title={c.title} progress={c.progress} openIds={items.map(i=>i.id).join(',')} onAdded={load} say={say}/>}
     {isOpen&&(()=>{
      const row=(i:BrainItem)=>{const ix=items.indexOf(i);return <Safe key={i.id} fallback={plain(i.id,i.title)}><TaskRow task={{...byId.get(i.id)!,listId:c.id==='other'?null:c.id}} index={ix} count={items.length} lists={board.lists} actions={actions} dragging={dragging===i.id} tour={c.id===tourCat&&ix===0} detailHref={`/bear/brain/${i.id}`} meta={i.status==='completed'?null:i.statusLabel+(i.categoryBy==='bear'?' · filed by Bear':'')} parts={i.status==='completed'?null:i.parts} tally={i.tally}/></Safe>;};

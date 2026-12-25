@@ -23,7 +23,7 @@ const DRAFT_KEY='bear-dump-draft';
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
  heading?:string|null}
-export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,onDrop,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onDrop?:(text:string)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
+export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,onDrop,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onDrop?:(text:string)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
  const fileRef=useRef<HTMLInputElement>(null);
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [failed,setFailed]=useState<string|null>(null);
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);const rec=useRef<Rec|null>(null);const via=useRef<'text'|'voice'>('text');
@@ -72,7 +72,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  async function unload(){
   const t=text.trim();if(!t||busy)return;if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
   setBusy(true);setFailed(null);onDrop?.(t);
-  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{})});setText('');setWhen(NO_WHEN);via.current='text';onUnloaded(r);}
+  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{})});setText('');setWhen(NO_WHEN);via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldn’t take that just now.');}
   finally{setBusy(false);}
  }

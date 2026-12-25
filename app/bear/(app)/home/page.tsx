@@ -1,5 +1,6 @@
 'use client';
 // Drop Bear: tell Bear what's on your mind. No categories, priorities or dates needed; Bear sorts, plans and gets it moving.
+import {DropAsks} from '@/components/bear/drop-asks';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
@@ -27,7 +28,7 @@ const DROP_TOUR:SpotStep[]=[
 const WORDS=['','that','those two things','those three things','those four things','those five things','those six things','those seven things','those eight things','those nine things','those ten things'];
 type Due={reminderId:string;taskId:string;billId:string|null;message:string};
 interface Got{title:string;note:string|null}
-interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null;undoId?:string|null}
+interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null;undoId?:string|null;asks?:import('@/components/bear/drop-asks').DropAsksView|null}
 type TriageCard={card_headline:string;already:boolean;linkedFrom?:string|null;execution_payload?:{shopping_list?:string[]|null}};
 type TriageReply={cards:TriageCard[];items?:{unclear:number};unplaced?:string[]};
 const SHOW=8;
@@ -125,7 +126,7 @@ export default function DropBear(){
   {working&&<Working kind={working} count={count} words={dropped}/>}
   <div className="v2-drop-wrap" hidden={!!working||!!ack}>
   <BrainDumpInput card withWhen say={say} onBusy={setTyping} onDrop={t=>{setDropped(t);pulse(document.querySelector('.v2-drop-wrap'),'light');}} placeholder="Drop it here. I’ll sort it, plan it and get it moving." onFiles={files} filesBusy={filesBusy}
-   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent,undoId:r.undoId||null});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,undoId:r.undoId||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
+   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent,undoId:r.undoId||null});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,asks:r.asks||null,undoId:r.undoId||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
   </div>
   {ack&&<section className="v2-ack v2-result" role="status" aria-live="polite">
    {ack.agent?.heading!==null&&<h2 className="v2-result-title">{ack.agent?.heading||'Done'}</h2>}
@@ -137,6 +138,7 @@ export default function DropBear(){
    {ack.agent?.question&&<AnswerBox onAnswered={r=>setAck(a=>a&&({...a,text:r.say,agent:r}))}/>}
    {!!ack.items?.length&&<ul className="v2-ack-list">{(allShown?ack.items:ack.items.slice(0,SHOW)).map((g,i)=><li key={i}>{g.title}{g.note&&<span className="faint"> · {g.note}</span>}</li>)}</ul>}
    {(ack.items?.length||0)>SHOW&&!allShown&&<button type="button" className="link-btn small" onClick={()=>setAllShown(true)}>Show all {ack.items!.length}</button>}
+   <DropAsks asks={ack.asks}/>
    {ack.undoId&&<p style={{margin:'6px 0 0'}}><button type="button" className="link-btn small" disabled={undoing} onClick={()=>undoDrop(ack.undoId!)}>{undoing?'Undoing…':'Not what I meant? Undo'}</button></p>}
    {ack.tip&&<><p className="v2-tip">{ack.tip.text}</p>{ack.tip.share?(handLink?.taskId===ack.tip.taskId?<p className="small" style={{wordBreak:'break-all'}}>Send {ack.tip.share.to} this link: {handLink.link}. When they say yes it leaves your lists.</p>
     :<button type="button" className="btn coral sm" disabled={giving} onClick={()=>handOver(ack.tip!.taskId,ack.tip!.share!.to,ack.tip!.text.match(/“(.+?)”/)?.[1]||'this')}>{giving?'One moment…':`Send to ${ack.tip.share.to}`}</button>):ack.tip.ready?<Link className="btn coral sm" href={`/bear/brain/${ack.tip.taskId}`}>Have a look</Link>:<button type="button" className="btn coral sm" disabled={giving} onClick={()=>give(ack.tip!.taskId)}>{giving?'One moment…':'Give it to Bear'}</button>}</>}

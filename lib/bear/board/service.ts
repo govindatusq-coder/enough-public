@@ -246,7 +246,7 @@ export async function saveLists(store:BearStore,input:z.infer<typeof listsSchema
  const profile=await ensureProfile(store);const before=listsOf(profile);
  const ids=new Set<string>();const lists:BearList[]=[];
  // Sub-lists (Gift ideas → Peter) aren't edited in Settings: they're kept as they are.
- for(const [i,l] of input.lists.entries()){const id=l.id==='new'?newId():l.id;if(ids.has(id))continue;ids.add(id);const subs=before.find(b=>b.id===id)?.subs;lists.push({id,title:l.title,icon:l.icon,order:i,...(subs?.length?{subs}:{})});}
+ for(const [i,l] of input.lists.entries()){const id=l.id==='new'?newId():l.id;if(ids.has(id))continue;ids.add(id);const was=before.find(b=>b.id===id);const subs=was?.subs;lists.push({id,title:l.title,icon:l.icon,order:i,...(subs?.length?{subs}:{}),...(was?.master?{master:true,regulars:was.regulars||[]}:{}),...(was?.masterAsked?{masterAsked:true}:{})});}
  const gone=before.filter(l=>!ids.has(l.id)).map(l=>l.id);
  let returned=0;
  if(gone.length)for(const t of await openTasks(store))if(t.listId&&gone.includes(t.listId)){await store.update('tasks',t.id,{listId:null});returned++;}

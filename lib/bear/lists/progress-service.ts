@@ -35,6 +35,6 @@ export async function archiveFinished(store:BearStore,now:Date):Promise<{id:stri
  const open=(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(t=>!!t.listId&&!t.isDemo).map(task=>({task,waiting:false}));
  const done=await recentlyDone(store,now);const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',now);
  const finished:{list:BearList;done:number}[]=[];
- for(const l of lists){try{const p=progressFor(l,open,done,profile,today);if(readyToArchive(p,now))finished.push({list:l,done:p.done.length});}catch{/* one odd list never stops the rest */}}
+ for(const l of lists){if(l.master)continue;/* a master list stays: it's used again */try{const p=progressFor(l,open,done,profile,today);if(readyToArchive(p,now))finished.push({list:l,done:p.done.length});}catch{/* one odd list never stops the rest */}}
  return archiveLists(store,finished,now);
 }

@@ -6,6 +6,7 @@ import {ensureProfile} from '@/lib/bear/services/profile';
 import {agentDeps} from '@/lib/bear/server/agent';
 import {suggestFor} from '@/lib/bear/systems/service';
 import {dropBear} from '@/lib/bear/understand/drop';
+import {dropAsks,wellbeingHome} from '@/lib/bear/understand/drop-asks';
 import {recordDrop,snapshotForUndo} from '@/lib/bear/understand/undo';
 import {flags} from '@/lib/bear/flags';
 import {after} from 'next/server';
@@ -40,5 +41,8 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  // A list she just started ("gift ideas for…") is the answer to what she said: no second idea for another list beside it.
  const started=(r.routed?.groups||[]).some(g=>g.created);
  if(!tip&&!started){try{suggestion=await suggestFor(store,[...r.added,...(r.routed?.groups||[]).flatMap(g=>g.added),...r.already].filter(x=>x.title));}catch{/* nothing lost without it */}}
- return json({...r,tip,suggestion,undoId:await undo()},201);
+ // Two quick questions when they fit: does it come round regularly, and keep this list as a master list (lib/bear/understand/drop-asks.ts).
+ try{await wellbeingHome(store,r.added);}catch{/* filed as before */}
+ let asks=null;try{asks=await dropAsks(store,r);}catch{/* the drop stands without them */}
+ return json({...r,tip,suggestion,asks,undoId:await undo()},201);
 });
