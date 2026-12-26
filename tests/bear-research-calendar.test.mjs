@@ -200,7 +200,7 @@ test('Google: off unless set up; sign-in asks for read-only calendar with PKCE a
  const ok=google();await completeGoogle(s,c,{code:'x',redirectUri:'r',verifier:'v'},ok.f,at('2026-12-08'));
  assert.equal(await isConnected(s,'google'),true);assert.equal(await isConnected(s),false,'Outlook is separate');
  const body=new URLSearchParams(ok.calls[0].init.body);assert.equal(body.get('code_verifier'),'v');assert.equal(body.get('client_secret'),'secret');
- const row=(await s.list('connected_accounts'))[0];assert.equal(row.provider,'google');assert.ok(!JSON.stringify(row).includes('r1'),'tokens stored encrypted');
+ const row=(await s.list('connected_accounts'))[0];assert.equal(row.provider,'google');assert.ok(!/\\?"r1\\?"/.test(JSON.stringify(row)),'tokens stored encrypted');// as a value, plain or in stored JSON: random ciphertext can hold a bare "r1" by chance
  assert.equal((await loadTokens(s,KEY,'google')).refreshToken,'r1');
 });
 
