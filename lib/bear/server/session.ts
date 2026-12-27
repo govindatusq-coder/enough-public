@@ -5,6 +5,7 @@ import {SupabaseStore} from '@/lib/bear/store/supabase';
 import {MemoryBackend} from '@/lib/bear/store/memory';
 import {loadProfile} from '@/lib/bear/services/profile';
 import type {BearStore} from '@/lib/bear/store/store';
+import {withReadCache} from '@/lib/bear/store/read-cache';
 
 // Local harness: with BEAR_DEV_STORE=memory the app runs against an in-process store for a
 // fixed local user, so screens and browser tests work without Supabase. It can never shadow a
@@ -17,10 +18,10 @@ export function devStore():{store:BearStore;user:{id:string;email:string|null;na
  return {store:g.__bearDevBackend.for(id),user:{id,email:'dev@loadbear.local',name:process.env.BEAR_DEV_NAME||''}};
 }
 export async function bearSession(req?:Request):Promise<{store:BearStore;user:{id:string;email:string|null;name:string;emailConfirmed?:boolean};loadProfile:()=>ReturnType<typeof loadProfile>}|null>{
- const dev=devStore();if(dev)return {...dev,loadProfile:()=>loadProfile(dev.store)};
+ const dev=devStore();if(dev){const store=withReadCache(dev.store);return {...dev,store,loadProfile:()=>loadProfile(store)};}
  if(!process.env.NEXT_PUBLIC_SUPABASE_URL)return null;
  const {db,user}=await signedIn(req);if(!user)return null;
- const store=new SupabaseStore(user.id,db);
+ const store=withReadCache(new SupabaseStore(user.id,db));
  // With "Confirm email" off, Supabase marks accounts confirmed at sign-up; only a confirmation
  // that came later (the person clicked a link) proves the address.
  const confirmed=!!user.email_confirmed_at&&new Date(user.email_confirmed_at).getTime()-new Date(user.created_at).getTime()>10000;

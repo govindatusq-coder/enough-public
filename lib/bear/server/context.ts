@@ -1,5 +1,6 @@
 import 'server-only';
 import {approxPlace} from '@/lib/bear/rre/signup';
+import {uncached} from '@/lib/bear/store/read-cache';
 import {ShareError} from '@/lib/bear/board/shares';
 import {ZodError} from 'zod';
 import {after} from 'next/server';
@@ -50,7 +51,7 @@ export async function withBear(req:Request,handler:(ctx:BearContext)=>Promise<Re
   if(response.status<400&&(req.method!=='GET'||path==='/api/bear/home'||path==='/api/bear/board')&&!path.startsWith('/api/bear/me/data')){
    // Reminders on by default for anything with a due date, and Bear's prep for what's coming up, then the delivery outbox.
    const approx=approxPlace(req.headers);
-   try{after(async()=>{await backgroundWork(session.store,provider,{approx});await syncOutbox(session.store);});}catch{/* outside a request: nothing to schedule */}
+   try{const bg=uncached(session.store);after(async()=>{await backgroundWork(bg,provider,{approx});await syncOutbox(bg);});}catch{/* outside a request: nothing to schedule */}
   }
   return response;
  }catch(error){return errorResponse(error);}

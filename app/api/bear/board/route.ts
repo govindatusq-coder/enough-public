@@ -35,10 +35,12 @@ export const GET=(req:Request)=>withBear(req,async({store,user,aiAvailable})=>{
  try{const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',new Date());notices=[...notices,...waitNotices(await store.list('tasks',{where:[{column:'status',value:'open'}]}),today,dayLabel)];}catch{/* checked again next time */}
  // Reminders that are due now (the ones she asked for, or a date coming up): shown at the top and as a phone notification.
  let due:{reminderId:string;taskId:string;billId:string|null;message:string;essential:boolean}[]=[];
+ // The board itself is read alongside the reminders: neither needs the other.
+ const boardP=boardView(store);boardP.catch(()=>null);
  try{const now=new Date().toISOString();due=(await dueReminders(store)).filter(d=>d.reminder.scheduledFor<=now&&d.reminder.status==='scheduled').map(d=>({reminderId:d.reminder.id,taskId:d.reminder.taskId,billId:d.billId,message:d.decision.message||d.taskTitle,essential:d.decision.essential}));}catch{/* reminders never stop the board loading */}
  // One rule for what goes at the top (lib/bear/attention/arbiter.ts): one thing per job, most important first, three at once,
  // and on a hard day only what matters today. The rest waits behind "more", never dropped.
  const today=todayISO(profile.lifeRhythm.timezone||'Australia/Sydney',new Date());const mode=activeDayMode(profile,today);
  const top=homeAttention(due,notices,{hardDay:mode==='chaos'||mode==='wiped'});
- return json({board:await boardView(store),notices:top.notices,sharing,aiAvailable,due:top.due,later:top.later});
+ return json({board:await boardP,notices:top.notices,sharing,aiAvailable,due:top.due,later:top.later});
 });

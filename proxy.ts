@@ -11,7 +11,15 @@ export async function proxy(req:NextRequest){
    Object.entries(headers).forEach(([k,v])=>response.headers.set(k,v));
   }}
  });
- await db.auth.getClaims();
+ const {data}=await db.auth.getClaims();
+ // The app opens at /bear: send her on from here, with the sign-in check that has just run, rather than starting
+ // the page on the server to check again and read her profile. Home sends anyone still setting up to onboarding.
+ if(req.nextUrl.pathname==='/bear'){
+  const to=req.nextUrl.clone();to.pathname=data?.claims?'/bear/home':'/bear/welcome';to.search=req.nextUrl.search;
+  const go=NextResponse.redirect(to,307);response.cookies.getAll().forEach(c=>go.cookies.set(c));
+  go.headers.set('Cache-Control','private, no-store');
+  return go;
+ }
  response.headers.set('Cache-Control','private, no-store');
  return response;
 }
