@@ -6,6 +6,7 @@
 // someone who could own it, a date she wasn't sure of, a limit she set.
 import {normalise,type Change} from './normalise.ts';
 import {imperative,replyKind} from '../services/sorter.ts';
+import {rhythmIn} from './rhythm.ts';
 
 export type Mode=
  |'task'        // a responsibility: handed on to Bear's usual reading
@@ -21,7 +22,9 @@ export type Mode=
  |'context'     // background for the thought before ("Mia has swimming"): kept with it
  |'update';     // news about something already on her list ("still haven't got my refund"): added to it, never a second one
 
-export interface Owner{who:string;kind:'proposed'|'transfer'|'child'}
+export interface Owner{who:string;kind:'proposed'|'transfer'|'child';
+ /** 'once': asked to take this occurrence of something that repeats ("cover this Wednesday"); the ones after stay hers. */
+ scope?:'once'}
 export interface Seg{
  source:string;          // her words for this thought (after normalising)
  text:string;            // what is handed on when it is a task (clearer wording)
@@ -33,6 +36,7 @@ export interface Seg{
  tentative:boolean;      // S03: "probably", "maybe": kept as said
  notes:string[];         // facts kept with the task (constraints, context, amounts she said)
  object:string|null;     // for complete/cancel/exclude: what it refers to
+ person?:string|null;    // who in the family it is for ("Lily has swimming"): a child Bear knows, never a guess
 }
 export interface Understanding{schema:'lbuit-1';original:string;normalised:string;changes:Change[];segments:Seg[];
  labels:string[];        // entry-level labels (form, modality, language variation)
@@ -370,6 +374,35 @@ function attachContext(segs:Seg[]):Seg[]{
  return out;
 }
 
+// "Lily has swimming every Wednesday. I usually do both trips. Ask Bron to cover this Wednesday.": said on one line, it is
+// one job that repeats and someone asked to take this one. It stays her weekly job, for Lily, with Bron proposed for this
+// occurrence only; what she said in between is kept with it. Nothing is sent, and the weeks after stay hers. Anything else
+// in the line (another job, a date that isn't this one) leaves the line as it always was.
+const COVER=/^(?:(?:please|so|and|can you|could you)\s+)*(?:ask|get|have)\s+([A-Za-z][a-z]+)\s+(?:to|too)\s+(?:cover|do|take|handle|look after)(?:\s+(?:it|this|that|them|her|him))?(?:\s+for\s+me)?(?:\s+(?:on\s+)?this\s+(?:(sun|mon|tue|wed|thu|fri|sat)[a-z]*|week|time|one))?\s*[.!]*$/i;
+const USUAL=/^(?:i|we)\s+(?:usually|normally|always|often|generally)\b/i;
+function foldCover(line:string,opts:{children?:string[];partner?:string|null;via?:'text'|'voice'}):Seg|null{
+ const parts=line.split(/(?<=[.!?])\s+(?=[A-Z])/).map(x=>x.trim()).filter(Boolean);
+ if(parts.length<2)return null;
+ const c=COVER.exec(parts[parts.length-1]);if(!c)return null;
+ const who=capName(c[1]);const known=[opts.partner||'',...(opts.children||[])].some(k=>k&&k.toLowerCase()===who.toLowerCase());
+ if((!/^[A-Z]/.test(c[1])&&!known)||NOT_A_NAME.test(who)||/^(?:it|this|that|them|him|her|she|he|they|you|we|me|us|everyone|someone|somebody|kids|the)$/i.test(c[1]))return null;
+ const before=parts.slice(0,-1).map(x=>x.replace(/[.!]+$/,''));
+ const repeats=before.filter(x=>rhythmIn(x));if(repeats.length!==1)return null;
+ const r=rhythmIn(repeats[0])!;
+ if(c[2]&&r.weekday!==null&&['sun','mon','tue','wed','thu','fri','sat'].indexOf(c[2].toLowerCase())!==r.weekday)return null;
+ const others=before.filter(x=>x!==repeats[0]);
+ if(others.some(x=>!USUAL.test(x)&&!FACT_CONTEXT.test(x)))return null;
+ // "Lily has swimming every Wednesday" → "Lily’s swimming every Wednesday" (the repeat words come off the title later).
+ const has=/^([A-Z][a-z]+)\s+(?:has|have)\s+(.+)$/.exec(repeats[0]);
+ const seg=readSegment(has?`${has[1]}’s ${has[2]}`:repeats[0],opts);if(seg.mode!=='task'||seg.owner||seg.condition)return null;
+ const child=(opts.children||[]).some(k=>k.toLowerCase()===who.toLowerCase());
+ seg.source=line;seg.owner={who,kind:child?'child':'proposed',scope:'once'};seg.labels.push(child?'E03':'E07','C17','S10');
+ for(const o of others)seg.notes.push(`Context: ${o}.`);
+ const subject=has?.[1]||/^([A-Z][a-z]+)['’]s\b/.exec(repeats[0])?.[1]||null;
+ seg.person=subject?(opts.children||[]).find(k=>k.toLowerCase()===subject.toLowerCase())||null:null;
+ return seg;
+}
+
 export function understand(input:string,opts:{children?:string[];partner?:string|null;via?:'text'|'voice'}={}):Understanding{
  const original=input;
  const n=normalise(input);
@@ -382,7 +415,7 @@ export function understand(input:string,opts:{children?:string[];partner?:string
  // A pasted email or notice is read as it always was (school notices, bills): only guards and sensitive lines apply.
  const pasted=entryLabels.includes('A20')||input.length>600;
  const lines=pasted?[n.text]:n.text.split('\n').map(l=>l.trim()).filter(Boolean);
- let segs=lines.flatMap(l=>pasted?[l]:splitFeeling(l)).map(l=>readSegment(l,opts));
+ let segs:Seg[]=lines.flatMap((l):Seg[]=>{const f=pasted?null:foldCover(l,opts);return f?[f]:(pasted?[l]:splitFeeling(l)).map(x=>readSegment(x,opts));});
  // One line of venting the normaliser split in two ("I should sleep more but here | I am scrolling"): read as the one line it was,
  // but only when nothing in it is something to do.
  const whole=n.text.replace(/\n/g,' ');

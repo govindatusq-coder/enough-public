@@ -95,10 +95,11 @@ async function enrich(store:BearStore,segs:Seg[],added:{id:string;title:string}[
   for(const t of parts){used.add(t.id);out.push({seg,task:t});
   const lines=[...seg.notes];
   if(seg.condition)lines.push(`Waiting for: ${seg.condition}. Bear won’t act on this until then.`);
-  if(seg.owner&&seg.owner.kind!=='child')lines.push(`${seg.owner.who} could take this on${seg.owner.kind==='transfer'?' (you’d like to hand it over)':''}. It only becomes theirs once they say yes.`);
+  // Asked to take this one only: said in Bear's reply and kept on the task, never in notes that come round again next week.
+  if(seg.owner&&seg.owner.kind!=='child'&&seg.owner.scope!=='once')lines.push(`${seg.owner.who} could take this on${seg.owner.kind==='transfer'?' (you’d like to hand it over)':''}. It only becomes theirs once they say yes.`);
   if(seg.uncertainDate)lines.push('Due date unconfirmed: you weren’t sure of it.');
   const notes=[t.notes||'',...lines.filter(l=>!(t.notes||'').includes(l))].filter(Boolean).join('\n').slice(0,1000)||null;
-  await store.update('tasks',t.id,{notes,...(seg.condition?{readiness:'waiting' as const}:{}),
+  await store.update('tasks',t.id,{notes,...(seg.condition?{readiness:'waiting' as const}:{}),...(seg.person&&!t.forPerson?{forPerson:seg.person}:{}),
    understood:{schema:u.schema,labels:[...new Set(seg.labels)],condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative,repeats:0,
     load:loadOf({...t,understood:{schema:u.schema,labels:seg.labels,condition:seg.condition,owner:seg.owner,unsureDate:seg.uncertainDate,tentative:seg.tentative}},today)}});
   // A day she stated that the general reader missed ("by the 14th", "due February 7"): filed as she said it.
@@ -262,7 +263,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
- const rhythms:string[]=[];await enrich(store,tasks,r.added,u,today,rhythms);
+ const rhythms:string[]=[];const filed=await enrich(store,tasks,r.added,u,today,rhythms);
  // A title Bear tidied (the repeat words taken out) shows as it now reads.
  if(rhythms.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(t)a.title=t.title;}
  asides.push(...rhythms);
@@ -280,7 +281,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
   await store.update('tasks',t.id,{understood:{schema:'lbuit-1',labels:[...new Set([...(prev?.labels||[]),'H02'])],condition:prev?.condition??null,owner:prev?.owner??null,unsureDate:prev?.unsureDate??false,tentative:prev?.tentative??false,repeats:(prev?.repeats||0)+1}});}
  // A hand-over she has in mind: the Share Bear message is one tap away, with the person filled in. Nothing is sent.
  const handTo=tasks.find(s=>s.owner&&s.owner.kind!=='child');
- if(handTo){const t=r.added.find(a=>norm(a.title)===norm(sortOne(handTo.text,today).title))||r.added.find(a=>norm(a.title).includes(norm(handTo.text).split(' ').slice(-1)[0]));
+ if(handTo){const mine=filed.find(f=>f.seg===handTo)?.task;const t=(mine&&r.added.find(a=>a.id===mine.id))||r.added.find(a=>norm(a.title)===norm(sortOne(handTo.text,today).title))||r.added.find(a=>norm(a.title).includes(norm(handTo.text).split(' ').slice(-1)[0]));
   // Or it went on a list ("Get wife to buy lasagne sheets" → Groceries): still hers to hand over, and Bear asks.
   const onList=t?null:(r.routed?.groups||[]).map(g=>({g,a:[...g.added,...g.already].find(x=>norm(handTo.text).includes(norm(x.title)))})).find(x=>x.a)||null;
   const who=handTo.owner!.who;
@@ -288,7 +289,9 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
    if(lt&&!lt.understood?.owner)await store.update('tasks',lt.id,{understood:{schema:'lbuit-1',labels:[...new Set([...(lt.understood?.labels||[]),'E07','C17'])],condition:lt.understood?.condition??null,owner:handTo.owner,unsureDate:lt.understood?.unsureDate??false,tentative:lt.understood?.tentative??false,repeats:lt.understood?.repeats||0}});
    asides.push(`${quote(onList.a!.title)} is on your ${onList.g.title} list. Want to ask ${who} to get it?`);
    action=action||{label:`Ask ${who}`,href:`/bear/brain/${onList.a!.id}?share=${encodeURIComponent(who)}`};}
-  if(t){asides.push(`${quote(t.title)} is ready to hand to ${who} when you are.`);action=action||{label:`Ask ${who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(who)}`};}}
+  if(t&&handTo.owner!.scope==='once'){const due=(await store.get('tasks',t.id))?.dueAt;
+   asides.push(`${quote(t.title)}${due?` on ${fmt(`${due}T12:00:00Z`)}`:''} is ready to hand to ${who} when you are. The weeks after stay with you.`);action=action||{label:`Ask ${who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(who)}`};}
+  else if(t){asides.push(`${quote(t.title)} is ready to hand to ${who} when you are.`);action=action||{label:`Ask ${who}`,href:`/bear/brain/${t.id}?share=${encodeURIComponent(who)}`};}}
  const fullNote=asides.join(' ')||null;
  return {...r,agent:null,note:fullNote,afterIds:[...new Set([...r.added.map(a=>a.id),...r.already.map(a=>a.id),...updated])],...(action?{action}:{})} as DropResponse;
 }

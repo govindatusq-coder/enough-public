@@ -319,7 +319,7 @@ export interface Task extends Owned{
  readiness?:'needs_info'|'waiting'|null;minutesBy?:'you'|null;
  // How Drop Bear understood what she said (lib/bear/understand): what it waits for, who could own it (never assumed accepted),
  // a date she wasn't sure of, a "probably", how often she has said it. Labels are the taxonomy's ids, never shown.
- understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'|'standing'}|null;unsureDate:boolean;tentative:boolean;repeats?:number;
+ understood?:{schema:'lbuit-1';labels:string[];condition:string|null;owner:{who:string;kind:'proposed'|'transfer'|'child'|'standing';scope?:'once'}|null;unsureDate:boolean;tentative:boolean;repeats?:number;
   /** Which kind of mental load it is (lib/bear/understand/load-type.ts), as read when she dropped it. */
   load?:import('../understand/load-type.ts').LoadType}|null;
  // A parcel or order waiting to be picked up: actionable (and worth a location prompt) only once it's confirmed ready.
