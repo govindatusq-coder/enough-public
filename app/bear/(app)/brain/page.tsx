@@ -29,7 +29,7 @@ import {RoutineAsk,RoutineEdit} from '@/components/bear/routine-ask';
 import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
 import {Safe} from '@/components/bear/safe';
 
-interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[]}
+interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[];contacts?:{saved:number}|null}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
@@ -166,6 +166,8 @@ export default function BearBrain(){
       <button type="button" className="link-btn small" onClick={()=>notForMe(invite.id)}>Not for me, remove it</button></>}
     </div>}
    </section>
+   {/* Contacts: the numbers the household needs (public services, and her own plumber, swim school, neighbour). */}
+   {brain.contacts&&<section className="v2-card v2-fold"><Link href="/bear/brain/contacts" className="v2-fold-head brain-contacts"><span className="v2-fold-icon" aria-hidden="true">{Icon.phone()}</span><span style={{flex:1}}>Contacts{brain.contacts.saved?` (${brain.contacts.saved})`:''}</span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></section>}
    {!!sb.state?.requests.length&&<section className="v2-card v2-fold" aria-labelledby="sw-h">
     <button type="button" className="v2-fold-head" aria-expanded={sharedOpen} onClick={()=>setSharedOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.people()}</span><span id="sw-h">Shared with others ({sb.state.requests.filter(r=>!['CANCELLED'].includes(r.status)).length})</span><span className={`v2-chev${sharedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
     {sharedOpen&&<ul className="v2-plist">{sb.state.requests.filter(r=>r.status!=='CANCELLED').map(r=><li key={r.id}><Link href={`/bear/brain/${r.taskId}`} className="v2-prow"><i className="v2-dot" style={{background:r.status==='ACCEPTED'?'#3FA77A':r.status==='COMPLETED'?'#A9B4C2':['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'var(--coral)':'#F0A030'}} aria-hidden="true"/><span className="v2-prow-main"><strong>{r.to}</strong><span>{r.title} · {['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'Needs attention':r.label}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul>}

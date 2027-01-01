@@ -113,6 +113,8 @@ export interface Profile extends Owned{
  // The people she shares with (Share Bear). Email and phone are optional and only used to open her own Mail or Messages
  // with the link filled in. joined: they have accepted a share, so they have Load Bear.
  household?:{id:string;name:string;email:string|null;phone:string|null;joined?:boolean;lastUsedAt?:string}[];
+ // Bear Brain → Contacts: the numbers she keeps (lib/bear/contacts). Private to her; Bear only opens her dialler.
+ contacts?:import('../contacts/find.ts').SavedContact[];
  // What Bear has learned about how she likes to do things (from her own choices), and the last few suggestions with why.
  preferences?:import('../rre/prefs.ts').UserPreference[];rreLast?:{taskId:string;minutes:number;at:string}|null;rreTrace?:import('../rre/decide.ts').Trace[];
  // Adaptive Responsibility Engine (all optional; absent means Bear behaves as it always has).

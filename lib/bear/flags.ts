@@ -30,6 +30,8 @@ export const flags={
  facts:(env:Record<string,string|undefined>=process.env)=>env.BEAR_FACTS!=='off',
  // Her rhythm read from her words ("bins go out every Tuesday") so the job repeats by itself. On unless BEAR_RHYTHM=off.
  rhythm:(env:Record<string,string|undefined>=process.env)=>env.BEAR_RHYTHM!=='off',
+ // Bear Brain → Contacts (lib/bear/contacts): the household directory and her own numbers. On unless BEAR_CONTACTS=off.
+ contacts:(env:Record<string,string|undefined>=process.env)=>env.BEAR_CONTACTS!=='off',
  // Bear Rhythm (lib/bear/rhythm): the 144-responsibility library, recurrence from her history and the one quiet question at
  // Drop Bear. On unless BEAR_RHYTHM_ENGINE=off (then Drop Bear falls back to the earlier word rules).
  rhythmEngine:(env:Record<string,string|undefined>=process.env)=>env.BEAR_RHYTHM_ENGINE!=='off',

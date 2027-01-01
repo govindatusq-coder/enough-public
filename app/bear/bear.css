@@ -1820,3 +1820,26 @@
 .rhythm-maybe-opts{padding-bottom:6px}
 .rhythm-days{display:grid;gap:8px;padding-bottom:6px}
 .rhythm-days p{margin:0}
+/* Bear Brain → Contacts */
+.bear .ct-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#E3F3EE;color:var(--navy);}
+.bear .ct-search{margin-top:14px;}
+.bear .ct-urgent{margin:8px 4px 0;color:var(--ink-2);}
+.bear .ct-urgent a{color:var(--coral);}
+.bear .ct-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 2px;}
+.bear .ct-entry,.bear .ct-saved{border-top:1px solid var(--line);}
+.bear .v2-plist>li.ct-entry:first-child,.bear .v2-plist>li.ct-saved:first-child{border-top:0;}
+.bear .ct-mine{margin:0 0 6px 10px;padding-left:10px;border-left:3px solid rgba(24,183,170,.35);}
+.bear .ct-mine .ct-saved{border-top:0;}
+.bear .ct-source{font-size:12.5px;color:var(--ink-3);}
+.bear .ct-source a{color:var(--teal);text-decoration:underline;text-underline-offset:2px;}
+.bear .ct-call{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;white-space:nowrap;}
+.bear .ct-add{flex:none;min-height:44px;}
+.bear .ct-own{display:inline-block;min-height:44px;padding:12px 2px;}
+.bear .ct-remove{display:inline-block;margin:0 0 10px 2px;color:var(--coral);}
+.bear .ct-form{padding:2px 2px 12px;}
+.bear .ct-form .field{margin-top:10px;}
+.bear .ct-form-actions{display:flex;gap:10px;margin-top:12px;}
+.bear .ct-form-actions .lp-btn{min-height:44px;padding:0 20px;}
+.bear .ct-cat .v2-cat-title{font-size:16px;}
+.bear .ct-list{padding-bottom:6px;}
+.bear .brain-contacts{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);}

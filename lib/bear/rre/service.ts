@@ -623,7 +623,9 @@ export async function brainView(store:BearStore,now=new Date()){
  const listIds=new Set(ctx.lists.map(l=>l.id));const stray=items.filter(i=>!listIds.has(i.category)&&!(also.get(i.id)||[]).some(id=>listIds.has(id)));
  if(stray.length)categories.push({id:OTHER_LIST,title:'Everything else',icon:'📋',items:stray.sort(byRank),progress:null});
  return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,items,categories,lists:ctx.lists,
-  finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done}))};
+  finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done})),
+  // Bear Brain → Contacts: how many she has saved (null when Contacts is switched off).
+  contacts:flags.contacts()?{saved:(ctx.profile.contacts||[]).length}:null};
 }
 
 // ---------- A list of related jobs, looked over ----------
