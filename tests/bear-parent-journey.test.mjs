@@ -10,6 +10,8 @@ import {maybeAutoSetup} from '../lib/bear/services/auto-setup.ts';
 import {intake} from '../lib/bear/services/intake.ts';
 import {eventForTask} from '../lib/bear/engine/calendar-event.ts';
 import {history} from '../lib/bear/engine/events.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const NOW=new Date('2026-11-03T09:00:00+11:00');
 async function fresh(people=[{role:'child',name:'Mia'},{role:'child',name:'Leo'}]){const s=new MemoryBackend().for('99999999-0000-4000-8000-999999999999');await ensureProfile(s);await saveProfile(s,{name:'Sarah',areas:['family','home','money'],onboardingComplete:true,people});return s;}

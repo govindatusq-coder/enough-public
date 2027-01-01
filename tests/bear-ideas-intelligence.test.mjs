@@ -15,6 +15,8 @@ import {orchestrate,learnedMultiplier} from '../lib/bear/strategy/ideas.ts';
 import {strategicAttention} from '../lib/bear/strategy/attention.ts';
 import {winsView} from '../lib/bear/services/wins.ts';
 import {stamp} from '../lib/bear/store/store.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-10-27T09:00:00+11:00');
 
 const USER='66666666-6666-4666-8666-666666666666';const NOW=new Date('2026-10-27T09:00:00+11:00');
 const day=n=>new Date(NOW.getTime()+n*86400000);

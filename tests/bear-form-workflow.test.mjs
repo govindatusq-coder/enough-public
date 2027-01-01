@@ -12,6 +12,8 @@ import {attachForm,updateForm,preparedFormFile,forgetFormFacts} from '../lib/bea
 import {history} from '../lib/bear/engine/events.ts';
 import {responsibilityView} from '../lib/bear/engine/view.ts';
 import {makeForm} from './support/make-form.mjs';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const USER='22222222-3333-4333-8333-222222222222',NOW=new Date('2026-11-03T09:00:00+11:00');
 const CAMP='Hi parents, Lily Nguyen’s Year 5 camp is on 18 November. Permission forms are due 10 November. Payment of $180 is due 12 November.';

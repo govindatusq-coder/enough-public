@@ -15,6 +15,8 @@ import {completeConnection,requestCalendarAdd,approveCalendarAdd,tokenGetter} fr
 import {capability} from '../lib/bear/engine/actions.ts';
 import {idempotencyKey} from '../lib/bear/engine/execution.ts';
 import {startFakeMicrosoft} from './support/fake-microsoft.mjs';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const KEY=randomBytes(32).toString('base64');const USER='20202020-2020-4202-8202-202020202020';const NOW=new Date('2026-11-03T09:00:00+11:00');
 const CAMP='Hi parents, Lily’s Year 5 camp is on 18 November. Permission forms are due 10 November. Payment of $180 is due 12 November.';

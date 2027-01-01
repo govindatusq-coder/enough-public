@@ -15,6 +15,8 @@ import {capabilityTable,can} from '../lib/bear/coverage/capabilities.ts';
 import {responsibilityOf} from '../lib/bear/coverage/responsibility.ts';
 import {levelOf} from '../lib/bear/coverage/verification.ts';
 import {describe as describeLoad} from '../lib/bear/load/view.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const USER='88888888-8888-4888-8888-888888888888';const NOW=new Date('2026-11-03T09:00:00+11:00');const TODAY='2026-11-03';
 async function setup(children=['Lily']){const s=new MemoryBackend().for(USER);await ensureProfile(s);await saveProfile(s,{name:'Sarah',areas:['family'],onboardingComplete:true,people:children.map(name=>({role:'child',name}))});return s;}

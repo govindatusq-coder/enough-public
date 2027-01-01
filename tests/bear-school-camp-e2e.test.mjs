@@ -17,6 +17,8 @@ import {history,syncState} from '../lib/bear/engine/events.ts';
 import {executeAction,requestApproval,decideApproval,confirmExecution,idempotencyKey} from '../lib/bear/engine/execution.ts';
 import {statusCardModel} from '../lib/bear/engine/status.ts';
 import {calendarEventIcs} from '../lib/bear/engine/prepare.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const USER='16161616-1616-4161-8161-161616161616';const NOW=new Date('2026-11-03T09:00:00+11:00');const AFTER=new Date('2026-11-19T09:00:00+11:00');
 const NOTICE='Hi parents, Lily’s Year 5 camp is on 18 November. Permission forms are due 10 November. Payment of $180 is due 12 November. Students need a sleeping bag, water bottle and enclosed shoes.';

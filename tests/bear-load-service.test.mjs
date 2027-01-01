@@ -14,6 +14,8 @@ import {learnFromAction,learnBillLead,resetLearned,loadMapSchema} from '../lib/b
 import {understand} from '../lib/bear/load/engine.ts';
 import {currentCapabilities} from '../lib/bear/load/types.ts';
 import {FakeProvider} from '../lib/bear/ai/fake.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-10-26T09:00:00+11:00');
 const field=(value,confidence=0.95)=>({value,confidence,evidence:null});const empty=()=>({value:null,confidence:0,evidence:null});
 const campReader=()=>new FakeProvider(()=>({kind:'school',summary:'Year 5 camp 17–19 November. Consent and $120 due Friday.',title:field('Year 5 camp'),area:field('family'),when:field('2026-10-30'),timeOfDay:empty(),person:empty(),location:empty(),isRecurring:field(false),timing:field('time_sensitive'),size:field('one_go'),steps:[],items:[],estimatedMinutes:10,extractedText:null,bill:null}));
 

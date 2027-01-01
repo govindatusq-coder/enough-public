@@ -9,6 +9,8 @@ import {calendarFileFor} from '../lib/bear/services/calendar-file.ts';
 import {eventForTask} from '../lib/bear/engine/calendar-event.ts';
 import {calendarEventIcs,parseTime} from '../lib/bear/engine/prepare.ts';
 import {history} from '../lib/bear/engine/events.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 const NOW=new Date('2026-11-03T09:00:00+11:00');
 async function give(text,s=null){s??=new MemoryBackend().for('18181818-1818-4181-8181-181818181818');await ensureProfile(s);await saveProfile(s,{name:'Sarah',areas:['family','home','money'],onboardingComplete:true,people:[{role:'child',name:'Lily'}]});
  const {extraction}=await createCapture(s,null,{method:'text',text,referenceYear:2026});return {s,task:(await maybeAutoSetup(s,extraction,NOW))?.task};}

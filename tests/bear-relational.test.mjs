@@ -13,6 +13,8 @@ import {notToday,prioritiseOpen,priorityView,whyView,setImportance,setReliance} 
 import {bearIdeas} from '../lib/bear/services/ideas.ts';
 import {interpret,otherPeople,pastSelfEvidence,futureSelf,personName} from '../lib/bear/priority/relational.ts';
 import {stamp} from '../lib/bear/store/store.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-10-27T09:00:00+11:00');
 
 const USER='77777777-7777-4777-8777-777777777777';const NOW=new Date('2026-10-27T09:00:00+11:00');
 const day=n=>new Date(NOW.getTime()+n*86400000);

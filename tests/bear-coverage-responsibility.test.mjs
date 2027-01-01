@@ -15,6 +15,8 @@ import {coverageView} from '../lib/bear/coverage/coverage-service.ts';
 import {anticipateSchool} from '../lib/bear/coverage/expectations.ts';
 import {responsibilityReport} from '../lib/bear/coverage/instrumentation.ts';
 import {stamp} from '../lib/bear/store/store.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const USER='99999999-9999-4999-8999-999999999999';const NOW=new Date('2026-11-03T09:00:00+11:00');const day=n=>new Date(NOW.getTime()+n*86400000);
 async function setup(){const s=new MemoryBackend().for(USER);await ensureProfile(s);await saveProfile(s,{name:'Sarah',areas:['family'],onboardingComplete:true,people:[{role:'child',name:'Lily'}]});return s;}

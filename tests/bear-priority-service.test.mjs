@@ -10,6 +10,8 @@ import {completeTask} from '../lib/bear/services/completion.ts';
 import {winsView} from '../lib/bear/services/wins.ts';
 import {areaView} from '../lib/bear/services/areas.ts';
 import {bearIdeas} from '../lib/bear/services/ideas.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-10-26T09:00:00+11:00');
 const worthNow=async(store,now)=>(await bearIdeas(store,now)).ideas.find(i=>i.type==='worth_doing_now')?.taskId||null;
 
 const USER='44444444-4444-4444-8444-444444444444';const NOW=new Date('2026-10-26T09:00:00+11:00');

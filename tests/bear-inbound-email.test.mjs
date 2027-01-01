@@ -11,6 +11,8 @@ import {sign,verifySignature} from '../lib/bear/inbound/signature.ts';
 import {ResendInbound} from '../lib/bear/inbound/resend.ts';
 import {describe as describeLoad} from '../lib/bear/load/view.ts';
 import {capabilityTable} from '../lib/bear/coverage/capabilities.ts';
+import {pinClock} from './support/clock.mjs';
+pinClock('2026-11-03T09:00:00+11:00');
 
 const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const SECRET='whsec_'+Buffer.from('a-very-secret-signing-key-123456').toString('base64');const DOMAIN='in.loadbear.test';
