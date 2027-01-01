@@ -29,7 +29,7 @@ import {RoutineAsk,RoutineEdit} from '@/components/bear/routine-ask';
 import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
 import {Safe} from '@/components/bear/safe';
 
-interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[];contacts?:{saved:number}|null}
+interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[];contacts?:{saved:number}|null;affirm?:string|null}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
@@ -60,7 +60,7 @@ export default function BearBrain(){
  const [brain,setBrain]=useState<Brain|null>(()=>peek<Brain>('/api/bear/rre/brain'));const [board,setBoard]=useState<BoardView|null>(()=>peek<{board?:BoardView}>('/api/bear/board')?.board||null);const [err,setErr]=useState<string|null>(null);
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
- const [allOpen,setAllOpen]=useState(false);const [tool,setTool]=useState<null|'routines'|'shared'|'finished'>(null);const rhythmOpen=tool==='routines';const [quietOpen,setQuietOpen]=useState(false);const [kept,setKept]=useState(0);const [toCheck,setToCheck]=useState(0);const sb=useShareBear();
+ const [allOpen,setAllOpen]=useState(false);const [tool,setTool]=useState<null|'routines'|'shared'|'finished'>(null);const rhythmOpen=tool==='routines';const [quietOpen,setQuietOpen]=useState(false);const [nowOpen,setNowOpen]=useState(false);const [kept,setKept]=useState(0);const [toCheck,setToCheck]=useState(0);const sb=useShareBear();
  const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [inviting,setInviting]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
@@ -171,10 +171,13 @@ export default function BearBrain(){
    <DoneCard say={say} onChanged={load}/>
    {/* Attention: only what needs her now (at most three). Everything else is one tap away, not on show. */}
    <section className="v2-card brain-now" aria-labelledby="now-h" data-tour="brain-priority">
-    <h2 id="now-h" className="brain-label">Needs you</h2>
-    {now.length?<ul className="v2-plist">{now.map(i=>row(i))}</ul>:<p className="brain-rest">Nothing needs you right now.</p>}
+    {/* A short, true word about her week: praise for what she got done, and for switching off (lib/bear/brain/affirm.ts). */}
+    {brain.affirm&&<p className="brain-affirm">{brain.affirm}</p>}
+    {now.length?<button type="button" className="brain-now-head" aria-expanded={nowOpen} onClick={()=>setNowOpen(o=>!o)}><h2 id="now-h" className="brain-label">Needs you</h2><span className="brain-now-n">{prio.length}</span><span className={`v2-chev${nowOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
+     :<><h2 id="now-h" className="brain-label">Needs you</h2><p className="brain-rest">Nothing needs you right now.</p></>}
+    {nowOpen&&now.length>0&&<ul className="v2-plist">{now.map(i=>row(i))}</ul>}
     <div className="brain-now-foot">
-     {more>0&&!allOpen&&<button type="button" className="link-btn small" onClick={()=>{setFilter('attention');setAllOpen(true);}}>{more} more</button>}
+     {nowOpen&&more>0&&!allOpen&&<button type="button" className="link-btn small" onClick={()=>{setFilter('attention');setAllOpen(true);}}>{more} more</button>}
      <button type="button" className="link-btn small" data-tour="brain-all" aria-expanded={allOpen} onClick={()=>{setAllOpen(o=>!o);if(allOpen)setFilter('all');}}>{allOpen?'Hide all tasks':`All tasks (${counts.all})`}</button>
     </div>
     {allOpen&&<>

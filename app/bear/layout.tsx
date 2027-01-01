@@ -2,6 +2,7 @@ import type {Metadata,Viewport} from 'next';
 import localFont from 'next/font/local';
 import './bear.css';
 import {BearRuntime} from '@/components/bear/runtime';
+import {Reveal} from '@/components/bear/reveal';
 
 // Archivo Black, Inter and Caveat (Latin), kept in the app rather than fetched from Google Fonts at build time, so a build
 // never fails because Google answered oddly.
@@ -20,5 +21,5 @@ export const metadata:Metadata={
 export const viewport:Viewport={themeColor:'#FFF7E8',viewportFit:'cover',width:'device-width',initialScale:1,maximumScale:1};
 
 export default function BearLayout({children}:{children:React.ReactNode}){
- return <div id="bear-root" className={`bear ${display.variable} ${ui.variable} ${hand.variable}`}><div className="bear-bg" aria-hidden="true"/>{children}<BearRuntime/></div>;
+ return <div id="bear-root" className={`bear ${display.variable} ${ui.variable} ${hand.variable}`}><div className="bear-bg" aria-hidden="true"/>{children}<BearRuntime/><Reveal/></div>;
 }

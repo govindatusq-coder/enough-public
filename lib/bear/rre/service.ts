@@ -42,6 +42,7 @@ import {isKnownList,ruleSuggestion} from '../adaptive/lists.ts';
 import {adaptiveMoment} from '../adaptive/strategy.ts';
 import {conditionFor} from '../adaptive/flags.ts';
 import {flags} from '../flags.ts';
+import {affirmation,weekOf} from '../brain/affirm.ts';
 import {PERSONAL_CALL} from '../board/help.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {describePreference,learn,purchasePreference} from './prefs.ts';
@@ -625,7 +626,9 @@ export async function brainView(store:BearStore,now=new Date()){
  return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,items,categories,lists:ctx.lists,
   finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done})),
   // Bear Brain → Contacts: how many she has saved (null when Contacts is switched off).
-  contacts:flags.contacts()?{saved:(ctx.profile.contacts||[]).length}:null};
+  contacts:flags.contacts()?{saved:(ctx.profile.contacts||[]).length}:null,
+  // The one validating line at the top, from what she ticked off this week (lib/bear/brain/affirm.ts). Optional.
+  affirm:await weekOf(store,ctx.tz,items.length,now).then(affirmation).catch(()=>null)};
 }
 
 // ---------- A list of related jobs, looked over ----------

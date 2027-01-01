@@ -1872,3 +1872,15 @@
 .bear .brain-tools .chip[aria-pressed="true"]{color:#fff;}
 .bear .brain-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);display:inline-block;}
 .bear .brain-panel{margin-top:10px;}
+.bear .brain-affirm{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--coral-tint);color:var(--navy);font-size:15.5px;line-height:1.4;}
+.bear .brain-now-head{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;}
+.bear .brain-now-head .brain-label{margin:0 0 0 4px;}
+.bear .brain-now-n{flex:1;color:var(--ink-3);font-weight:700;font-size:14px;}
+.bear .brain-now-head .v2-chev{transform:rotate(90deg);}
+.bear .brain-now-head .v2-chev.down{transform:rotate(-90deg);}
+/* "More below": shown only when something to tap is out of sight, gone once she scrolls (components/bear/reveal.tsx). */
+.bear .reveal-more{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:45;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:600;box-shadow:0 10px 24px -10px rgba(16,42,67,.55);animation:reveal-more-in .3s var(--ease) both;}
+.bear .reveal-more span{font-size:18px;line-height:1;margin-top:-6px;}
+.bear:has(.bear-nav) .reveal-more{bottom:calc(env(safe-area-inset-bottom) + 96px);}
+@keyframes reveal-more-in{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}
+@media (prefers-reduced-motion:reduce){.bear .reveal-more{animation:none;}}
