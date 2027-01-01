@@ -9,6 +9,7 @@ import {areaLabels} from '@/lib/bear/domain/labels';
 import {mailtoFor,smsFor} from '@/lib/bear/board/help';
 import {SendDraftButton,SentNote} from '@/components/bear/send-draft';
 import type {BearList} from '@/lib/bear/board/logic';
+import {PinGlyph,mapsHref} from '@/components/bear/where-picker';
 import {ErrorCard,Skeleton,TopBar} from '@/components/bear/ui';
 import {handedTitle} from '@/components/bear/expand';
 import {Icon} from '@/components/bear/v2';
@@ -119,6 +120,8 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   <p className={`v2-status s-${routine&&!done?'ready':d.status}`}>{routine&&!done?routineWords(routine):d.statusLabel}</p>
   {/* The row she tapped grows into this title (components/bear/expand.tsx). */}
   <h1 className="v2-detail-title">{done?<span className="crossed-off">{d.title}</span>:d.title}</h1>
+  {/* Where it happens (from Drop Bear's 📍, or her edit): a tap opens it in Maps. */}
+  {d&&"location" in d&&d.location&&<p style={{margin:0}}><a className="task-where" href={mapsHref(d.location)} target="_blank" rel="noopener noreferrer"><PinGlyph size={16}/><span>{d.location}</span></a></p>}
   {!done&&!helping&&!routine&&<p className="sb-entry-row"><button type="button" className="sb-entry" onClick={()=>setAsking({preset:null})}><span aria-hidden="true">🐻</span> Share Bear</button></p>}
   {check==='ask'&&!done&&<section className="v2-card checkin-card" aria-labelledby="ci-h"><h2 id="ci-h" className="v2-h3">Did you get to it?</h2>
    <div className="btn-row"><button type="button" className="btn coral sm" onClick={()=>void tickOff()}>Yes, tick it off ✓</button><button type="button" className="btn ghost sm" onClick={()=>void notYet()}>Not yet</button>

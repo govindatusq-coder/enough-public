@@ -3,6 +3,7 @@ import {keyboardOnly} from './speech';
 import {checkNativeSpeech,hasNativeSpeech,nativeListen,speechRefusal} from '@/lib/bear/native-speech';
 import type {RoutedView} from './routed-note';
 import {NO_WHEN,WhenButton,WhenChipIcon,isSet,summary,type When} from '@/components/bear/when-picker';
+import {PinGlyph,WhereButton} from '@/components/bear/where-picker';
 // The Brain Dump Board: unload, see, sort, share, do. Any step can be the last; nothing is lost between them.
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it hereâ€
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);const rec=useRef<Rec|null>(null);const via=useRef<'text'|'voice'>('text');
  const box=useRef<HTMLTextAreaElement>(null);
  // When she wants it done (the date button), sent with her words and cleared once Bear has them.
- const [when,setWhen]=useState<When>(NO_WHEN);
+ const [when,setWhen]=useState<When>(NO_WHEN);const [where,setWhere]=useState('');
  useEffect(()=>{onBusy?.(busy);},[busy,onBusy]);
  // What she was typing survives the app closing mid-thought.
  const restored=useRef(false);
@@ -72,7 +73,7 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it hereâ€
  async function unload(){
   const t=text.trim();if(!t||busy)return;if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
   setBusy(true);setFailed(null);onDrop?.(t);
-  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{})});setText('');setWhen(NO_WHEN);via.current='text';onUnloaded(r);}
+  try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{}),...(withWhen&&where.trim()?{where:where.trim()}:{})});setText('');setWhen(NO_WHEN);setWhere('');via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldnâ€™t take that just now.');}
   finally{setBusy(false);}
  }
@@ -82,7 +83,9 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it hereâ€
   <textarea id="dump-text" data-tour="drop-type" ref={box} value={text} rows={1} onChange={e=>{setText(e.target.value);if(!listening)via.current='text';}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();unload();}}}
    placeholder={listening?'Listeningâ€¦':placeholder} disabled={busy} maxLength={12000}/>
   {withWhen&&isSet(when)&&<p className="when-chip"><button type="button" className="when-chip-text" onClick={()=>setWhen(NO_WHEN)} aria-label={`${summary(when)}. Remove`}><WhenChipIcon w={when}/> {summary(when)} <span aria-hidden="true" className="when-chip-x">âœ•</span></button></p>}
+  {withWhen&&where&&<p className="when-chip"><button type="button" className="when-chip-text" onClick={()=>setWhere('')} aria-label={`${where}. Remove`}><PinGlyph size={18}/> {where} <span aria-hidden="true" className="when-chip-x">âœ•</span></button></p>}
   {card&&<span className="drop-spacer" aria-hidden="true"/>}
+  {withWhen&&<WhereButton value={where} onChange={setWhere} disabled={busy}/>}
   {withWhen&&<WhenButton value={when} onChange={setWhen} title={text.trim().split('\n')[0].slice(0,80)} disabled={busy}/>}
   {onFiles&&<><input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)onFiles(f);}}/>
    <button type="button" className="dump-mic drop-attach" data-tour="drop-photo" onClick={()=>fileRef.current?.click()} aria-label="Add a photo or PDF" disabled={busy||filesBusy}>

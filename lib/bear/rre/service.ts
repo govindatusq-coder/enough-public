@@ -42,7 +42,6 @@ import {isKnownList,ruleSuggestion} from '../adaptive/lists.ts';
 import {adaptiveMoment} from '../adaptive/strategy.ts';
 import {conditionFor} from '../adaptive/flags.ts';
 import {flags} from '../flags.ts';
-import {affirmation,weekOf} from '../brain/affirm.ts';
 import {PERSONAL_CALL} from '../board/help.ts';
 import {recordBehaviour} from '../services/behaviour.ts';
 import {describePreference,learn,purchasePreference} from './prefs.ts';
@@ -558,7 +557,7 @@ function detailFrom(t:Task,plan:Plan,ctx:Ctx){
   // What Bear found on the web, when real pages stand behind it. Nothing otherwise.
   found:shown&&t.research?.state==='found'?{answer:t.research.answer||'',steps:t.research.steps||[],links:t.research.links||[],date:t.research.date||null,dateWhat:t.research.dateWhat||null,area:t.research.area||null,areaFrom:t.research.areaFrom||null}:null,dependencies:plan.dependencies,opportunities:plan.opportunities,
   alternatives:plan.pathways.filter(p=>p.id!==path.id).map(p=>({id:p.id,label:p.label,description:p.description,minutes:p.userMinutes,feasibility:p.feasibility,why:p.why})),
-  executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,delegation:t.delegation||null,
+  executionState:plan.execution.state,taskStatus:t.status,dueAt:t.dueAt||null,dueTime:t.dueTime||null,location:t.location||null,delegation:t.delegation||null,
   // A parcel or order to pick up: whether it's ready, where, and until when (for "It's ready to collect" and location reminders).
   collection:t.collection??null,listId:t.listId??null,
   // A broad thing broken into parts: her checklist, and what Bear asks when nothing is added yet (lib/bear/rre/parts.ts).
@@ -626,9 +625,7 @@ export async function brainView(store:BearStore,now=new Date()){
  return {total:items.length,waiting:items.filter(i=>i.status==='waiting').length,priority,items,categories,lists:ctx.lists,
   finished:(ctx.profile.archivedLists||[]).slice(0,10).map(a=>({id:a.id,title:a.title,icon:a.icon,archivedAt:a.archivedAt,done:a.done})),
   // Bear Brain → Contacts: how many she has saved (null when Contacts is switched off).
-  contacts:flags.contacts()?{saved:(ctx.profile.contacts||[]).length}:null,
-  // The one validating line at the top, from what she ticked off this week (lib/bear/brain/affirm.ts). Optional.
-  affirm:await weekOf(store,ctx.tz,items.length,now).then(affirmation).catch(()=>null)};
+  contacts:flags.contacts()?{saved:(ctx.profile.contacts||[]).length}:null};
 }
 
 // ---------- A list of related jobs, looked over ----------

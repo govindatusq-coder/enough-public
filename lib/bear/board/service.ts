@@ -103,7 +103,9 @@ export async function createOne(store:BearStore,s:Sorted,dumpId:string|null,toda
  if(listId!=='aspire')await ensureReminder(store,task,now);
  return task;
 }
-export const dumpSchema=z.object({text:z.string().trim().min(1).max(12000),via:z.enum(['text','voice']).default('text'),when:whenSchema.nullable().optional()}).strict();
+export const dumpSchema=z.object({text:z.string().trim().min(1).max(12000),via:z.enum(['text','voice']).default('text'),when:whenSchema.nullable().optional(),
+ // Where it happens, if she added one (a place or an address she typed, or one of her saved places). Kept on the task only.
+ where:z.string().trim().min(1).max(160).nullable().optional()}).strict();
 export interface DumpResult{dumpId:string;added:{id:string;title:string}[];already:{id:string;title:string}[];usedAI:boolean;routed?:Routed|null}
 // The original words are kept first (as a capture), so even if reading them fails nothing is lost and it can be tried again.
 // opts.adjust: a choice she already made about where it goes (the iPhone share sheet's list picker), applied to Bear's own

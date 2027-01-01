@@ -1872,7 +1872,6 @@
 .bear .brain-tools .chip[aria-pressed="true"]{color:#fff;}
 .bear .brain-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);display:inline-block;}
 .bear .brain-panel{margin-top:10px;}
-.bear .brain-affirm{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--coral-tint);color:var(--navy);font-size:15.5px;line-height:1.4;}
 .bear .brain-now-head{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;}
 .bear .brain-now-head .brain-label{margin:0 0 0 4px;}
 .bear .brain-now-n{flex:1;color:var(--ink-3);font-weight:700;font-size:14px;}
@@ -1884,3 +1883,18 @@
 .bear:has(.bear-nav) .reveal-more{bottom:calc(env(safe-area-inset-bottom) + 96px);}
 @keyframes reveal-more-in{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}
 @media (prefers-reduced-motion:reduce){.bear .reveal-more{animation:none;}}
+/* Drop Bear's 📍 place button, beside the date (components/bear/where-picker.tsx). */
+.bear .v2-fill .drop-card:has(.where-wrap){grid-template-columns:auto auto 1fr auto auto auto;column-gap:10px;}
+.bear .v2-fill .drop-card .where-wrap{grid-column:4;}
+.bear .v2-fill .drop-card:has(.where-wrap) .when-wrap:not(.where-wrap){grid-column:5;}
+.bear .v2-fill .drop-card:has(.where-wrap) .dump-go{grid-column:6;}
+.bear .v2-fill .drop-card .when-chip+.when-chip{margin-top:-6px;}
+.bear .where-menu{padding:16px 18px 14px;min-width:0;width:min(330px,calc(100vw - 40px));}
+.bear .where-menu::after{right:150px;}
+.bear .where-h{display:block;font-weight:700;font-size:17px;color:var(--navy);margin-bottom:8px;}
+.bear .where-menu input{width:100%;min-height:48px;border-radius:14px;border:1px solid #c9d4de;padding:0 14px;font:inherit;font-size:16px;background:#fff;}
+.bear .where-saved{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.bear .where-saved .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bear .where-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:12px;}
+.bear .task-where{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;background:rgba(16,42,67,.06);color:var(--navy);font-size:14.5px;font-weight:600;text-decoration:none;max-width:100%;}
+.bear .task-where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

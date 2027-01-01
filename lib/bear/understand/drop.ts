@@ -130,6 +130,10 @@ async function applyRhythm(store:BearStore,id:string,said:string,today:string,rh
  rhythms.push(`${quote(title)} repeats: ${/^(?:Every|Weekdays|The)\b/.test(words)?words.charAt(0).toLowerCase()+words.slice(1):words}. Tick it off and the next one is there.${!starter?'':starter.title.toLowerCase()===title.toLowerCase()?' That fills in the one you started with.':` It takes the place of ${quote(starter.title)} from when you started.`}`);
 }
 
+// The place she added with the 📍 button goes on what she just dropped (never over a place she gave the task herself).
+async function applyWhere(store:BearStore,ids:string[],where:string){
+ for(const id of ids){const t=await store.get('tasks',id);if(t&&t.status==='open'&&!t.location)await store.update('tasks',id,{location:where});}
+}
 export async function dropBear(store:BearStore,provider:StructuredModelProvider|null,input:z.infer<typeof dumpSchema>,deps:AgentDeps,now=new Date()):Promise<DropResponse>{
  input={...input,text:joinBrokenLines(input.text)};
  const profile=await forgetExpired(store,await ensureProfile(store),now).catch(()=>ensureProfile(store));const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);
@@ -194,6 +198,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  let ag:Intake|null=null;
  if(agentText&&agentText.length<=1500)ag=await agentIntake(store,agentText,{via:input.via,deps},now);
  if(ag&&input.when&&ag.created&&ag.taskId)await applyWhen(store,[ag.taskId],input.when);
+ if(ag&&input.where&&ag.created&&ag.taskId)await applyWhere(store,[ag.taskId],input.where);
  let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;let changed=false;const updated:string[]=[];
  // Everything that isn't a task, in order.
  const open=await openTasks(store);
@@ -263,6 +268,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  const r:DumpResult={dumpId:parts[parts.length-1].dumpId,added:parts.flatMap(p=>p.added),already:parts.flatMap(p=>p.already),usedAI:parts.some(p=>p.usedAI),
   routed:parts.some(p=>p.routed?.groups.length)?{...(parts.find(p=>p.routed?.groups.length)!.routed!),groups:parts.flatMap(p=>p.routed?.groups||[])}:null};
  if(input.when)await applyWhen(store,r.added.map(a=>a.id),input.when);
+ if(input.where)await applyWhere(store,r.added.map(a=>a.id),input.where);
  const rhythms:string[]=[];const filed=await enrich(store,tasks,r.added,u,today,rhythms);
  // A title Bear tidied (the repeat words taken out) shows as it now reads.
  if(rhythms.length)for(const a of r.added){const t=await store.get('tasks',a.id);if(t)a.title=t.title;}

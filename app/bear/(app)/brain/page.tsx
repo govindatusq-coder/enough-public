@@ -29,7 +29,7 @@ import {RoutineAsk,RoutineEdit} from '@/components/bear/routine-ask';
 import {Spotlight,type SpotStep} from '@/components/bear/spotlight';
 import {Safe} from '@/components/bear/safe';
 
-interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[];contacts?:{saved:number}|null;affirm?:string|null}
+interface Brain{total:number;waiting:number;priority:BrainItem[];categories:{id:string;title:string;icon:string;items:BrainItem[];progress?:ListProgress|null;regulars?:number}[];finished?:{id:string;title:string;icon:string;archivedAt:string;done:number}[];contacts?:{saved:number}|null}
 const tint:Record<string,string>={night:'#ECE8FB',calls:'#E3F3EE',followup:'#FFE9DE',spare:'#FFF3D6',week:'#E3F0FB',aspire:'#E6F4E1'};
 const dotColour={red:'var(--coral)',amber:'#F0A030',green:'#3FA77A',grey:'#A9B4C2'};
 const whenText=(i:BrainItem)=>[i.domain,i.reason||(i.when?formatAU(i.when,'short'):null)||(i.status==='waiting'?'Waiting':null)].filter(Boolean).join(' · ');
@@ -171,8 +171,6 @@ export default function BearBrain(){
    <DoneCard say={say} onChanged={load}/>
    {/* Attention: only what needs her now (at most three). Everything else is one tap away, not on show. */}
    <section className="v2-card brain-now" aria-labelledby="now-h" data-tour="brain-priority">
-    {/* A short, true word about her week: praise for what she got done, and for switching off (lib/bear/brain/affirm.ts). */}
-    {brain.affirm&&<p className="brain-affirm">{brain.affirm}</p>}
     {now.length?<button type="button" className="brain-now-head" aria-expanded={nowOpen} onClick={()=>setNowOpen(o=>!o)}><h2 id="now-h" className="brain-label">Needs you</h2><span className="brain-now-n">{prio.length}</span><span className={`v2-chev${nowOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
      :<><h2 id="now-h" className="brain-label">Needs you</h2><p className="brain-rest">Nothing needs you right now.</p></>}
     {nowOpen&&now.length>0&&<ul className="v2-plist">{now.map(i=>row(i))}</ul>}
