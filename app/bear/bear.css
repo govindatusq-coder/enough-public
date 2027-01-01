@@ -1843,3 +1843,32 @@
 .bear .ct-cat .v2-cat-title{font-size:16px;}
 .bear .ct-list{padding-bottom:6px;}
 .bear .brain-contacts{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);}
+/* Bear Brain, calm: what needs her is out, the rest rests. Fewer boxes, one quiet card for her lists, tools in one row. */
+.bear .brain-calm .v2-brain-titles p{font-size:14.5px;color:var(--ink-3);}
+.bear .brain-find{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--line);color:var(--ink-3);font-size:16px;text-align:left;}
+.bear .brain-label{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:2px 4px 4px;}
+.bear .brain-label-out{margin:22px 8px 6px;}
+.bear .brain-now{padding:12px 14px 6px;}
+.bear .brain-now .v2-plist{border-top:0;}
+.bear .brain-rest{margin:4px 4px 6px;color:var(--ink-2);font-size:15.5px;}
+.bear .brain-now-foot{display:flex;justify-content:flex-end;gap:18px;padding:6px 4px 8px;}
+.bear .brain-now-foot .link-btn{text-decoration:none;color:var(--ink-2);font-weight:600;min-height:36px;}
+.bear .brain-lists{border-radius:22px;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 32px -26px rgba(16,42,67,.5);padding:2px 12px 10px;}
+.bear .brain-lists .v2-cat{margin:0;padding:0 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;}
+.bear .brain-lists .v2-cat:first-child{border-top:0;}
+.bear .brain-lists .v2-cat-head{min-height:56px;gap:12px;}
+.bear .brain-lists .v2-cat-icon{width:34px;height:34px;}
+.bear .brain-lists .v2-cat-icon .list-emoji{font-size:17px;}
+.bear .brain-lists .v2-cat-title{font-weight:600;}
+.bear .brain-lists .v2-cat-count{background:transparent;padding:0;min-width:0;color:var(--ink-3);font-weight:600;font-size:15px;}
+.bear .brain-lists .v2-chev,.bear .brain-now .v2-chev{width:24px;height:24px;background:transparent;box-shadow:none;color:var(--ink-3);}
+.bear .brain-quiet{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 2px;border-top:1px solid var(--line);text-align:left;color:var(--ink-3);font-size:14.5px;}
+.bear .brain-quiet-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bear .brain-lists .brain-quiet:first-child{border-top:0;}
+.bear .brain-quiet-hide{display:block;margin:2px 2px 6px;color:var(--ink-3);text-decoration:none;}
+.bear .brain-lists .new-list-tile{min-height:52px;margin:0;padding:0 2px;justify-content:flex-start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink-2);font-size:15px;font-weight:600;}
+.bear .brain-tools{display:flex;flex-wrap:wrap;gap:8px;margin:20px 2px 0;}
+.bear .brain-tools .chip{min-height:44px;padding:0 14px;gap:7px;font-size:15px;text-decoration:none;color:var(--navy);position:relative;}
+.bear .brain-tools .chip[aria-pressed="true"]{color:#fff;}
+.bear .brain-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);display:inline-block;}
+.bear .brain-panel{margin-top:10px;}

@@ -38,8 +38,8 @@ type Filter='all'|'attention'|'waiting'|'check';
 const clock=(hhmm:string)=>{const h=+hhmm.slice(0,2),m=hhmm.slice(3,5);return `${h%12||12}${m==='00'?'':`:${m}`} ${h<12?'am':'pm'}`;};
 // The first time she opens Bear Brain: what each part is for, and how to tick off, move, edit and hand a job to Bear.
 const BRAIN_TOUR:SpotStep[]=[
- {target:'brain-all',title:'All your tasks',text:'Everything Bear is holding, in one list. Filter it to what needs attention, what’s ready for you to check, or what’s waiting on someone else.'},
- {target:'brain-priority',title:'Priority Actions',text:'The few things that matter most right now, from due dates, who’s relying on you and how big each one is.'},
+ {target:'brain-priority',title:'Needs you',text:'Only the few things that matter now, from due dates, who’s relying on you and how big each one is. Everything else rests here until it matters.'},
+ {target:'brain-all',title:'All your tasks',text:'Everything Bear is holding, in one list, when you want it. Filter it to what needs attention, what’s ready to check, or what’s waiting on someone else.'},
  {target:'brain-routines',title:'Routines',text:'Things that come round again, like bins, lunches and bills. Bear asks which days and times suit you, and school lunches can skip the holidays. Tap ✎ to change one.'},
  {target:'brain-lists',title:'Your lists',text:'My Brain Dump, groceries, calls to make and your other lists. Tap one to open it. New lists you make show here too.'},
  {target:'brain-search',title:'Search',text:'Find anything by a word or a due date, including things you’ve already finished.'},
@@ -60,8 +60,8 @@ export default function BearBrain(){
  const [brain,setBrain]=useState<Brain|null>(()=>peek<Brain>('/api/bear/rre/brain'));const [board,setBoard]=useState<BoardView|null>(()=>peek<{board?:BoardView}>('/api/bear/board')?.board||null);const [err,setErr]=useState<string|null>(null);
  const [open,setOpen]=useState<Record<string,boolean>>({});const [filter,setFilter]=useState<Filter>('all');
  // Both fold away until tapped: the full list of everything, and Priority Actions.
- const [allOpen,setAllOpen]=useState(false);const [prioOpen,setPrioOpen]=useState(false);const [sharedOpen,setSharedOpen]=useState(false);const [rhythmOpen,setRhythmOpen]=useState(false);const [kept,setKept]=useState(0);const [toCheck,setToCheck]=useState(0);const sb=useShareBear();
- const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [inviting,setInviting]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);const [finishedOpen,setFinishedOpen]=useState(false);
+ const [allOpen,setAllOpen]=useState(false);const [tool,setTool]=useState<null|'routines'|'shared'|'finished'>(null);const rhythmOpen=tool==='routines';const [quietOpen,setQuietOpen]=useState(false);const [kept,setKept]=useState(0);const [toCheck,setToCheck]=useState(0);const sb=useShareBear();
+ const [searching,setSearching]=useState(false);const [editing,setEditing]=useState<string|null>(null);const [inviting,setInviting]=useState<string|null>(null);const [schools,setSchools]=useState<string[]|null>(null);
  // Opened from the weekly note: the week first.
  const [week,setWeek]=useState(false);useEffect(()=>{if(new URLSearchParams(window.location.search).get('week')==='1')queueMicrotask(()=>setWeek(true));},[]);
  const [toast,setToast]=useState<{text:string;undo?:()=>void;key:number}|null>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -129,53 +129,19 @@ export default function BearBrain(){
  const asking=rhythm.flatMap(g=>g.items).find(t=>routineQuestion(t,{timeZone:board.timeZone,schools:schools||[]}))?.id||null;
  const catOf=new Map(view.categories.flatMap(c=>c.items.map(i=>[i.id,c] as const)));
  const plain=(id:string,title:string)=><li key={id}><Link href={`/bear/brain/${id}`} className="v2-prow"><span className="v2-prow-main"><strong>{title}</strong></span></Link></li>;
- const row=(i:BrainItem,withCat=false)=><Safe key={i.id} fallback={plain(i.id,i.title)}><Swipe key={i.id} label={i.title} onDelete={()=>{const t=byId.get(i.id);if(t)actions.remove(t);}}><Link href={`/bear/brain/${i.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour[i.dot]}} aria-hidden="true"/><span className="v2-prow-main"><strong>{i.title}</strong><span>{withCat&&catOf.get(i.id)?`${catOf.get(i.id)!.title} · `:''}{whenText(i)}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></Swipe></Safe>;
- return <main id="main" className="bear-screen v2-screen brain-screen">
-  <header className="v2-brain-head">
-   <span className="v2-brain-icon art" aria-hidden="true"><Art file="tour-bear-brain" className="v2-brain-art"/></span>
-   <div className="v2-brain-titles"><h1>Bear Brain</h1><p>All your tasks, plans and progress.</p></div>
-   <button type="button" className="v2-icon-btn" data-tour="brain-search" aria-label="Search" aria-expanded={searching} onClick={()=>setSearching(s=>!s)}>{Icon.search()}</button>
-   <Link href="/bear/me" className="v2-icon-btn" aria-label="Settings and categories">{Icon.sliders()}</Link>
-  </header>
-  {/* Search: a word and/or a due date, across current or completed tasks (searched on the server, so completed ones are found too). */}
-  {searching?<BrainSearch/>:<>
-   {week&&<WeekCard/>}
-   <DoneCard say={say} onChanged={load}/>
-   <section className="v2-card v2-fold" data-tour="brain-all">
-    <button type="button" className="v2-fold-head" aria-expanded={allOpen} onClick={()=>setAllOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.list()}</span><span>All Tasks ({counts.all})</span><span className={`v2-chev${allOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {allOpen&&<>
-     <div className="v2-filters" role="radiogroup" aria-label="Show">{([['all',`All (${counts.all})`],['attention',`Needs attention (${counts.attention})`],['check',`Ready to check (${counts.check})`],['waiting',`Waiting (${counts.waiting})`]] as [Filter,string][]).map(([k,l])=><button key={k} type="button" role="radio" aria-checked={filter===k} className={`chip${filter===k?' on':''}`} onClick={()=>setFilter(k)}>{l}</button>)}</div>
-     {listed.length?<ul className="v2-plist">{listed.map(i=>row(i,true))}</ul>:<p className="faint" style={{padding:'8px 4px 12px'}}>Nothing here right now.</p>}
-    </>}
-   </section>
-   <section className="v2-card v2-fold" aria-labelledby="pa-h" data-tour="brain-priority">
-    <button type="button" className="v2-fold-head" aria-expanded={prioOpen} onClick={()=>setPrioOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.flag()}</span><span id="pa-h">Priority Actions{prio.length?` (${prio.length})`:''}</span><span className={`v2-chev${prioOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {prioOpen&&(prio.length?<ul className="v2-plist">{prio.map(i=>row(i))}</ul>:<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing needs your attention right now.</p>)}
-   </section>
-   <section className="v2-card v2-fold" aria-labelledby="rh-h" data-tour="brain-routines">
-    <button type="button" className="v2-fold-head" aria-expanded={rhythmOpen} onClick={()=>setRhythmOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.repeat()}</span><span id="rh-h">Routines{routines.length?` (${routines.length})`:''}{toCheck&&!rhythmOpen?<span className="small muted"> · {toCheck} to set up</span>:null}</span><span className={`v2-chev${rhythmOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {rhythmOpen&&<RhythmRoutines say={say} onCount={setKept} onChanged={()=>{setToCheck(n=>Math.max(0,n-1));void load();}}/>}
-    {rhythmOpen&&(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><Safe key={t.id} fallback={plain(t.id,t.title)}><li><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
-      <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
-      {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li></Safe>)}</ul></div>)
-     :!starters.length&&!kept&&<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
-    {rhythmOpen&&starters.length>0&&<div className="routine-invite">
-     <p className="small">You {routines.length?'also ':''}said these come round. Tell Bear when, and they’ll go in your routines:</p>
-     <div className="routine-chips">{starters.map(t=><button key={t.id} type="button" className={`chip${inviting===t.id?' on':''}`} aria-expanded={inviting===t.id} onClick={()=>setInviting(i=>i===t.id?null:t.id)}>{t.title}</button>)}</div>
-     {invite&&schools!==null&&<><RoutineAsk key={invite.id+JSON.stringify(invite.routine||{})} task={{...invite,routine:{...(invite.routine||{}),asked:[]}}} timeZone={board.timeZone} schools={schools} onSaved={load} say={say} onSkip={()=>setInviting(null)}/>
-      <button type="button" className="link-btn small" onClick={()=>notForMe(invite.id)}>Not for me, remove it</button></>}
-    </div>}
-   </section>
-   {/* Contacts: the numbers the household needs (public services, and her own plumber, swim school, neighbour). */}
-   {brain.contacts&&<section className="v2-card v2-fold"><Link href="/bear/brain/contacts" className="v2-fold-head brain-contacts"><span className="v2-fold-icon" aria-hidden="true">{Icon.phone()}</span><span style={{flex:1}}>Contacts{brain.contacts.saved?` (${brain.contacts.saved})`:''}</span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></section>}
-   {!!sb.state?.requests.length&&<section className="v2-card v2-fold" aria-labelledby="sw-h">
-    <button type="button" className="v2-fold-head" aria-expanded={sharedOpen} onClick={()=>setSharedOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.people()}</span><span id="sw-h">Shared with others ({sb.state.requests.filter(r=>!['CANCELLED'].includes(r.status)).length})</span><span className={`v2-chev${sharedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {sharedOpen&&<ul className="v2-plist">{sb.state.requests.filter(r=>r.status!=='CANCELLED').map(r=><li key={r.id}><Link href={`/bear/brain/${r.taskId}`} className="v2-prow"><i className="v2-dot" style={{background:r.status==='ACCEPTED'?'#3FA77A':r.status==='COMPLETED'?'#A9B4C2':['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'var(--coral)':'#F0A030'}} aria-hidden="true"/><span className="v2-prow-main"><strong>{r.to}</strong><span>{r.title} · {['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'Needs attention':r.label}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul>}
-   </section>}
-   <h2 id="lists" className="v2-h2 v2-h2-out" data-tour="brain-lists">By Category</h2>
-   {view.categories.map((c,ci)=>{const items=c.items.filter(i=>byId.has(i.id));const isOpen=!!open[c.id];return <section key={c.id} className="v2-cat" data-drop={c.id} data-tour={ci===0?'brain-list':undefined} style={{['--cat' as string]:tint[c.id]||listTone(c.icon).tint}}>
+ const row=(i:BrainItem,withCat=false)=><Safe key={i.id} fallback={plain(i.id,i.title)}><Swipe key={i.id} label={i.title} onDelete={()=>{const t=byId.get(i.id);if(t)actions.remove(t);}}><Link href={`/bear/brain/${i.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour[i.dot]}} aria-hidden="true"/><span className="v2-prow-main"><strong>{i.title}</strong><span>{withCat&&catOf.get(i.id)&&catOf.get(i.id)!.title!==i.domain?`${catOf.get(i.id)!.title} · `:''}{whenText(i)}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></Swipe></Safe>;
+ // Bear Brain is kept calm, the way a clear mind is: only the few things that need her are out; the rest rests, grouped,
+ // until it's wanted (Toyama, "The Science of Organising Thoughts": a mind works best when most of what it holds is left
+ // to rest). Lists with nothing in them step back into one quiet line; the tools sit in one row, one open at a time;
+ // finding something is by a word (search), not by scanning. Nothing is removed: every list, task and tool is one tap away.
+ const now=prio.slice(0,3);const more=prio.length-now.length;
+ const lists=view.categories.map((c,ci)=>({c,ci,items:c.items.filter(i=>byId.has(i.id))}));
+ const busy=lists.filter(x=>x.items.length||open[x.c.id]);const quiet=lists.filter(x=>!x.items.length&&!open[x.c.id]);
+ const shared=(sb.state?.requests||[]).filter(r=>r.status!=='CANCELLED');
+ const toggle=(k:NonNullable<typeof tool>)=>setTool(t=>t===k?null:k);
+ const listSection=({c,items}:{c:typeof view.categories[number];items:BrainItem[]},first:boolean)=>{const isOpen=!!open[c.id];return <section key={c.id} className="v2-cat" data-drop={c.id} data-tour={first?'brain-list':undefined} style={{['--cat' as string]:tint[c.id]||listTone(c.icon).tint}}>
     <button type="button" className="v2-cat-head" aria-expanded={isOpen} onClick={()=>setOpen(o=>({...o,[c.id]:!o[c.id]}))}>
-     <span className="v2-cat-icon" aria-hidden="true"><ListIcon emoji={c.icon}/></span><span className="v2-cat-title">{c.title}</span><span className="v2-cat-count">{items.length}</span><span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>
+     <span className="v2-cat-icon" aria-hidden="true"><ListIcon emoji={c.icon}/></span><span className="v2-cat-title">{c.title}</span>{items.length>0&&<span className="v2-cat-count">{items.length}</span>}<span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>
     </button>
     {isOpen&&remind[c.id]&&<div className="v2-cat-place"><PlaceAction listId={c.id} title={c.title} label={remind[c.id]}/></div>}
     {/* A list of related jobs keeps track: done, left, the one thing next and why. */}
@@ -191,12 +157,65 @@ export default function BearBrain(){
      return <ul className="b-list v2-cat-list">{loose.map(row)}{subs.map(n=>{const mine=items.filter(i=>(subOf(i)||'').toLowerCase()===n.toLowerCase());
       return <li key={'sub:'+n} className="v2-sub"><p className="v2-sub-h">{n}<span>{mine.length}</span></p><ul className="b-list">{mine.length?mine.map(row):<li className="faint v2-sub-empty">Nothing yet. Tell Drop Bear “gift ideas for {n}: …”</li>}</ul></li>;})}</ul>;})()}
     {isOpen&&board.lists.some(l=>l.id===c.id)&&<DeleteList key={'del:'+c.id} listId={c.id} title={c.title} count={items.length} onDone={load} say={say}/>}
-   </section>;})}
-   <NewList have={board.lists.map(l=>l.title)} say={say} onAdded={id=>{setOpen(o=>({...o,[id]:true}));void load().then(()=>setTimeout(()=>document.querySelector(`[data-drop="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),80));}}/>
-   {/* Lists whose jobs were all done put themselves away: kept here, and one tap brings one back. */}
-   {!!brain.finished?.length&&<section className="v2-card v2-fold" aria-labelledby="fl-h">
-    <button type="button" className="v2-fold-head" aria-expanded={finishedOpen} onClick={()=>setFinishedOpen(o=>!o)}><span className="v2-fold-icon" aria-hidden="true">{Icon.archive()}</span><span id="fl-h">Finished lists ({brain.finished.length})</span><span className={`v2-chev${finishedOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span></button>
-    {finishedOpen&&<ul className="v2-plist">{brain.finished.map(f=><li key={f.id} className="lp-finished"><span aria-hidden="true"><ListIcon emoji={f.icon} size={18}/></span><span className="lp-finished-title"><b>{f.title}</b><span className="faint">{f.done} done · archived {formatAU(f.archivedAt.slice(0,10),'short')}</span></span>
+   </section>;};
+ return <main id="main" className="bear-screen v2-screen brain-screen brain-calm">
+  <header className="v2-brain-head">
+   <span className="v2-brain-icon art" aria-hidden="true"><Art file="tour-bear-brain" className="v2-brain-art"/></span>
+   <div className="v2-brain-titles"><h1>Bear Brain</h1><p>What needs you is here. The rest is resting.</p></div>
+   <Link href="/bear/me" className="v2-icon-btn" aria-label="Settings and categories">{Icon.sliders()}</Link>
+  </header>
+  {/* Finding is by a word: a word and/or a due date, across current or completed tasks (searched on the server). */}
+  <button type="button" className="brain-find" data-tour="brain-search" aria-expanded={searching} onClick={()=>setSearching(s=>!s)}>{Icon.search(18)}<span>{searching?'Close search':'Find anything'}</span></button>
+  {searching?<BrainSearch/>:<>
+   {week&&<WeekCard/>}
+   <DoneCard say={say} onChanged={load}/>
+   {/* Attention: only what needs her now (at most three). Everything else is one tap away, not on show. */}
+   <section className="v2-card brain-now" aria-labelledby="now-h" data-tour="brain-priority">
+    <h2 id="now-h" className="brain-label">Needs you</h2>
+    {now.length?<ul className="v2-plist">{now.map(i=>row(i))}</ul>:<p className="brain-rest">Nothing needs you right now.</p>}
+    <div className="brain-now-foot">
+     {more>0&&!allOpen&&<button type="button" className="link-btn small" onClick={()=>{setFilter('attention');setAllOpen(true);}}>{more} more</button>}
+     <button type="button" className="link-btn small" data-tour="brain-all" aria-expanded={allOpen} onClick={()=>{setAllOpen(o=>!o);if(allOpen)setFilter('all');}}>{allOpen?'Hide all tasks':`All tasks (${counts.all})`}</button>
+    </div>
+    {allOpen&&<>
+     <div className="v2-filters" role="radiogroup" aria-label="Show">{([['all',`All (${counts.all})`],['attention',`Needs attention (${counts.attention})`],['check',`Ready to check (${counts.check})`],['waiting',`Waiting (${counts.waiting})`]] as [Filter,string][]).map(([k,l])=><button key={k} type="button" role="radio" aria-checked={filter===k} className={`chip${filter===k?' on':''}`} onClick={()=>setFilter(k)}>{l}</button>)}</div>
+     {listed.length?<ul className="v2-plist">{listed.map(i=>row(i,true))}</ul>:<p className="faint" style={{padding:'8px 4px 12px'}}>Nothing here right now.</p>}
+    </>}
+   </section>
+   {/* Her lists, grouped: the ones holding something, then one quiet line for the empty ones. */}
+   <h2 id="lists" className="brain-label brain-label-out" data-tour="brain-lists">Lists</h2>
+   <div className="brain-lists">
+    {busy.map((x,i)=>listSection(x,i===0))}
+    {quiet.length>0&&(quietOpen?quiet.map(x=>listSection(x,!busy.length&&x===quiet[0])):<button type="button" className="brain-quiet" aria-expanded={false} onClick={()=>setQuietOpen(true)}>
+     <span className="brain-quiet-t">{quiet.length} empty: {quiet.map(x=>x.c.title).join(', ')}</span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></button>)}
+    {quietOpen&&quiet.length>0&&<button type="button" className="link-btn small brain-quiet-hide" onClick={()=>setQuietOpen(false)}>Hide empty lists</button>}
+    <NewList have={board.lists.map(l=>l.title)} say={say} onAdded={id=>{setOpen(o=>({...o,[id]:true}));void load().then(()=>setTimeout(()=>document.querySelector(`[data-drop="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),80));}}/>
+   </div>
+   {/* The tools, in one row; one opens at a time, under the row. */}
+   <nav className="brain-tools" aria-label="More in Bear Brain">
+    <button type="button" className="chip" aria-pressed={tool==='routines'} data-tour="brain-routines" onClick={()=>toggle('routines')}>{Icon.repeat(16)}<span>Routines{routines.length?` ${routines.length}`:''}</span>{toCheck>0&&tool!=='routines'&&<i className="brain-dot" aria-label={`${toCheck} to set up`}/>}</button>
+    {brain.contacts&&<Link href="/bear/brain/contacts" className="chip">{Icon.phone(16)}<span>Contacts{brain.contacts.saved?` ${brain.contacts.saved}`:''}</span></Link>}
+    {shared.length>0&&<button type="button" className="chip" aria-pressed={tool==='shared'} onClick={()=>toggle('shared')}>{Icon.people(16)}<span>Shared {shared.length}</span></button>}
+    {!!brain.finished?.length&&<button type="button" className="chip" aria-pressed={tool==='finished'} onClick={()=>toggle('finished')}>{Icon.archive(16)}<span>Finished {brain.finished.length}</span></button>}
+   </nav>
+   {tool==='routines'&&<section className="v2-card brain-panel" aria-label="Routines">
+    {<RhythmRoutines say={say} onCount={setKept} onChanged={()=>{setToCheck(n=>Math.max(0,n-1));void load();}}/>}
+    {(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><Safe key={t.id} fallback={plain(t.id,t.title)}><li><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
+      <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
+      {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li></Safe>)}</ul></div>)
+     :!starters.length&&!kept&&<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}
+    {starters.length>0&&<div className="routine-invite">
+     <p className="small">You {routines.length?'also ':''}said these come round. Tell Bear when, and they’ll go in your routines:</p>
+     <div className="routine-chips">{starters.map(t=><button key={t.id} type="button" className={`chip${inviting===t.id?' on':''}`} aria-expanded={inviting===t.id} onClick={()=>setInviting(i=>i===t.id?null:t.id)}>{t.title}</button>)}</div>
+     {invite&&schools!==null&&<><RoutineAsk key={invite.id+JSON.stringify(invite.routine||{})} task={{...invite,routine:{...(invite.routine||{}),asked:[]}}} timeZone={board.timeZone} schools={schools} onSaved={load} say={say} onSkip={()=>setInviting(null)}/>
+      <button type="button" className="link-btn small" onClick={()=>notForMe(invite.id)}>Not for me, remove it</button></>}
+    </div>}
+   </section>}
+   {tool==='shared'&&shared.length>0&&<section className="v2-card brain-panel" aria-label="Shared with others">
+    {<ul className="v2-plist">{shared.map(r=><li key={r.id}><Link href={`/bear/brain/${r.taskId}`} className="v2-prow"><i className="v2-dot" style={{background:r.status==='ACCEPTED'?'#3FA77A':r.status==='COMPLETED'?'#A9B4C2':['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'var(--coral)':'#F0A030'}} aria-hidden="true"/><span className="v2-prow-main"><strong>{r.to}</strong><span>{r.title} · {['DECLINED','UNABLE_TO_COMPLETE','EXPIRED','SEND_FAILED'].includes(r.status)?'Needs attention':r.label}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link></li>)}</ul>}
+   </section>}
+   {tool==='finished'&&!!brain.finished?.length&&<section className="v2-card brain-panel" aria-label="Finished lists">
+    {<ul className="v2-plist">{brain.finished.map(f=><li key={f.id} className="lp-finished"><span aria-hidden="true"><ListIcon emoji={f.icon} size={18}/></span><span className="lp-finished-title"><b>{f.title}</b><span className="faint">{f.done} done · archived {formatAU(f.archivedAt.slice(0,10),'short')}</span></span>
      <button type="button" className="lp-btn ghost" onClick={()=>apiSend('/api/bear/lists/restore',{listId:f.id}).then(()=>{say(`${f.title} is back in your lists.`);load();}).catch(e=>say((e as Error).message))}>Bring back</button></li>)}</ul>}
    </section>}
   </>}
