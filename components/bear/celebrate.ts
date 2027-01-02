@@ -34,8 +34,19 @@ export const SOUND_SECONDS=2.1;   // the confetti's LIFE, below
 export const WINK:[number,number,number][]=[[587.33,0,.75],[880,.11,1]];   // [pitch, when, how loud]
 const WASH=[146.83,220,329.63,369.99];   // D3 A3 E4 F#4: open and dreamy, never resolved
 const FALL=[1760,1479.98,1318.51,1108.73,987.77,880];   // A6 down to A5, drifting down with the confetti
-export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number=Math.random){
- const end=t0+SOUND_SECONDS;
+// Six takes on the same sound, so ticking off several jobs in a row never sounds like a loop. Each moves the key a touch
+// (shift, in semitones), changes the wink's second note (wink: semitones above the first; 7 is the original fifth) and the
+// order the chimes fall in (indexes into FALL, all in the same scale). Take 0 is the original.
+export const TAKES:{shift:number;wink:number;fall:number[]}[]=[
+ {shift:0,wink:7,fall:[0,1,2,3,4,5]},
+ {shift:2,wink:7,fall:[0,2,1,3,5,4]},
+ {shift:-2,wink:9,fall:[1,0,2,4,3,5]},
+ {shift:0,wink:12,fall:[0,1,3,2,4,5]},
+ {shift:2,wink:9,fall:[1,0,3,2,5,4]},
+ {shift:-2,wink:7,fall:[0,2,1,4,3,5]},
+];
+export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number=Math.random,take=0){
+ const end=t0+SOUND_SECONDS;const tk=TAKES[take%TAKES.length];const k=Math.pow(2,tk.shift/12);
  const out=c.createGain();out.gain.value=.22;out.connect(dest);
  // The room: a soft, dark, airy tail, mixed in a little more than before for the dreaminess.
  const len=Math.floor(c.sampleRate*1.1);const ir=c.createBuffer(1,len,c.sampleRate);const d=ir.getChannelData(0);
@@ -50,20 +61,25 @@ export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number
   car.connect(g).connect(out);for(const o of [car,mod]){o.start(t);o.stop(t+decay+.05);}
  };
  // 1. The wink.
- for(const [f,at,level] of WINK)bell(f,t0+at,level,level<1?.55:1.1);
+ WINK.forEach(([f,at,level],i)=>bell((i?WINK[0][0]*Math.pow(2,tk.wink/12):f)*k,t0+at,level,level<1?.55:1.1));
  // 2. The wash: each note two gently detuned soft tones, slowly breathing in and out under a hazy filter.
  {const haze=c.createBiquadFilter();haze.type='lowpass';haze.frequency.setValueAtTime(500,t0);haze.frequency.linearRampToValueAtTime(1400,t0+.9);haze.frequency.linearRampToValueAtTime(700,end);
   const g=c.createGain();g.gain.setValueAtTime(0,t0+.08);g.gain.linearRampToValueAtTime(.32,t0+.75);g.gain.linearRampToValueAtTime(.24,t0+1.5);g.gain.linearRampToValueAtTime(0,end);
   haze.connect(g).connect(out);
-  for(const f of WASH)for(const det of [-6,5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.detune.value=det;
+  for(const f of WASH)for(const det of [-6,5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f*k;o.detune.value=det;
    const v=c.createGain();v.gain.value=1/WASH.length;o.connect(v).connect(haze);o.start(t0+.08);o.stop(end);}}
  // 3. The fall: glassy chimes stepping down, a little uneven, each quieter than the last, like confetti settling.
- FALL.forEach((f,i)=>{const t=t0+.38+i*.2+rnd()*.05;if(t>end-.45)return;bell(f,t,.34-i*.035,.5+i*.06,.35);});
+ tk.fall.forEach((n,i)=>{const t=t0+.38+i*.2+rnd()*.05;if(t>end-.45)return;bell(FALL[n]*k,t,.34-i*.035,.5+i*.06,.35);});
  return end;
 }
+// Which take plays next: any of the six except the one just heard.
+let lastTake=-1;
+export function nextTake(rnd:()=>number=Math.random){
+ let t:number;if(lastTake<0)t=Math.floor(rnd()*TAKES.length);else{t=Math.floor(rnd()*(TAKES.length-1));if(t>=lastTake)t++;}
+ lastTake=t;return t;}
 export function chime(){
  if(!soundOn())return;const c=ctxOf();if(!c)return;
- try{if(c.state==='suspended')void c.resume().catch(()=>{});voice(c,c.destination,c.currentTime+.01);}
+ try{if(c.state==='suspended')void c.resume().catch(()=>{});voice(c,c.destination,c.currentTime+.01,Math.random,nextTake());}
  catch{/* no sound: the confetti still comes */}
 }
 
