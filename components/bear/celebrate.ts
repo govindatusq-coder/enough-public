@@ -11,8 +11,8 @@ export const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-m
 type Bit={x:number;y:number;vx:number;vy:number;w:number;h:number;rot:number;spin:number;wob:number;col:string;shape:0|1|2;delay:number};
 let live:HTMLCanvasElement|null=null;
 
-// ---------- sound: a quiet, confident "wink", made on the spot (no file to download) ----------
-// Under two seconds, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
+// ---------- sound: a quiet "wink" that drifts into a dream as the confetti falls, made on the spot (no file to download) ----------
+// As long as the confetti, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
 // Settings → Sounds (kept on this device).
 const SOUND_KEY='bear-sound';
 export const soundOn=()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}};
@@ -26,29 +26,40 @@ if(typeof window!=='undefined'){const wake=()=>{const c=ctxOf();if(c&&c.state===
  if(c){try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch{/* fine */}}
  window.removeEventListener('pointerdown',wake,true);window.removeEventListener('keydown',wake,true);};
  window.addEventListener('pointerdown',wake,true);window.addEventListener('keydown',wake,true);}
-// The wink: Mama Bear's quiet confidence. Two soft, warm bell tones, the second a fifth higher (D5, then A5), with a low
-// warmth beneath and an airy room that lingers for a moment. Modern and subtle, never loud. An original sound.
+// The wink: Mama Bear's quiet confidence, then a dream. Two soft, warm bell tones, the second a fifth higher (D5, then A5);
+// a hazy wash of a chord swells in beneath; and little glassy chimes drift down, note by note, as the confetti falls. It lasts
+// as long as the confetti (2.1 s) and fades out with the last piece. Modern and subtle, never loud. An original sound.
 // voice() is shared with the tests and the preview, which render it offline; rnd fixes the room's texture in tests.
+export const SOUND_SECONDS=2.1;   // the confetti's LIFE, below
 export const WINK:[number,number,number][]=[[587.33,0,.75],[880,.11,1]];   // [pitch, when, how loud]
+const WASH=[146.83,220,329.63,369.99];   // D3 A3 E4 F#4: open and dreamy, never resolved
+const FALL=[1760,1479.98,1318.51,1108.73,987.77,880];   // A6 down to A5, drifting down with the confetti
 export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number=Math.random){
- const out=c.createGain();out.gain.value=.24;out.connect(dest);
- // The room: a soft, dark tail (a made-up impulse, about a second and a half), mixed in quietly.
- const len=Math.floor(c.sampleRate*1.5);const ir=c.createBuffer(1,len,c.sampleRate);const d=ir.getChannelData(0);
- for(let i=0;i<len;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/len,4)*.5;
- const room=c.createConvolver();room.buffer=ir;const dark=c.createBiquadFilter();dark.type='lowpass';dark.frequency.value=3200;
- const wet=c.createGain();wet.gain.value=.35;out.connect(dark).connect(room).connect(wet).connect(dest);
- // Each tone: a sine gently struck (a second sine at twice the pitch shapes a soft "tine" that melts away in a blink).
- for(const [f,at,level] of WINK){const t=t0+at;
+ const end=t0+SOUND_SECONDS;
+ const out=c.createGain();out.gain.value=.22;out.connect(dest);
+ // The room: a soft, dark, airy tail, mixed in a little more than before for the dreaminess.
+ const len=Math.floor(c.sampleRate*1.1);const ir=c.createBuffer(1,len,c.sampleRate);const d=ir.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/len,3)*.5;
+ const room=c.createConvolver();room.buffer=ir;const dark=c.createBiquadFilter();dark.type='lowpass';dark.frequency.value=2800;
+ const wet=c.createGain();wet.gain.value=.5;out.connect(dark).connect(room).connect(wet).connect(dest);
+ const bell=(f:number,t:number,level:number,decay:number,tine=.9)=>{
   const car=c.createOscillator();car.type='sine';car.frequency.value=f;
   const mod=c.createOscillator();mod.type='sine';mod.frequency.value=f*2;const depth=c.createGain();
-  depth.gain.setValueAtTime(f*.9,t);depth.gain.exponentialRampToValueAtTime(1,t+.18);mod.connect(depth).connect(car.frequency);
-  const g=c.createGain();const decay=level<1?.55:1.1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+decay);
+  depth.gain.setValueAtTime(f*tine,t);depth.gain.exponentialRampToValueAtTime(1,t+.18);mod.connect(depth).connect(car.frequency);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+decay);
   car.connect(g).connect(out);for(const o of [car,mod]){o.start(t);o.stop(t+decay+.05);}
- }
- // Warmth: a low D, barely there, swelling in under the second tone.
- {const t=t0+.1,o=c.createOscillator();o.type='sine';o.frequency.value=146.83;const g=c.createGain();
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.06);g.gain.exponentialRampToValueAtTime(.0008,t+.8);o.connect(g).connect(out);o.start(t);o.stop(t+.85);}
- return t0+1.8;
+ };
+ // 1. The wink.
+ for(const [f,at,level] of WINK)bell(f,t0+at,level,level<1?.55:1.1);
+ // 2. The wash: each note two gently detuned soft tones, slowly breathing in and out under a hazy filter.
+ {const haze=c.createBiquadFilter();haze.type='lowpass';haze.frequency.setValueAtTime(500,t0);haze.frequency.linearRampToValueAtTime(1400,t0+.9);haze.frequency.linearRampToValueAtTime(700,end);
+  const g=c.createGain();g.gain.setValueAtTime(0,t0+.08);g.gain.linearRampToValueAtTime(.32,t0+.75);g.gain.linearRampToValueAtTime(.24,t0+1.5);g.gain.linearRampToValueAtTime(0,end);
+  haze.connect(g).connect(out);
+  for(const f of WASH)for(const det of [-6,5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.detune.value=det;
+   const v=c.createGain();v.gain.value=1/WASH.length;o.connect(v).connect(haze);o.start(t0+.08);o.stop(end);}}
+ // 3. The fall: glassy chimes stepping down, a little uneven, each quieter than the last, like confetti settling.
+ FALL.forEach((f,i)=>{const t=t0+.38+i*.2+rnd()*.05;if(t>end-.45)return;bell(f,t,.34-i*.035,.5+i*.06,.35);});
+ return end;
 }
 export function chime(){
  if(!soundOn())return;const c=ctxOf();if(!c)return;
@@ -89,7 +100,7 @@ export function confetti(from?:{x:number;y:number}|Element|null,opts:{quiet?:boo
   // A shower from both top corners, a moment later.
   for(let i=0;i<40;i++){const left=i%2===0;bits.push(bit(left?-10:W+10,H*.05+rnd()*H*.15,left?-Math.PI/5-rnd()*.5:-Math.PI+Math.PI/5+rnd()*.5,7+rnd()*7,i+3,120+rnd()*180));}
  }
- const start=performance.now();const LIFE=still?900:2100;
+ const start=performance.now();const LIFE=still?900:SOUND_SECONDS*1000;   // the sound lasts exactly as long
  const frame=(t:number)=>{if(live!==c)return;const el=t-start;const k=el/LIFE;ctx.clearRect(0,0,W,H);
   for(const b of bits){if(el<b.delay)continue;
    if(!still){b.vy+=.24;b.vx*=.988;b.vy*=.992;b.wob+=.12;b.x+=b.vx+Math.sin(b.wob)*.8;b.y+=b.vy;b.rot+=b.spin;}
