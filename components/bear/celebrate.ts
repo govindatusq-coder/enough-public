@@ -1,6 +1,6 @@
 'use client';
 // Confetti when she ticks something off: a proper burst from where she tapped, with a shower from both top corners, about
-// two seconds, then gone, with a little "ta-da" and a tap you can feel. Nothing to dismiss, no streaks, and it never covers a
+// two seconds, then gone, with a brassy "ba-BAM!" and a tap you can feel. Nothing to dismiss, no streaks, and it never covers a
 // button for longer than that.
 // When the phone asks for reduced motion the pieces don't fly: they appear around the tick and quietly fade.
 import {pulse} from './feel';
@@ -11,8 +11,8 @@ export const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-m
 type Bit={x:number;y:number;vx:number;vy:number;w:number;h:number;rot:number;spin:number;wob:number;col:string;shape:0|1|2;delay:number};
 let live:HTMLCanvasElement|null=null;
 
-// ---------- sound: a short 50s-style "ta-da", made on the spot (no file to download) ----------
-// Gentle, under two seconds, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
+// ---------- sound: a short, bold brass "ba-BAM!", made on the spot (no file to download) ----------
+// Under two seconds, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
 // Settings → Sounds (kept on this device).
 const SOUND_KEY='bear-sound';
 export const soundOn=()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}};
@@ -26,34 +26,37 @@ if(typeof window!=='undefined'){const wake=()=>{const c=ctxOf();if(c&&c.state===
  if(c){try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch{/* fine */}}
  window.removeEventListener('pointerdown',wake,true);window.removeEventListener('keydown',wake,true);};
  window.addEventListener('pointerdown',wake,true);window.addEventListener('keydown',wake,true);}
-// The "ta-da", in the spirit of the brand's 1950s poster Mama Bear: a cheeky slide-whistle swoop up, a vibraphone flourish on a
-// jazzy major-sixth chord (C E G A, the sound of a 50s TV jingle) landing on a shimmering high C, and glockenspiel sparkles
-// that fall with the confetti. An original tune. voice() is shared with the tests and the preview, which render it offline.
-// rnd: the sparkles' timing (fixed in tests so a render is repeatable).
-export const FLOURISH:[number,number][]=[[523.25,.16],[659.25,.21],[783.99,.26],[880,.31],[1046.5,.38]];   // C5 E5 G5 A5 → C6
-const SPARKLE=[2093,2349.3,2637,3136,3520];   // C7 D7 E7 G7 A7: always in tune with the chord
+// The "ba-BAM!": Mama Bear's confidence, as a sound. A finger snap, a short brass pickup, then a big bold brass chord with a deep
+// hit underneath, held with a little swagger (vibrato) and let go. She did that. An original tune, not a recording.
+// voice() is shared with the tests and the preview, which render it offline; rnd fixes the snap's texture in tests.
+export const BAM={pickup:[196,293.66,392],hit:[130.81,196,261.63,329.63,392]};   // G3 D4 G4, then C3 G3 C4 E4 G4
 export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number=Math.random){
- const out=c.createGain();out.gain.value=.3;
- // A small room: a short, softened echo.
- const echo=c.createDelay(.5);echo.delayTime.value=.11;const fb=c.createGain();fb.gain.value=.2;const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3000;
- const wet=c.createGain();wet.gain.value=.25;out.connect(dest);out.connect(echo);echo.connect(soft).connect(fb).connect(echo);soft.connect(wet).connect(dest);
- const env=(g:GainNode,t:number,level:number,decay:number,attack=.004)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+attack);g.gain.exponentialRampToValueAtTime(.0008,t+decay);};
- // 1. The swoop: a slide whistle up, with a little wobble.
- {const t=t0,o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1500,t+.15);
-  const wob=c.createOscillator();wob.frequency.value=14;const wd=c.createGain();wd.gain.value=18;wob.connect(wd).connect(o.frequency);
-  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.03);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.exponentialRampToValueAtTime(.0008,t+.19);
-  o.connect(g).connect(out);o.start(t);wob.start(t);o.stop(t+.22);wob.stop(t+.22);}
- // 2. The vibraphone: each bar a warm tone, a soft metallic overtone, and the gentle wobble of a vibraphone's motor.
- const trem=c.createOscillator();trem.frequency.value=5.5;const td=c.createGain();td.gain.value=.35;trem.connect(td);trem.start(t0);trem.stop(t0+1.8);
- FLOURISH.forEach(([f,at],i)=>{const t=t0+at;const last=i===FLOURISH.length-1;
-  const bus=c.createGain();bus.gain.value=1;td.connect(bus.gain);bus.connect(out);
-  for(const [mult,type,level,decay] of [[1,'sine',last?.85:.6,last?1.3:.5],[3.98,'sine',.12,.18],[2,'triangle',.06,.25]] as [number,OscillatorType,number,number][]){
-   const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f*mult,t);const g=c.createGain();env(g,t,level,decay);o.connect(g).connect(bus);o.start(t);o.stop(t+decay+.05);}
- });
- // 3. Sparkles: tiny glockenspiel pings, scattered like the confetti coming down.
- for(let i=0;i<6;i++){const t=t0+.5+i*.11+rnd()*.06;const f=SPARKLE[Math.floor(rnd()*SPARKLE.length)];
-  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,t);const g=c.createGain();env(g,t,.16-i*.018,.22,.002);o.connect(g).connect(out);o.start(t);o.stop(t+.26);}
- return t0+1.9;
+ const out=c.createGain();out.gain.value=.34;
+ // A touch of room so it sounds like a stage, not a buzzer.
+ const echo=c.createDelay(.5);echo.delayTime.value=.09;const fb=c.createGain();fb.gain.value=.18;const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=2400;
+ const wet=c.createGain();wet.gain.value=.22;out.connect(dest);out.connect(echo);echo.connect(soft).connect(fb).connect(echo);soft.connect(wet).connect(dest);
+ // The snap: a crisp burst of noise.
+ const snap=(t:number,level:number)=>{const n=Math.floor(c.sampleRate*.04);const b=c.createBuffer(1,n,c.sampleRate);const d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/n,3);const src=c.createBufferSource();src.buffer=b;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2300;bp.Q.value=1.4;const g=c.createGain();g.gain.value=level;src.connect(bp).connect(g).connect(out);src.start(t);};
+ // Brass: two slightly detuned saws per note, scooping up into pitch, through a filter that opens as she blows (the "blat").
+ const brass=(notes:number[],t:number,len:number,level:number,swagger:boolean)=>{
+  const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(3200,t+.06);f.frequency.exponentialRampToValueAtTime(1300,t+len);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.02);g.gain.linearRampToValueAtTime(level*.7,t+.12);g.gain.setValueAtTime(level*.7,t+len*.55);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+  f.connect(g).connect(out);
+  let vib:OscillatorNode|null=null;let vd:GainNode|null=null;
+  if(swagger){vib=c.createOscillator();vib.frequency.value=5.2;vd=c.createGain();vd.gain.setValueAtTime(0,t);vd.gain.linearRampToValueAtTime(7,t+len*.6);vib.connect(vd);vib.start(t);vib.stop(t+len+.05);}
+  for(const hz of notes)for(const det of [-7,6]){const o=c.createOscillator();o.type='sawtooth';o.detune.value=det;
+   o.frequency.setValueAtTime(hz*.94,t);o.frequency.exponentialRampToValueAtTime(hz,t+.035);if(vd)vd.connect(o.detune);
+   const v=c.createGain();v.gain.value=1/notes.length;o.connect(v).connect(f);o.start(t);o.stop(t+len+.05);}
+ };
+ // The low hit: a deep thump that drops, felt as much as heard.
+ const thump=(t:number)=>{const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.22);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+.32);o.connect(g).connect(out);o.start(t);o.stop(t+.35);};
+ snap(t0,.9);
+ brass(BAM.pickup,t0+.1,.13,.5,false);         // "ba-"
+ const hit=t0+.26;thump(hit);snap(hit,.6);brass(BAM.hit,hit,.95,.75,true);   // "-BAM!"
+ return t0+1.5;
 }
 export function chime(){
  if(!soundOn())return;const c=ctxOf();if(!c)return;
