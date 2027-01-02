@@ -4,6 +4,11 @@
 <dict>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)au.loadbear.app</string>
+		<string>$(AppIdentifierPrefix)au.loadbear.shared</string>
+	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.au.loadbear.app</string>

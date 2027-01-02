@@ -1,8 +1,9 @@
 import WidgetKit
 import SwiftUI
+import Security
 
-// Load Bear's home-screen and lock-screen widget. It shows what the app last saved for it in the shared App Group
-// (native/widget.json, written whenever the app syncs with Load Bear), so it is as fresh as the last time the app was open.
+// Load Bear's home-screen and lock-screen widget. It shows what the app last saved for it (in a keychain item the two share,
+// written whenever the app syncs with Load Bear), so it is as fresh as the last time the app was open.
 // "Today" is worked out here on the phone, so it's right after midnight too. The lock-screen sizes show a count only:
 // nothing she's carrying is readable on a locked phone.
 
@@ -18,11 +19,12 @@ struct BearDigest: Decodable {
 }
 
 enum DigestStore {
-    static let group = "group.au.loadbear.app"
+    /// The app saves it in a keychain item the two share; read from whichever of the widget's keychain groups holds it.
     static func load() -> BearDigest? {
-        guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return nil }
-        let url = dir.appendingPathComponent("native", isDirectory: true).appendingPathComponent("widget.json")
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "au.loadbear.widget",
+                                    kSecAttrAccount as String: "today", kSecReturnData as String: true]
+        var found: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess, let data = found as? Data else { return nil }
         return try? JSONDecoder().decode(BearDigest.self, from: data)
     }
 }

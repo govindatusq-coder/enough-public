@@ -366,9 +366,13 @@ final class SpeechListener: NSObject {
     }
 }
 
-/// The home-screen widget's summary (what's on today, soonest first), from the latest sync. Saved for the widget in the App
-/// Group, and the widget is asked to redraw only when something in it changed.
+/// The home-screen widget's summary (what's on today, soonest first), from the latest sync. It is handed to the widget in a
+/// keychain item the two share (so no extra Apple setup is needed), readable once the phone has been unlocked after a restart,
+/// so the lock-screen widget works too. The widget is asked to redraw only when something in it changed.
 enum BearWidgetFeed {
+    static let service = "au.loadbear.widget"
+    static let account = "today"
+
     static func save(from syncJSON: String) {
         guard let data = syncJSON.data(using: .utf8),
               let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -376,9 +380,33 @@ enum BearWidgetFeed {
         var copy = widget
         copy["at"] = nil   // the time it was made changes every sync; what it shows is what matters
         guard let body = try? JSONSerialization.data(withJSONObject: copy, options: [.sortedKeys]),
-              let text = String(data: body, encoding: .utf8) else { return }
-        if BearGroup.read("widget.json") == text { return }
-        BearGroup.write("widget.json", text)
+              let group = sharedGroup() else { return }
+        let match: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+                                    kSecAttrAccount as String: account, kSecAttrAccessGroup as String: group]
+        var found: AnyObject?
+        var read = match; read[kSecReturnData as String] = true
+        if SecItemCopyMatching(read as CFDictionary, &found) == errSecSuccess, (found as? Data) == body { return }
+        let attrs: [String: Any] = [kSecValueData as String: body, kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+        if SecItemUpdate(match as CFDictionary, attrs as CFDictionary) == errSecItemNotFound {
+            SecItemAdd(match.merging(attrs) { $1 } as CFDictionary, nil)
+        }
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// "<team>.au.loadbear.shared": the team part is read off a throwaway keychain item, which is saved under the app's own group.
+    private static func sharedGroup() -> String? {
+        let probe: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "au.loadbear.probe",
+                                    kSecAttrAccount as String: "probe"]
+        var out: AnyObject?
+        var add = probe; add[kSecValueData as String] = Data(); add[kSecReturnAttributes as String] = true
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        var status = SecItemAdd(add as CFDictionary, &out)
+        if status == errSecDuplicateItem {
+            var q = probe; q[kSecReturnAttributes as String] = true
+            status = SecItemCopyMatching(q as CFDictionary, &out)
+        }
+        guard status == errSecSuccess, let own = (out as? [String: Any])?[kSecAttrAccessGroup as String] as? String,
+              let dot = own.firstIndex(of: ".") else { return nil }
+        return String(own[..<dot]) + ".au.loadbear.shared"
     }
 }
