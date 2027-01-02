@@ -11,8 +11,8 @@ export const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-m
 type Bit={x:number;y:number;vx:number;vy:number;w:number;h:number;rot:number;spin:number;wob:number;col:string;shape:0|1|2;delay:number};
 let live:HTMLCanvasElement|null=null;
 
-// ---------- sound: a short bright "ta-da", made on the spot (no file to download) ----------
-// Quiet, under half a second, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
+// ---------- sound: a short "ta-da" of stepping notes, made on the spot (no file to download) ----------
+// Quiet, about a second, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
 // Settings → Sounds (kept on this device).
 const SOUND_KEY='bear-sound';
 export const soundOn=()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}};
@@ -26,20 +26,28 @@ if(typeof window!=='undefined'){const wake=()=>{const c=ctxOf();if(c&&c.state===
  if(c){try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch{/* fine */}}
  window.removeEventListener('pointerdown',wake,true);window.removeEventListener('keydown',wake,true);};
  window.addEventListener('pointerdown',wake,true);window.addEventListener('keydown',wake,true);}
+// The notes: soft mallet tones (like a marimba) stepping up, the last one left to ring, with a faint echo. An original tune in the
+// style of the iPhone's own sounds; not Apple's (their sounds can't be used in another app). voice() is shared with the Settings
+// preview and the tests, which render it offline.
+export const STEPS:[number,number][]=[[783.99,0],[880,.085],[1046.5,.17],[1318.51,.27]];   // G5 A5 C6 E6
+export function voice(c:BaseAudioContext,dest:AudioNode,t0:number){
+ const out=c.createGain();out.gain.value=.3;
+ // A short echo, softened, so it sounds like a room rather than a beep.
+ const echo=c.createDelay(.5);echo.delayTime.value=.13;const fb=c.createGain();fb.gain.value=.22;const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=2600;
+ const wet=c.createGain();wet.gain.value=.28;out.connect(dest);out.connect(echo);echo.connect(soft).connect(fb).connect(echo);soft.connect(wet).connect(dest);
+ STEPS.forEach(([f,at],i)=>{const t=t0+at;const last=i===STEPS.length-1;
+  // Each note: the tone, plus the bright "tock" a mallet makes (a partial about four times higher that dies away at once).
+  for(const [mult,type,level,decay] of [[1,'sine',last?.9:.75,last?.9:.32],[4.0,'sine',.18,.05],[2.0,'triangle',.08,.12]] as [number,OscillatorType,number,number][]){
+   const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f*mult,t);
+   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+decay);
+   o.connect(g).connect(out);o.start(t);o.stop(t+decay+.05);}
+ });
+ return t0+1.4;
+}
 export function chime(){
  if(!soundOn())return;const c=ctxOf();if(!c)return;
- try{if(c.state==='suspended')void c.resume().catch(()=>{});
-  const t0=c.currentTime+.01;const out=c.createGain();out.gain.value=.16;out.connect(c.destination);
-  // A soft pop, like a party popper…
-  const len=Math.floor(c.sampleRate*.06);const buf=c.createBuffer(1,len,c.sampleRate);const d=buf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
-  const pop=c.createBufferSource();pop.buffer=buf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.8;
-  const pg=c.createGain();pg.gain.value=.9;pop.connect(bp).connect(pg).connect(out);pop.start(t0);
-  // …then three quick rising notes (C, E, G) that ring out.
-  [1046.5,1318.5,1568].forEach((f,i)=>{const t=t0+.05+i*.075;const o=c.createOscillator();o.type=i===2?'triangle':'sine';o.frequency.setValueAtTime(f,t);
-   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(i===2?.55:.4,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+(i===2?.45:.22));
-   o.connect(g).connect(out);o.start(t);o.stop(t+.5);});
- }catch{/* no sound: the confetti still comes */}
+ try{if(c.state==='suspended')void c.resume().catch(()=>{});voice(c,c.destination,c.currentTime+.01);}
+ catch{/* no sound: the confetti still comes */}
 }
 
 // ---------- haptics: a celebration you can feel ----------
