@@ -109,6 +109,8 @@ export interface Profile extends Owned{
  // People and facts she told Bear ("Gavin is my discipline lead", "I go on leave on 21 Dec"), kept privately with where each came
  // from, so a later capture can use them without asking again. Never guessed: an address is only stored when she gave it.
  knownPeople?:{name:string;role:string;email:string|null;source:'said'|'answer'|'calendar';at:ISODateTime}[];
+ // People in her life (lib/bear/people/circle.ts) she said Bear got wrong ("not a person"): never listed again.
+ peopleHidden?:string[];
  leaveFrom?:{date:ISODate;at:ISODateTime}|null;
  // The people she shares with (Share Bear). Email and phone are optional and only used to open her own Mail or Messages
  // with the link filled in. joined: they have accepted a share, so they have Load Bear.

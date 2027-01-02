@@ -7,6 +7,8 @@ import {apiSend} from '@/lib/bear/client';
 
 export interface RoutedView{captureId:string;groups:{listId:string|null;title:string;created:boolean;added:{id:string;title:string}[];already:{id:string;title:string}[];options?:{id:string;title:string}[];updated?:{id:string;title:string}|null}[]}
 const items=(n:number)=>`${n} ${n===1?'item':'items'}`;
+// What went in, by name when there are only a few ("milk, eggs and bread"); a count with the first few otherwise.
+const named=(a:{title:string}[])=>{const t=a.map(x=>x.title);if(t.length<=4)return t.length>1?`${t.slice(0,-1).join(', ')} and ${t.at(-1)}`:t[0]||'';return `${t.length} items (${t.slice(0,3).join(', ')}…)`;};
 const open=(id:string)=>`/bear/brain?open=${encodeURIComponent(id)}`;
 
 export function RoutedNote({routed,onChanged}:{routed:RoutedView;onChanged?:()=>void}){
@@ -25,7 +27,7 @@ export function RoutedNote({routed,onChanged}:{routed:RoutedView;onChanged?:()=>
    }
    if(!g.listId)return null;
    const n=g.added.length;
-   const text=g.created?<>Created <Link href={open(g.listId)}>{g.title}</Link>{n?` · ${items(n)}`:''}</>:n?<>Added {items(n)} to <Link href={open(g.listId)}>{g.title}</Link></>:<>Already on <Link href={open(g.listId)}>{g.title}</Link></>;
+   const text=g.created?<>Created <Link href={open(g.listId)}>{g.title}</Link>{n?`: ${named(g.added)}`:''}</>:n?<>Added {named(g.added)} to <Link href={open(g.listId)}>{g.title}</Link></>:<>Already on <Link href={open(g.listId)}>{g.title}</Link></>;
    return <p key={i} className="routed-line">{text}{n&&g.already.length?<span className="faint"> · {g.already.length} already there</span>:null}</p>;
   })}
   {filed&&<button type="button" className="link-btn small routed-undo" disabled={state==='busy'} onClick={undo}>Undo</button>}

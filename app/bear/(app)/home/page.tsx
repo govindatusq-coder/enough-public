@@ -27,7 +27,7 @@ const DROP_TOUR:SpotStep[]=[
 
 const WORDS=['','that','those two things','those three things','those four things','those five things','those six things','those seven things','those eight things','those nine things','those ten things'];
 type Due={reminderId:string;taskId:string;billId:string|null;message:string};
-interface Got{title:string;note:string|null}
+interface Got{title:string;note:string|null;list?:{listId:string;title:string}|null}
 interface Ack{note?:string|null;action?:{label:string;href:string}|null;text:string;tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null;items?:Got[];routed?:RoutedView|null;agent?:import('@/components/bear/board').DumpAgent|null;suggestion?:SystemSuggestion|null;undoId?:string|null;asks?:import('@/components/bear/drop-asks').DropAsksView|null}
 type TriageCard={card_headline:string;already:boolean;linkedFrom?:string|null;execution_payload?:{shopping_list?:string[]|null}};
 type TriageReply={cards:TriageCard[];items?:{unclear:number};unplaced?:string[]};
@@ -126,7 +126,7 @@ export default function DropBear(){
   {working&&<Working kind={working} count={count} words={dropped}/>}
   <div className="v2-drop-wrap" hidden={!!working||!!ack}>
   <BrainDumpInput card withWhen say={say} onBusy={setTyping} onDrop={t=>{setDropped(t);pulse(document.querySelector('.v2-drop-wrap'),'light');}} placeholder="Drop it here. I’ll sort it, plan it and get it moving." onFiles={files} filesBusy={filesBusy}
-   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent,undoId:r.undoId||null});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,asks:r.asks||null,undoId:r.undoId||null,items:n>1||r.already.length?[...r.added.map(x=>({title:x.title,note:null})),...r.already.map(x=>({title:x.title,note:'already with Bear'}))]:undefined});}}/>
+   onUnloaded={r=>{if(r.agent){setAllShown(false);setAck({routed:r.routed?.groups.length?r.routed:null,text:r.agent.say,tip:null,agent:r.agent,undoId:r.undoId||null,items:r.added.length?r.added.map(x=>({title:x.title,note:null,list:r.placed?.[x.id]||null})):undefined});load();return;}const n=r.added.length;const routed=r.routed?.groups.length?r.routed:null;setAllShown(false);setAck({routed,text:routed?(n?`And ${n===1?'one other thing':`${n} other things`} for My Brain Dump.`:''):n?`I’ve got ${WORDS[n]||`those ${n} things`}. I’ll work out what needs attention and what I can help with.`:r.already.length?'That’s already with Bear.':'Bear couldn’t find anything to do in that. Your words are kept.',note:r.note||null,action:r.action||null,tip:r.tip||null,suggestion:r.suggestion||null,asks:r.asks||null,undoId:r.undoId||null,items:n||r.already.length?[...r.added.map(x=>({title:x.title,note:null,list:r.placed?.[x.id]||null})),...r.already.map(x=>({title:x.title,note:'already with Bear',list:r.placed?.[x.id]||null}))]:undefined});}}/>
   </div>
   {ack&&<section className="v2-ack v2-result" role="status" aria-live="polite">
    {ack.agent?.heading!==null&&<h2 className="v2-result-title">{ack.agent?.heading||'Done'}</h2>}
@@ -136,7 +136,7 @@ export default function DropBear(){
    {ack.action&&<Link className="btn ghost wide" href={ack.action.href} style={{marginTop:8}}>{ack.action.label}</Link>}
    {ack.agent?.action&&<Link className="btn coral wide" href={ack.agent.action.href} style={{marginTop:8}}>{ack.agent.action.label}</Link>}
    {ack.agent?.question&&<AnswerBox onAnswered={r=>setAck(a=>a&&({...a,text:r.say,agent:r}))}/>}
-   {!!ack.items?.length&&<ul className="v2-ack-list">{(allShown?ack.items:ack.items.slice(0,SHOW)).map((g,i)=><li key={i}>{g.title}{g.note&&<span className="faint"> · {g.note}</span>}</li>)}</ul>}
+   {!!ack.items?.length&&<ul className="v2-ack-list">{(allShown?ack.items:ack.items.slice(0,SHOW)).map((g,i)=><li key={i}><span className="v2-ack-t">{g.title}</span>{g.list&&<Link className="v2-ack-to" href={`/bear/brain?open=${encodeURIComponent(g.list.listId)}`}>{g.list.title}</Link>}{g.note&&<span className="faint"> · {g.note}</span>}</li>)}</ul>}
    {(ack.items?.length||0)>SHOW&&!allShown&&<button type="button" className="link-btn small" onClick={()=>setAllShown(true)}>Show all {ack.items!.length}</button>}
    <DropAsks asks={ack.asks}/>
    {ack.undoId&&<p style={{margin:'6px 0 0'}}><button type="button" className="link-btn small" disabled={undoing} onClick={()=>undoDrop(ack.undoId!)}>{undoing?'Undoing…':'Not what I meant? Undo'}</button></p>}

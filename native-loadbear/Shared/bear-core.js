@@ -434,6 +434,34 @@
     }
   }
 
+  // lib/bear/lists/shop.ts
+  var SHOP_FAMILIES = {
+    gift: { kind: "gift", title: "Gift ideas", icon: "🎁", listRe: /^(?:gift ideas|gifts|presents|gift list|present ideas)$/i },
+    sale: { kind: "sale", title: "Wait for a sale", icon: "🏷️", listRe: /\b(?:sales?|wish ?list|black friday|cyber monday|boxing day)\b/i },
+    buy: { kind: "buy", title: "Things to buy", icon: "🛍️", listRe: /^(?:things to buy|to buy|buy list|shopping list|stuff to buy|to get)$/i }
+  };
+  var GIFT = /\b(?:gifts?|presents?|pressies?|gift cards?|gift vouchers?|stocking fillers?|secret santa|kris kringle)\b/i;
+  var SALE = /\b(?:(?:goes|go|is|are|comes?|when it'?s|when they'?re)\s+on\s+sale|on sale|in the sales?|(?:next|a|the)\s+sale|half price|price drops?|(?:gets?|is)\s+cheaper|discount(?:ed)?|clearance|black friday|cyber monday|boxing day sales?|eofy sales?|end of (?:financial )?year sales?|mid[- ]season sales?|wait (?:for|till|until)\b.*\bsale)\b/i;
+  var BUY = /^(?:(?:i|we)\s+(?:also\s+)?)?(?:(?:need|have|got|must|should|want)\s+to\s+|must\s+|gotta\s+|remember\s+to\s+|don[’']?t forget to\s+)?(?:buy|order|purchase|get|grab|pick\s+up)\s+(.+)$/i;
+  var NEED = /^(?:(?:i|we)\s+)?(?:need|want)\s+(?:a\s+|an\s+|some\s+|new\s+|more\s+)(.+)$/i;
+  var NOT_GOODS = /\b(?:appointments?|quotes?|rego|registration|licen[cs]e|passport|prescriptions?|scripts?|parcels?|packages?|deliver(?:y|ies)|results?|haircut|hair cut|babysitter|sitter|plumber|electrician|tradie|builder|cleaner|someone|somebody|kids|children|child|the boys|the girls|from (?:school|daycare|childcare|the station|the airport|work)|back to|back from|ready|done|sorted|fixed|serviced|cleaned|repaired|checked|vaccinated|signed|approved|tickets? to|flights?|a table|booking|reservation|form|forms|permission|tax|refund|loan|insurance|a job|leave|time off|some sleep|sleep|rest|fit|better|organised|organized|started|going|home|there|in touch|him|her|them|it|dinner|lunch|breakfast|brunch|takeaway|take-away|pizza|uber eats|petrol|fuel|gas|dry cleaning|laundry|washing|mail|post|bins?|money|cash|shots?|jabs?|vaccines?|flu shot|blood tests?|tests?|x-rays?|scans?|referral|certificate|keys?|car|the car|a lift|lift|ride|uber|taxi|a coffee|coffee with|drinks with|lunch with|tested|immuni[sz]ations?|check-?ups?|eyes|teeth|hearing|done|a job done)\b/i;
+  var MONEY_JOB = /\b(?:pay|paid|bill|invoice|fees?)\b/i;
+  function shopKind(text) {
+    const t2 = text.trim().replace(/[.!]+$/, "");
+    if (!t2 || t2.split(/\s+/).length > 16 || MONEY_JOB.test(t2)) return null;
+    if (/\bideas?\b/i.test(t2)) return null;
+    const buying = BUY.exec(t2) || NEED.exec(t2);
+    if (SALE.test(t2) && (buying || /\b(?:wait|watch|keep an eye|look out)\b/i.test(t2))) return "sale";
+    if (GIFT.test(t2) && !/\b(?:wrap|send|post|give|thank(?:-| )?you|return)\b/i.test(t2.split(/\s+/)[0] || "")) return "gift";
+    if (!buying) return null;
+    const what = buying[1];
+    if (/^(?:(?:i|we)\s+)?(?:\w+\s+to\s+)?(?:get|grab)\b/i.test(t2) && !/\b(?:new|a|an|some|more|another|spare|replacement)\b/i.test(what)) return null;
+    if (NOT_GOODS.test(what) || /\bwith\s+[A-Z]/.test(what)) return null;
+    if (/\bto\s+\w+/i.test(what) && !/\bto\s+(?:wear|take|bring|use|replace|fix|fit)\b/i.test(what)) return null;
+    if (/^(?:on|in|out|up|off|over|through|around|round|away)\b/i.test(what)) return null;
+    return "buy";
+  }
+
   // lib/bear/lists/router.ts
   var RECENT_MS = 45 * 6e4;
   var squash = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "");
@@ -572,6 +600,7 @@
   var RHYTHMIC = /\b(?:every|each)\s+(?:other\s+)?(?:day|week|fortnight|month|year|morning|night|evening|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i;
   var nounLike = (m) => isExample(m) || !ACTION.test(m) && !RHYTHMIC.test(m) && m.split(/\s+/).length <= 5 && !/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
   var negated = (s) => /\b(don[’']?t|do not|never|no more|not any|no need)\b/i.test(s) || /(?:^|[,;]\s*)stop\s+(?!\s*$)\w+ing\b/i.test(s);
+  var lead0 = (s) => /^for\s+(.+?)\s*[,:–-]\s*/i.exec(s)?.[1] || null;
   var conditional = (s) => /^\s*(if|unless|when|once|in case|whenever)\b/i.test(s);
   function occasionTitle(p) {
     return cap2(p.trim().replace(/[.!?,;:]+$/, "").replace(/^(?:the|my|our|this|next|a)\s+/i, ""));
@@ -671,7 +700,7 @@
   var OCCASION = /\b(birthdays?|bday|christmas|xmas|anniversary|wedding|mother[’']?s day|father[’']?s day|valentine[’']?s|graduation|baby shower|housewarming|retirement|\d{1,3}(?:st|nd|rd|th))\b/i;
   function ideasList(text, today) {
     const colon = /^([^:]{3,80}?)\s*[:\-–]\s+(.+)$/.exec(text.trim());
-    if (colon && /\b(?:gift|present|pressie)s?\b.*\bideas?\b|\bideas?\b.*\b(?:gift|present|pressie)s?\b/i.test(colon[1])) {
+    if (colon && (/\b(?:gift|present|pressie)s?\b.*\bideas?\b|\bideas?\b.*\b(?:gift|present|pressie)s?\b/i.test(colon[1]) || /^(?:gift|present|pressie)s?\s+for\s+/i.test(colon[1]))) {
       const head = ideasList(colon[1], today);
       if (head) return { ...head, items: splitMembers(colon[2].replace(/[.!]+$/, "")) };
     }
@@ -705,7 +734,7 @@
   var NOT_A_PERSON = /\b(?:christmas|xmas|birthdays?|bday|anniversary|wedding|day|shower|party|graduation|housewarming|retirement|the|a|an|kids|family|everyone|teachers?|him|her|them)\b|\d/i;
   function personGifts(text) {
     const t2 = text.trim().replace(/[.!]+$/, "");
-    const m = /^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+)?(?:track|keep|collect|start)?\s*(?:a\s+list\s+of\s+)?|(?:track|keep|collect|start)\s+(?:a\s+list\s+of\s+)?)?(?:gift|present|pressie)\s+ideas\s+for\s+(?:my\s+)?([a-z][a-z’' -]{0,30})$/i.exec(t2) || /^(?:my\s+)?([a-z][a-z’' -]{0,30}?)(?:[’']s)?\s+(?:gift|present|pressie)\s+ideas$/i.exec(t2);
+    const m = /^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+)?(?:track|keep|collect|start)?\s*(?:a\s+list\s+of\s+)?|(?:track|keep|collect|start)\s+(?:a\s+list\s+of\s+)?)?(?:gift|present|pressie)s?\s+(?:ideas\s+)?for\s+(?:my\s+)?([a-z][a-z’' -]{0,30})$/i.exec(t2) || /^(?:my\s+)?([a-z][a-z’' -]{0,30}?)(?:[’']s)?\s+(?:gift|present|pressie)\s+ideas$/i.exec(t2);
     if (!m) return null;
     const who = m[1].trim().replace(/[’']s$/, "");
     if (!who || who.split(/\s+/).length > 3 || NOT_A_PERSON.test(who) || OCCASION.test(who)) return null;
@@ -777,6 +806,16 @@
     const own = lists.find((l) => squash(l.title) === squash(bareName));
     if (own && !own.preference) return { kind: "route", groups: [{ action: "append", listId: own.id, title: own.title, icon: iconFor(own.title), members: [], explicit: true, why: "that’s your list" }], loose: [] };
     if (!own && isListName(bareName) && !groceryShop(bareName)) return { kind: "route", groups: [{ action: "create", listId: null, title: cap2(bareName).slice(0, 40), icon: iconFor(bareName), members: [], explicit: true, why: "a list name" }], loose: [] };
+    const toBuy = /^(?:(?:i|we)\s+)?(?:(?:need|have|got|want)\s+to\s+)?(?:buy|get|order|pick\s+up|purchase)\s*:\s*(.+)$/i.exec(t2);
+    if (toBuy) {
+      const ms = splitMembers(toBuy[1].replace(/[.!]+$/, ""));
+      if (ms.length >= 2 && ms.every(nounLike)) {
+        const members = ms.map((m) => member(m, today));
+        if (ms.filter(groceryHits).length >= Math.ceil(ms.length * 0.6)) return { kind: "route", groups: [forFamily(GROCERIES, members, ctx, recent, "groceries")], loose: [] };
+        const f = SHOP_FAMILIES.buy;
+        return { kind: "route", groups: [forFamily({ key: "shop-buy", title: f.title, icon: f.icon, listRe: f.listRe, isMember: () => false }, members, ctx, recent, "things to buy")], loose: [] };
+      }
+    }
     const named = new RegExp("^([^:\\n]{2,60}?)(?<!\\d):(?!\\d)\\s*(.+)$").exec(t2);
     if (named && (namedListHead(named[1]) || !!lists.find((l) => !l.preference && squash(l.title) === squash(named[1])))) {
       const ms = splitMembers(named[2]);
@@ -803,6 +842,17 @@
     for (let i = 0; i < sentences.length; i++) {
       const s = sentences[i];
       const body = s.replace(/[.!?;]+$/, "");
+      const sk0 = negated(body) ? null : shopKind(body);
+      const sk = sk0 === "sale" ? sk0 : null;
+      const sc = sk ? scopedList(body, lists, recent) : null;
+      const forOcc = /^(.+?)\s+for\s+(.+)$/.exec(body);
+      const occBound = lead0(body) && isOccasion(lead0(body)) || !!forOcc && isOccasion(forOcc[2]) && splitMembers(forOcc[1]).length >= 2;
+      if (sk && (!sc || SHOP_FAMILIES[sk].listRe.test(sc.title)) && !occBound) {
+        const f = SHOP_FAMILIES[sk];
+        const fam = { key: "shop-" + sk, title: f.title, icon: f.icon, listRe: f.listRe, isMember: () => false };
+        groups.push(forFamily(fam, [member(body, today)], ctx, recent, "waiting for a sale"));
+        continue;
+      }
       if (conditional(body) || negated(body)) {
         loose.push({ text: s, listId: null, whole: true });
         continue;
@@ -898,7 +948,7 @@
         merged.push(g);
         continue;
       }
-      const same = merged.find((m) => m.action === g.action && m.title === g.title && (m.action === "suggest" || m.listId === g.listId));
+      const same = merged.find((m) => m.action === g.action && m.title === g.title && (m.action === "suggest" || m.listId === g.listId) && (m.sub ?? null) === (g.sub ?? null));
       if (same && same.action !== "update") same.members.push(...g.members);
       else merged.push(g);
     }

@@ -1898,3 +1898,17 @@
 .bear .where-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:12px;}
 .bear .task-where{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;background:rgba(16,42,67,.06);color:var(--navy);font-size:14.5px;font-weight:600;text-decoration:none;max-width:100%;}
 .bear .task-where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* Drop Bear's "Done": each thing, and the list it went to (one tap opens the list in Bear Brain). */
+.bear .v2-ack-list li{padding:2px 0;}
+.bear .v2-ack-list .v2-ack-t{margin-right:8px;}
+.bear .v2-ack-to{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:rgba(16,42,67,.06);color:var(--navy);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap;vertical-align:1px;}
+.bear .v2-ack-to::before{content:"→";font-weight:700;color:var(--ink-3);}
+/* Contacts → People in your life. */
+.bear .ppl-note{margin:-4px 4px 8px;}
+.bear .ppl-gh{margin:12px 4px 2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);}
+.bear .ppl-head{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;}
+.bear .ppl-head .v2-prow-main{flex:1;min-width:0;}
+.bear .ppl-count{font-size:13.5px;color:var(--ink-3);white-space:nowrap;}
+.bear .ppl-jobs{padding:0 6px 12px 10px;}
+.bear .ppl-jobs ul{margin:0 0 6px;padding-left:18px;display:grid;gap:6px;}
+.bear .ppl-jobs a{color:var(--navy);font-weight:600;text-decoration:none;}

@@ -14,6 +14,33 @@ import {Icon} from '@/components/bear/v2';
 
 const hostOf=(u:string)=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch{return u;}};
 const byCat=new Map<string,DirectoryEntry[]>(CATEGORIES.map(c=>[c,DIRECTORY.filter(e=>e.category===c)]));
+type CirclePerson=import('@/lib/bear/people/circle').CirclePerson;
+const GROUPS:[CirclePerson['group'],string][]=[['family','Family'],['friends','Friends'],['work','Work'],['other','Others']];
+const REL:Record<string,string>={child:'Your child',partner:'Your partner',parent:'Your parent',family:'Family'};
+const relOf=(p:CirclePerson)=>{const r=p.relation;if(!r||r.toLowerCase()===p.name.toLowerCase()||p.name.toLowerCase()===`my ${r}`)return null;return REL[r]||r.charAt(0).toUpperCase()+r.slice(1);};
+
+// People in her life: worked out from what she has told Bear, each with the jobs about them. Tap a person for their jobs.
+function People({people,onHide}:{people:CirclePerson[];onHide:(p:CirclePerson)=>void}){
+ const [open,setOpen]=useState<string|null>(null);
+ if(!people.length)return null;
+ return <section className="v2-card ppl-card" aria-labelledby="ppl-h"><h2 id="ppl-h" className="v2-h2">People in your life</h2>
+  <p className="faint small ppl-note">From what you’ve told Bear. Only you can see this.</p>
+  {GROUPS.map(([g,label])=>{const ps=people.filter(p=>p.group===g);if(!ps.length)return null;
+   return <div key={g} className="ppl-group"><h3 className="ppl-gh">{label}</h3><ul className="v2-plist">{ps.map(p=>{const isOpen=open===p.key;const rel=relOf(p);
+    return <li key={p.key} className="ppl-row">
+     <button type="button" className="ppl-head" aria-expanded={isOpen} onClick={()=>setOpen(isOpen?null:p.key)}>
+      <span className="v2-prow-main"><strong>{p.name}</strong>{rel&&<span>{rel}</span>}</span>
+      <span className="ppl-count">{p.jobs.length?`${p.jobs.length} ${p.jobs.length===1?'job':'jobs'}`:'No jobs'}</span>
+      <span className={`v2-chev${isOpen?' down':''}`} aria-hidden="true">{Icon.chevron()}</span>
+     </button>
+     {isOpen&&<div className="ppl-jobs">
+      {p.jobs.length?<ul>{p.jobs.map(j=><li key={j.id}><Link href={`/bear/brain/${j.id}`}>{j.title}</Link></li>)}</ul>:<p className="faint small">Nothing on your list for {p.name} right now.</p>}
+      {p.doneCount>0&&<p className="faint small">{p.doneCount} done lately.</p>}
+      <button type="button" className="link-btn small" onClick={()=>onHide(p)}>Not a person? Remove</button>
+     </div>}
+    </li>;})}</ul></div>;})}
+ </section>;
+}
 
 function Call({phone,label}:{phone:string|null;label:string}){const d=dialOf(phone);if(!d)return null;
  return <a className="lp-btn ct-call" href={`tel:${d}`} aria-label={`Call ${label}, ${phone}`}>{Icon.phone(16)}<span>{phone}</span></a>;}
@@ -42,11 +69,14 @@ export default function Contacts(){
  const [saved,setSaved]=useState<SavedContact[]|null>(null);const [err,setErr]=useState<string|null>(null);
  const [q,setQ]=useState('');const [open,setOpen]=useState<Record<string,boolean>>({[CATEGORIES[0]]:true});
  const [editing,setEditing]=useState<string|null>(null);const [toast,setToast]=useState<{text:string;key:number}|null>(null);
+ const [people,setPeople]=useState<CirclePerson[]>([]);
+ useEffect(()=>{apiGet<{people:CirclePerson[]}>('/api/bear/people').then(r=>setPeople(r.people)).catch(()=>{/* the list shows without it */});},[]);
  const load=useCallback(()=>apiGet<{saved:SavedContact[]}>('/api/bear/contacts').then(r=>{setSaved(r.saved);setErr(null);})
   .catch(e=>{const x=e as {status?:number;message:string};if(x.status===401)router.replace('/bear/signin');else setErr(x.message);}),[router]);
  useEffect(()=>{load();},[load]);
  const say=(text:string)=>{setToast({text,key:Date.now()});setTimeout(()=>setToast(t=>t&&Date.now()-t.key>=3000?null:t),3200);};
  const done=(list:SavedContact[],text:string)=>{setSaved(list);setEditing(null);say(text);};
+ const hide=async(p:CirclePerson)=>{try{const r=await apiSend<{people:CirclePerson[]}>('/api/bear/people',{hide:p.key});setPeople(r.people);say(`Removed ${p.name}.`);}catch(e){say((e as Error).message);}};
  const remove=async(c:SavedContact)=>{try{const r=await apiSend<{saved:SavedContact[]}>('/api/bear/contacts',{action:'remove',id:c.id});done(r.saved,`Removed ${c.name||c.label}.`);}catch(e){say((e as Error).message);}};
  const mine=useMemo(()=>{const m=new Map<string,SavedContact[]>();for(const c of saved||[]){const k=c.ref||`own:${c.category}`;m.set(k,[...(m.get(k)||[]),c]);}return m;},[saved]);
  const found=useMemo(()=>q.trim()?findContacts(q,saved||[]):null,[q,saved]);
@@ -80,7 +110,7 @@ export default function Contacts(){
   <p style={{margin:'2px 0 0'}}><Link href="/bear/brain" className="link-btn small">‹ Bear Brain</Link></p>
   <header className="v2-brain-head">
    <span className="v2-brain-icon ct-icon" aria-hidden="true">{Icon.phone(26)}</span>
-   <div className="v2-brain-titles"><h1>Contacts</h1><p>The numbers your household needs, in one place. What you add is private to you.</p></div>
+   <div className="v2-brain-titles"><h1>Contacts</h1><p>The people in your life, and the numbers your household needs. What you add is private to you.</p></div>
   </header>
   <div className="field ct-search"><label htmlFor="ct-q" className="sr-only">Search contacts</label>
    <input id="ct-q" type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search: fridge, power out, swimming…" autoComplete="off" enterKeyHint="search"/></div>
@@ -89,6 +119,7 @@ export default function Contacts(){
    {found.own.length+found.entries.length?<ul className="v2-plist">{found.own.map(savedRow)}{found.entries.slice(0,40).map(entryRow)}</ul>
     :<p className="faint" style={{padding:'4px 4px 10px'}}>Nothing matches “{q.trim()}”. Try another word, or add it as your own under a category.</p>}
   </section>:<>
+   <People people={people} onHide={hide}/>
    {saved.length>0&&<section className="v2-card" aria-labelledby="ct-saved-h"><h2 id="ct-saved-h" className="v2-h2">Your contacts ({saved.length})</h2>
     <ul className="v2-plist">{[...saved].sort((a,b)=>(a.name||a.label).localeCompare(b.name||b.label)).map(savedRow)}</ul></section>}
    <h2 className="v2-h2 v2-h2-out">By kind</h2>

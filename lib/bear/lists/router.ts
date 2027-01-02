@@ -10,6 +10,7 @@ import catalogue from './catalogue.json' with {type:'json'};
 import extraTitles from './extra-titles.json' with {type:'json'};
 import {saidDate} from '../services/sorter.ts';
 import {statedDate} from '../understand/stated-date.ts';
+import {SHOP_FAMILIES,shopKind} from './shop.ts';
 
 export interface RouteList{id:string;title:string;members:string[];preference:boolean}
 export interface RecentRoute{listId:string;at:string}
@@ -150,6 +151,8 @@ const RHYTHMIC=/\b(?:every|each)\s+(?:other\s+)?(?:day|week|fortnight|month|year
 const nounLike=(m:string)=>isExample(m)||!ACTION.test(m)&&!RHYTHMIC.test(m)&&m.split(/\s+/).length<=5&&!/\b(is|are|was|were|will|should|could|would|can|has|had|it|them|before|after|until|under|over|need|needs|must|brings?|required|wants?)\b/i.test(m);
 // "Stop" is a negation only as the instruction ("stop buying juice"), not a noun ("highway stop", "meal stop").
 const negated=(s:string)=>/\b(don[’']?t|do not|never|no more|not any|no need)\b/i.test(s)||/(?:^|[,;]\s*)stop\s+(?!\s*$)\w+ing\b/i.test(s);
+// "For Friday's concert, buy ribbon…": the occasion in front, if any.
+const lead0=(s:string)=>/^for\s+(.+?)\s*[,:–-]\s*/i.exec(s)?.[1]||null;
 const conditional=(s:string)=>/^\s*(if|unless|when|once|in case|whenever)\b/i.test(s);
 function occasionTitle(p:string){return cap(p.trim().replace(/[.!?,;:]+$/,'').replace(/^(?:the|my|our|this|next|a)\s+/i,''));}
 // "bananas, something for dinner": the occasion names the vague last thing, not the whole list.
@@ -258,7 +261,7 @@ const OCCASION=/\b(birthdays?|bday|christmas|xmas|anniversary|wedding|mother[’
 export function ideasList(text:string,today:string):{title:string;day:string|null;sub?:string|null;items?:string[]}|null{
  // "Gift ideas for Peter: board games, puzzles": the ideas come after the colon; the list is named from what's before it.
  const colon=/^([^:]{3,80}?)\s*[:\-–]\s+(.+)$/.exec(text.trim());
- if(colon&&/\b(?:gift|present|pressie)s?\b.*\bideas?\b|\bideas?\b.*\b(?:gift|present|pressie)s?\b/i.test(colon[1])){
+ if(colon&&(/\b(?:gift|present|pressie)s?\b.*\bideas?\b|\bideas?\b.*\b(?:gift|present|pressie)s?\b/i.test(colon[1])||/^(?:gift|present|pressie)s?\s+for\s+/i.test(colon[1]))){
   const head=ideasList(colon[1],today);if(head)return {...head,items:splitMembers(colon[2].replace(/[.!]+$/,''))};}
  const one=personGifts(text);if(one)return one;
  const m=/^(?:(?:i\s+)?(?:need|want|have|got)\s+to\s+|please\s+|can you\s+|i[’']?d like to\s+)?(?:(track|keep track of|keep|collect|jot down|jot|gather|note down|note|start|save|write down|think of|come up with|brainstorm)\s+(?:a\s+list\s+of\s+|some\s+|a\s+few\s+|my\s+)?)?((?:gift|present|pressie)\s+)?ideas?\s+(?:for|about)\s+(.+?)\s*[.!]?$/i.exec(text.trim());
@@ -287,7 +290,7 @@ export function ideasList(text:string,today:string):{title:string;day:string|nul
 const NOT_A_PERSON=/\b(?:christmas|xmas|birthdays?|bday|anniversary|wedding|day|shower|party|graduation|housewarming|retirement|the|a|an|kids|family|everyone|teachers?|him|her|them)\b|\d/i;
 function personGifts(text:string):{title:string;day:null;sub:string}|null{
  const t=text.trim().replace(/[.!]+$/,'');
- const m=/^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+)?(?:track|keep|collect|start)?\s*(?:a\s+list\s+of\s+)?|(?:track|keep|collect|start)\s+(?:a\s+list\s+of\s+)?)?(?:gift|present|pressie)\s+ideas\s+for\s+(?:my\s+)?([a-z][a-z’' -]{0,30})$/i.exec(t)
+ const m=/^(?:(?:i\s+)?(?:need|want)\s+(?:to\s+)?(?:track|keep|collect|start)?\s*(?:a\s+list\s+of\s+)?|(?:track|keep|collect|start)\s+(?:a\s+list\s+of\s+)?)?(?:gift|present|pressie)s?\s+(?:ideas\s+)?for\s+(?:my\s+)?([a-z][a-z’' -]{0,30})$/i.exec(t)
   ||/^(?:my\s+)?([a-z][a-z’' -]{0,30}?)(?:[’']s)?\s+(?:gift|present|pressie)\s+ideas$/i.exec(t);
  if(!m)return null;const who=m[1].trim().replace(/[’']s$/,'');
  if(!who||who.split(/\s+/).length>3||NOT_A_PERSON.test(who)||OCCASION.test(who))return null;
@@ -366,6 +369,12 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  const own=lists.find(l=>squash(l.title)===squash(bareName));
  if(own&&!own.preference)return {kind:'route',groups:[{action:'append',listId:own.id,title:own.title,icon:iconFor(own.title),members:[],explicit:true,why:'that’s your list'}],loose:[]};
  if(!own&&isListName(bareName)&&!groceryShop(bareName))return {kind:'route',groups:[{action:'create',listId:null,title:cap(bareName).slice(0,40),icon:iconFor(bareName),members:[],explicit:true,why:'a list name'}],loose:[]};
+ // "Need to buy: a kettle, runners, printer ink": things to buy, in Things to buy (Groceries when they're mostly food).
+ const toBuy=/^(?:(?:i|we)\s+)?(?:(?:need|have|got|want)\s+to\s+)?(?:buy|get|order|pick\s+up|purchase)\s*:\s*(.+)$/i.exec(t);
+ if(toBuy){const ms=splitMembers(toBuy[1].replace(/[.!]+$/,''));
+  if(ms.length>=2&&ms.every(nounLike)){const members=ms.map(m=>member(m,today));
+   if(ms.filter(groceryHits).length>=Math.ceil(ms.length*0.6))return {kind:'route',groups:[forFamily(GROCERIES,members,ctx,recent,'groceries')],loose:[]};
+   const f=SHOP_FAMILIES.buy;return {kind:'route',groups:[forFamily({key:'shop-buy',title:f.title,icon:f.icon,listRe:f.listRe,isMember:()=>false},members,ctx,recent,'things to buy')],loose:[]};}}
  // "Weekly groceries: milk, bread" / "Click and collect changes: swap the yoghurt, remove the juice": she named the list.
  // The colon must be a heading's colon: not a time ("9:00"), and the head a name, not a request ("Can you…", "Need to…").
  const named=/^([^:\n]{2,60}?)(?<!\d):(?!\d)\s*(.+)$/.exec(t);
@@ -390,6 +399,16 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  const groups:Group[]=[];const loose:Loose[]=[];
  for(let i=0;i<sentences.length;i++){
   const s=sentences[i];const body=s.replace(/[.!?;]+$/,'');
+  // Something to wait for a sale on ("buy a vacuum when it goes on sale") isn't a job for now: it goes in Wait for a sale.
+  // A present or another thing to buy stays a job, so Bear's help with it (ideas, delivery watching) still comes; Bear Brain
+  // shows it in her Gift ideas or Things to buy list if she has one (rre/service.ts). Groceries were taken above.
+  const sk0=negated(body)?null:shopKind(body);const sk=sk0==='sale'?sk0:null;const sc=sk?scopedList(body,lists,recent):null;
+  // Several things for one occasion ("buy ribbon, shoes and a hat for Friday's concert") stay that occasion's list.
+  const forOcc=/^(.+?)\s+for\s+(.+)$/.exec(body);const occBound=(lead0(body)&&isOccasion(lead0(body)!))||(!!forOcc&&isOccasion(forOcc[2])&&splitMembers(forOcc[1]).length>=2);
+  if(sk&&(!sc||SHOP_FAMILIES[sk].listRe.test(sc.title))&&!occBound){
+   const f=SHOP_FAMILIES[sk];const fam:Family={key:'shop-'+sk,title:f.title,icon:f.icon,listRe:f.listRe,isMember:()=>false};
+   groups.push(forFamily(fam,[member(body,today)],ctx,recent,'waiting for a sale'));continue;
+  }
   if(conditional(body)||negated(body)){loose.push({text:s,listId:null,whole:true});continue;}
   // "Jo wants tofu laksa, I want noodles and Lee wants rice": one order, each person's choice kept.
   const orders=[...body.matchAll(/(?:^|,|\band\b)\s*([A-Z][a-z]+|I|we|We)\s+(?:wants?|would like|will have|’ll have|'ll have|is having|are having|am having)\s+([^,]+?)(?=\s*(?:,|\band\b\s+(?:[A-Z][a-z]+|I|we)\s+(?:wants?|would like|will have|’ll have|'ll have|is having|are having|am having)|$))/g)];
@@ -453,7 +472,7 @@ export function planCapture(text:string,lists:RouteList[],recentRoute:RecentRout
  const merged:Group[]=[];
  for(const g of groups){
   if(g.action==='update'){merged.push(g);continue;}
-  const same=merged.find(m=>m.action===g.action&&m.title===g.title&&(m.action==='suggest'||(m as {listId:string|null}).listId===(g as {listId:string|null}).listId));
+  const same=merged.find(m=>m.action===g.action&&m.title===g.title&&(m.action==='suggest'||(m as {listId:string|null}).listId===(g as {listId:string|null}).listId)&&((m as {sub?:string|null}).sub??null)===((g as {sub?:string|null}).sub??null));
   if(same&&same.action!=='update')same.members.push(...g.members);else merged.push(g);
  }
  return {kind:'route',groups:merged,loose};

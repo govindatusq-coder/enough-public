@@ -1,5 +1,6 @@
 // RRE part 6: storage. One record per responsibility (the task), with Bear's plan kept on it. Drop Bear creates them,
 // Lighten Load asks the engine for one action, Bear Brain shows them all. All three read the same records.
+import {SHOP_FAMILIES,shopKind} from '../lists/shop.ts';
 import {aiConsented} from '../ai/consent.ts';
 import {areaListFor} from '../adaptive/domain.ts';
 import {partsFor,partsToAsk} from './parts.ts';
@@ -110,7 +111,15 @@ export async function ensurePlan(store:BearStore,task:Task,ctx:Ctx,now:Date):Pro
 const byKind:Record<Kind,string>={acquire:'night',gifts:'week',appointment:'calls',call:'calls',form:'night',bill:'night',followup:'followup',chore:'spare',aspiration:'aspire',general:'spare'};
 // Her own words saying it's done in person ("pick up the prescription", "on the way home") beat Bear's default of ordering online.
 const IN_PERSON=/\b(pick(?:ing)? up|collect|drop(?:ping)? off|on the way(?: home)?|at the shops?|in person|in store|from the (?:chemist|pharmacy|shop|bakery|butcher|post office))\b/i;
+// A grocery list holds groceries: a present, a kettle or a wait-for-the-sale never lands in it by Bear's guess (it used to
+// take anything "bought"). Her own moves still win.
+const GROCERY_LIST=/\b(?:groceries|grocery|woolies|woolworths|coles|aldi|iga|costco|supermarket|foodworks|harris farm)\b/i;
 export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<typeof suggestList>[2],adaptive?:{profile:Profile;status:RStatus}):{id:string;by:'you'|'bear'}{
+ const got=categoryOf0(t,p,lists,learning,adaptive);if(got.by==='you'||!shopKind(t.title))return got;
+ const l=lists.find(x=>x.id===got.id);if(!l||!GROCERY_LIST.test(l.title))return got;
+ return categoryOf0(t,p,lists.filter(x=>x.id!==l.id),learning,adaptive);
+}
+function categoryOf0(t:Task,p:Plan,lists:BearList[],learning:Parameters<typeof suggestList>[2],adaptive?:{profile:Profile;status:RStatus}):{id:string;by:'you'|'bear'}{
  const ids=new Set(lists.map(l=>l.id));
  if(t.listId&&ids.has(t.listId))return {id:t.listId,by:'you'};
  // A suggestion saved when it was dropped is re-checked below, after what she has taught Bear and the area of life: one
@@ -120,6 +129,9 @@ export function categoryOf(t:Task,p:Plan,lists:BearList[],learning:Parameters<ty
  const learned=attrs?learnedList(adaptive!.profile.adaptive,attrs,ids):null;if(learned)return {id:learned.listId,by:'bear'};
  const sug=suggestList(t.title,lists,learning);
  if(sug?.by==='learned'&&ids.has(sug.listId))return {id:sug.listId,by:'bear'};
+ // Shopping, by kind, when she has the list for it: a present in Gift ideas, a wait-for-a-sale in Wait for a sale, other
+ // things to buy in Things to buy. With no such list it goes where it always did.
+ const shop=shopKind(t.title);const shopList=shop?lists.find(l=>SHOP_FAMILIES[shop].listRe.test(l.title.trim())):null;if(shopList)return {id:shopList.id,by:'bear'};
  // A list of hers named for an area of life (Work, Wellbeing, Kids, Money…) takes what clearly belongs to that area,
  // before Bear's when-and-how lists: drinking more water is wellbeing, not Night Time and never Work.
  const area=areaListFor(`${t.title} ${t.sorted?.originalInput||''}`,p.kind,lists);if(area)return {id:area,by:'bear'};
@@ -157,6 +169,20 @@ async function rows(store:BearStore,now:Date){
   out.push({task:t,plan,status});
  }
  return {ctx,rows:out};
+}
+
+// Where each thing she just dropped now sits in Bear Brain (the same list Bear Brain shows it in), for Drop Bear's "Done".
+export async function placedIn(store:BearStore,ids:string[],now=new Date()):Promise<Record<string,{listId:string;title:string;icon:string}>>{
+ const out:Record<string,{listId:string;title:string;icon:string}>={};if(!ids.length)return out;
+ const ctx=await ctxOf(store,now);
+ for(const id of ids){
+  try{const t=await store.get('tasks',id);if(!t||t.status!=='open')continue;
+   let plan:Plan|null=null;try{plan=await ensurePlan(store,t,ctx,now);}catch{plan=fallbackPlan(t,ctx,now);}if(!plan)continue;
+   const cat=categoryOf(t,plan,ctx.lists,ctx.profile.listLearning,{profile:ctx.profile,status:statusOf(plan,t.status,ctx.today,t)});
+   const l=ctx.lists.find(x=>x.id===cat.id);out[id]=l?{listId:l.id,title:l.title,icon:l.icon}:{listId:OTHER_LIST,title:'Everything else',icon:'📋'};
+  }catch{/* said without its list */}
+ }
+ return out;
 }
 
 // ---------- Lighten Load ----------

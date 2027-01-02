@@ -1,6 +1,6 @@
 import {json,readJson,withBear} from '@/lib/bear/server/context';
 import {dumpSchema} from '@/lib/bear/board/service';
-import {afterDrop} from '@/lib/bear/rre/service';
+import {afterDrop,placedIn} from '@/lib/bear/rre/service';
 import {routeStanding,standingTip} from '@/lib/bear/board/standing';
 import {ensureProfile} from '@/lib/bear/services/profile';
 import {agentDeps} from '@/lib/bear/server/agent';
@@ -30,7 +30,9 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  if(newIds.length)after(async()=>{await addCoveredEvents(store,newIds,{...calendarDeps(),now:new Date()}).catch(()=>[]);});
  // Purchase Intelligence reads the new jobs silently once the answer has gone (lib/bear/purchase). Nothing shows.
  purchaseAfter(store,[...newIds,...(r.already||[]).map(x=>x.id).filter((x):x is string=>!!x)]);
- if(r.agent)return json({...r,tip:null,undoId:await undo()},201);
+ // Which list each new thing went to, so Drop Bear can say so (the same list Bear Brain shows it in).
+ const placed=async()=>placedIn(store,[...r.added,...r.already].map(x=>x.id).filter((x):x is string=>!!x)).catch(()=>({}));
+ if(r.agent)return json({...r,tip:null,placed:await placed(),undoId:await undo()},201);
  let tip:{taskId:string;text:string;ready?:boolean;share?:{to:string}}|null=null;
  // A kind of job someone has taken on from now on (lib/bear/board/standing.ts): it's theirs, ready to send in one tap. Bear
  // doesn't prepare it for her. Nothing is sent until she taps, and they still say yes to each one.
@@ -52,5 +54,5 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
  let grocery=null;try{grocery=await applyGroceryPrefs(store,(r.routed?.groups||[]).flatMap(g=>[...g.added,...g.already].map(a=>({...a,list:g.title}))));}catch{/* filed as before */}
  let asks=null;try{const old=await dropAsks(store,r);
   asks=flags.rhythmEngine()?{repeat:null,master:rhythmAsk||grocery?null:old.master,rhythm:rhythmAsk,grocery:rhythmAsk?null:grocery}:{...old,rhythm:null,grocery};}catch{/* the drop stands without them */}
- return json({...r,tip,suggestion,asks,undoId:await undo()},201);
+ return json({...r,tip,suggestion,asks,placed:await placed(),undoId:await undo()},201);
 });
