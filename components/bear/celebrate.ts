@@ -11,8 +11,8 @@ export const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-m
 type Bit={x:number;y:number;vx:number;vy:number;w:number;h:number;rot:number;spin:number;wob:number;col:string;shape:0|1|2;delay:number};
 let live:HTMLCanvasElement|null=null;
 
-// ---------- sound: a short "ta-da" of stepping notes, made on the spot (no file to download) ----------
-// Quiet, about a second, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
+// ---------- sound: a short 50s-style "ta-da", made on the spot (no file to download) ----------
+// Gentle, under two seconds, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
 // Settings → Sounds (kept on this device).
 const SOUND_KEY='bear-sound';
 export const soundOn=()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}};
@@ -26,23 +26,34 @@ if(typeof window!=='undefined'){const wake=()=>{const c=ctxOf();if(c&&c.state===
  if(c){try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch{/* fine */}}
  window.removeEventListener('pointerdown',wake,true);window.removeEventListener('keydown',wake,true);};
  window.addEventListener('pointerdown',wake,true);window.addEventListener('keydown',wake,true);}
-// The notes: soft mallet tones (like a marimba) stepping up, the last one left to ring, with a faint echo. An original tune in the
-// style of the iPhone's own sounds; not Apple's (their sounds can't be used in another app). voice() is shared with the Settings
-// preview and the tests, which render it offline.
-export const STEPS:[number,number][]=[[783.99,0],[880,.085],[1046.5,.17],[1318.51,.27]];   // G5 A5 C6 E6
-export function voice(c:BaseAudioContext,dest:AudioNode,t0:number){
+// The "ta-da", in the spirit of the brand's 1950s poster Mama Bear: a cheeky slide-whistle swoop up, a vibraphone flourish on a
+// jazzy major-sixth chord (C E G A, the sound of a 50s TV jingle) landing on a shimmering high C, and glockenspiel sparkles
+// that fall with the confetti. An original tune. voice() is shared with the tests and the preview, which render it offline.
+// rnd: the sparkles' timing (fixed in tests so a render is repeatable).
+export const FLOURISH:[number,number][]=[[523.25,.16],[659.25,.21],[783.99,.26],[880,.31],[1046.5,.38]];   // C5 E5 G5 A5 → C6
+const SPARKLE=[2093,2349.3,2637,3136,3520];   // C7 D7 E7 G7 A7: always in tune with the chord
+export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number=Math.random){
  const out=c.createGain();out.gain.value=.3;
- // A short echo, softened, so it sounds like a room rather than a beep.
- const echo=c.createDelay(.5);echo.delayTime.value=.13;const fb=c.createGain();fb.gain.value=.22;const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=2600;
- const wet=c.createGain();wet.gain.value=.28;out.connect(dest);out.connect(echo);echo.connect(soft).connect(fb).connect(echo);soft.connect(wet).connect(dest);
- STEPS.forEach(([f,at],i)=>{const t=t0+at;const last=i===STEPS.length-1;
-  // Each note: the tone, plus the bright "tock" a mallet makes (a partial about four times higher that dies away at once).
-  for(const [mult,type,level,decay] of [[1,'sine',last?.9:.75,last?.9:.32],[4.0,'sine',.18,.05],[2.0,'triangle',.08,.12]] as [number,OscillatorType,number,number][]){
-   const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f*mult,t);
-   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+decay);
-   o.connect(g).connect(out);o.start(t);o.stop(t+decay+.05);}
+ // A small room: a short, softened echo.
+ const echo=c.createDelay(.5);echo.delayTime.value=.11;const fb=c.createGain();fb.gain.value=.2;const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3000;
+ const wet=c.createGain();wet.gain.value=.25;out.connect(dest);out.connect(echo);echo.connect(soft).connect(fb).connect(echo);soft.connect(wet).connect(dest);
+ const env=(g:GainNode,t:number,level:number,decay:number,attack=.004)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+attack);g.gain.exponentialRampToValueAtTime(.0008,t+decay);};
+ // 1. The swoop: a slide whistle up, with a little wobble.
+ {const t=t0,o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1500,t+.15);
+  const wob=c.createOscillator();wob.frequency.value=14;const wd=c.createGain();wd.gain.value=18;wob.connect(wd).connect(o.frequency);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.03);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.exponentialRampToValueAtTime(.0008,t+.19);
+  o.connect(g).connect(out);o.start(t);wob.start(t);o.stop(t+.22);wob.stop(t+.22);}
+ // 2. The vibraphone: each bar a warm tone, a soft metallic overtone, and the gentle wobble of a vibraphone's motor.
+ const trem=c.createOscillator();trem.frequency.value=5.5;const td=c.createGain();td.gain.value=.35;trem.connect(td);trem.start(t0);trem.stop(t0+1.8);
+ FLOURISH.forEach(([f,at],i)=>{const t=t0+at;const last=i===FLOURISH.length-1;
+  const bus=c.createGain();bus.gain.value=1;td.connect(bus.gain);bus.connect(out);
+  for(const [mult,type,level,decay] of [[1,'sine',last?.85:.6,last?1.3:.5],[3.98,'sine',.12,.18],[2,'triangle',.06,.25]] as [number,OscillatorType,number,number][]){
+   const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f*mult,t);const g=c.createGain();env(g,t,level,decay);o.connect(g).connect(bus);o.start(t);o.stop(t+decay+.05);}
  });
- return t0+1.4;
+ // 3. Sparkles: tiny glockenspiel pings, scattered like the confetti coming down.
+ for(let i=0;i<6;i++){const t=t0+.5+i*.11+rnd()*.06;const f=SPARKLE[Math.floor(rnd()*SPARKLE.length)];
+  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,t);const g=c.createGain();env(g,t,.16-i*.018,.22,.002);o.connect(g).connect(out);o.start(t);o.stop(t+.26);}
+ return t0+1.9;
 }
 export function chime(){
  if(!soundOn())return;const c=ctxOf();if(!c)return;
