@@ -47,7 +47,7 @@ export const TAKES:{shift:number;wink:number;fall:number[]}[]=[
 ];
 export function voice(c:BaseAudioContext,dest:AudioNode,t0:number,rnd:()=>number=Math.random,take=0){
  const end=t0+SOUND_SECONDS;const tk=TAKES[take%TAKES.length];const k=Math.pow(2,tk.shift/12);
- const out=c.createGain();out.gain.value=.22;out.connect(dest);
+ const out=c.createGain();out.gain.value=.14;out.connect(dest);   // kept soft: present, never annoying
  // The room: a soft, dark, airy tail, mixed in a little more than before for the dreaminess.
  const len=Math.floor(c.sampleRate*1.1);const ir=c.createBuffer(1,len,c.sampleRate);const d=ir.getChannelData(0);
  for(let i=0;i<len;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/len,3)*.5;
