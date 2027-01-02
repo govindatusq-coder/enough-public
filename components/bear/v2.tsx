@@ -35,7 +35,7 @@ export function AppHeader(){
  </div>;
 }
 // Mama Bear: the flexing bear in her blue shirt, cut out so she sits on the page.
-export function MamaBear({className='v2-bear',file='hero-bear-cut'}:{className?:string;file?:string}){return <div className={className} aria-hidden="true"><Art file={file} className="v2-bear-img"/></div>;}
+export function MamaBear({className='v2-bear',file='hero-bear-cut'}:{className?:string;file?:string}){return <div className={className} aria-hidden="true"><Art file={file} className="v2-bear-img" eager/></div>;}
 const labelTone:Record<string,string>={'Deadline approaching':'urgent','Opportunity closing':'amber','Ready for approval':'teal','Saves time later':'amber','Worth doing now':'amber','Quick win':'teal','Fits your time':'teal'};
 export function LabelChip({label}:{label:string}){return <span className={`v2-label ${labelTone[label]||'teal'}`}>{label}</span>;}
 export const greetingV2=(hour:number,name:string)=>`${hour<12?'Morning':hour<17?'Afternoon':'Evening'}${name?`, ${name}`:''}.`;

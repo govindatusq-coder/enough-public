@@ -23,4 +23,6 @@ export async function proxy(req:NextRequest){
  response.headers.set('Cache-Control','private, no-store');
  return response;
 }
-export const config={matcher:['/api/:path*','/auth/:path*','/signin','/bear','/bear/:path*']};
+// Pages and the API only. The artwork, icons and other files under /bear are served straight from the CDN: no sign-in check
+// and no "never store" (that made the phone download Mama Bear again on every open).
+export const config={matcher:['/api/:path*','/auth/:path*','/signin','/bear','/bear/((?!art/)(?!.*\\.(?:webp|png|jpg|jpeg|svg|ico|gif|webmanifest|mp3|woff2?)$).*)']};

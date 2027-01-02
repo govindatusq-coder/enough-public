@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- local brand artwork served from /public */
 // Supplied Load Bear artwork. These replace the drawn SVG wherever the character appears.
+import {preload} from 'react-dom';
 const base='/bear/art/';
 export function BearHead({size=64,className='',alt='Mama Bear'}:{size?:number;className?:string;alt?:string}){
  return <img src={base+'head.webp'} width={size} height={size} alt={alt} className={className} style={{width:size,height:size,borderRadius:'50%',objectFit:'cover',flex:'none',boxShadow:'0 6px 16px -10px rgba(16,42,67,.6)'}}/>;
@@ -29,10 +30,13 @@ export function seasonal(file:string,now=new Date()){
  const [m,d]=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',month:'2-digit',day:'2-digit'}).format(now).split('-').map(Number);
  return (m===12||(m===1&&d<=6))&&XMAS[file]?XMAS[file]:file;
 }
-export function Art({file,width,height,alt='',className='art-inline',style}:{file:string;width?:number;height?:number;alt?:string;className?:string;style?:React.CSSProperties}){return <img src={base+seasonal(file)+'.webp'} alt={alt} aria-hidden={alt?undefined:true} width={width} height={height} className={className} style={{width,height,...style}} loading="lazy"/>;}
+// eager: art at the top of a screen (Mama Bear on Drop Bear) loads straight away, first, instead of waiting its turn.
+export function Art({file,width,height,alt='',className='art-inline',style,eager=false}:{file:string;width?:number;height?:number;alt?:string;className?:string;style?:React.CSSProperties;eager?:boolean}){return <img src={base+seasonal(file)+'.webp'} alt={alt} aria-hidden={alt?undefined:true} width={width} height={height} className={className} style={{width,height,...style}} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':undefined} decoding="async"/>;}
 export function HeroVertical(){return <img src={base+'hero-vertical.webp'} alt="Load Bear. Your mental load is ours to bear." style={{width:'100%',maxWidth:300,height:'auto',display:'block',margin:'0 auto',mixBlendMode:'multiply'}} fetchPriority="high"/>;}
 export const prefArt:Record<string,string>={reminderLeadTime:'pref-lead',nudgeTolerance:'pref-nudge',planningDetail:'pref-detail',proactiveSuggestions:'pref-suggest',tone:'pref-tone'};
 export const strengthArt:Record<string,string>={'Planning ahead':'planning-ahead','Getting things done':'getting-things-done','Looking after people':'looking-after-people','Money':'money','Work':'work','Routines':'routines','Cooking':'cooking','Staying active':'staying-active','Problem solving':'problem-solving','Asking for help':'asking-for-help','Keeping calm in chaos':'keeping-calm'};
 export function TileImage({file,alt=''}:{file:string;alt?:string}){return <img src={base+file+'.webp'} alt={alt} style={{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center',display:'block',padding:'6px 8px 2px',boxSizing:'border-box',mixBlendMode:'multiply'}} loading="lazy"/>;}
 
 export function ChipIcon({file}:{file:string}){return <img className="chip-icon" src={base+file+'.webp'} alt="" aria-hidden="true"/>;}
+// Mama Bear is asked for as the page starts, alongside the page itself, rather than once the page has been laid out.
+export function ArtPreload(){preload(base+seasonal('hero-bear-cut')+'.webp',{as:'image',fetchPriority:'high'});return null;}

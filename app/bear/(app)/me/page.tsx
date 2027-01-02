@@ -1,5 +1,6 @@
 'use client';
 import {BriefSettings} from '@/components/bear/brief-settings';
+import {SoundSetting} from '@/components/bear/sound-setting';
 import {ForwardToBear} from '@/components/bear/forward-to-bear';
 import {CalendarConnect,GoogleConnect} from '@/components/bear/calendar-connect';
 import {DeleteMyData} from '@/components/bear/delete-my-data';
@@ -97,6 +98,7 @@ export default function Me(){
     {perm!=='granted'&&perm!=='denied'&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Turn on notifications</Button></div>}
     {perm==='denied'&&native&&<div className="btn-row"><Button className="sm" onClick={()=>{void openSettings().catch(()=>{});}}>Open Settings</Button></div>}
     <BriefSettings profile={p} onSaved={setToast}/>
+    <SoundSetting/>
     <p className="small" style={{marginTop:10}}><Link href="/bear/me/places">My places</Link> <span className="muted">· shops and pick-up points for location reminders</span></p>
     {!native&&perm==='granted'&&push?.available&&!push.subscriptions&&<div className="btn-row"><Button className="sm" onClick={enableNotifications}>Set up push on this device</Button></div>}
    </div></section>

@@ -1,17 +1,59 @@
 'use client';
 // Confetti when she ticks something off: a proper burst from where she tapped, with a shower from both top corners, about
-// two seconds, then gone. Nothing to dismiss, no sound, no streaks, and it never covers a button for longer than that.
+// two seconds, then gone, with a little "ta-da" and a tap you can feel. Nothing to dismiss, no streaks, and it never covers a
+// button for longer than that.
 // When the phone asks for reduced motion the pieces don't fly: they appear around the tick and quietly fade.
 import {pulse} from './feel';
+import {haptic,isNativeApp} from '@/lib/bear/client-native';
 const COLOURS=['#FF5147','#FFC845','#3FA77A','#5B8DEF','#F7A1C4','#102A43','#FF8A3D','#9B7BF7'];
 export const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}};
 
 type Bit={x:number;y:number;vx:number;vy:number;w:number;h:number;rot:number;spin:number;wob:number;col:string;shape:0|1|2;delay:number};
 let live:HTMLCanvasElement|null=null;
 
-export function confetti(from?:{x:number;y:number}|Element|null){
+// ---------- sound: a short bright "ta-da", made on the spot (no file to download) ----------
+// Quiet, under half a second, and it follows the phone: on an iPhone the ring/silent switch mutes it. She can turn it off in
+// Settings → Sounds (kept on this device).
+const SOUND_KEY='bear-sound';
+export const soundOn=()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}};
+export const setSoundOn=(on:boolean)=>{try{localStorage.setItem(SOUND_KEY,on?'on':'off');}catch{/* stays as it was */}};
+let audio:AudioContext|null=null;
+const ctxOf=()=>{if(typeof window==='undefined')return null;if(audio)return audio;
+ const A=(window as unknown as {AudioContext?:typeof AudioContext;webkitAudioContext?:typeof AudioContext}).AudioContext||(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+ if(!A)return null;try{audio=new A();}catch{audio=null;}return audio;};
+// Phones only allow sound after a tap: the first tap anywhere wakes the audio, so a tick after a save can still chime.
+if(typeof window!=='undefined'){const wake=()=>{const c=ctxOf();if(c&&c.state==='suspended')void c.resume().catch(()=>{});
+ if(c){try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch{/* fine */}}
+ window.removeEventListener('pointerdown',wake,true);window.removeEventListener('keydown',wake,true);};
+ window.addEventListener('pointerdown',wake,true);window.addEventListener('keydown',wake,true);}
+export function chime(){
+ if(!soundOn())return;const c=ctxOf();if(!c)return;
+ try{if(c.state==='suspended')void c.resume().catch(()=>{});
+  const t0=c.currentTime+.01;const out=c.createGain();out.gain.value=.16;out.connect(c.destination);
+  // A soft pop, like a party popper…
+  const len=Math.floor(c.sampleRate*.06);const buf=c.createBuffer(1,len,c.sampleRate);const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const pop=c.createBufferSource();pop.buffer=buf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.8;
+  const pg=c.createGain();pg.gain.value=.9;pop.connect(bp).connect(pg).connect(out);pop.start(t0);
+  // …then three quick rising notes (C, E, G) that ring out.
+  [1046.5,1318.5,1568].forEach((f,i)=>{const t=t0+.05+i*.075;const o=c.createOscillator();o.type=i===2?'triangle':'sine';o.frequency.setValueAtTime(f,t);
+   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(i===2?.55:.4,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+(i===2?.45:.22));
+   o.connect(g).connect(out);o.start(t);o.stop(t+.5);});
+ }catch{/* no sound: the confetti still comes */}
+}
+
+// ---------- haptics: a celebration you can feel ----------
+// In the iPhone app: the "success" tap, then two light taps as the confetti flies. On Android phones, a short buzz pattern.
+// iPhone Safari (not the app) has no way for a web page to buzz.
+function cheer(){
+ if(isNativeApp()){void haptic('success');setTimeout(()=>void haptic('light'),140);setTimeout(()=>void haptic('light'),260);return;}
+ try{(navigator as Navigator&{vibrate?:(p:number[])=>boolean}).vibrate?.([18,60,12,40,12]);}catch{/* no buzz here */}
+}
+
+// quiet: confetti only (a page that celebrates as it opens, not a tick of hers).
+export function confetti(from?:{x:number;y:number}|Element|null,opts:{quiet?:boolean}={}){
  if(typeof window==='undefined'||typeof document==='undefined')return;
- pulse(from instanceof Element?from:null);
+ pulse(from instanceof Element?from:null,'silent');if(!opts.quiet){cheer();chime();}
  const r=from instanceof Element?from.getBoundingClientRect():null;
  const W=window.innerWidth,H=window.innerHeight;
  const ox=r?r.left+r.width/2:from&&'x' in from?from.x:W/2;

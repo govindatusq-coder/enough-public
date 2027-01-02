@@ -16,7 +16,7 @@ const when=(iso:string)=>new Date(iso).toLocaleDateString('en-AU',{weekday:'shor
 export function MyWinsScreen(){
  const router=useRouter();const just=useSearchParams().get('just');
  const [d,setD]=useState<MyWins|null>(null);const [err,setErr]=useState<string|null>(null);
- const load=()=>apiGet<MyWins>('/api/bear/wins/summary').then(x=>{setD(x);setErr(null);if(x.total>0)setTimeout(()=>confetti(document.querySelector('.mw-count')),250);}).catch(e=>{if(e.status===401)router.replace('/bear/signin');else setErr(e.message);});
+ const load=()=>apiGet<MyWins>('/api/bear/wins/summary').then(x=>{setD(x);setErr(null);if(x.total>0)setTimeout(()=>confetti(document.querySelector('.mw-count'),{quiet:true}),250);}).catch(e=>{if(e.status===401)router.replace('/bear/signin');else setErr(e.message);});
  useEffect(()=>{load();},[]);// eslint-disable-line react-hooks/exhaustive-deps
  return <main id="main" className="bear-screen v2-screen mw mw-party">
   <SmartBack fallback={{href:'/bear/brain',label:'Bear Brain'}}/>
