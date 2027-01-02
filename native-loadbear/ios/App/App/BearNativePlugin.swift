@@ -1,4 +1,5 @@
 import UIKit
+import WidgetKit
 import Capacitor
 import CoreLocation
 import UserNotifications
@@ -181,6 +182,7 @@ public class BearNativePlugin: CAPPlugin, CAPBridgedPlugin {
         guard let json = call.getString("json") else { return call.reject("Nothing to sync") }
         if let server = call.getString("server"), server.hasPrefix("https://") { BearGroup.write("server.txt", server) }
         BearGroup.write("sync.json", json)
+        BearWidgetFeed.save(from: json)
         DispatchQueue.main.async {
             PlaceMonitor.shared.apply()
             call.resolve(["watching": PlaceMonitor.shared.watchingCount])
@@ -361,5 +363,22 @@ final class SpeechListener: NSObject {
         if let e = error { out["error"] = e }
         call?.resolve(out)
         call = nil
+    }
+}
+
+/// The home-screen widget's summary (what's on today, soonest first), from the latest sync. Saved for the widget in the App
+/// Group, and the widget is asked to redraw only when something in it changed.
+enum BearWidgetFeed {
+    static func save(from syncJSON: String) {
+        guard let data = syncJSON.data(using: .utf8),
+              let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let widget = obj["widget"] as? [String: Any] else { return }
+        var copy = widget
+        copy["at"] = nil   // the time it was made changes every sync; what it shows is what matters
+        guard let body = try? JSONSerialization.data(withJSONObject: copy, options: [.sortedKeys]),
+              let text = String(data: body, encoding: .utf8) else { return }
+        if BearGroup.read("widget.json") == text { return }
+        BearGroup.write("widget.json", text)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

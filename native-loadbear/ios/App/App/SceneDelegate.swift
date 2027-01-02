@@ -14,6 +14,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        // Opened from the widget: go straight to the page it shows.
+        for context in connectionOptions.urlContexts { openFromWidget(context.url) }
 
         // Lets the Share Extension tell you "Given to Bear" and lets Bear's reminders reach you. Asked once.
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -21,8 +23,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        // loadbear://open?path=/bear/... is what the widget uses: Drop Bear, or the job she tapped.
+        for context in URLContexts { openFromWidget(context.url) }
         // loadbear://share is what the Share Extension uses to bring the app to the front.
         ShareInbox.deliver(from: window)
+    }
+
+    private func openFromWidget(_ url: URL) {
+        guard url.scheme == "loadbear", url.host == "open",
+              let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "path" })?.value,
+              path.hasPrefix("/bear") else { return }
+        (window?.rootViewController as? BearViewController)?.open(path: path)
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

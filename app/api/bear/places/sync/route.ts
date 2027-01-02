@@ -2,6 +2,7 @@ import {json,withBear} from '@/lib/bear/server/context';
 import {nativeSync} from '@/lib/bear/places/service';
 import {loadOutbox,saveOutbox} from '@/lib/bear/server/outbox-robot';
 import {remindByDefault} from '@/lib/bear/reminders/service';
+import {widgetDigest} from '@/lib/bear/services/widget';
 export const dynamic='force-dynamic';
 // For the iPhone app: what is actionable at each of her places (so arrivals can be judged offline, on the phone), her reminders
 // and Bear's other planned messages, and her lists as Drop Bear sees them (for the share-sheet preview). Nothing about where she
@@ -15,5 +16,7 @@ export const GET=(req:Request)=>withBear(req,async({store})=>{
  const now=new Date();const out=await nativeSync(store,now,{serverPush:false});
  const box=await loadOutbox(store.userId).catch(()=>null);
  if(box)await saveOutbox({...box,serverPush:false,phone:{at:now.toISOString(),ids:out.reminders.map(r=>r.id)}}).catch(()=>false);
- return json(out);
+ // The home-screen widget's summary rides along (the app saves it for the widget; older builds ignore it).
+ const widget=await widgetDigest(store,now).catch(()=>null);
+ return json({...out,widget});
 });

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B087679AC9AC60087151B68D /* BearWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AB849F521834C93488BBD971 /* BearWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8158EDDF9EFDCFC6EF9D941A /* BearWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D660304B9AEDAC365E31FF2 /* BearWidget.swift */; };
+		1364462FF9295C5E78C1D5E6 /* bear-widget.png in Resources */ = {isa = PBXBuildFile; fileRef = B695520678CE81E9E795C2A6 /* bear-widget.png */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		353F424A0AD4475D08E00BC3 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D039F8DBB2C21D1000E0BB1C /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -30,6 +33,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		3CA52945805A7D5B2079AED4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7BCD0871B9F8904D6D5FD305;
+			remoteInfo = BearWidget;
+		};
 		92B28C6A0D6B34EC9DF48EEB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
@@ -47,6 +57,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				353F424A0AD4475D08E00BC3 /* ShareExtension.appex in Embed Foundation Extensions */,
+				B087679AC9AC60087151B68D /* BearWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -54,6 +65,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AB849F521834C93488BBD971 /* BearWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BearWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D660304B9AEDAC365E31FF2 /* BearWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BearWidget.swift; sourceTree = "<group>"; };
+		61528CA0310CE0CD69BCA316 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		3BE8C1A2CB5CEF08D502211E /* BearWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BearWidget.entitlements; sourceTree = "<group>"; };
+		B695520678CE81E9E795C2A6 /* bear-widget.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bear-widget.png"; sourceTree = "<group>"; };
 		101EA3CFB27ABBEFDB0D1BD5 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		4FA5E368C70978FB7059C95B /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -80,6 +96,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		1CE8E0A4892007B5A7846C53 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -99,6 +122,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		234F30747DDE5CBDE97DBBD8 /* BearWidget */ = {
+			isa = PBXGroup;
+			children = (
+				3D660304B9AEDAC365E31FF2 /* BearWidget.swift */,
+				B695520678CE81E9E795C2A6 /* bear-widget.png */,
+				61528CA0310CE0CD69BCA316 /* Info.plist */,
+				3BE8C1A2CB5CEF08D502211E /* BearWidget.entitlements */,
+			);
+			name = BearWidget;
+			path = ../../Widget;
+			sourceTree = "<group>";
+		};
 		2A55DC630F3FB944A709BB2D /* ShareExtension */ = {
 			isa = PBXGroup;
 			children = (
@@ -127,6 +162,7 @@
 				33F1F9C0AA30F621F16EDA7B /* Frameworks */,
 				2A55DC630F3FB944A709BB2D /* ShareExtension */,
 				19FB251734EE420DD3388128 /* Shared */,
+				234F30747DDE5CBDE97DBBD8 /* BearWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -145,6 +181,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				D039F8DBB2C21D1000E0BB1C /* ShareExtension.appex */,
+				AB849F521834C93488BBD971 /* BearWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -181,6 +218,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		7BCD0871B9F8904D6D5FD305 /* BearWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F064688F197EB9EB1FAAC18 /* Build configuration list for PBXNativeTarget "BearWidget" */;
+			buildPhases = (
+				60E4946A1DFAA273E9AC4A70 /* Sources */,
+				1CE8E0A4892007B5A7846C53 /* Frameworks */,
+				EFC2EE6F6743A03F22958698 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BearWidget;
+			productName = BearWidget;
+			productReference = AB849F521834C93488BBD971 /* BearWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		1832E486ED641D2F113C41FB /* ShareExtension */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AF8C4D2D081209C4D52D5A18 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
@@ -211,6 +265,7 @@
 			);
 			dependencies = (
 				D78563930624E53875B12960 /* PBXTargetDependency */,
+				A0010A5CA813E0E19F8D3D49 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -230,6 +285,10 @@
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
 					1832E486ED641D2F113C41FB = {
+						CreatedOnToolsVersion = 16.0;
+						ProvisioningStyle = Automatic;
+					};
+					7BCD0871B9F8904D6D5FD305 = {
 						CreatedOnToolsVersion = 16.0;
 						ProvisioningStyle = Automatic;
 					};
@@ -258,11 +317,20 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				1832E486ED641D2F113C41FB /* ShareExtension */,
+				7BCD0871B9F8904D6D5FD305 /* BearWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		EFC2EE6F6743A03F22958698 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1364462FF9295C5E78C1D5E6 /* bear-widget.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -289,6 +357,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		60E4946A1DFAA273E9AC4A70 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8158EDDF9EFDCFC6EF9D941A /* BearWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -314,6 +390,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A0010A5CA813E0E19F8D3D49 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = BearWidget;
+			target = 7BCD0871B9F8904D6D5FD305 /* BearWidget */;
+			targetProxy = 3CA52945805A7D5B2079AED4 /* PBXContainerItemProxy */;
+		};
 		D78563930624E53875B12960 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = ShareExtension;
@@ -342,6 +424,61 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		5DB594C1AC9E610AC60EEBE7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ../../Widget/BearWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../../Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = au.loadbear.app.BearWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F74A3737A21CFED97BF5F7B8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ../../Widget/BearWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../../Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = au.loadbear.app.BearWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		42A7782DA0324C1E4D15701D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -553,6 +690,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		1F064688F197EB9EB1FAAC18 /* Build configuration list for PBXNativeTarget "BearWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F74A3737A21CFED97BF5F7B8 /* Release */,
+				5DB594C1AC9E610AC60EEBE7 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
