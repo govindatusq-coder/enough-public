@@ -17,15 +17,25 @@ let live:HTMLCanvasElement|null=null;
 const SOUND_KEY='bear-sound';
 export const soundOn=()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}};
 export const setSoundOn=(on:boolean)=>{try{localStorage.setItem(SOUND_KEY,on?'on':'off');}catch{/* stays as it was */}};
-let audio:AudioContext|null=null;
-const ctxOf=()=>{if(typeof window==='undefined')return null;if(audio)return audio;
+let audio:AudioContext|null=null;let stale=false;
+const ctxOf=()=>{if(typeof window==='undefined')return null;if(audio&&audio.state!=='closed')return audio;
  const A=(window as unknown as {AudioContext?:typeof AudioContext;webkitAudioContext?:typeof AudioContext}).AudioContext||(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
  if(!A)return null;try{audio=new A();}catch{audio=null;}return audio;};
-// Phones only allow sound after a tap: the first tap anywhere wakes the audio, so a tick after a save can still chime.
-if(typeof window!=='undefined'){const wake=()=>{const c=ctxOf();if(c&&c.state==='suspended')void c.resume().catch(()=>{});
- if(c){try{const b=c.createBuffer(1,1,22050);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch{/* fine */}}
- window.removeEventListener('pointerdown',wake,true);window.removeEventListener('keydown',wake,true);};
- window.addEventListener('pointerdown',wake,true);window.addEventListener('keydown',wake,true);}
+// Phones only let a page make sound from a tap, and iPhones count the end of a tap (touchend, click), not its start. So every
+// tap (not just the first) wakes the audio if the phone has paused it: after the app was in the background, a call, or other
+// audio ("suspended", or "interrupted" on iPhone). That way a tick whose chime comes after Bear has saved it still sounds.
+// Back from the background, iPhones can leave the audio "running" but silent, so it is rebuilt on the next tap.
+if(typeof window!=='undefined'){
+ const wake=()=>{
+  if(stale&&audio){const old=audio;audio=null;void old.close().catch(()=>{});}stale=false;
+  const c=ctxOf();if(!c)return;
+  if(c.state!=='running')void c.resume().catch(()=>{});
+  try{const b=c.createBuffer(1,1,22050);const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0);}catch{/* fine */}
+ };
+ const quiet=()=>{if(document.visibilityState==='hidden'&&audio)stale=true;};
+ for(const ev of ['touchend','click','keydown','pointerup'])window.addEventListener(ev,()=>{if(!audio||stale||audio.state!=='running')wake();},{capture:true,passive:true});
+ document.addEventListener('visibilitychange',quiet);window.addEventListener('pagehide',()=>{if(audio)stale=true;});
+}
 // The wink: Mama Bear's quiet confidence, then a dream. Two soft, warm bell tones, the second a fifth higher (D5, then A5);
 // a hazy wash of a chord swells in beneath; and little glassy chimes drift down, note by note, as the confetti falls. It lasts
 // as long as the confetti (2.1 s) and fades out with the last piece. Modern and subtle, never loud. An original sound.
@@ -79,8 +89,10 @@ export function nextTake(rnd:()=>number=Math.random){
  lastTake=t;return t;}
 export function chime(){
  if(!soundOn())return;const c=ctxOf();if(!c)return;
- try{if(c.state==='suspended')void c.resume().catch(()=>{});voice(c,c.destination,c.currentTime+.01,Math.random,nextTake());}
- catch{/* no sound: the confetti still comes */}
+ const play=()=>{try{voice(c,c.destination,c.currentTime+.01,Math.random,nextTake());}catch{/* no sound: the confetti still comes */}};
+ if(c.state==='running'){play();return;}
+ // Paused by the phone: wake it and play as soon as it's back, or not at all if that takes so long it would come late.
+ const asked=Date.now();c.resume().then(()=>{if(c.state==='running'&&Date.now()-asked<400)play();}).catch(()=>{});
 }
 
 // ---------- haptics: a celebration you can feel ----------

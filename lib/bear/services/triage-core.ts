@@ -120,6 +120,8 @@ Today is ${a.weekday} ${a.isoDate}, ${a.time} local time (${a.timeZone}). Resolv
 ${a.parentName?`The parent is ${a.parentName}.\n`:''}Family profile:
 ${familyLines(a.family)}
 
+If the parent added their own note about what they've sent (it comes first, marked "The parent’s own note"), it tells you what they want from it: who it is for, what matters, what to leave out, when it is needed, what to get ready. Follow it. The note is not part of the source: it is not an item in items_seen, and it adds a card only when it asks for something the source doesn't already cover.
+
 First write down every item in items_seen, in order, before any card. On a list (a to-do list, jobs, a shopping list, notes to self, handwritten or typed), every line is an item, including short, messy or half-legible ones: if you cannot read a line with confidence, still list it with your best reading and status unclear. Crossed out or ticked lines are done. Nothing on the page may go missing: the family is trusting you to catch everything.
 
 Before you write any card, work out from the source: its kind and sender; every date with its YYYY-MM-DD; which family member each item is for (by name, year level, class or school from the profile; never invent a person); and the implicit tasks (money or a gold coin to send, uniform or food to pack, a form to sign, a reply expected, something to buy).

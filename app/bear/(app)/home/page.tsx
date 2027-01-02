@@ -80,15 +80,15 @@ export default function DropBear(){
  const dueNote=(d:Due)=><Link key={d.reminderId} href={d.billId?`/bear/bills/${d.billId}?reminder=${d.reminderId}`:`/bear/brain/${d.taskId}`} className="note teal" role="status" style={{display:'block',marginTop:12}}>🔔 {d.message}</Link>;
  const noticeNote=(n:Notice)=><p key={n.id} className="note teal" role="status" style={{marginTop:12}}>{n.text} {n.delegationId||n.taskId?<Link href={`/bear/brain/${n.taskId}`} className="link-btn" onClick={()=>{if(n.delegationId)apiSend(`/api/bear/share-bear/${n.delegationId}`,{action:'seen'}).catch(()=>{});}}>See</Link>:<Link href="/bear/shared" className="link-btn" onClick={()=>apiSend('/api/bear/shares/seen',{}).catch(()=>{})}>See</Link>}</p>;
  const say:Say=useCallback(text=>{if(timer.current)clearTimeout(timer.current);setToast(text);timer.current=setTimeout(()=>setToast(null),4000);},[]);
- // Photos and PDFs go to Bear's reader (five at a time), which turns them into responsibilities the same way. Everything Bear
+ // Photos and PDFs (once she taps the arrow, with any note she added) go to Bear's reader (five at a time), which turns them into responsibilities the same way. Everything Bear
  // filed is listed back, so the person can see at a glance that nothing on the page was missed.
- async function files(list:File[]){
+ async function files(list:File[],note:string|null=null){
   setFilesBusy(true);setAck(null);setAllShown(false);setCount(list.length);
   const got:Got[]=[];let unclear=0;
   const one=list.length===1?'that':'those';
   try{let fam:FamilyMember[]=[];try{fam=(await apiGet<{profile:{family?:FamilyMember[]}}>('/api/bear/profile')).profile.family||[];}catch{/* read without family names */}
    for(let i=0;i<list.length;i+=5){
-    const req=await buildTriageRequest({files:list.slice(i,i+5)},fam);const r=await apiSend<TriageReply>('/api/bear/triage',req);
+    const req=await buildTriageRequest({files:list.slice(i,i+5),note},fam);const r=await apiSend<TriageReply>('/api/bear/triage',req);
     // A shopping list shows what is on it, so no line is hidden inside a task.
     for(const c of r.cards||[]){const buy=c.execution_payload?.shopping_list?.filter(Boolean)||[];const inside=buy.length?`includes ${buy.join(', ')}`:null;
      got.push(c.linkedFrom?{title:c.linkedFrom,note:`added to “${c.card_headline}”`}:{title:c.card_headline,note:[c.already?'already with Bear':null,inside].filter(Boolean).join(' · ')||null});}

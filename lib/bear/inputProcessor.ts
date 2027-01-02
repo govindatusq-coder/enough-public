@@ -30,10 +30,10 @@ export function preparePdfForVision(file:File):Promise<string>{
 export const base64Bytes=(dataUrl:string)=>Math.floor((dataUrl.length-dataUrl.indexOf(',')-1)*3/4);
 
 export type TriageItem={kind:'image'|'pdf'|'text';mime:string;data:string;name?:string};
-export interface TriageRequest{inputs:TriageItem[];currentDateTime:string;timeZone:string;familyProfile:FamilyMember[]}
+export interface TriageRequest{inputs:TriageItem[];currentDateTime:string;timeZone:string;familyProfile:FamilyMember[];note?:string}
 // Bundle what the person gave with their local date, time zone and family. (The server uses its own copy of the date and
 // family as the anchors; these travel along so a request is complete on its own.)
-export async function buildTriageRequest(input:{files?:File[];text?:string|null},familyProfile:FamilyMember[]=[],now=new Date()):Promise<TriageRequest>{
+export async function buildTriageRequest(input:{files?:File[];text?:string|null;note?:string|null},familyProfile:FamilyMember[]=[],now=new Date()):Promise<TriageRequest>{
  const files=(input.files||[]).slice(0,6);const inputs:TriageItem[]=[];   // one request carries at most 6 (callers send 5 at a time)
  const pdfs=files.filter(f=>f.type==='application/pdf');const pics=files.filter(f=>f.type.startsWith('image/'));
  for(const f of pdfs)inputs.push({kind:'pdf',mime:'application/pdf',data:await preparePdfForVision(f),name:f.name});
@@ -42,6 +42,8 @@ export async function buildTriageRequest(input:{files?:File[];text?:string|null}
  const text=input.text?cleanEmailInput(input.text):'';if(text)inputs.push({kind:'text',mime:'text/plain',data:text});
  const timeZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Sydney';}catch{return 'Australia/Sydney';}})();
  const currentDateTime=now.toLocaleString('en-AU',{timeZone,weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
- return {inputs,currentDateTime,timeZone,familyProfile};
+ // What she added about the photos (who it's for, what matters): read as her instructions, not as part of the page.
+ const note=input.note?.trim().slice(0,2000);
+ return {inputs,currentDateTime,timeZone,familyProfile,...(note?{note}:{})};
 }
 export const requestBytes=(r:TriageRequest)=>r.inputs.reduce((n,i)=>n+(i.kind==='text'?i.data.length:base64Bytes(i.data)),0);

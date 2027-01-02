@@ -19,7 +19,8 @@ export function webAnswerable(q:string,names:string[]=[]):boolean{
 import {anchorsFor,checkTriage,cleanEmailInput,triageJsonSchema,triageSystemPrompt,type CheckedCard,type FamilyMember} from './triage-core.ts';
 import {providerName} from '../ai/models.ts';
 
-export interface TriageInput{images:{mime:string;bytes:Uint8Array}[];documents:{mime:string;bytes:Uint8Array}[];text:string|null}
+export const NOTE_MARK='The parent’s own note about what they’ve sent:';
+export interface TriageInput{images:{mime:string;bytes:Uint8Array}[];documents:{mime:string;bytes:Uint8Array}[];text:string|null;note?:string|null}
 // conflict_flags: the deterministic critic's duplicates, clashes and tight transit for this card (amber pills).
 export interface TriageCardView{conflict_flags?:{kind:string;text:string}[];lookedUp?:{question:string;answer:string;source:{title:string;url:string}}|null;linkedFrom?:string|null;card_id:string;family_member:string|null;action_type:string;urgency:Light;hard_deadline:string|null;card_headline:string;ai_work_completed:string;execution_payload:CheckedCard['execution_payload'];confidence_score:number;missing_blocker:string|null;taskId:string|null;area:AreaKey;when:string;already:boolean}
 // items: what Bear wrote down from the source (so the person can see nothing was missed). unplaced: lines read but not yet filed
@@ -42,7 +43,9 @@ export async function triage(store:BearStore,provider:StructuredModelProvider|nu
  const used=(await store.list('ai_inferences',{where:[{column:'service',value:'Triage'}]})).filter(i=>Date.parse(i.createdAt)>=since).length;
  if(used>=DAILY_TRIAGE)throw new TriageError('That’s a lot of reading for one day. Bear will take more tomorrow.','limit',429);
  const {family,parentName,timeZone}=await familyOf(store);const a=anchorsFor(now,timeZone,family,parentName);
- const text=input.text?cleanEmailInput(input.text):null;const started=Date.now();
+ // Her own note about what she sent goes first, marked as hers, so it is followed rather than filed as a line of the page.
+ const note=input.note?.trim()?`${NOTE_MARK}\n"""\n${input.note.trim().slice(0,2000)}\n"""`:null;
+ const text=[note,input.text?cleanEmailInput(input.text):null].filter(Boolean).join('\n\n')||null;const started=Date.now();
  let raw:unknown;
  try{
   const r=await provider.extract({schema:triageJsonSchema as unknown as Record<string,unknown>,system:triageSystemPrompt(a),text,images:input.images,documents:input.documents,maxOutputTokens:32000,thinkingSummary:true,effort:'high',timeoutMs:150_000,maxRetries:1});

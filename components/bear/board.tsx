@@ -24,13 +24,20 @@ const DRAFT_KEY='bear-dump-draft';
 export interface DumpAgent{say:string;taskId:string|null;action:{label:string;href:string}|null;question:{taskId:string;id:string;text:string}|null;
  /** The reply card's heading. null when Bear only replied and made or changed nothing (a feeling, "wait", support). */
  heading?:string|null}
-export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,onDrop,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onDrop?:(text:string)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null;placed?:Record<string,{listId:string;title:string;icon:string}>})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[])=>void;filesBusy?:boolean}){
+export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here…',card=false,onFiles,filesBusy=false,onBusy,onDrop,withWhen=false}:{withWhen?:boolean;onBusy?:(busy:boolean)=>void;onDrop?:(text:string)=>void;onUnloaded:(r:{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null;placed?:Record<string,{listId:string;title:string;icon:string}>})=>void;say:Say;placeholder?:string;card?:boolean;onFiles?:(files:File[],note:string|null)=>void;filesBusy?:boolean}){
  const fileRef=useRef<HTMLInputElement>(null);
  const [text,setText]=useState('');const [busy,setBusy]=useState(false);const [failed,setFailed]=useState<string|null>(null);
  const [listening,setListening]=useState(false);const [canTalk,setCanTalk]=useState(false);const [hint,setHint]=useState<string|null>(null);const rec=useRef<Rec|null>(null);const via=useRef<'text'|'voice'>('text');
  const box=useRef<HTMLTextAreaElement>(null);
  // When she wants it done (the date button), sent with her words and cleared once Bear has them.
  const [when,setWhen]=useState<When>(NO_WHEN);const [where,setWhere]=useState('');
+ // Photos and PDFs she picked wait here with a preview until she taps the arrow, so she can add a note first (who it's for,
+ // what matters, what to leave out). Nothing goes to Bear on picking alone.
+ const [staged,setStaged]=useState<{file:File;url:string|null}[]>([]);
+ const stagedRef=useRef(staged);useEffect(()=>{stagedRef.current=staged;},[staged]);
+ useEffect(()=>()=>{for(const x of stagedRef.current)if(x.url)URL.revokeObjectURL(x.url);},[]);
+ function stage(files:File[]){setStaged(l=>[...l,...files.map(file=>({file,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}))].slice(0,20));setFailed(null);setTimeout(()=>box.current?.focus(),0);}
+ function unstage(i:number){setStaged(l=>{const x=l[i];if(x?.url)URL.revokeObjectURL(x.url);return l.filter((_,j)=>j!==i);});}
  useEffect(()=>{onBusy?.(busy);},[busy,onBusy]);
  // What she was typing survives the app closing mid-thought.
  const restored=useRef(false);
@@ -71,7 +78,14 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
   rec.current=r;via.current='voice';setHint(null);setListening(true);
  }
  async function unload(){
-  const t=text.trim();if(!t||busy)return;if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
+  const t=text.trim();
+  if(staged.length&&onFiles&&!busy&&!filesBusy){
+   if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
+   const note=[t,withWhen&&isSet(when)?`When: ${summary(when)}`:'',withWhen&&where.trim()?`Where: ${where.trim()}`:''].filter(Boolean).join('\n')||null;
+   const files=staged.map(x=>x.file);for(const x of staged)if(x.url)URL.revokeObjectURL(x.url);setStaged([]);setText('');setWhen(NO_WHEN);setWhere('');via.current='text';
+   onFiles(files,note);return;
+  }
+  if(!t||busy)return;if(listening){if(stopNative.current)stopNative.current();else rec.current?.stop();}
   setBusy(true);setFailed(null);onDrop?.(t);
   try{const r=await apiSend<{added:{id:string;title:string}[];already:{id:string;title:string}[];tip?:{taskId:string;text:string}|null;routed?:RoutedView|null;agent?:DumpAgent|null;suggestion?:import('./system-hint').SystemSuggestion|null;note?:string|null;action?:{label:string;href:string}|null;undoId?:string|null;asks?:import('./drop-asks').DropAsksView|null;placed?:Record<string,{listId:string;title:string;icon:string}>}>('/api/bear/board/dump',{text:t,via:via.current,...(withWhen&&isSet(when)?{when}:{}),...(withWhen&&where.trim()?{where:where.trim()}:{})});setText('');setWhen(NO_WHEN);setWhere('');via.current='text';onUnloaded(r);}
   catch(e){setFailed((e as Error).message||'Bear couldn’t take that just now.');}
@@ -79,24 +93,31 @@ export function BrainDumpInput({onUnloaded,say,placeholder='Brain dump it here�
  }
  // One box, like the design: type or talk, then the arrow. It grows as she writes more than a line.
  return <section className={card?'drop-card':`dump-box${text.includes('\n')||text.length>34?' tall':''}`} aria-label="Drop it here">
-  <label htmlFor="dump-text" className="sr-only">What’s on your mind?</label>
+  {staged.length>0&&<div className="drop-staged" role="group" aria-label={`${staged.length===1?'1 picture':`${staged.length} pictures`} ready for Bear`}>
+   <ul className="drop-staged-list">{staged.map((x,i)=><li key={i} className="drop-staged-item">
+    {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of her own photo (a blob: address), nothing to optimise */}
+    {x.url?<img src={x.url} alt=""/>:<span className="drop-staged-doc" aria-hidden="true">PDF</span>}
+    <button type="button" className="drop-staged-x" onClick={()=>unstage(i)} aria-label={`Remove ${x.file.name||'this picture'}`}>✕</button></li>)}</ul>
+   <p className="drop-staged-hint small">Add a note if you like, then tap the arrow.</p>
+  </div>}
+  <label htmlFor="dump-text" className="sr-only">{staged.length?'A note for Bear about this (optional)':'What’s on your mind?'}</label>
   <textarea id="dump-text" data-tour="drop-type" ref={box} value={text} rows={1} onChange={e=>{setText(e.target.value);if(!listening)via.current='text';}} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();unload();}}}
-   placeholder={listening?'Listening…':placeholder} disabled={busy} maxLength={12000}/>
+   placeholder={listening?'Listening…':staged.length?'Anything Bear should know? Who it’s for, what matters, what to skip (optional)':placeholder} disabled={busy} maxLength={12000}/>
   {withWhen&&isSet(when)&&<p className="when-chip"><button type="button" className="when-chip-text" onClick={()=>setWhen(NO_WHEN)} aria-label={`${summary(when)}. Remove`}><WhenChipIcon w={when}/> {summary(when)} <span aria-hidden="true" className="when-chip-x">✕</span></button></p>}
   {withWhen&&where&&<p className="when-chip"><button type="button" className="when-chip-text" onClick={()=>setWhere('')} aria-label={`${where}. Remove`}><PinGlyph size={18}/> {where} <span aria-hidden="true" className="when-chip-x">✕</span></button></p>}
   {card&&<span className="drop-spacer" aria-hidden="true"/>}
   {withWhen&&<WhereButton value={where} onChange={setWhere} disabled={busy}/>}
   {withWhen&&<WhenButton value={when} onChange={setWhen} title={text.trim().split('\n')[0].slice(0,80)} disabled={busy}/>}
-  {onFiles&&<><input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)onFiles(f);}}/>
-   <button type="button" className="dump-mic drop-attach" data-tour="drop-photo" onClick={()=>fileRef.current?.click()} aria-label="Add a photo or PDF" disabled={busy||filesBusy}>
+  {onFiles&&<><input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={e=>{const f=[...(e.target.files||[])];e.target.value='';if(f.length)stage(f);}}/>
+   <button type="button" className="dump-mic drop-attach" data-tour="drop-photo" onClick={()=>fileRef.current?.click()} aria-label={staged.length?'Add another photo or PDF':'Add a photo or PDF'} disabled={busy||filesBusy}>
     {filesBusy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>}</button></>}
   <button type="button" className={`dump-mic${listening?' on':''}`} data-tour="drop-voice" onClick={talk} aria-pressed={canTalk?listening:undefined} aria-label={listening?'Stop listening':canTalk?'Speak instead':'Speak (uses your keyboard’s microphone)'} disabled={busy}>
    {/* Mic, or a stop square while she's talking: one blurs into the other (icon-swap in bear.css). */}
    {listening?<svg key="stop" className="icon-swap" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/></svg>
     :<svg key="mic" className="icon-swap" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>}</button>
-  <button type="button" className="dump-go" data-tour="drop-go" onClick={unload} disabled={busy||!text.trim()} aria-label={busy?'Sorting it out':'Unload'}>
+  <button type="button" className="dump-go" data-tour="drop-go" onClick={unload} disabled={busy||filesBusy||(!text.trim()&&!staged.length)} aria-label={busy?'Sorting it out':staged.length?'Give to Bear':'Unload'}>
    {busy?<span className="dots" aria-hidden="true"><i/><i/><i/></span>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
-   <span className="sr-only">{busy?'Sorting it out…':'Unload'}</span></button>
+   <span className="sr-only">{busy?'Sorting it out…':staged.length?'Give to Bear':'Unload'}</span></button>
   {(hint||listening)&&<p className="dump-hint small" role="status" aria-live="polite">{listening?'Listening… tap the microphone again when you’re done.':hint}</p>}
   {failed&&<p className="note coral dump-fail" role="alert">{failed} Your words are still here. <button type="button" className="link-btn" onClick={unload}>Try again</button></p>}
  </section>;

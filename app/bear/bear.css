@@ -1914,3 +1914,13 @@
 .bear .ppl-jobs a{color:var(--navy);font-weight:600;text-decoration:none;}
 /* The "More below" cue never sits on an Undo (or any other) toast: the toast wins while it shows. */
 body:has(.undo-toast) .reveal-more{display:none;}
+/* Drop Bear: photos she picked wait in the box, with a preview, until she adds a note (or not) and taps the arrow. */
+.bear .drop-staged{order:-1;flex:1 0 100%;grid-column:1/-1;}
+.bear .drop-staged-list{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;}
+.bear .drop-staged-item{position:relative;width:64px;height:64px;border-radius:14px;overflow:hidden;background:var(--cream,#FFF7E8);box-shadow:0 0 0 1px rgba(16,42,67,.08);}
+.bear .drop-staged-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.bear .drop-staged-doc{display:grid;place-items:center;width:100%;height:100%;font-weight:700;font-size:13px;color:var(--navy);}
+.bear .drop-staged-x{position:absolute;top:3px;right:3px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:0;display:grid;place-items:center;font-size:12px;line-height:1;background:rgba(16,42,67,.72);color:#fff;}
+.bear .drop-staged-hint{margin:6px 0 0;color:var(--ink-3);}
+.bear .qc-staged{margin-bottom:8px;}
+.bear .drop-staged-add{display:grid;place-items:center;border:1.5px dashed rgba(16,42,67,.3);font-size:24px;color:var(--navy);min-height:0;padding:0;}

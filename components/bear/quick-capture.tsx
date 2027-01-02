@@ -91,7 +91,14 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
   apiSend<{ready:string[]}>('/api/bear/rre/ready',{taskIds:ids}).then(r=>setTurns(l=>l.map(x=>x.id===t.id?{...x,ready:r.ready}:x))).catch(()=>{/* the line is optional */});}},[turns]);
  const idsOf=(t:Turn)=>t.items.map(i=>i.taskId).filter((x):x is string=>!!x);
  const swap=(id:number,next:Item)=>patch(id,t=>({...t,items:t.items.map(x=>x.taskId===next.taskId?{...next,already:x.already}:x)}));
+ // Pictures she picked wait in the dock with a preview until she sends, so she can add a note first. Nothing is read on picking.
+ const [staged,setStaged]=useState<{file:File;url:string|null}[]>([]);
+ const stagedRef=useRef(staged);useEffect(()=>{stagedRef.current=staged;},[staged]);
+ useEffect(()=>()=>{for(const x of stagedRef.current)if(x.url)URL.revokeObjectURL(x.url);},[]);
+ function stage(files:File[]){setStaged(l=>[...l,...files.map(file=>({file,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}))]);setError(null);setTimeout(()=>document.getElementById('qc-text')?.focus(),0);}
+ function unstage(i:number){setStaged(l=>{const x=l[i];if(x?.url)URL.revokeObjectURL(x.url);return l.filter((_,j)=>j!==i);});}
  async function send(){
+  if(staged.length&&!busy){const note=text.trim()||null;const files=staged.map(x=>x.file);for(const x of staged)if(x.url)URL.revokeObjectURL(x.url);setStaged([]);setText('');try{rec.current?.stop();}catch{/* not listening */}usedVoice.current=false;void upload(files,note);return;}
   const body=text.trim();if(!body||busy)return;try{rec.current?.stop();}catch{/* not listening */}
   setError(null);setHint(false);setText('');const viaVoice=usedVoice.current;usedVoice.current=false;
   // Bear asked its one question about a picture: this message is the answer, and it becomes the task.
@@ -148,7 +155,7 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
  // Up to 20 pictures are read 5 at a time (the server takes about 4.5 MB per request, and 5 keeps each picture sharp enough to
  // read small print). Each batch is told what the earlier ones already found, so a notice that runs over several screenshots
  // is not listed twice. Cards appear as each batch finishes.
- async function runTriage(turnId:number,input:{files?:File[];text?:string}):Promise<boolean>{
+ async function runTriage(turnId:number,input:{files?:File[];text?:string;note?:string|null}):Promise<boolean>{
   const files=input.files||[];const batches:File[][]=[];for(let i=0;i<files.length;i+=TRIAGE_BATCH)batches.push(files.slice(i,i+TRIAGE_BATCH));if(!batches.length)batches.push([]);
   const acc:{view:TriageView|null}={view:null};const leftovers:string[]=[];
   for(let i=0;i<batches.length;i++){
@@ -156,7 +163,7 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
    patch(turnId,t=>({...t,triaging:true,batch:batches.length>1?`Reading pictures ${from}–${to} of ${files.length}…`:null}));
    const context=acc.view?.cards.length?`Earlier pictures in this same set have already been read. Already listed: ${acc.view.cards.map(c=>c.card_headline).join('; ')}. List only new things; leave out anything already listed.`:'';
    try{
-    const req=await buildTriageRequest({files:batches[i],text:[i===0?input.text||'':'',context].filter(Boolean).join('\n\n')||undefined},await familyProfile());
+    const req=await buildTriageRequest({files:batches[i],text:[i===0?input.text||'':'',context].filter(Boolean).join('\n\n')||undefined,note:input.note},await familyProfile());
     // The reading service can be busy for a moment when batches come one after another: wait and try the batch again
     // (twice at most) rather than stopping part-way.
     let r:TriageView&{code?:string}|null=null;
@@ -189,15 +196,15 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
  }
 
  // A photo, screenshot or PDF given in the chat: Bear reads the page and answers here, the same as for words.
- async function upload(files:File[]){
+ async function upload(files:File[],note:string|null=null){
   if(busy||!files.length)return;setError(null);setHint(false);setChanging(null);const list=files.slice(0,MAX_PICTURES);if(files.length>MAX_PICTURES)setError(`I’ll read the first ${MAX_PICTURES}. Send the rest after.`);
-  const turn={...blank(list.length>1?`${list.length} pictures`:list[0].name||'A photo'),file:true};setTurns(l=>[...l,turn]);
-  try{if(await runTriage(turn.id,{files:list}))return;}catch(e){setTurns(l=>l.filter(t=>t.id!==turn.id));setError((e as ApiError).message||'Bear could not read that. Try again.');return;}
+  const turn={...blank([list.length>1?`${list.length} pictures`:list[0].name||'A photo',note].filter(Boolean).join(': ')),file:true};setTurns(l=>[...l,turn]);
+  try{if(await runTriage(turn.id,{files:list,note}))return;}catch(e){setTurns(l=>l.filter(t=>t.id!==turn.id));setError((e as ApiError).message||'Bear could not read that. Try again.');return;}
   try{
    const ready=await shrinkAll(list);const total=ready.reduce((n,f)=>n+f.size,0);
    // A PDF cannot be made smaller here; say so plainly rather than let the upload fail.
    if(total>UPLOAD_BUDGET*1.15)throw new Error(ready.some(f=>f.type==='application/pdf')?'That PDF is too big to send with the pictures. Send it on its own.':'Those pictures are too big to send together. Try fewer at once.');
-   const form=new FormData();for(const f of ready)form.append('file',f);form.append('method',list[0].type==='application/pdf'?'upload':'screenshot');
+   const form=new FormData();for(const f of ready)form.append('file',f);form.append('method',list[0].type==='application/pdf'?'upload':'screenshot');if(note)form.append('text',note);
    const r=await apiForm<Result>('/api/bear/captures',form);
    patch(turn.id,t=>({...t,busy:false,items:r.sorted||[],found:[],other:otherFor(r),page:r.page||null}));onChanged();
   }catch(e){setTurns(l=>l.filter(t=>t.id!==turn.id));setError((e as ApiError).message||'Bear could not read that. Try again.');}
@@ -288,14 +295,22 @@ export function QuickCapture({onChanged,hero,links,initial}:{onChanged:()=>void;
   <div className="chat-dock">
    {error&&<p className="note" role="alert" style={{marginBottom:8}}>{error}</p>}
    {hint&&!voice&&!text&&<p className="qc-hint" role="status">Tap the microphone on your keyboard and say it. Bear will take it from there.</p>}
+   {staged.length>0&&<div className="drop-staged qc-staged" role="group" aria-label={`${staged.length===1?'1 picture':`${staged.length} pictures`} ready for Bear`}>
+    <ul className="drop-staged-list">{staged.map((x,i)=><li key={i} className="drop-staged-item">
+     {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of her own photo (a blob: address), nothing to optimise */}
+     {x.url?<img src={x.url} alt=""/>:<span className="drop-staged-doc" aria-hidden="true">PDF</span>}
+     <button type="button" className="drop-staged-x" onClick={()=>unstage(i)} aria-label={`Remove ${x.file.name||'this picture'}`}>✕</button></li>)}
+     <li><button type="button" className="drop-staged-item drop-staged-add" onClick={openPicker} aria-label="Add another picture">+</button></li></ul>
+    <p className="drop-staged-hint small">Add a note if you like, then send.</p>
+   </div>}
    <form className="qc-pill" onSubmit={e=>{e.preventDefault();void send();}}>
     <label htmlFor="qc-text" className="sr-only">What do you need to do?</label>
-    <textarea id="qc-text" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void send();}}} placeholder={listening?'Listening…':last?.other?.kind==='ask'&&!last.other.answered?'e.g. “Pay the $25 by Friday”':changing!==null?'e.g. “the dentist is urgent”':started&&last?.other?.kind!=='closing'?'Anything else?':'What do you need to do?'} rows={1} maxLength={20000} disabled={busy}/>
+    <textarea id="qc-text" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void send();}}} placeholder={listening?'Listening…':staged.length?'Anything Bear should know? (optional)':last?.other?.kind==='ask'&&!last.other.answered?'e.g. “Pay the $25 by Friday”':changing!==null?'e.g. “the dentist is urgent”':started&&last?.other?.kind!=='closing'?'Anything else?':'What do you need to do?'} rows={1} maxLength={20000} disabled={busy}/>
     {/* The microphone is always there. Where the browser can't listen itself, it opens the keyboard, whose own microphone can. */}
     <button type="button" className={`qc-go qc-voice${listening?' on':''}`} onClick={()=>{if(voice){listen();return;}document.getElementById('qc-text')?.focus();setHint(true);}} aria-pressed={voice?listening:undefined} aria-label={listening?'Stop listening':'Say it'}><MicIcon/></button>
-    {text.trim()&&<button type="submit" className="qc-go" disabled={busy} aria-label={changing!==null?'Change it':'Give it to Bear'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>}
+    {(text.trim()||staged.length>0)&&<button type="submit" className="qc-go" disabled={busy} aria-label={changing!==null&&!staged.length?'Change it':'Give it to Bear'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>}
    </form>
-   <input id="qc-file" type="file" className="sr-only" accept="image/*,application/pdf" multiple aria-label="Add photos or a file" tabIndex={-1} onChange={e=>{const fs=[...(e.target.files||[])];e.target.value='';if(fs.length)void upload(fs);}}/>
+   <input id="qc-file" type="file" className="sr-only" accept="image/*,application/pdf" multiple aria-label="Add photos or a file" tabIndex={-1} onChange={e=>{const fs=[...(e.target.files||[])];e.target.value='';if(fs.length)stage(fs);}}/>
    {links?.(openPicker)}
   </div>
  </div>;

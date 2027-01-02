@@ -12,6 +12,7 @@ export const maxDuration=300;
 const MAX_ITEM=4.4*1024*1024;
 const schema=z.object({
  inputs:z.array(z.object({kind:z.enum(['image','pdf','text']),mime:z.string().max(60),data:z.string().max(Math.ceil(MAX_ITEM*1.4)),name:z.string().max(200).optional()}).strict()).min(1).max(6),
+ note:z.string().max(2000).optional(),
  currentDateTime:z.string().max(80).optional(),timeZone:z.string().max(60).optional(),familyProfile:z.unknown().optional(),
 }).strict();
 const IMAGE=/^image\/(jpeg|png|webp|gif)$/;
@@ -32,7 +33,7 @@ export const POST=(req:Request)=>withBear(req,async({store,provider})=>{
   else if(i.kind==='pdf'&&i.mime==='application/pdf'&&bytes[0]===0x25)documents.push({mime:'application/pdf',bytes});
   else return json({error:'Bear can read photos (JPEG, PNG, WebP) and PDFs.',code:'unsupported'},415);
  }
- try{return json(await triage(store,provider,{images,documents,text:texts.join('\n\n')||null},new Date(),provider?researcherFromEnv():null),201);}
+ try{return json(await triage(store,provider,{images,documents,text:texts.join('\n\n')||null,note:body.data.note?.trim()||null},new Date(),provider?researcherFromEnv():null),201);}
  // No AI key is an expected state, not a failure: said plainly with 200 so the app can use its older reading quietly.
  catch(e){if(e instanceof TriageError)return json({error:e.message,code:e.code},e.code==='missing_key'?200:e.status);throw e;}
 },{write:true});

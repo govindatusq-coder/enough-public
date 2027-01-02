@@ -37,6 +37,10 @@ export function CaptureSheet(){
  const [manual,setManual]=useState({what:'',when:'',who:'',amount:''});
  const [listening,setListening]=useState(false);const [transcript,setTranscript]=useState('');const [interim,setInterim]=useState('');const recRef=useRef<Recognition|null>(null);const voiceSupported=recognitionCtor()!==null;
  const fileRef=useRef<HTMLInputElement>(null);const [pending,setPending]=useState<{method:string;accept:string;capture?:string}|null>(null);
+ // A photo or file she picked waits here, with a preview, until she adds a note (or not) and gives it to Bear.
+ const [staged,setStaged]=useState<{file:File;method:string;url:string|null}|null>(null);
+ useEffect(()=>()=>{if(staged?.url)URL.revokeObjectURL(staged.url);},[staged]);
+ function stageFile(file:File,method:string){setStaged({file,method,url:file.type.startsWith('image/')?URL.createObjectURL(file):null});setError(null);setTimeout(()=>{const el=document.getElementById('quick-text');el?.scrollIntoView({block:'center',behavior:'smooth'});el?.focus();},0);}
  const first=params.get('first')==='1';const [outcome,setOutcome]=useState<Outcome|null>(null);
  useEffect(()=>{apiGet<{aiAvailable:boolean}>('/api/bear/profile').then(p=>setAiAvailable(p.aiAvailable)).catch(e=>{if(e.status===401)router.replace('/bear/signin');else setAiAvailable(false);});},[router]);
  const close=useCallback(()=>router.push(first?'/bear/home':'/bear/home'),[router,first]);
@@ -94,11 +98,18 @@ const finish=useCallback((result:CaptureResult)=>{
     </section>}
     {error&&<div style={{marginTop:14}}><ErrorCard message={error}/></div>}
     {!online&&<p className="note" style={{marginTop:14}} role="status">You&rsquo;re offline. Bear will be here when you&rsquo;re back.</p>}
-    {mode==='menu'&&<form className="quick-box glass-strong" onSubmit={e=>{e.preventDefault();if(text.trim())submitText('text',text);}}>
-     <label htmlFor="quick-text" className="sr-only">What&rsquo;s on your mind?</label>
-     <textarea id="quick-text" value={text} onChange={e=>setText(e.target.value)} placeholder="What&rsquo;s on your mind? Type, paste or dictate. A bill, a school note, a to-do, anything." maxLength={20000} rows={4}/>
+    {mode==='menu'&&<form className="quick-box glass-strong" onSubmit={e=>{e.preventDefault();if(staged){const s=staged;setStaged(null);void submitFile(s.file,s.method,text.trim()||null);}else if(text.trim())submitText('text',text);}}>
+     {staged&&<div className="drop-staged" role="group" aria-label="Ready for Bear">
+      <ul className="drop-staged-list"><li className="drop-staged-item">
+       {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of her own photo (a blob: address), nothing to optimise */}
+       {staged.url?<img src={staged.url} alt=""/>:<span className="drop-staged-doc" aria-hidden="true">PDF</span>}
+       <button type="button" className="drop-staged-x" onClick={()=>setStaged(null)} aria-label={`Remove ${staged.file.name||'this picture'}`}>✕</button></li></ul>
+      <p className="drop-staged-hint small">Add a note if you like, then give it to Bear.</p>
+     </div>}
+     <label htmlFor="quick-text" className="sr-only">{staged?'A note for Bear about this (optional)':'What’s on your mind?'}</label>
+     <textarea id="quick-text" value={text} onChange={e=>setText(e.target.value)} placeholder={staged?'Anything Bear should know? Who it’s for, what matters, what to skip (optional)':'What’s on your mind? Type, paste or dictate. A bill, a school note, a to-do, anything.'} maxLength={20000} rows={4}/>
      {params.get('shared')==='1'&&<p className="small" role="status" style={{margin:'0 0 6px',color:'var(--teal)',fontWeight:600}}>Shared with Bear. Check it, then give it over.</p>}
-     <div className="quick-actions"><span className="faint">No dates or times needed. Bear works the rest out.</span><Button variant="coral" type="submit" disabled={!text.trim()}>{brand.giveIt}</Button></div>
+     <div className="quick-actions"><span className="faint">No dates or times needed. Bear works the rest out.</span><Button variant="coral" type="submit" disabled={!text.trim()&&!staged}>{brand.giveIt}</Button></div>
     </form>}
     {mode==='menu'&&<Fold id="capture" open={params.get('more')==='1'} style={{marginTop:10}} summary="Other ways: say it, photo, screenshot, PDF"><div className="glass-strong" style={{padding:'8px 16px',marginTop:4}}>
      {[...options].sort((a,b)=>Number(('unavailable' in a&&a.unavailable)||(a.file&&aiAvailable===false))-Number(('unavailable' in b&&b.unavailable)||(b.file&&aiAvailable===false))).map(o=>{const off=Boolean(('unavailable' in o&&o.unavailable)||(o.file&&aiAvailable===false));return <button key={o.key} type="button" className="row" style={{width:'100%',textAlign:'left',opacity:off?.55:1}} onClick={()=>pick(o)} aria-disabled={off} disabled={off}>
@@ -106,7 +117,7 @@ const finish=useCallback((result:CaptureResult)=>{
       <span className="grow"><span className="title">{o.label}</span><br/><span className="faint">{off?(o.file?'Needs the AI service connected':'Coming soon'):o.sub}</span></span>
       {!off&&<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" style={{color:'var(--ink-3)'}}><path d="M9 6l6 6-6 6"/></svg>}
      </button>;})}
-     <input ref={fileRef} type="file" className="sr-only" accept={pending?.accept||'image/*'} {...(pending?.capture?{capture:pending.capture as 'environment'}:{})} aria-label="Choose a file" onChange={e=>{const f=e.target.files?.[0];if(f&&pending)submitFile(f,pending.method);e.target.value='';}}/>
+     <input ref={fileRef} type="file" className="sr-only" accept={pending?.accept||'image/*'} {...(pending?.capture?{capture:pending.capture as 'environment'}:{})} aria-label="Choose a file" onChange={e=>{const f=e.target.files?.[0];if(f&&pending)stageFile(f,pending.method);e.target.value='';}}/>
     </div></Fold>}
     {aiAvailable===false&&mode==='menu'&&<p className="faint" style={{marginTop:12}}>Pictures and PDFs need the AI service connected. Typed, pasted and spoken things work now.</p>}
     {mode==='text'&&<form onSubmit={e=>{e.preventDefault();submitText('text',text);}} style={{marginTop:14}}>
