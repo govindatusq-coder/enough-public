@@ -201,7 +201,7 @@ export async function dropBear(store:BearStore,provider:StructuredModelProvider|
  if(ag&&input.where&&ag.created&&ag.taskId)await applyWhere(store,[ag.taskId],input.where);
  let action:DumpAgent['action']=null;let lead:string|null=null;let worn=false;let changed=false;const updated:string[]=[];
  // Everything that isn't a task, in order.
- const open=await openTasks(store);
+ const open=await openTasks(store,{resting:true});
  asides.unshift(...remembered);
  for(const s of segs){
   if(s.mode==='task'||known.has(s))continue;

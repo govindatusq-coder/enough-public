@@ -160,7 +160,7 @@ export function fallbackPlan(task:Task,ctx:Ctx,now:Date):Plan|null{
  catch{return null;}
 }
 async function rows(store:BearStore,now:Date){
- const ctx=await ctxOf(store,now);const tasks=await openTasks(store);
+ const ctx=await ctxOf(store,now);const tasks=await openTasks(store,{now});
  const out:{task:Task;plan:Plan;status:RStatus}[]=[];
  for(const t of tasks){
   let plan:Plan|null=null;try{plan=await ensurePlan(store,t,ctx,now);}catch(e){console.error('[bear] plan failed',t.id,(e as Error)?.message);plan=fallbackPlan(t,ctx,now);}

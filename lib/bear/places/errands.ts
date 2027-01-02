@@ -7,7 +7,7 @@
 import type {PlaceBook,Place} from './model.ts';
 
 // The parts of a task this needs (the stored Task has many more).
-export interface ErrandTask{id:string;title:string;status:string;listId?:string|null;alsoIn?:string[]|null;snoozedUntil?:string|null;
+export interface ErrandTask{id:string;title:string;status:string;listId?:string|null;alsoIn?:string[]|null;snoozedUntil?:string|null;restUntil?:string|null;
  readiness?:'needs_info'|'waiting'|null;notes?:string|null;dueAt?:string|null;dueTime?:string|null;
  delegation?:{status:string;to:string}|null;sharedOut?:{mode:'info'|'action'|'transfer';to:string}|null;
  collection?:Collection|null;sensitive?:boolean}
@@ -29,6 +29,7 @@ export const isSensitive=(text:string)=>SENSITIVE.test(text);
 export function actionable(t:ErrandTask,today:string){
  if(t.status!=='open')return false;
  if(t.snoozedUntil&&t.snoozedUntil>today)return false;
+ if(t.restUntil&&t.restUntil>today)return false;   // a routine's next round, resting until its day
  if(t.readiness==='waiting'||t.readiness==='needs_info')return false;
  if(t.delegation&&['ACCEPTED','COMPLETED'].includes(t.delegation.status))return false;
  if(t.sharedOut?.mode==='transfer')return false;   // given away outright. Only asked (not yet accepted): still hers

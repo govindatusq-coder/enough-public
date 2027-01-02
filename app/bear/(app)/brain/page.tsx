@@ -121,7 +121,8 @@ export default function BearBrain(){
  const prio=brain.priority.filter(i=>byId.has(i.id));
  // Her routines: what comes round again, by how often.
  // One she only tapped in onboarding, with nothing said about it yet, isn't a routine until she says when it happens.
- const routines=[...byId.values()].filter(t=>t.repeat&&!blankStarter(t));
+ // Resting ones (next rounds off her lists until their day) still show here, with when they come back.
+ const routines=[...byId.values(),...(board.resting||[]).filter(t=>!byId.has(t.id))].filter(t=>t.repeat&&!blankStarter(t));
  const starters=[...byId.values()].filter(t=>t.repeat&&blankStarter(t));const invite=starters.find(t=>t.id===inviting)||null;
  const notForMe=async(id:string)=>{try{await apiSend(`/api/bear/tasks/${id}/drop`,{});setInviting(null);load();}catch(e){say((e as Error).message);}};
  const rhythm=([['Every day',['day','weekday']],['Every week',['week','fortnight']],['Every month',['month']],['Every year',['year']]] as const).map(([h,ks])=>({h,items:routines.filter(t=>(ks as readonly string[]).includes(t.repeat!)).sort((a,b)=>(a.dueAt||'9').localeCompare(b.dueAt||'9'))})).filter(g=>g.items.length);
@@ -201,7 +202,7 @@ export default function BearBrain(){
    </nav>
    {tool==='routines'&&<section className="v2-card brain-panel" aria-label="Routines">
     {<RhythmRoutines say={say} onCount={setKept} onChanged={()=>{setToCheck(n=>Math.max(0,n-1));void load();}}/>}
-    {(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><Safe key={t.id} fallback={plain(t.id,t.title)}><li><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
+    {(rhythm.length?rhythm.map(g=><div key={g.h} className="v2-rhythm"><h3 className="small muted" style={{margin:'8px 4px 2px'}}>{g.h}</h3><ul className="v2-plist">{g.items.map(t=><Safe key={t.id} fallback={plain(t.id,t.title)}><li><div className="routine-row"><Link href={`/bear/brain/${t.id}`} className="v2-prow"><i className="v2-dot" style={{background:dotColour.green}} aria-hidden="true"/><span className="v2-prow-main"><strong>{t.title}</strong><span>{routineWords(t)}{t.dueAt?` · next ${formatAU(t.dueAt,'short')}${t.dueTime?`, ${clock(t.dueTime)}`:''}`:''}{t.backOn?` · back on your list ${formatAU(t.backOn,'short')}`:''}{binsLine(t)?` · ${binsLine(t)}`:''}</span></span><span className="v2-chev" aria-hidden="true">{Icon.chevron()}</span></Link>
       <button type="button" className="routine-edit" aria-label={`Change when: ${t.title}`} aria-expanded={editing===t.id} onClick={()=>setEditing(e=>e===t.id?null:t.id)}>✎</button></div>
       {editing===t.id?<RoutineEdit task={t} timeZone={board.timeZone} onSaved={load} onClose={()=>setEditing(null)} say={say}/>:asking===t.id&&schools!==null&&<RoutineAsk key={JSON.stringify(t.routine||{})+(t.dueAt||'')+(t.dueTime||'')} task={t} timeZone={board.timeZone} schools={schools} onSaved={load} say={say}/>}</li></Safe>)}</ul></div>)
      :!starters.length&&!kept&&<p className="faint" style={{padding:'4px 4px 12px'}}>Nothing repeats yet. Tell Drop Bear things like “bins go out every Tuesday” and they’ll come round by themselves.</p>)}

@@ -9,6 +9,7 @@ import {stamp} from '../store/store.ts';
 import {ensureProfile} from './profile.ts';
 import {setRemind} from '../reminders/service.ts';
 import {zoned} from '../reminders/timing.ts';
+import {comesBack} from '../rhythm/rest.ts';
 
 export const REPEATS=['day','weekday','week','fortnight','month','year'] as const;
 export type Repeat=typeof REPEATS[number];
@@ -66,7 +67,8 @@ async function remindAsAsked(store:BearStore,id:string,when:Pick<When,'date'|'ti
  if(!t?.remind?.on)await setRemind(store,id,{action:'on'},now).catch(()=>null);
 }
 
-// A repeating task, ticked off: the next one is there straight away, with the same time, urgency and early reminder.
+// A repeating task, ticked off: the next one is made straight away, with the same time, urgency and early reminder, and rests
+// off her lists until a day or so before it's due (lib/bear/rhythm/rest.ts), so ticking it off leaves her list lighter.
 export async function repeatNext(store:BearStore,done:Task,now=new Date()):Promise<Task|null>{
  if(!done.repeat)return null;
  const tz=(await ensureProfile(store)).lifeRhythm?.timezone||'Australia/Sydney';const today=todayISO(tz,now);
@@ -80,7 +82,7 @@ export async function repeatNext(store:BearStore,done:Task,now=new Date()):Promi
  const project=await store.insert('projects',stamp<Project>(store.userId,{areaKey:old?.areaKey||'me',title:done.title,status:'active',dueAt:null,resourceDocumentIds:[],billId:null,captureId:null,priority:null,order:done.rank??0}));
  const task=await store.insert('tasks',stamp<Task>(store.userId,{projectId:project.id,kind:done.kind,title:done.title,status:'open',dueAt:next,dueTime:done.dueTime??null,estimatedMinutes:done.estimatedMinutes,cognitiveEffort:done.cognitiveEffort,
   forPerson:done.forPerson,isDemo:done.isDemo,setupBy:'user',timing:'time_sensitive',size:done.size||'one_go',load:done.load??null,listId:done.listId??null,rank:done.rank,notes:done.notes??null,
-  repeat:done.repeat,early:done.early??null,
+  repeat:done.repeat,early:done.early??null,restUntil:comesBack(done.repeat,next,done.early,today),
   // Her checklist comes round again, unticked (the rooms to clean, the regulars to buy), and so does "it's one job".
   ...(done.items?.length?{items:done.items.map(i=>({...i,done:false,doneAt:null}))}:{}),...(done.oneJob?{oneJob:true}:{}),...(done.routine?{routine:done.routine}:{}),...(done.routineStarter?{routineStarter:done.routineStarter}:{}),...(done.light?.level==='red'?{light:{level:'red' as const,at:now.toISOString()}}:{}),sorted:done.sorted,confirmedFields:['dueAt']}));
  await remindAsAsked(store,task.id,{date:next,time:done.dueTime??null,urgent:done.light?.level==='red',early:done.early??null},tz,now);

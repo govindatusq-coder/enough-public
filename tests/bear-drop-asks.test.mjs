@@ -40,7 +40,9 @@ test('Restock stimulant medication lands in Wellbeing and asks if it comes round
  await setRepeat(s,t.id,'month',NOW);assert.equal((await s.get('tasks',t.id)).repeat,'month');
  assert.equal((await dropAsks(s,r)).repeat,null,'asked once: it repeats now');
  await completeTask(s,{taskId:t.id,method:null,expectNext:null},NOW);
- const next=(await openTasks(s)).find(x=>/medication/i.test(x.title));assert.ok(next,'next month’s is there');assert.notEqual(next.id,t.id);
+ // Next month's is made, but rests off her lists until a few days before it's due (lib/bear/rhythm/rest.ts).
+ const next=(await openTasks(s,{resting:true})).find(x=>/medication/i.test(x.title));assert.ok(next,'next month’s is there');assert.notEqual(next.id,t.id);
+ assert.ok(next.restUntil,'resting until its day');assert.ok(!(await openTasks(s)).some(x=>/medication/i.test(x.title)),'her list is clear');
 });
 test('a grocery list can be kept as a master list; its regulars come back with one tap',async()=>{
  const s=await user();

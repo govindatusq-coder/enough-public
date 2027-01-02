@@ -8,5 +8,5 @@ export const dynamic='force-dynamic';
 export const POST=(req:Request)=>withBear(req,async({store})=>{
  const {minutes}=z.object({minutes:z.number().int().min(1).max(240)}).strict().parse(await readJson(req));
  const now=new Date();const zone=await timeZoneOf(store);
- return json({minutes,...pickMoments(await openTasks(store),minutes,now,zone,todayISO(zone,now))});
+ return json({minutes,...pickMoments(await openTasks(store,{now}),minutes,now,zone,todayISO(zone,now))});
 });

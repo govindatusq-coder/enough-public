@@ -317,6 +317,14 @@ export async function reopenTask(store:BearStore,taskId:string){
  for(const e of await store.list('value_ledger',{where:[{column:'kind',value:'wealth'}]}))if(e.sourceTaskId===task.id)await store.remove('value_ledger',e.id);
  const bill=(await store.list('bills',{where:[{column:'task_id',value:task.id}]}))[0]||null;
  if(bill)await store.update('bills',bill.id,{status:'watching',paidAt:null});
+ // Undo on a routine: the next round Bear made when it was ticked off goes again (only that one, made within a minute of the
+ // tick and still untouched), so undo never leaves two of the same routine.
+ if(task.repeat){const at=Date.parse(task.updatedAt);
+  for(const o of await store.list('tasks',{where:[{column:'status',value:'open'}]}))
+   if(o.id!==task.id&&o.repeat===task.repeat&&o.title===task.title&&Math.abs(Date.parse(o.createdAt)-at)<60e3&&!o.progress&&!o.items?.some(i=>i.done)){
+    await store.remove('tasks',o.id).catch(()=>null);const op=await store.get('projects',o.projectId).catch(()=>null);
+    if(op&&op.id!==task.projectId&&!(await store.list('tasks',{where:[{column:'project_id',value:op.id}]})).length)await store.remove('projects',op.id).catch(()=>null);
+    for(const r of await store.list('reminders',{where:[{column:'task_id',value:o.id}]}).catch(()=>[]))await store.remove('reminders',r.id).catch(()=>null);}}
  const items=task.items?.map(i=>({...i,done:false,doneAt:null}));
  const next=await store.update('tasks',task.id,{status:'open',...(items?{items}:{})});
  await reopenLoad(store,next);

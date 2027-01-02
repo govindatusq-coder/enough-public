@@ -240,9 +240,12 @@ export function useBoardActions(board:BoardView|null,setBoard:(f:(b:BoardView|nu
  const actions:RowActions={
   say,refresh:()=>{reload();},
   complete(t){local(a=>a.filter(x=>x.id!==t.id));setBoard(b=>b?{...b,doneToday:[{id:t.id,title:t.title},...b.doneToday]}:b);
-   apiSend<{archived?:{id:string;title:string}[]}>(`/api/bear/tasks/${t.id}/complete`,{method:null}).then(r=>{const undo=()=>apiSend(`/api/bear/tasks/${t.id}/reopen`,{}).then(()=>reload()).catch(fail);
+   apiSend<{archived?:{id:string;title:string}[];next?:{backOn?:string|null}|null}>(`/api/bear/tasks/${t.id}/complete`,{method:null}).then(r=>{const undo=()=>apiSend(`/api/bear/tasks/${t.id}/reopen`,{}).then(()=>reload()).catch(fail);
     // The last job on a list: the list is finished and puts itself away. Undo brings back the job and the list.
-    const gone=r.archived||[];if(!gone.length){say(`Done: ${t.title}`,undo);return;}
+    const gone=r.archived||[];
+    // A routine: her list stays clear, and she's told when it's back (lib/bear/rhythm/rest.ts).
+    const back=r.next?.backOn?` Off your list until ${formatAU(r.next.backOn,'weekday').slice(0,3)} ${formatAU(r.next.backOn,'short')}.`:'';
+    if(!gone.length){say(`Done: ${t.title}.${back}`,undo);if(r.next)reload();return;}
     say(gone.length===1?`${gone[0].title} is all done, so Bear has archived it.`:`${gone.map(g=>g.title).join(' and ')} are all done, so Bear has archived them.`,undo);reload();}).catch(fail);},
   rename(t,title){local(a=>a.map(x=>x.id===t.id?{...x,title}:x));apiSend(`/api/bear/tasks/${t.id}`,{title},'PATCH').catch(fail);},
   move(t,listId,index){

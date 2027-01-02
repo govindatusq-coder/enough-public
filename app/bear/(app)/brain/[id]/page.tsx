@@ -74,10 +74,11 @@ export default function ResponsibilityPage({params}:{params:Promise<{id:string}>
   try{await apiSend(`/api/bear/tasks/${id}/complete`,{method:null});await load();setCheck('ticked');confetti(document.querySelector('.v2-detail-title'));}
   catch(e){const m=(e as Error).message||'';if(/already/i.test(m)){await load();setCheck('ticked');}else{setErr('That didn’t save. Nothing was lost; try again.');setCheck('ask');}}
   finally{ticking.current=false;}},[id,load]);
- // A routine ticked off: the next one comes round straight away, and she can open it.
+ // A routine ticked off: the next one is made straight away (resting off her lists until its day), and she can open it.
  async function routineDone(){setBusy('done');setErr(null);
-  try{const r=await apiSend<{next?:{id:string;dueAt:string|null}|null}>(`/api/bear/tasks/${id}/complete`,{method:null});await load();confetti(document.querySelector('.v2-detail-title'));
-   if(r.next){setNextId(r.next.id);setSaved(`Done. The next one is ${r.next.dueAt?fmt(r.next.dueAt):'in your routines'}.`);}else setSaved('Done.');}
+  try{const r=await apiSend<{next?:{id:string;dueAt:string|null;backOn?:string|null}|null}>(`/api/bear/tasks/${id}/complete`,{method:null});await load();confetti(document.querySelector('.v2-detail-title'));
+   // Her list stays clear: the next one rests until a day or so before it's due, then comes back by itself.
+   if(r.next){setNextId(r.next.id);setSaved(r.next.backOn&&r.next.dueAt?`Done. It’s off your list until ${fmt(r.next.backOn)}, ready for ${fmt(r.next.dueAt)}.`:`Done. The next one is ${r.next.dueAt?fmt(r.next.dueAt):'in your routines'}.`);}else setSaved('Done.');}
   catch{setErr('That didn’t save. Nothing was lost; try again.');}finally{setBusy(null);}}
  async function untick(){try{await apiSend(`/api/bear/tasks/${id}/reopen`,{});await load();setCheck(null);}catch{setErr('That didn’t undo. Try again.');}}
  async function notYet(){apiSend('/api/bear/checkin',{taskId:id},'PUT').catch(()=>{});setCheck('later');}

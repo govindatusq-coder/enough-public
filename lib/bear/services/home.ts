@@ -1,3 +1,4 @@
+import {isResting} from '../rhythm/rest.ts';
 import {daysBetween,localParts,relativeDay,todayISO} from '../domain/dates.ts';
 import {overdueDays,overdueLabel} from '../domain/overdue.ts';
 import {areaTiles,type AreaTile} from './areas.ts';
@@ -38,7 +39,8 @@ export interface HomeView{
 export async function homeView(store:BearStore,now=new Date(),fallbackName=''):Promise<HomeView>{
  const profile=await ensureProfile(store);const tz=profile.lifeRhythm.timezone||'Australia/Sydney';const today=todayISO(tz,now);const dayMode=activeDayMode(profile,today);
  const bills=await store.list('bills',{where:[{column:'status',op:'in',value:['watching','due_soon']}],orderBy:{column:'due_at'}});
- const allOpen=await store.list('tasks',{where:[{column:'status',value:'open'}]});
+ // A routine's next round resting until its day (lib/bear/rhythm/rest.ts) stays out of Home too.
+ const allOpen=(await store.list('tasks',{where:[{column:'status',value:'open'}]})).filter(t=>!isResting(t,today));
  const stepIds=new Set((await store.list('task_dependencies')).map(d=>d.dependsOnTaskId));
  const wished=allOpen.filter(t=>t.wishlist&&!stepIds.has(t.id));
  // Things the person told Bear in their own words are never met with "What would make this feel sorted?" (older ones are

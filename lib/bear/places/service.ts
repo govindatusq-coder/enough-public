@@ -67,7 +67,7 @@ export async function placeFeedback(store:BearStore,f:{placeId:string|null;taskI
  return saveBook(store,{...book,feedback:[...keep,{...f,at:now.toISOString(),until}]});
 }
 
-const errandOf=(t:Task):ErrandTask&{estimatedMinutes?:number}=>({id:t.id,title:t.title,status:t.status,listId:t.listId??null,alsoIn:t.alsoIn??null,snoozedUntil:t.snoozedUntil??null,
+const errandOf=(t:Task):ErrandTask&{estimatedMinutes?:number}=>({id:t.id,title:t.title,status:t.status,listId:t.listId??null,alsoIn:t.alsoIn??null,snoozedUntil:t.snoozedUntil??null,restUntil:t.restUntil??null,
  readiness:t.readiness??null,dueAt:t.dueAt,dueTime:t.dueTime??null,delegation:t.delegation?{status:t.delegation.status,to:t.delegation.to}:null,
  sharedOut:t.sharedOut?{mode:t.sharedOut.mode,to:t.sharedOut.to}:null,collection:t.collection??null,sensitive:isSensitive(t.title+' '+(t.notes||'')),estimatedMinutes:t.estimatedMinutes});
 async function context(store:BearStore){

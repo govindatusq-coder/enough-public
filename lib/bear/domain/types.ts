@@ -289,6 +289,8 @@ export interface Task extends Owned{
  research?:import('../research/model.ts').Research|null;notes?:string|null;estimatedMinutes:number;cognitiveEffort:'low'|'medium'|'high';forPerson:string|null;isDemo:boolean;items?:ShoppingItem[];/** She said a broad thing is one job: Bear stops asking what's involved. */oneJob?:boolean|null;estimatedCents?:number|null;setupBy?:'bear'|'user';part?:{of:Id;index:number;total:number}|null;timing?:'time_sensitive'|'flexible';size?:'one_go'|'bigger';nudge?:{every:'week'|'fortnight'|'month'}|null;nudgeChoice?:'none'|'nudge'|'day'|null;buyWhen?:'now'|null;wishlist?:{since:ISODate;checkBackAt:ISODate|null}|null;load?:LoadGraph|null;order?:number;
  // Priority Engine state: "Not today" snoozes, how often it was put off, and the person's own say on importance.
  snoozedUntil?:ISODate|null;postpones?:number;importance?:Importance|null;
+ // A routine's next round, made when the last one was ticked off, rests off her lists until this day (lib/bear/rhythm/rest.ts).
+ restUntil?:ISODate|null;
  // The person accepted "I can take more of this": Bear brings it back in smaller steps.
  bearSupport?:'more'|null;
  // A school form the person gave Bear for this responsibility: where the original and the prepared copy are kept, and what Bear did

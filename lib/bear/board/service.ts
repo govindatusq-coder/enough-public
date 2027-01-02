@@ -18,18 +18,24 @@ import {planCapture,type RouteDecision} from '../lists/router.ts';
 import {applyRoute,routingContext,type Routed} from '../lists/service.ts';
 import {archiveFinished} from '../lists/progress-service.ts';
 import {healLists} from '../lists/heal.ts';
+import {isResting} from '../rhythm/rest.ts';
 import {LIST_ICONS,iconForList,learnChoice,listsOf,minutesFor,readinessOf,suggestList,type BearList,type Readiness} from './logic.ts';
 
-export interface BoardTask{id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null;routineStarter?:string|null;routine?:import('../understand/routine-settings.ts').RoutineSettings|null;itemCount?:number;subList?:string|null;pref?:string|null}
-export interface BoardView{name:string;lists:BearList[];inbox:BoardTask[];byList:Record<string,BoardTask[]>;resume:{taskId:string;title:string;next:string|null;savedAt:string}|null;doneToday:{id:string;title:string}[];timeZone:string}
+export interface BoardTask{backOn?:string|null;id:string;title:string;listId:string|null;rank:number;dueAt:string|null;dueTime:string|null;light:'red'|'amber'|'green'|null;minutes:number;readiness:Readiness;suggestion:{listId:string;by:'bear'|'learned'}|null;notes:string|null;hasWork:boolean;shared:{mode:string;who:string;direction:'out'|'in'}|null;isBill:boolean;createdAt:string;repeat?:Repeat|null;routineStarter?:string|null;routine?:import('../understand/routine-settings.ts').RoutineSettings|null;itemCount?:number;subList?:string|null;pref?:string|null}
+// resting: routines' next rounds, off her lists until their day (backOn), shown only in Routines with when each comes back.
+export interface BoardView{name:string;lists:BearList[];inbox:BoardTask[];byList:Record<string,BoardTask[]>;resting?:BoardTask[];resume:{taskId:string;title:string;next:string|null;savedAt:string}|null;doneToday:{id:string;title:string}[];timeZone:string}
 
 const MAX_ITEMS=40;
 const tz=async(store:BearStore)=>(await ensureProfile(store)).lifeRhythm.timezone||'Australia/Sydney';
 
 // Every open thing the person is carrying shows somewhere: in a list of theirs, or in the Brain Dump.
 // Steps that belong to a bigger task, wishlist items and things handed over for good stay out of the way.
-export async function openTasks(store:BearStore):Promise<Task[]>{
- const open=await store.list('tasks',{where:[{column:'status',value:'open'}]});const openIds=new Set(open.map(t=>t.id));
+// A routine's next round resting until its day (lib/bear/rhythm/rest.ts) is left out unless asked for ({resting:true}): checks
+// for the same job already being there, and tidying that must reach every job, include it.
+export async function openTasks(store:BearStore,opts:{resting?:boolean;now?:Date}={}):Promise<Task[]>{
+ const all=await store.list('tasks',{where:[{column:'status',value:'open'}]});const openIds=new Set(all.map(t=>t.id));
+ const today=opts.resting||!all.some(t=>t.restUntil)?'':todayISO((await ensureProfile(store)).lifeRhythm.timezone||'Australia/Sydney',opts.now||new Date());
+ const open=opts.resting||!today?all:all.filter(t=>!isResting(t,today));
  // A step or a purchase shows under its job while that job is open. Once the job itself is done, archived (a list split into
  // purchases archives the original) or gone, it shows on its own: never hidden for good behind a job she can't see.
  const deps=await store.list('task_dependencies');const steps=new Set(deps.filter(d=>openIds.has(d.taskId)).map(d=>d.dependsOnTaskId));
@@ -54,7 +60,7 @@ export async function boardView(store:BearStore,now=new Date()):Promise<BoardVie
  await healLists(store,now).catch(()=>[]);
  await archiveFinished(store,now).catch(()=>[]);
  const profile=await ensureProfile(store);const lists=listsOf(profile);const ids=new Set(lists.map(l=>l.id));
- const tasks=await openTasks(store);
+ const tasks=await openTasks(store,{now});
  const bills=new Set((await store.list('bills')).filter(b=>b.status!=='dropped'&&b.status!=='archived').map(b=>b.taskId));
  const inbox:BoardTask[]=[];const byList:Record<string,BoardTask[]>=Object.fromEntries(lists.map(l=>[l.id,[]]));
  for(const t of tasks){
@@ -71,7 +77,12 @@ export async function boardView(store:BearStore,now=new Date()):Promise<BoardVie
  let done:{id:string;title:string}[]=[];
  try{const doneToday=(await store.list('completions',{where:[{column:'completed_at',op:'gte',value:since}]})).slice(-8);
   done=(await Promise.all(doneToday.map(c=>store.get('tasks',c.taskId)))).filter((t):t is Task=>!!t&&t.status==='done').map(t=>({id:t.id,title:t.title}));}catch{/* the faded "done lately" list is optional */}
- return {name:profile.name||'',lists,inbox,byList,resume:started?{taskId:started.id,title:started.title,next:started.progress?.nextAction||null,savedAt:started.progress!.savedAt}:null,doneToday:done,timeZone:profile.lifeRhythm.timezone||'Australia/Sydney'};
+ return {name:profile.name||'',lists,inbox,byList,resume:started?{taskId:started.id,title:started.title,next:started.progress?.nextAction||null,savedAt:started.progress!.savedAt}:null,doneToday:done,timeZone:profile.lifeRhythm.timezone||'Australia/Sydney',
+  resting:await restingView(store,tasks,bills,title=>suggestList(title,lists,profile.listLearning)).catch(()=>[])};
+}
+async function restingView(store:BearStore,shown:Task[],bills:Set<string>,suggestFor:(title:string)=>{listId:string;by:'bear'|'learned'}|null):Promise<BoardTask[]>{
+ const ids=new Set(shown.map(t=>t.id));
+ return (await openTasks(store,{resting:true})).filter(t=>!ids.has(t.id)&&t.restUntil).map(t=>({...view(t,bills,suggestFor),backOn:t.restUntil??null}));
 }
 
 // ---------- Unload ----------
@@ -130,7 +141,7 @@ export async function unload(store:BearStore,provider:StructuredModelProvider|nu
   let routed:Routed|null=null;let rest=input.text;const pre:DumpResult['added']=[],preAlready:DumpResult['already']=[];
   if(decision.kind==='route'){
    routed=await applyRoute(store,decision,{captureId:capture.id,today,now,create:(s,listId,rank)=>createOne(store,s,capture.id,today,rank,listId,now)});
-   const openNow=await openTasks(store);
+   const openNow=await openTasks(store,{resting:true});
    for(const l of decision.loose.filter(x=>x.whole||x.listId)){
     const s=sortOne(l.text,today);const same=openNow.find(t=>norm(t.title)===norm(s.title));
     if(same){if(l.listId&&same.listId!==l.listId)await store.update('tasks',same.id,{listId:l.listId});preAlready.push({id:same.id,title:same.title});continue;}
@@ -251,7 +262,7 @@ export async function saveLists(store:BearStore,input:z.infer<typeof listsSchema
  for(const [i,l] of input.lists.entries()){const id=l.id==='new'?newId():l.id;if(ids.has(id))continue;ids.add(id);const was=before.find(b=>b.id===id);const subs=was?.subs;lists.push({id,title:l.title,icon:l.icon,order:i,...(subs?.length?{subs}:{}),...(was?.master?{master:true,regulars:was.regulars||[]}:{}),...(was?.masterAsked?{masterAsked:true}:{})});}
  const gone=before.filter(l=>!ids.has(l.id)).map(l=>l.id);
  let returned=0;
- if(gone.length)for(const t of await openTasks(store))if(t.listId&&gone.includes(t.listId)){await store.update('tasks',t.id,{listId:null});returned++;}
+ if(gone.length)for(const t of await openTasks(store,{resting:true}))if(t.listId&&gone.includes(t.listId)){await store.update('tasks',t.id,{listId:null});returned++;}
  await store.update('profiles',profile.id,{lists});
  return {lists,returned};
 }
