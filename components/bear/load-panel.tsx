@@ -1,4 +1,5 @@
 'use client';
+import {confetti} from '@/components/bear/celebrate';
 import {useState} from 'react';
 import {apiSend} from '@/lib/bear/client';
 import type {LoadView} from '@/lib/bear/load/view';
@@ -16,7 +17,7 @@ export function LoadPanel({taskId,view,onChanged,onNeedInfo,onSaid,readOnly,hide
  async function act(evidence?:string){if(!need)return;
   // Bear is asking for a fact (a date, an amount): the edit sheet is where facts go.
   if(need.kind==='information'&&need.stepId.includes(':need_')&&onNeedInfo){onNeedInfo();return;}
-  setBusy(true);try{const r=await apiSend<{said:string;done:boolean}>(`/api/bear/tasks/${taskId}/load`,{stepId:need.stepId,evidence:evidence??null});onSaid?.(r.said);onChanged(r.done);}catch(e){onSaid?.((e as Error).message);}finally{setBusy(false);}}
+  setBusy(true);try{const r=await apiSend<{said:string;done:boolean}>(`/api/bear/tasks/${taskId}/load`,{stepId:need.stepId,evidence:evidence??null});onSaid?.(r.said);if(r.done)confetti(document.activeElement);onChanged(r.done);}catch(e){onSaid?.((e as Error).message);}finally{setBusy(false);}}
  return (
   <section className="glass load-panel" aria-label="What Bear has" style={{padding:16,marginTop:14}}>
    <p className="eyebrow teal" style={{marginBottom:4}}>{view.state==='resolved'?'Sorted':view.state==='waiting'?'Waiting':'Bear’s got this'}</p>

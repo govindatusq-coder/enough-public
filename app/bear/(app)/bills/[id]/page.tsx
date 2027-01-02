@@ -3,6 +3,7 @@ import {use,useCallback,useEffect,useState} from 'react';
 import type {LoadView} from '@/lib/bear/load/view';
 import {LoadPanel} from '@/components/bear/load-panel';
 import {useRouter,useSearchParams} from 'next/navigation';
+import {confetti} from '@/components/bear/celebrate';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAUD} from '@/lib/bear/domain/money';
 import {formatAU,formatWhen,relativeDay,todayISO} from '@/lib/bear/domain/dates';
@@ -30,7 +31,7 @@ export default function BillPage({params}:{params:Promise<{id:string}>}){
  const active=reminders.filter(r=>['scheduled','snoozed'].includes(r.status));
  async function acceptPlan(key:string,when:string|null,label:string,rationale:string){if(!when){setToast('Pick a time first.');return;}setBusy(true);
   try{await apiSend(`/api/bear/bills/${id}/plan`,{when:new Date(when).toISOString(),label,rationale,key,followUpIfUnpaid:followUp});setShowPlan(false);setToast("Bear's got it. You can stop thinking about this one.");await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
- async function markPaid(){setBusy(true);try{const res=await apiSend<{ledger:unknown[];win:{id:string;detail:string}}>(`/api/bear/tasks/${task.id}/complete`,{method:null,expectNext});const cents=Math.round(Number(saved.replace(/[^0-9.]/g,''))*100);let detail=res.win.detail;if(Number.isFinite(cents)&&cents>0){const r=await apiSend<{win:{detail:string}}>(`/api/bear/wins/${res.win.id}/saving`,{cents,reason:savedWhy});detail=r.win.detail;}if(reminderId)apiSend('/api/bear/reminders/interact',{reminderId,action:'helped'}).catch(()=>{});setShowPaid(false);router.replace(`/bear/wins/more?just=${encodeURIComponent(detail)}`);}catch(e){setError((e as Error).message);setBusy(false);}}
+ async function markPaid(){setBusy(true);try{const res=await apiSend<{ledger:unknown[];win:{id:string;detail:string}}>(`/api/bear/tasks/${task.id}/complete`,{method:null,expectNext});confetti(document.activeElement);const cents=Math.round(Number(saved.replace(/[^0-9.]/g,''))*100);let detail=res.win.detail;if(Number.isFinite(cents)&&cents>0){const r=await apiSend<{win:{detail:string}}>(`/api/bear/wins/${res.win.id}/saving`,{cents,reason:savedWhy});detail=r.win.detail;}if(reminderId)apiSend('/api/bear/reminders/interact',{reminderId,action:'helped'}).catch(()=>{});setShowPaid(false);router.replace(`/bear/wins/more?just=${encodeURIComponent(detail)}`);}catch(e){setError((e as Error).message);setBusy(false);}}
  async function deleteBill(){if(!confirm(paid?'Delete this? It will also come out of My Wins.':'Delete this bill for good? Its reminders go with it.'))return;setBusy(true);try{await apiSend(`/api/bear/tasks/${task.id}`,{},'DELETE');router.replace('/bear/home');}catch(e){setError((e as Error).message);setBusy(false);}}
  async function reopenBill(){setBusy(true);try{await apiSend(`/api/bear/tasks/${task.id}/reopen`,{});setToast('Back on your list.');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  async function drop(){if(!confirm('Tell Bear this bill is not important anymore? Reminders will stop.'))return;setBusy(true);try{await apiSend(`/api/bear/tasks/${task.id}/drop`,{});router.replace('/bear/home');}catch(e){setError((e as Error).message);setBusy(false);}}

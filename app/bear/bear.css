@@ -1912,3 +1912,5 @@
 .bear .ppl-jobs{padding:0 6px 12px 10px;}
 .bear .ppl-jobs ul{margin:0 0 6px;padding-left:18px;display:grid;gap:6px;}
 .bear .ppl-jobs a{color:var(--navy);font-weight:600;text-decoration:none;}
+/* The "More below" cue never sits on an Undo (or any other) toast: the toast wins while it shows. */
+body:has(.undo-toast) .reveal-more{display:none;}

@@ -4,6 +4,7 @@
 import {use,useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
+import {confetti} from '@/components/bear/celebrate';
 import {apiGet,apiSend} from '@/lib/bear/client';
 import {formatAU} from '@/lib/bear/domain/dates';
 import {mailtoFor,smsFor,type Help} from '@/lib/bear/board/help';
@@ -46,7 +47,7 @@ export default function HelpPage({params}:{params:Promise<{id:string}>}){
  async function write(){setWriting(true);setErr(null);try{const r=await apiSend<{draft:Draft}>(`/api/bear/board/help/${id}/draft`,{ask:ask.trim()||null,current:draft?.body?draft:null,kind});setPrevDraft(draft);setDraft(r.draft);setAsk('');}catch(e){setErr((e as Error).message);}finally{setWriting(false);}}
  // Her own time estimate always wins over Bear's guess. null hands it back to Bear.
  async function setMinutes(m:number|null){setTimeOpen(false);try{await apiSend(`/api/bear/board/tasks/${id}/details`,{minutes:m},'PATCH');await load();}catch(e){setErr((e as Error).message);}}
- async function done(){await apiSend(`/api/bear/tasks/${id}/complete`,{method:null}).catch(e=>setErr((e as Error).message));router.push('/bear/home');}
+ async function done(){const from=document.activeElement;try{await apiSend(`/api/bear/tasks/${id}/complete`,{method:null});confetti(from);}catch(e){setErr((e as Error).message);}router.push('/bear/home');}
  return <main id="main" className="bear-screen">
   <TopBar back={{href:'/bear/home',label:'Home'}}/>
   <h1 style={{fontSize:24,marginTop:6}}>{t.title}</h1>
